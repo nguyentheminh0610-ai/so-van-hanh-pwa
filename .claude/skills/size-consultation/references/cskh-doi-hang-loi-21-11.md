@@ -113,6 +113,10 @@ nút gửi voucher trong webchat Shopee chưa được xác minh thật. CS đư
 không chắc → KHÔNG thử bừa, gửi bước 1–4 + 6 bằng chữ rồi đẩy lên Sổ Vận Hành `[chờ anh] Cần gửi mã giảm 10k
 cho khách (Shopee)`. Lần đầu gửi thành công trên Shopee thì ghi lại cách bấm vào đây.
 
+**Cách bấm trên Shopee (gửi thành công ngày 29/11/2026):** trong khung chat của khách, cột phải bấm tab **"VOUCHER"** →
+mục "Đang Chạy" có thẻ **"10k₫ GIẢM — Mã giảm đặt lại đơn"** (đơn tối thiểu 50k₫, hạn 16/12/2026) → bấm nút **"Gửi"** trên
+thẻ. Không hiện hộp xác nhận; thẻ "10.000₫" hiện ngay trong chat — đọc lại để chắc đúng mức.
+
 ## Vẫn làm sau khi nhắn xong (giữ nguyên từ 17/11)
 
 - Ghi `cskh-log` (category khieu_nai, context ghi rõ đã chạy đủ 5 bước, đã gửi voucher chưa).
