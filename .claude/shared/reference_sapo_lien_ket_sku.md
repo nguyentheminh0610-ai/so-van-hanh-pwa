@@ -183,3 +183,42 @@ Ghi chú phụ: trong trang chi tiết CTKM cột "Kho hàng" hiện số KHÁC 
 - **Bài học:** rà "liên kết SKU" và rà "đồng bộ kho thất bại" là HAI việc khác nhau, phải làm cả hai.
   Nên đưa tab "Đồng bộ kho thất bại" của cả 2 sàn vào báo cáo kho hằng ngày.
 
+
+
+## Tồn Sapo lệch thực tế: KIỂM SỔ KHO SAPO TRƯỚC KHI ĐỔ CHO LIÊN KẾT (chốt 30/11/2026)
+
+**Sự cố thật:** chủ shop báo `CL08-M` (Patrick size M) Sapo còn **38** nhưng kho thật **không còn cái nào**,
+và nghi do "đơn hàng chưa liên kết". **Không phải.** Quét 9.315 đơn 100 ngày: chỉ **17 dòng** chưa liên kết
+trong 60 ngày, không dòng nào là CL08-M. Sổ kho Sapo cũng tự khớp (vào 142 − ra 102 = 38).
+
+**Nguyên nhân thật — một bước chỉnh kho tay bị sót:**
+
+| Ngày | Việc | CL07-XXL | CL08-XXL | CL08-XL | **CL08-M** |
+|---|---|---|---|---|---|
+| 14/09/2026 | chủ shop cộng tay +50 | +50 → 50 | +50 → 50 | (+50) | **+50 → 50** |
+| 28/09/2026 | gỡ lại −50 | −50 → 25 | −50 → 11 | −50 → 35 | ❌ **KHÔNG CÓ** |
+
+→ 3 mã kia đã được trả lại, riêng **CL08-M bị bỏ sót** nên tồn ảo +50 chạy tiếp từ 28/09 tới nay; 38 đang
+còn chính là phần dư đó chưa bán hết (và ~12 cái đã bán vượt kho thật).
+
+### Cách tra lại kiểu lỗi này (nhanh, không cần mở giao diện)
+Trong tab Sapo đã đăng nhập:
+1. `/admin/products/search.json?query=<mã>&limit=30` → lấy `inventory_item_id` của biến thể
+   (chú ý: `/admin/products.json?query=` KHÔNG lọc, phải dùng `products/search.json`).
+2. `/admin/inventory_adjustments/inventory_items/<inventory_item_id>.json?page=1&limit=250`
+   → lọc `changes[].change_type === 'on_hand'`. Các `reason` cần đọc:
+   - `inventory_change_by_correction` = **chỉnh tay** ← thủ phạm hay gặp nhất
+   - `receive_inventory_received` = phiếu nhập (có mã `REI…`)
+   - `order_fulfill` = giao đi, `order_item_restock` = hàng hoàn về
+   Cộng dồn `delta_value` theo `change_type|reason` là ra ngay bức tranh vào/ra.
+3. Chạy cùng lúc cho cả nhóm mã anh em (vd `CL06-*`, `CL07-*`, `CL08-*`) rồi **so ngày các lần chỉnh tay**:
+   lỗi sót một bước gỡ chỉ lộ ra khi đặt cạnh nhau như bảng trên.
+
+**Bài học:** tồn lệch ≠ lỗi liên kết. Thứ tự kiểm: (1) sổ kho Sapo có chỉnh tay lạ không →
+(2) đơn chưa liên kết (`line_items[].variant_id` rỗng) → (3) bảng liên kết SKU. Đi ngược thứ tự này
+rất tốn công mà thường trượt.
+
+### Ghi chú kèm (đo 30/11/2026)
+- Đơn combo được Sapo **tách sẵn thành dòng thành phần** ngay khi tạo đơn: trong `line_items` KHÔNG hề
+  có SKU `CB-…` nào (0/9.315 đơn), chỉ thấy mã gốc. Nên đếm mã gốc là đã gồm cả combo, đừng cộng thêm.
+- Số lượng đơn/ngày của shop ~93 nên `limit=250` chia theo NGÀY là đủ, không bị cắt.
