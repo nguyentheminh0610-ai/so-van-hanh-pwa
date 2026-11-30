@@ -173,3 +173,34 @@ Sau khi chốt xong trên PC, chạy `--chi <id>` để test từng file:
   bấm "Tải xuống" của file CŨ (đã tải nhầm file 18/11). Nay `tt_bam_tai_hang` chọn đúng HÀNG theo tên file.
 - Chống tải nhầm Shopee: lấy hàng khớp tên ở TRÊN CÙNG (mới nhất); hàng đang "Đang được xử lý" chưa có
   nút Tải về thì chờ. Danh sách Shopee giữ cả file đã tải nên đừng tin "chưa tải".
+
+---
+
+## Cập nhật 30/11/2026 — chỉ tải NGÀY 1 và NGÀY 15, và Income Shopee là file .ZIP
+
+**Sự cố phát hiện 30/11:** sổ vẫn chưa có tháng 10/2026 (bản ghi mới nhất là T9), trong khi
+Drive `Tháng 10-2026/TikTok Shop/` có **7 bộ file TikTok trùng nhau** (22→28/11, mỗi sáng 1 bộ).
+
+Nguyên nhân kép:
+1. **Income Shopee chủ shop tải về là file `.zip`** (`Income.đã phát hành.vn.YYYYMMDD_YYYYMMDD.zip`),
+   không phải `.xlsx` như code đoán → `glob('Income*.xls*')` không thấy → chuỗi dừng ở bước
+   thiếu file, không bao giờ lên sổ.
+2. Dừng như vậy **không đánh dấu "đã tải"** → hôm sau task lại mở sàn tải lại từ đầu. Chạy 7 ngày
+   = 7 bộ file trùng trên Drive (và `check_month_files` coi 2 file cùng vai trò là lỗi TRÙNG).
+
+**Chủ shop chốt:** chỉ tải **ngày 1 và ngày 15**, không tải lại hằng ngày. Đã sửa
+`tools/chay_tai_file.py`:
+- Tách 2 marker: `thang-YYYY-MM-l{n}-tai.done` (đã tải + xếp Drive) và `thang-YYYY-MM-l{n}.done`
+  (đã lên sổ). Tải xong là đánh dấu ngay, **kể cả khi còn thiếu Income Shopee**.
+- Lượt chạy sau của cùng kỳ/lần: **không mở sàn nữa**, chỉ `gom_bo_file_tu_drive()` — lấy lại bộ
+  file đã xếp trên Drive, mỗi vai trò giữ **file mới nhất** (Drive còn file các lượt cũ) — rồi thử
+  đẩy lên sổ. Nhờ vậy chủ shop bỏ Income vào Drive ngày nào cũng được, hôm sau máy tự lên sổ.
+- `lay_income_shopee()` nhận **cả `.zip`**: giải nén, lấy đúng file bên trong được
+  `classify()` nhận là role `income` (sheet `Doanh thu` + `Service Fee Details`), các file khác
+  trong zip bỏ qua. Không dò theo TÊN file nữa — file tài chính TikTok cũng tên `income_*.xlsx`
+  nên dò tên là nhận nhầm sàn.
+
+**CÒN TỒN:** từ ngày 1 tháng sau, `ky_thang_truoc()` nhảy sang tháng mới nên kỳ cũ còn dở
+(như T10/2026) **bị bỏ rơi, không ai quay lại làm**. Chưa sửa — chủ shop chưa chốt
+(đề xuất: quét 2–3 kỳ gần nhất, kỳ nào chưa có marker "đã lên sổ" thì làm bù).
+Trong lúc chưa có, chạy bù tay trên PC: `py tools\chay_tai_file.py --lich thang --lan 2`.

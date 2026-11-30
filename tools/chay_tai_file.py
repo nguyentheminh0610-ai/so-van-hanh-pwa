@@ -22,9 +22,13 @@ Dùng (Task Scheduler gọi):
 """
 import argparse
 import datetime
+import glob
+import importlib.util
 import os
+import shutil
 import subprocess
 import sys
+import zipfile
 
 # Task Scheduler không có console → Python mặc định cp1252 sẽ chết khi in tiếng Việt.
 try:
@@ -59,18 +63,19 @@ def ky_tuan_truoc():
 STATE_DIR = os.path.join(os.path.expanduser('~'), '.svh-tai-file-state')
 
 
-def _marker(lich, ky, lan=None):
-    ten = '%s-%s%s.done' % (lich, ky, ('-l%d' % lan) if lan else '')
+def _marker(lich, ky, lan=None, viec=''):
+    ten = '%s-%s%s%s.done' % (lich, ky, ('-l%d' % lan) if lan else '',
+                              ('-' + viec) if viec else '')
     return os.path.join(STATE_DIR, ten)
 
 
-def da_hoan_tat(lich, ky, lan=None):
-    return os.path.exists(_marker(lich, ky, lan))
+def da_hoan_tat(lich, ky, lan=None, viec=''):
+    return os.path.exists(_marker(lich, ky, lan, viec))
 
 
-def danh_dau_hoan_tat(lich, ky, lan=None):
+def danh_dau_hoan_tat(lich, ky, lan=None, viec=''):
     os.makedirs(STATE_DIR, exist_ok=True)
-    with open(_marker(lich, ky, lan), 'w') as f:
+    with open(_marker(lich, ky, lan, viec), 'w') as f:
         f.write(datetime.datetime.now().isoformat())
 
 
@@ -86,6 +91,104 @@ def chon_lan_thang(ky):
 def chay(cmd):
     print('\n$ ' + ' '.join(cmd))
     return subprocess.run(cmd).returncode
+
+
+# ── Dùng lại bộ nhận diện file theo NỘI DUNG của thang-moi ────────────────────
+def nap_bo_nhan_dien():
+    spec = importlib.util.spec_from_file_location(
+        'check_month_files',
+        os.path.join(REPO, '.claude', 'skills', 'thang-moi', 'scripts',
+                     'check_month_files.py'))
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def _xls(thu_muc):
+    return [f for f in sorted(os.listdir(thu_muc))
+            if f.lower().endswith(('.xlsx', '.xls')) and not f.startswith('~$')]
+
+
+def role_cua(check, path):
+    try:
+        return check.classify(path)[0]
+    except Exception:
+        return None
+
+
+def co_role(check, thu_muc, role):
+    return any(role_cua(check, os.path.join(thu_muc, f)) == role
+               for f in _xls(thu_muc))
+
+
+def thu_muc_san_cua_ky(ky, san):
+    """<Drive>/Dashboard Vận Hành - Data/Tháng M-YYYY/<TikTok Shop|Shopee>"""
+    nam, thang = ky.split('-')
+    return os.path.join(DRIVE_ROOT, 'Dashboard Vận Hành - Data',
+                        'Tháng %d-%s' % (int(thang), nam), san)
+
+
+def lay_income_shopee(check, thu_muc_sp, downloads):
+    """File Income Shopee do chủ shop tự tải (Shopee đòi mật khẩu ở mục Tài Chính)
+    và bỏ vào thư mục Shopee của tháng trên Drive. Shopee xuất ra **.zip** (chốt
+    30/11/2026 — trước đây tưởng là .xlsx nên glob không thấy, cả chuỗi đứng chờ),
+    nên nhận cả .zip: giải nén lấy file excel bên trong.
+    Trả True nếu bộ file trong `downloads` đã có file Income."""
+    if co_role(check, downloads, 'income'):
+        return True
+    if not os.path.isdir(thu_muc_sp):
+        return False
+    # file excel trần — lấy bản mới nhất
+    for p in sorted(glob.glob(os.path.join(thu_muc_sp, '*.xls*')),
+                    key=os.path.getmtime, reverse=True):
+        if role_cua(check, p) == 'income':
+            shutil.copy2(p, downloads)
+            print('Lấy Income Shopee từ Drive: %s' % os.path.basename(p))
+            return True
+    # bản .zip Shopee xuất ra
+    for z in sorted(glob.glob(os.path.join(thu_muc_sp, '*.zip')),
+                    key=os.path.getmtime, reverse=True):
+        try:
+            with zipfile.ZipFile(z) as zf:
+                ten = [n for n in zf.namelist()
+                       if n.lower().endswith(('.xlsx', '.xls'))
+                       and not os.path.basename(n).startswith(('~$', '.'))]
+                for n in ten:
+                    dich = os.path.join(downloads, os.path.basename(n))
+                    with zf.open(n) as src, open(dich, 'wb') as out:
+                        shutil.copyfileobj(src, out)
+                    if role_cua(check, dich) == 'income':
+                        print('Giải nén Income Shopee từ Drive: %s → %s'
+                              % (os.path.basename(z), os.path.basename(n)))
+                        return True
+                    os.remove(dich)
+        except Exception as e:
+            print('  (không đọc được %s: %s)' % (os.path.basename(z), e))
+    return False
+
+
+def gom_bo_file_tu_drive(check, ky, downloads):
+    """Lấy lại bộ file tháng ĐÃ xếp trên Drive thay vì mở sàn tải lại (chốt
+    30/11/2026: chủ shop chỉ muốn tải ngày 1 và 15). Drive giữ cả file của các
+    lượt tải trước nên mỗi vai trò chỉ lấy file MỚI NHẤT — check_month_files coi
+    2 file cùng vai trò là lỗi TRÙNG. Trả số file đã gom."""
+    moi_nhat = {}      # role -> (mtime, path)
+    for san in ('TikTok Shop', 'Shopee'):
+        d = thu_muc_san_cua_ky(ky, san)
+        if not os.path.isdir(d):
+            continue
+        for f in _xls(d):
+            p = os.path.join(d, f)
+            role = role_cua(check, p)
+            if not role:
+                continue
+            mt = os.path.getmtime(p)
+            if role not in moi_nhat or mt > moi_nhat[role][0]:
+                moi_nhat[role] = (mt, p)
+    for role, (_, p) in sorted(moi_nhat.items()):
+        shutil.copy2(p, downloads)
+        print('  ✓ %-22s %s' % (role, os.path.basename(p)))
+    return len(moi_nhat)
 
 
 def bao_telegram(msg):
@@ -137,55 +240,58 @@ def main():
 
     t = os.path.join(REPO, 'tools')
 
-    rc = chay([PY, os.path.join(t, 'tai_file_san.py'),
-               '--lich', args.lich, '--downloads', downloads])
-    if rc != 0:
-        print('⚠ Bước tải file có lỗi (xem Telegram). Dừng chuỗi, mai tự thử lại.')
-        return rc
+    check = nap_bo_nhan_dien() if args.lich == 'thang' else None
 
-    thieu_income = False
-    thu_muc_sp = ''
-    if args.lich == 'thang':
-        # File Income Shopee: chủ shop tự tải (Shopee đòi mật khẩu ở mục Tài Chính) → bỏ vào
-        # thư mục Shopee của tháng trên Drive. Có thì lấy về bộ file (để bộ kiểm + upload
-        # thấy đủ); chưa có thì vẫn xếp các file khác vào Drive, rồi dừng + báo (mai thử lại).
-        import glob
-        import shutil
-        nam, thang = ky.split('-')
-        thu_muc_sp = os.path.join(DRIVE_ROOT, 'Dashboard Vận Hành - Data',
-                                  'Tháng %d-%s' % (int(thang), nam), 'Shopee')
-        co = sorted(glob.glob(os.path.join(thu_muc_sp, 'Income*.xls*')))
-        if co:
-            shutil.copy2(co[-1], downloads)
-            print('Lấy Income từ Drive: %s' % co[-1])
-        else:
-            thieu_income = True
+    # Lịch tháng: TẢI ĐÚNG 1 LẦN mỗi lượt (ngày 1 và ngày 15 — chủ shop chốt
+    # 30/11/2026). Trước đây thiếu file Income là cả chuỗi dừng mà không đánh dấu
+    # đã tải, nên sáng nào cũng mở sàn tải lại → Drive đầy file trùng (tháng
+    # 10/2026 có 7 bộ TikTok y hệt nhau). Nay tải xong là đánh dấu; các lượt sau
+    # chỉ GOM LẠI bộ file từ Drive rồi thử đẩy lên sổ, không mở sàn nữa.
+    da_tai = args.lich == 'thang' and da_hoan_tat('thang', ky, lan, 'tai')
+    if da_tai:
+        print('Lần %s của kỳ %s đã tải xong trước đó → KHÔNG tải lại từ sàn, '
+              'gom bộ file từ Drive:' % (lan, ky))
+        if gom_bo_file_tu_drive(check, ky, downloads) == 0:
+            bao_telegram('⚠ Sổ Vận Hành %s: đã đánh dấu tải xong nhưng không gom được '
+                         'file nào từ Drive (%s). Chủ shop kiểm tra giúp.' % (ky, DRIVE_ROOT))
+            return 1
+    else:
+        rc = chay([PY, os.path.join(t, 'tai_file_san.py'),
+                   '--lich', args.lich, '--downloads', downloads])
+        if rc != 0:
+            print('⚠ Bước tải file có lỗi (xem Telegram). Dừng chuỗi, mai tự thử lại.')
+            return rc
 
-    rc = chay([PY, os.path.join(t, 'xep_file_vao_drive.py'),
-               '--lich', args.lich, '--ky', ky,
-               '--downloads', downloads, '--drive-root', DRIVE_ROOT])
-    if rc != 0 and not thieu_income:   # thiếu Income thì xep báo rc=1 là bình thường
-        bao_telegram('⚠ Sổ Vận Hành %s: tải xong nhưng xếp file vào Drive lỗi (%s). '
-                     'Mai tự thử lại.' % (ky, DRIVE_ROOT))
-        return rc
-    if thieu_income:
+        rc = chay([PY, os.path.join(t, 'xep_file_vao_drive.py'),
+                   '--lich', args.lich, '--ky', ky,
+                   '--downloads', downloads, '--drive-root', DRIVE_ROOT])
+        if args.lich != 'thang':
+            if rc != 0:
+                bao_telegram('⚠ Sổ Vận Hành %s: tải xong nhưng xếp file vào Drive lỗi (%s). '
+                             'Mai tự thử lại.' % (ky, DRIVE_ROOT))
+                return rc
+            print('✅ Xong lịch tuần — đã lưu trữ Drive.')
+            return 0
+        # Lịch tháng: xep báo rc=1 khi thiếu Income Shopee là bình thường (chủ shop
+        # tự tải file đó), nên vẫn coi là đã tải xong — khỏi tải lại ngày mai.
+        danh_dau_hoan_tat('thang', ky, lan, 'tai')
+
+    thu_muc_sp = thu_muc_san_cua_ky(ky, 'Shopee')
+    if not lay_income_shopee(check, thu_muc_sp, downloads):
         bao_telegram('📥 Sổ Vận Hành %s (lần %s): máy đã tải + xếp vào Drive file TikTok và '
                      'Shopee (đơn, trả hàng). CÒN THIẾU file Income Shopee (Shopee đòi mật khẩu '
-                     'nên anh tự tải). Anh tải rồi bỏ vào: %s — máy sẽ tự upload ở lượt chạy sau.'
-                     % (ky, lan, thu_muc_sp))
+                     'nên anh tự tải). Anh tải rồi bỏ vào: %s — máy sẽ tự lên sổ ở lượt chạy sau '
+                     '(không tải lại từ sàn nữa).' % (ky, lan, thu_muc_sp))
         return 3
 
-    if args.lich == 'thang':
-        rc = chay([PY, os.path.join(t, 'up_so_van_hanh.py'),
-                   '--ky', ky, '--lan', str(lan), '--downloads', downloads])
-        if rc == 0:
-            danh_dau_hoan_tat('thang', ky, lan)
-            if lan == 2:
-                danh_dau_hoan_tat('thang', ky, 1)  # lần 2 đã bao lần 1
-        return rc
-
-    print('✅ Xong lịch tuần — đã lưu trữ Drive.')
-    return 0
+    rc = chay([PY, os.path.join(t, 'up_so_van_hanh.py'),
+               '--ky', ky, '--lan', str(lan), '--downloads', downloads])
+    if rc == 0:
+        danh_dau_hoan_tat('thang', ky, lan)
+        if lan == 2:
+            danh_dau_hoan_tat('thang', ky, 1)        # lần 2 đã bao lần 1
+            danh_dau_hoan_tat('thang', ky, 1, 'tai')
+    return rc
 
 
 if __name__ == '__main__':
