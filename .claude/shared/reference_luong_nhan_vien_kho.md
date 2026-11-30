@@ -15,6 +15,9 @@ hiện cách cũ để đối chiếu.
 | Cao điểm (tháng 9 → hết tháng 2) | 3.000.000đ | 4.000.000đ → 2tr/người |
 | Thấp điểm (tháng 3 → 8) | 1.500.000đ | 2.000.000đ → 1tr/người |
 
+**Từ người thứ 3 quỹ KHÔNG tăng thêm** (chốt 30/11/2026): 3 người mùa cao điểm =
+1,33tr mỗi người.
+
 - Mỗi ngày = quỹ(theo số người đang trong kỳ hôm đó) ÷ số ngày của tháng ÷ số
   người. Tháng 28 hay 31 ngày vẫn đủ quỹ.
 - Trả **cố định**, không trừ theo ngày công; các bạn làm hộ nhau thì tự bù trừ
@@ -84,10 +87,18 @@ báo + nút thêm nhanh; lương bạn đó tạm thời vẫn đoán theo ngày
   → sổ coi là 2 người khác nhau: 1 người có lương cứng mà không có đơn, 1 người
   có đơn mà phải đoán ngày vào làm. Khớp người theo TÊN, không phân biệt
   hoa/thường, nhưng khác dấu/khác chữ là lệch.
-- **Từ 3 người trở lên**: quỹ vẫn là 4tr (cao điểm) chia đều → 1,33tr/người. Chủ
-  shop **chưa chốt** mức cho 3 người.
 - **Người nghỉ dài không lương** (nghỉ phép 2 tuần giữa tháng) vẫn ăn đủ lương
   cứng vì không có ô "nghỉ không lương"; hiện phải tự bù trừ ngoài sổ.
 - **Nghỉ việc rồi vào lại** trong cùng tháng: bảng chỉ có 1 cặp ngày vào/ngày
   nghỉ, không mô tả được 2 kỳ.
 - **Thưởng gắn bó** chưa tự tính dù đã có ngày vào làm.
+
+## 6. Tình trạng thực tế 30/11/2026 (kiểm bằng API Supabase)
+- Tháng 11/2026: **6.179 đơn đi**, chỉ có 2 tên quét: **Giáp** (NV đóng đơn) và
+  **Minh** (quản lý, không ăn lương đóng đơn). Không có đơn đóng chung nào.
+- **Huy** có trong danh sách nút chọn người trực (`STAFF_DEFAULT_ROSTER`) nhưng
+  **chưa từng quét đơn nào** — không cần khai nhân sự cho tới khi bạn này làm thật.
+- Giáp: đơn đầu tiên 10/10/2026 (khớp ngày vào làm), gần nhất 29/11/2026.
+- Bảng `warehouse_staff` **chưa được tạo** trong Supabase (API trả 404) — chủ shop
+  phải chạy đoạn SQL cuối `schema.sql` một lần ở Supabase > SQL Editor. Chưa chạy
+  thì mục Nhân sự hiện dòng nhắc, lương tự quay về cách đoán cũ, không gãy gì.
