@@ -35,3 +35,33 @@ Không làm nữa, trừ khi anh Minh nhắc lại. (Màn nhập/job tự chạy
 
 ## Chốt 25/11/2026: bỏ 3 khối đối chiếu ở tab Tổng quan
 - Anh Minh bảo bỏ: nút "Đối chiếu với sàn", "Mã đơn shipper chưa trả", "Đơn kho đã nhận nhưng sàn chưa báo". Chỉ ẨN (khung `dash-recon-wrap` có `hidden` trong index.html), code còn nguyên; muốn hiện lại thì bỏ chữ `hidden`.
+
+## Chốt 1/12/2026: vào làm đúng NGÀY 1 thì lương cứng tính từ ngày 1 (ăn đủ tháng)
+- Luật 30/11/2026 "lương cứng tính từ ngày HÔM SAU ngày vào làm" **vẫn giữ cho người vào giữa
+  tháng** (vào ngày 15 của tháng 30 ngày = 15 ngày lương). Chỉ thêm ngoại lệ: `joinDay === 1`
+  thì `startDay = 1`.
+- Lý do: bạn Vinh vào 1/12/2026, cùng tháng với bạn Giáp đang làm sẵn. Luật "hôm sau" khiến ngày
+  1/12 chỉ có mình Giáp trong kỳ → ngày đó áp quỹ 1 bạn (3tr) và Giáp ăn trọn → Giáp 2.032.258đ
+  vs Vinh 1.935.484đ, lệch ~96.774đ dù 2 bạn đi làm như nhau cả tháng. Anh Minh: "tháng này cả 2
+  bạn đều vào làm cùng nhau từ đầu tháng" → phải bằng nhau.
+- Sau khi sửa: tháng 12/2026 mỗi bạn 2.000.000đ, quỹ cả kho đúng 4.000.000đ. Tháng 11/2026 không
+  đổi (Giáp một mình 3.000.000đ).
+- Mốc "hôm sau" sinh ra để người mới vào giữa tháng không ăn cả ngày đầu còn đang học việc, không
+  nhằm cắt ngày của người vào từ đầu tháng. Phần thưởng chất lượng + 16h vốn đã coi vào ngày 1 là
+  đủ tháng (`payNewBonusFactor`), nay lương cứng khớp theo.
+- Chỗ sửa trong `index.html`: `p.startDay = p.joinDay > 1 ? p.joinDay + 1 : 1;` và dòng chú thích
+  kỳ làm (`kyNote`) đổi thành "vào làm 1/12, tính đủ tháng".
+
+## ⚠️ 1/12/2026: repo này từng bị bỏ lại 4 ngày so với bản đang chạy thật
+PC sửa `index.html` rồi upload thẳng lên repo `so-kho-pyjama` (GitHub Pages) mà **không commit về
+`so-van-hanh-pwa`**. Ngày 1/12 phát hiện bản chạy thật là "30/11/2026 d" (285KB) còn bản trong repo
+mới tới 26/11 (261KB) — thiếu hẳn mục Nhân sự, quỹ cứng theo số người, thưởng gắn bó tự tính.
+**Trước khi sửa file này, luôn tải bản đang chạy về đối chiếu:**
+```bash
+curl -s https://nguyentheminh0610-ai.github.io/so-kho-pyjama/ | tr -d '\r' > /tmp/live.html
+diff sokho-luong-moi/index.html /tmp/live.html
+```
+Sửa trên nền bản live, không sửa trên nền bản repo nếu 2 bản lệch.
+
+Hệ quả đã thấy: bản 30/11 làm trên nền 25/11 nên **mất tweak 26/11** (khối "Hoàn về chưa nhận" có
+thanh cuộn riêng, chỉ hiện ~4 dòng). Chưa khôi phục — chờ anh Minh quyết.

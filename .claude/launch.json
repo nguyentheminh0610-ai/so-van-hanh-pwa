@@ -59,14 +59,24 @@
       "name": "sovanhanh-local",
       "runtimeExecutable": "python3",
       "runtimeArgs": [
-        "-m", "http.server", "8870", "-d", "/Users/apple/Documents/App của Minh/so-van-hanh-pwa"
+        "-m",
+        "http.server",
+        "8870",
+        "-d",
+        "/Users/apple/Documents/App của Minh/so-van-hanh-pwa"
       ],
       "port": 8870
     },
     {
       "name": "hau-mai-local",
       "runtimeExecutable": "python",
-      "runtimeArgs": ["-m", "http.server", "8871", "-d", "C:\\sokho\\so-van-hanh-pwa"],
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8871",
+        "-d",
+        "C:\\sokho\\so-van-hanh-pwa"
+      ],
       "port": 8871
     },
     {
@@ -77,6 +87,15 @@
         "cd '/private/tmp/claude-502/-Users-apple-Documents-App-c-a-Minh-so-van-hanh-pwa/8c3d1387-c595-4828-9f0f-441a271cafb0/scratchpad/kocsite' && exec python3 -m http.server 8830"
       ],
       "port": 8830
+    },
+    {
+      "name": "sokho-luongmoi",
+      "runtimeExecutable": "bash",
+      "runtimeArgs": [
+        "-c",
+        "cd '/private/tmp/claude-502/-Users-apple-Documents-App-c-a-Minh-so-van-hanh-pwa/1a62ebf8-1b75-40f6-b52e-6a9551e3a5ae/scratchpad/sokhoLM' && exec python3 -m http.server 8881"
+      ],
+      "port": 8881
     }
   ]
 }
