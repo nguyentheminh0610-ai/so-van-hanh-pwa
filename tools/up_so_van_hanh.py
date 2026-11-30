@@ -47,6 +47,16 @@ CANH_BAO_CHAN = ['THIẾU CỘT', 'CHƯA KHỚP']                      # số h�
 CANH_BAO_MEM = ['LỆCH KỲ', 'THẤP GIẢ TẠO', 'TẢI QUÁ SỚM',          # chưa chốt -> vẫn Lưu + báo
                 'CAO hơn thật', 'cao hơn thật']
 
+# Chủ shop chốt 30/11/2026: thiếu Income Shopee (file phải tải tay) thì VẪN lên số
+# tạm để xem trước. Thiếu file đó thì phần thực nhận Shopee không có gì để đối
+# chiếu nên sổ báo "CHƯA KHỚP" — ở chế độ này coi là cảnh báo mềm, nhưng Telegram
+# phải nói rõ số đang cao giả tạo, và chay_tai_file.py KHÔNG đánh dấu hoàn tất để
+# còn tính lại khi có Income.
+THIEU_INCOME = os.environ.get('SVH_CHO_PHEP_THIEU_INCOME') == '1'
+if THIEU_INCOME:
+    CANH_BAO_CHAN = ['THIẾU CỘT']
+    CANH_BAO_MEM = CANH_BAO_MEM + ['CHƯA KHỚP']
+
 
 def bao_telegram(msg):
     print('[TELEGRAM] ' + msg)
@@ -203,6 +213,11 @@ def main():
     lan_txt = {1: 'LẦN 1 (số tạm, chưa chốt)', 2: 'LẦN 2 (đã cập nhật đơn hoàn thành)'}.get(args.lan, '')
     msg = '✅ Sổ Vận Hành kỳ %s %s: đã tải file → Drive → upload → Tính → Lưu. Mở %s để xem.' % (
         label, lan_txt, args.url)
+    if THIEU_INCOME:
+        msg += ('\n⚠ SỐ NÀY CHƯA ĐÚNG: còn thiếu file Income Shopee (anh tự tải ở mục Tài '
+                'Chính) nên THIẾU phí sàn + thực nhận Shopee → lãi đang CAO GIẢ TẠO. '
+                'Anh bỏ file Income vào thư mục Shopee của tháng trên Drive, máy sẽ tự '
+                'tính lại và ghi đè.')
     if canh_bao_mem:
         msg += ('\nLưu ý số chưa chốt hẳn (%s): vẫn còn đơn chưa hoàn thành hoặc mã thiếu giá vốn.'
                 % ', '.join(canh_bao_mem))

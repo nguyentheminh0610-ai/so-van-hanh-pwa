@@ -235,7 +235,14 @@ def main():
         else:
             mark = '✗ THIẾU (BẮT BUỘC)' if required else '– chưa có (tuỳ chọn)'
             print(f'  {mark:21s} {label}')
-            if required:
+            if role == 'income' and os.environ.get('SVH_CHO_PHEP_THIEU_INCOME') == '1':
+                # Chốt 30/11/2026: Income Shopee chủ shop phải tải tay (Shopee đòi
+                # mật khẩu) nên có thể về muộn. Chủ shop muốn vẫn lên SỐ TẠM để xem
+                # trước. ĐÁNH ĐỔI: thiếu file này là thiếu phí sàn + thực nhận
+                # Shopee -> LÃI CAO GIẢ TẠO. Máy tự tính lại khi có Income.
+                notes.append(f'{label}: CHƯA CÓ — số sẽ thiếu phí sàn và thực nhận '
+                             f'Shopee, lãi cao giả tạo. Chỉ dùng để xem tạm.')
+            elif required:
                 problems.append(f'Thiếu file BẮT BUỘC: {label}')
 
     # khoảng ngày 2 sàn có khớp nhau không

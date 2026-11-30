@@ -200,7 +200,25 @@ Nguyên nhân kép:
   trong zip bỏ qua. Không dò theo TÊN file nữa — file tài chính TikTok cũng tên `income_*.xlsx`
   nên dò tên là nhận nhầm sàn.
 
-**CÒN TỒN:** từ ngày 1 tháng sau, `ky_thang_truoc()` nhảy sang tháng mới nên kỳ cũ còn dở
-(như T10/2026) **bị bỏ rơi, không ai quay lại làm**. Chưa sửa — chủ shop chưa chốt
-(đề xuất: quét 2–3 kỳ gần nhất, kỳ nào chưa có marker "đã lên sổ" thì làm bù).
-Trong lúc chưa có, chạy bù tay trên PC: `py tools\chay_tai_file.py --lich thang --lan 2`.
+### Chạy bù kỳ cũ + lên SỐ TẠM khi thiếu Income (chủ shop chốt 30/11/2026)
+
+**1. Chạy bù kỳ cũ** — `chay_bu_ky_cu()` trong `chay_tai_file.py`, chạy TRƯỚC phần việc của kỳ
+mới, mỗi lượt quét **3 kỳ gần nhất**. Trước đây sang ngày 1 là `ky_thang_truoc()` nhảy sang kỳ
+mới, kỳ cũ còn dở bị bỏ rơi (đã dính thật T10/2026).
+3 lớp an toàn:
+- **Không mở sàn** — `tai_file_san.py` chỉ xuất được "tháng trước theo hôm nay", xuất cho kỳ cũ
+  là ra sai khoảng ngày. Bù chỉ dùng file ĐÃ xếp trên Drive (`gom_bo_file_tu_drive`).
+- **Chỉ làm kỳ nào sổ CÒN TRỐNG** (`so_da_co_ky()` hỏi Supabase theo nhãn kỳ). Kỳ đã có số —
+  có thể do chủ shop tự chốt tay — thì **không bao giờ tự ghi đè**. Không hỏi được server cũng
+  coi như "đã có" → không đụng.
+- Thiếu file bắt buộc (trừ Income) thì **bỏ qua im lặng**, không nhắc Telegram mỗi ngày.
+
+**2. Thiếu Income Shopee vẫn lên SỐ TẠM** — thay cho cách cũ "đứng im chờ". Cơ chế:
+- `check_month_files.py`: cờ `SVH_CHO_PHEP_THIEU_INCOME=1` biến "thiếu file bắt buộc Income"
+  thành ghi chú, không chặn.
+- `up_so_van_hanh.py`: cùng cờ đó hạ `CHƯA KHỚP` xuống cảnh báo mềm (thiếu Income thì không có
+  thực nhận Shopee để đối chiếu nên sổ luôn báo CHƯA KHỚP). `THIẾU CỘT` vẫn chặn.
+- **ĐÁNH ĐỔI phải nhớ:** thiếu Income = thiếu phí sàn + thực nhận Shopee → **lãi CAO GIẢ TẠO**.
+  Telegram nói rõ câu đó mỗi lần lưu số tạm.
+- Lưu số tạm thì đánh dấu `…-l{n}-sotam.done`, **KHÔNG** đánh dấu hoàn tất → lượt sau có Income
+  là tự tính lại ghi đè. Đã có `sotam` mà Income vẫn chưa về thì im lặng chờ, không nhắc lại.

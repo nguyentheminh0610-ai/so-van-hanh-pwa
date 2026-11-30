@@ -88,9 +88,13 @@ def chon_lan_thang(ky):
     return None if da_hoan_tat('thang', ky, 1) else 1
 
 
-def chay(cmd):
+def chay(cmd, them_env=None):
     print('\n$ ' + ' '.join(cmd))
-    return subprocess.run(cmd).returncode
+    env = None
+    if them_env:
+        env = dict(os.environ)
+        env.update(them_env)
+    return subprocess.run(cmd, env=env).returncode
 
 
 # ── Dùng lại bộ nhận diện file theo NỘI DUNG của thang-moi ────────────────────
@@ -261,6 +265,39 @@ def bao_telegram(msg):
         print('  (gửi Telegram lỗi: %s)' % e)
 
 
+def chay_bu_ky_cu(check, t, ky_moi, so_ky=3):
+    """CHẠY BÙ (chủ shop chốt 30/11/2026). Sang tháng mới, `ky_thang_truoc()` nhảy
+    sang kỳ mới nên kỳ cũ còn dở bị bỏ rơi — đã dính thật với T10/2026 (tắc vì
+    thiếu Income, tới 1/12 là không ai quay lại làm nữa).
+
+    An toàn: KHÔNG mở sàn (sàn chỉ xuất được 'tháng trước' theo hôm nay), chỉ dùng
+    file ĐÃ có trên Drive; và chỉ làm kỳ nào sổ CÒN TRỐNG — kỳ đã có số (có thể do
+    chủ shop tự chốt tay) thì không bao giờ tự ghi đè. Thiếu file thì bỏ qua im
+    lặng, không nhắc Telegram mỗi ngày."""
+    import tempfile
+    for lui in range(1, so_ky + 1):
+        ky = ky_truoc_do(ky_moi, lui)
+        if da_hoan_tat('thang', ky, 2) or da_hoan_tat('thang', ky, 2, 'sotam'):
+            continue
+        if so_da_co_ky(ky) is not False:      # đã có số, hoặc không hỏi được → không đụng
+            continue
+        tmp = tempfile.mkdtemp(prefix='svh-bu-%s-' % ky)
+        try:
+            print('\n=== CHẠY BÙ kỳ %s (sổ còn trống) — chỉ dùng file có trên Drive ===' % ky)
+            if gom_bo_file_tu_drive(check, ky, tmp) == 0:
+                print('Drive chưa có file nào của kỳ %s → bỏ qua.' % ky)
+                continue
+            lay_income_shopee(check, thu_muc_san_cua_ky(ky, 'Shopee'), tmp)
+            du, thieu = du_file_bat_buoc(check, tmp)
+            if not du and thieu != ['income']:
+                print('Kỳ %s thiếu file bắt buộc (%s) → bỏ qua, không báo.'
+                      % (ky, ', '.join(thieu)))
+                continue
+            len_so(check, t, ky, 2, tmp)
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--lich', choices=['thang', 'tuan'], required=True)
@@ -296,6 +333,9 @@ def main():
 
     check = nap_bo_nhan_dien() if args.lich == 'thang' else None
 
+    if args.lich == 'thang' and not args.lan:
+        chay_bu_ky_cu(check, t, ky)
+
     # Lịch tháng: TẢI ĐÚNG 1 LẦN mỗi lượt (ngày 1 và ngày 15 — chủ shop chốt
     # 30/11/2026). Trước đây thiếu file Income là cả chuỗi dừng mà không đánh dấu
     # đã tải, nên sáng nào cũng mở sàn tải lại → Drive đầy file trùng (tháng
@@ -330,22 +370,38 @@ def main():
         # tự tải file đó), nên vẫn coi là đã tải xong — khỏi tải lại ngày mai.
         danh_dau_hoan_tat('thang', ky, lan, 'tai')
 
+    return len_so(check, t, ky, lan, downloads)
+
+
+def len_so(check, t, ky, lan, downloads):
+    """Đẩy bộ file trong `downloads` lên Sổ Vận Hành. Thiếu Income Shopee thì vẫn
+    lên SỐ TẠM (chủ shop chốt 30/11/2026) nhưng KHÔNG đánh dấu hoàn tất, để lượt
+    sau có Income là tự tính lại ghi đè."""
     thu_muc_sp = thu_muc_san_cua_ky(ky, 'Shopee')
-    if not lay_income_shopee(check, thu_muc_sp, downloads):
-        bao_telegram('📥 Sổ Vận Hành %s (lần %s): máy đã tải + xếp vào Drive file TikTok và '
-                     'Shopee (đơn, trả hàng). CÒN THIẾU file Income Shopee (Shopee đòi mật khẩu '
-                     'nên anh tự tải). Anh tải rồi bỏ vào: %s — máy sẽ tự lên sổ ở lượt chạy sau '
-                     '(không tải lại từ sàn nữa).' % (ky, lan, thu_muc_sp))
-        return 3
+    co_income = lay_income_shopee(check, thu_muc_sp, downloads)
+    if not co_income:
+        if da_hoan_tat('thang', ky, lan, 'sotam'):
+            print('Kỳ %s lần %s: đã lên số tạm, vẫn chưa có Income Shopee → chờ, '
+                  'không làm lại (khỏi nhắc Telegram mỗi ngày).' % (ky, lan))
+            return 3
+        print('⚠ Thiếu Income Shopee → vẫn lên SỐ TẠM để chủ shop xem trước.')
 
     rc = chay([PY, os.path.join(t, 'up_so_van_hanh.py'),
-               '--ky', ky, '--lan', str(lan), '--downloads', downloads])
-    if rc == 0:
-        danh_dau_hoan_tat('thang', ky, lan)
-        if lan == 2:
-            danh_dau_hoan_tat('thang', ky, 1)        # lần 2 đã bao lần 1
-            danh_dau_hoan_tat('thang', ky, 1, 'tai')
-    return rc
+               '--ky', ky, '--lan', str(lan), '--downloads', downloads],
+              them_env=None if co_income else {'SVH_CHO_PHEP_THIEU_INCOME': '1'})
+    if rc != 0:
+        return rc
+    if not co_income:
+        danh_dau_hoan_tat('thang', ky, lan, 'sotam')
+        bao_telegram('📥 Sổ Vận Hành %s: anh bỏ file Income Shopee vào %s giúp em — '
+                     'máy sẽ tự tính lại và ghi đè (không tải lại gì từ sàn).'
+                     % (ky, thu_muc_sp))
+        return 3
+    danh_dau_hoan_tat('thang', ky, lan)
+    if lan == 2:
+        danh_dau_hoan_tat('thang', ky, 1)            # lần 2 đã bao lần 1
+        danh_dau_hoan_tat('thang', ky, 1, 'tai')
+    return 0
 
 
 if __name__ == '__main__':
