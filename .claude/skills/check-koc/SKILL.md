@@ -517,6 +517,14 @@ PC ghi Supabase → web chỉ đọc, gộp kỳ theo ngày đăng, có cả LIV
 
 Chiến lược phân nhóm VIP/Thường để giữ chân KOC + bảng đối chiếu với đúng công cụ hoa hồng/ưu đãi thật trên TikTok Affiliate Center (chốt 29–30/10, bao gồm cái nào không tồn tại / đang khoá): xem [references/koc-retention-strategy.md](references/koc-retention-strategy.md).
 
+⚠️ **Mức hoa hồng đang áp (chốt 30/11/2026) — đọc trước khi trả lời bất kỳ KOC
+nào hỏi về %:** tiêu chuẩn **9%** toàn shop; **riêng Quần Lông (CL01–CL14) có
+bậc thang 9% → 10% từ đơn thứ 101** của mỗi KOC; QC cửa hàng **3%**; hoa hồng
+mục tiêu **10%** chỉ cho KOC GMV >30tr/tháng. **Mẫu câu trả lời KOC xin thêm %**
+nằm ở cuối mục "Hoa hồng bậc thang" trong
+[references/koc-retention-strategy.md](references/koc-retention-strategy.md) —
+không tự hứa mức cao hơn.
+
 ## Report back
 
 End with a short summary: how many new KOC were scored, their

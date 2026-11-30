@@ -54,7 +54,7 @@ TikTok có **3 khái niệm tách biệt**, không phải 2:
 
 | | Set ở đâu | Mức hiện tại | Khác theo VIP? |
 |---|---|---|---|
-| **① Hoa hồng tiêu chuẩn** | *Cộng tác mở* — 1 mức áp dụng chung cho **mọi** KOC tự tham gia | **9%** | Không — mức nền, cố định |
+| **① Hoa hồng tiêu chuẩn** | *Cộng tác mở* — 1 mức áp dụng chung cho **mọi** KOC tự tham gia | **9%** · riêng **Quần Lông: 9% → 10% từ đơn thứ 101** (bậc thang, chốt 30/11 — xem mục dưới) | Không — mức nền, như nhau mọi KOC |
 | **② Hoa hồng mục tiêu** | *Cộng tác mục tiêu* — set **riêng từng KOC** khi mời đích danh | Thường **9%** · VIP đạt mốc **10%** | **Có — đây mới là đòn bẩy VIP thật sự** |
 | **③ Hoa hồng Quảng cáo cửa hàng** | Khoản **cộng thêm, tách biệt** — KOC vẫn nhận dù đơn đến từ Ads do **shop** tự chạy (dùng video KOC đã uỷ quyền), không cần chính KOC bán | **3%** | Không — như nhau mọi người |
 
@@ -78,6 +78,67 @@ hoa hồng ngay cả khi đơn đến từ Ads do SHOP tự chạy, không phả
   **Xác nhận lại dùng đúng mốc cũ >30tr/tháng**, ghi rõ ngay trên artifact
   gửi KOC (không giấu điều kiện) để kỳ vọng đúng với thực tế shop áp dụng.
 
+## 🆕 Hoa hồng bậc thang theo khối lượng đơn — RIÊNG Quần Lông (chốt 30/11/2026)
+
+Chủ shop tự thao tác trên TikTok Affiliate Center, màn **"Chỉnh sửa tỷ lệ hoa
+hồng" → Tỷ lệ hoa hồng tiêu chuẩn → "Tỷ lệ gắn liền với khối lượng đơn hàng"**,
+áp cho **toàn bộ SKU Quần Lông (Quần Hoạt Hình — Chất Lông, CL01–CL14)**:
+
+| Thông số | Giá trị |
+|---|---|
+| Tỷ lệ cơ bản | **9%** |
+| Ngưỡng đơn hàng | **100 đơn** |
+| Tỷ lệ khi vượt ngưỡng | **10%** |
+
+**Cách hiểu:** đây là **hoa hồng tiêu chuẩn (① Cộng tác mở)**, không phải hoa
+hồng mục tiêu. Mỗi nhà sáng tạo bán Quần Lông: **100 đơn đầu ăn 9%, từ đơn thứ
+101 trở đi ăn 10%**. Ngưỡng tính theo **từng KOC trên từng sản phẩm**, không
+phải tổng đơn của shop. Thưởng người bán nhiều, không phải tăng đại trà.
+
+**Phạm vi (chốt 30/11):**
+- ✅ **Chỉ Quần Lông.** Mọi sản phẩm khác (Chất Thun, Quần Caro, Dép...) vẫn
+  **9% phẳng**, không có bậc thang.
+- Mức nền toàn shop **vẫn là 9%** — nếu thấy tài liệu nào ghi 11%/12% thì sai,
+  sửa về 9%.
+- ⚠️ *Chưa xác nhận:* các combo chứa Chất Lông (CB-CL…) là sản phẩm riêng trên
+  sàn — hỏi lại chủ shop xem có áp bậc thang cho combo không trước khi trả lời KOC.
+
+**⚠️ Không sửa lại được — nhớ kỹ trước khi đụng vào:** TikTok ghi rõ *"Không thể
+thay đổi ngưỡng đơn hàng sau khi đặt. Chỉ có thể tăng tỷ lệ hoa hồng và phải duy
+trì mô thức từ thấp đến cao hoặc từ cao đến thấp như ban đầu."* → không hạ được
+về 9% phẳng, không đổi được mốc 100 đơn. Muốn đổi phải gỡ/tạo lại chiến dịch.
+
+**Quan hệ với mốc VIP 10% — chủ shop chốt GIỮ NGUYÊN (30/11):** hoa hồng mục
+tiêu cho VIP vẫn là **10% khi GMV >30tr/tháng**. Hệ quả cần biết khi tư vấn:
+với riêng Quần Lông, KOC bán đủ 100 đơn cũng tự lên 10% mà không cần là VIP →
+ở nhóm hàng này 10% không còn là đặc quyền VIP. Chủ shop biết và chấp nhận.
+
+**Tác động chi phí:** phần GMV vượt ngưỡng của từng KOC đội hoa hồng thêm 1% →
+biên lãi Quần Lông giảm tương ứng. Sổ Vận Hành **không cần sửa code** vì lấy phí
+hoa hồng thật từ file sàn, không hardcode %.
+
+### 📩 Mẫu trả lời KOC xin thêm % hoa hồng (chốt 30/11/2026)
+
+Dùng khi KOC nhắn "shop tăng hoa hồng cho em được không", "em xin thêm %",
+"hoa hồng thấp quá"... Không hứa tăng tay, hướng họ vào 2 cửa có sẵn:
+
+> Chào bạn, shop đang để hoa hồng tiêu chuẩn **9%** cho toàn bộ sản phẩm nhé.
+> Riêng dòng **Quần Lông**, shop có mức thưởng theo doanh số: bạn bán **đủ 100
+> đơn** thì **từ đơn thứ 101 trở đi hoa hồng tự lên 10%** — hệ thống TikTok tự
+> tính, bạn không cần báo shop.
+> Ngoài ra bạn vẫn được **3% hoa hồng Quảng cáo cửa hàng** cho video đã uỷ quyền
+> — tức là đơn đến từ quảng cáo do chính shop chạy, bạn vẫn có hoa hồng.
+> Bạn làm đều và đạt doanh thu **trên 30 triệu/tháng** thì shop mời vào nhóm
+> **hợp tác mục tiêu 10%** cùng các ưu đãi riêng (mã giảm giá trên LIVE, ưu tiên
+> gửi mẫu mới). Bạn cứ đẩy nhé, shop theo dõi số hàng tuần ạ!
+
+**Nguyên tắc khi dùng mẫu này:**
+- **Không tự ý hứa mức cao hơn 10%** cho bất kỳ ai — mọi ngoại lệ phải hỏi chủ shop.
+- Luôn nói rõ **điều kiện** (100 đơn / 30tr một tháng), đừng nói trống "VIP được
+  10%" — đúng bài học 30/10: giấu điều kiện làm KOC mất lòng tin.
+- KOC hỏi về sản phẩm **không phải Quần Lông** → chỉ nói 9% + 3% QC cửa hàng +
+  cửa mục tiêu 30tr, **không** nhắc bậc thang 100 đơn.
+
 ## 4 công cụ thật đã xác minh trên TikTok Affiliate Center (29–30/10/2026)
 
 Chủ shop xác nhận trực tiếp + khớp với dữ liệu tự đọc được trên trang Cộng
@@ -85,7 +146,7 @@ tác hôm 29/10 (bảng sản phẩm "Cộng tác mở" có đúng 2 cột tỷ 
 
 | Công cụ | Áp dụng kênh | Nơi dùng trên TikTok | Mức chuẩn hiện tại |
 |---|---|---|---|
-| Hoa hồng tiêu chuẩn / mục tiêu | Video & LIVE | *Cộng tác mở* = 1 mức chung; *Cộng tác mục tiêu* = set riêng từng KOC | Mở: **9%** · Mục tiêu: Thường **9%** / VIP **10%** |
+| Hoa hồng tiêu chuẩn / mục tiêu | Video & LIVE | *Cộng tác mở* = 1 mức chung; *Cộng tác mục tiêu* = set riêng từng KOC | Mở: **9%** (Quần Lông: bậc thang 9%→10% sau 100 đơn) · Mục tiêu: Thường **9%** / VIP **10%** |
 | Hoa hồng Quảng cáo cửa hàng | Chỉ Video | *Cộng tác mở* hoặc *Cộng tác mục tiêu* — form thêm sản phẩm của lời mời mục tiêu có đúng cột "Tỷ lệ hoa hồng Quảng cáo cửa hàng" riêng | **3%** |
 | Mã giảm giá trên LIVE | Chỉ LIVE | Khuyến mãi LIVE | — |
 | FS trên LIVE của KOC | Chỉ LIVE | Khuyến mãi LIVE / Flash Sale (xem skill `tiktok-koc-flashsale`, `tiktok-live-flashsale`) | — |
