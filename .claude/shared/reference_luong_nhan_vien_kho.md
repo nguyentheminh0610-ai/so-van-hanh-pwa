@@ -53,7 +53,10 @@ người 2tr/30×15 = 1.000.000đ → **A = 2.500.000đ, B = 1.000.000đ**.
 - Phần quỹ 16h của người chưa đủ điều kiện **dồn cho các bạn còn lại**, không bỏ
   trống (chốt 30/11/2026).
 - **Nghỉ việc giữa tháng**: thưởng chia 2 (giữ chốt 17/11/2026).
-- **Gắn bó** 1.000.000đ mỗi 6 tháng liên tục: chủ shop cộng tay, sổ không tự tính.
+- **Gắn bó** 1.000.000đ mỗi 6 tháng liên tục: **sổ TỰ TÍNH từ 30/11/2026** (trước đó
+  chủ shop cộng tay) — lấy ngày vào làm ở mục Nhân sự, cộng vào đúng tháng tròn mốc
+  6 / 12 / 18… tháng. Chưa khai ngày vào làm thì không tự cộng. Ví dụ Giáp vào
+  10/10/2026 → mốc đầu tiên là tháng 4/2027.
 
 ## 4. Hệ thống nhân sự (thêm 30/11/2026)
 
@@ -102,3 +105,33 @@ báo + nút thêm nhanh; lương bạn đó tạm thời vẫn đoán theo ngày
 - Bảng `warehouse_staff` **chưa được tạo** trong Supabase (API trả 404) — chủ shop
   phải chạy đoạn SQL cuối `schema.sql` một lần ở Supabase > SQL Editor. Chưa chạy
   thì mục Nhân sự hiện dòng nhắc, lương tự quay về cách đoán cũ, không gãy gì.
+
+## 7. Nối sang Sổ Vận Hành (sửa 30/11/2026)
+Nút **⟳** cạnh ô "Lương nhân viên kho" trong tab Lãi lỗ của Sổ Vận Hành tự tính lại
+toàn bộ lương kho của tháng đang xem rồi điền vào ô — không cần mở Sổ Kho.
+Code: `init.js` → `tinhLuongKhoThang()` chia 2 nhánh:
+- tháng **≤ 11/2026** → `tinhLuongKhoThangCu()` (MAX sàn/500đ) để số lịch sử không đổi;
+- tháng **≥ 12/2026** → `tinhLuongKhoThangMoi()`, cùng công thức với khối `PAYNEW-CORE`
+  của Sổ Kho (quỹ cứng theo số người, 300đ/150đ mỗi đơn, 2.000đ/kiện hoàn, thưởng chất
+  lượng + 16h + gắn bó).
+
+**Khác Sổ Kho 1 điểm:** lỗi kho vận ghi bằng *mã đơn hàng* (không phải mã vận đơn) thì
+bản trong Sổ Vận Hành không bắc cầu qua Sapo để tra người đóng → coi là "không tra được
+người", mà quy chế đã nói lỗi không tra được người thì không trừ thưởng của ai. Chỉ lệch
+nếu loại lỗi đó xuất hiện; Sổ Kho vẫn là bản chuẩn để đối chiếu.
+
+### Đã kiểm thử 30/11/2026
+Chạy thử công thức mới trên dữ liệu thật tháng 11/2026: Giáp = **6.040.300đ**
+(cứng 3.000.000 + 5.881 đơn riêng × 300đ + 388 kiện hoàn × 2.000đ + thưởng CL 500.000).
+Ví dụ chuẩn của chủ shop cũng ra đúng: A từ trước + B vào ngày 15 (tháng 30 ngày, cao
+điểm) → A 2.500.000đ, B 1.000.000đ, quỹ thực trả 3.500.000đ.
+
+## 8. Dữ liệu thưởng 16h đang thiếu — rủi ro mất thưởng cả kho
+Job 20:00 trên PC mới ghi bảng `warehouse_cutoff_daily` **từ 18/11/2026**, nên tháng 11
+thiếu 17 ngày đầu (tháng 11 chỉ là tháng xem thử nên không ảnh hưởng tiền).
+Số thật 18–29/11: trễ **223/2.365 đơn = 9,43%** — sát ngưỡng 10%.
+
+⚠️ **Cơ chế hiện tại**: thiếu dữ liệu **1 ngày** trong tháng là `h16state = "thieu"` →
+**cả kho không ai nhận quỹ 500k** tháng đó, dù tỷ lệ trễ thực tế có đạt. PC tắt/mất mạng
+1 ngày là mất thưởng. Chủ shop chưa chốt cách xử lý (bỏ qua ngày thiếu và tính trên các
+ngày có dữ liệu, hay giữ như hiện tại).
