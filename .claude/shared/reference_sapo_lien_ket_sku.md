@@ -113,6 +113,43 @@ là số bao nhiêu, ngày nào → chính là số sàn đang treo sai.
 | `Stock should be larger than N (reserve stock number)` / TikTok `minimum allowed open stock` | Biến thể đang nằm trong CTKM/flash sale giữ chỗ N cái | Gỡ biến thể khỏi chương trình (xem skill `shopee-promotion-product-management`) rồi đẩy lại |
 | `Thông tin sản phẩm chưa được cập nhật mới nhất. Thực hiện Cập nhật dữ liệu` | Dữ liệu sản phẩm sàn trong Sapo đã cũ | Bấm **"Cập nhật ngay"** ở đầu trang kênh |
 
+### Số liệu THẬT đọc từ API Shopee (30/11/2026) — cách kiểm chính xác nhất
+
+Trong tab seller đã đăng nhập, `fetch('/api/v3/product/get_product_info/?SPC_CDS_VER=2&product_id=<id>&is_draft=false')`
+→ `data.product_info.model_list[].stock_detail` có đủ 3 số: `total_seller_stock`, `total_reserved_stock`,
+`total_available_stock`. **`available = seller − reserved`** — đây là số khách THẬT SỰ mua được, và nó
+không hiện ở đâu trên giao diện (giao diện chỉ hiện "Kho hàng" và "Dự trữ: N").
+
+Sản phẩm 26965417538 lúc 30/11/2026:
+
+| SKU | Sapo | Shopee seller | reserved | **available (khách mua được)** | Trạng thái đẩy |
+|---|---|---|---|---|---|
+| DADO-M | **-3** | 18 | 11 | **7** | ❌ Thất bại |
+| DADO-L | **-1** | 19 | 10 | **9** | ❌ Thất bại |
+| DADO-XL | **-1** | 33 | 11 | **22** | ❌ Thất bại |
+| DADO-XXL | 9 | 35 | 12 | **23** | ❌ Thất bại |
+| DADEN-M | 27 | 27 | 8 | 19 | ✅ |
+| DADEN-L | 10 | 10 | 5 | 5 | ✅ |
+| DADEN-XL | 22 | 22 | 8 | 14 | ✅ |
+| DADEN-XXL | 28 | 28 | 0 | 28 | ✅ |
+
+→ Cả 4 size **màu Đỏ** đều kẹt (không riêng M), Shopee đang rao bán **61 cái Đỏ** mà kho không có.
+Màu Đen khớp tuyệt đối vì tồn Sapo luôn ≥ reserved nên đẩy lọt.
+
+### Cách chữa nhanh KHÔNG cần đụng khuyến mãi
+Vì `available = seller − reserved`, chỉ cần **đặt "Kho hàng" = đúng số "Dự trữ"** là available về 0 →
+sàn báo hết hàng ngay, mà Shopee vẫn nhận (đúng mức tối thiểu nó đòi). Muốn chừa n cái bán tiếp thì
+đặt `Kho hàng = Dự trữ + n`. Không phải gỡ khỏi CTKM, không mất giá khuyến mãi, đảo ngược được.
+Lưu ý: Sapo sẽ VẪN báo "Thất bại" cho tới khi reserved giảm — đó là bình thường, miễn available đúng.
+
+### Đã loại trừ (đừng đi lại đường này)
+Reserved KHÔNG đến từ Flash Sale của Shop (không có chương trình nào "Đang diễn ra") và KHÔNG từ
+Chương Trình Shopee ("Chương trình đã đăng ký" = Promotions 2026 nhưng "Chưa có lịch đăng ký tham gia").
+Chỉ còn "Khuyến Mãi của Shop" đang chạy (chương trình tên **"chuẩn"**, 30/11/2026 13:00 → 30/04/2027 14:00,
+`/portal/marketing/discount/531467025862885`, 31 SKU) — cột "Số lượng sản phẩm khuyến mãi" ghi
+"Không giới hạn" nhưng Shopee vẫn giữ chỗ (`promotion_info.ongoing_campaign_list` = type 8).
+Trong trang chi tiết CTKM cột "Kho hàng" hiện số KHÁC trang sản phẩm — đừng tin cột đó, dùng API ở trên.
+
 ### Hiện trạng ghi nhận 30/11/2026 (chưa sửa, chờ chủ shop)
 - Shopee, tab lỗi = **3 sản phẩm**: (1) sp `26965417538` – `DADO-M`, lỗi reserve stock 11;
   (2) sp `263582317…` – `Đen 01-XL`, `Hồng-M`, `Hồng-XL` lỗi "chưa cập nhật dữ liệu", cộng `5 Tất Đen -L/-XXL`
