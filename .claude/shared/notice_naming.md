@@ -46,6 +46,29 @@ Thoát: `navigate` lại URL đơn. Cách lấy PDF chạy được: trước kh
 chuyển sang PDF bằng Chrome chạy ẩn trên PC:
 `chrome.exe --headless=new --no-pdf-header-footer --user-data-dir=<thư mục tạm> --print-to-pdf=<file>.pdf file:///<file>.html`.
 
+### Sapo in được VẬN ĐƠN THEO MẪU SHOPEE EXPRESS (chủ shop chốt 30/11/2026)
+
+Đơn Sapo giao bằng SPX có **2 loại phiếu khác nhau**, đừng nhầm:
+
+| Nút trên trang chi tiết **phiếu giao hàng** của Sapo | Ra cái gì |
+|---|---|
+| **"In phiếu"** (= "In phiếu giao hàng" ở menu "..." của kiện hàng) | Phiếu giao hàng theo mẫu của Sapo |
+| **"Thao tác khác ▾" → "In vận đơn Shopee Express"** | **Vận đơn đúng mẫu SPX**: logo SPX Express, mã vạch + `Mã vận đơn: SPXVN…`, mã phân tuyến to (kiểu `HN-21-86-ST08` / `QTVS-02`), Từ/Đến, dòng "ĐƠN NGOÀI SÀN", nội dung hàng + SL, mã QR, ngày tạo vận đơn, chỉ dẫn giao hàng, khối lượng — giống hệt tem tải từ `spx.vn` |
+
+(Menu "Thao tác khác" còn có "Chuyển trạng thái giao hàng"; cạnh đó là "In phiếu", "Hủy phiếu".)
+
+**Dùng thế nào:**
+- Cần **tem dán kiện / PDF cho kho đóng** (upload `notices-pdf`, gửi chủ shop) của đơn tạo trên Sapo → **lấy vận đơn SPX ngay
+  trong Sapo bằng nút này**, không phải sang `spx.vn` tìm đơn để tải tem. (Ưu tiên vận đơn SPX hơn phiếu mẫu Sapo là suy luận
+  của Claude từ việc chủ shop chỉ nút này — vận đơn SPX có mã vạch + mã phân tuyến mà shipper/kho quét; nếu chủ shop nói khác
+  thì sửa lại dòng này.)
+- Chỉ áp dụng cho đơn **tạo trên Sapo**. Gửi bù tạo trực tiếp trên `spx.vn` (mục 1) vẫn tải tem ở SPX như cũ.
+- Nút này cũng **mở hộp thoại in của Chrome** (chủ shop chụp màn hình thấy "Máy in đích: Lưu dưới dạng PDF", 1 trang) — với
+  người thì bấm "Lưu" là xong; với Claude in Chrome thì hộp thoại in **treo tab** y như "In phiếu giao hàng" ở trên. Cách chặn
+  `print` + lấy nội dung để ra file PDF cho nút này **chưa chạy thật lần nào** (chưa biết vận đơn SPX nằm trong `iframe[srcdoc]`
+  hay là PDF/ảnh tải từ SPX về) — lần đầu làm thì thử theo cách ở đoạn trên, xem network request, rồi ghi lại vào đây.
+- Vẫn kiểm PDF theo mục 5 trước khi upload (mã vận đơn + người nhận đúng đơn).
+
 ## Nguyên tắc chung
 
 - **Có dấu tiếng Việt**. Gửi JSON từ file UTF-8 (`--data-binary @file.json`),
@@ -138,6 +161,8 @@ Vd: `Gửi KOC - Hoàng Trung Thảo - 1 Quần Chất Lông-Shin L + 1 Quần C
 PDF: **lấy ngay trong Sapo** (cách lấy file khi nút in chỉ mở hộp thoại in: xem mục "MỌI đơn gửi NGOÀI SÀN" đầu file) — trang chi tiết đơn → "Phiếu giao hàng" → "In
 phiếu giao hàng" (phiếu có logo SPX Express + mã vận đơn, người nhận là KOC,
 mã đơn hàng #<mã Sapo>). Tên file `<mã_SPX>_koc_<tên_KOC_không_dấu>.pdf`.
+**Từ 30/11/2026:** Sapo còn in được **vận đơn đúng mẫu SPX** — trang phiếu giao hàng → "Thao tác khác" → "In vận đơn Shopee
+Express" (xem mục "Sapo in được VẬN ĐƠN THEO MẪU SHOPEE EXPRESS" đầu file). Cần tem SPX thì lấy ở đó, không sang `spx.vn`.
 
 ## 4. KOC thêm/đổi mẫu (TikTok affiliate)
 

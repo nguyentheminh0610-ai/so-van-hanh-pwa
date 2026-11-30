@@ -436,6 +436,15 @@ than entering credentials yourself.
     `~/Downloads` (random hex filename, same pattern as the SPX-direct
     flow in `resend-missing-item` Step 4) rather than opening a new
     preview tab; match by newest-mtime, not by a tab that never appears.
+    (Từ 25/11/2026 nút này có lúc mở hộp thoại in của Chrome làm treo tab —
+    cách xử lý ở `.claude/shared/notice_naming.md`.)
+    **Vận đơn mẫu SPX in được ngay trong Sapo (chủ shop chốt 30/11/2026):**
+    trên trang chi tiết phiếu giao hàng, **"Thao tác khác ▾" → "In vận đơn
+    Shopee Express"** ra đúng tem SPX (logo SPX, mã vạch `SPXVN…`, mã phân
+    tuyến, QR, "ĐƠN NGOÀI SÀN") — khác với "In phiếu" (phiếu mẫu Sapo). Cần
+    tem SPX cho kho thì lấy ở đây, không phải sang `spx.vn`. Chi tiết + lưu ý
+    hộp thoại in: mục "Sapo in được VẬN ĐƠN THEO MẪU SHOPEE EXPRESS" trong
+    [notice_naming.md](../../shared/notice_naming.md).
 11. Log it to Sổ Kho so the packing staff doesn't have to hunt for it the
     next day — **this step is not optional even though the shop owner
     didn't explicitly ask the first time**; they asked for it after the
