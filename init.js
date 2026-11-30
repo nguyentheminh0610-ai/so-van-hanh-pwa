@@ -610,11 +610,20 @@ function wireZoneControls(container, res, opts){
 }
 
 // ---------- lương nhân viên kho — web tự tính từ Supabase Sổ Kho (21/10/2026) ----------
-// Đúng quy chế tab 6 Sổ Kho: MAX(lương sàn theo mùa; đơn người đó quét × 500đ)
+// Từ tháng 12/2026 quy chế đổi hẳn (xem tinhLuongKhoThangMoi bên dưới + file
+// .claude/shared/reference_luong_nhan_vien_kho.md). Hàm cũ giữ nguyên để các tháng
+// 11/2026 trở về trước vẫn ra đúng con số đã trả thật.
+// Quy chế CŨ (tới hết tháng 11/2026): MAX(lương sàn theo mùa; đơn người đó quét × 500đ)
 // + kiện khách trả (doi_tra) × 2.000đ + thưởng chất lượng theo tỷ lệ lỗi chung
 // (chuyên cần/gắn bó chủ shop tự quyết nên không tự cộng). Quản lý không tính.
 const PAYROLL_MANAGERS = ['minh', 'minh nguyễn thế'];
+const PAYROLL_NEW_FROM = '2026-12';   // tháng đầu tiên trả theo quy chế mới
 async function tinhLuongKhoThang(y, m){ // m: 1-12
+  const ym = `${y}-${String(m).padStart(2, '0')}`;
+  if (ym >= PAYROLL_NEW_FROM) return tinhLuongKhoThangMoi(y, m);
+  return tinhLuongKhoThangCu(y, m);
+}
+async function tinhLuongKhoThangCu(y, m){ // m: 1-12
   const start = `${y}-${String(m).padStart(2, '0')}-01`;
   const endDate = new Date(y, m, 0);
   const end = `${y}-${String(m).padStart(2, '0')}-${String(endDate.getDate()).padStart(2, '0')}`;
@@ -661,6 +670,187 @@ async function tinhLuongKhoThang(y, m){ // m: 1-12
     chiTiet.push(`${st}: ${luong.toLocaleString('vi-VN')}đ (${d.don} đơn, ${d.hoan} kiện hoàn, thưởng CL ${qualityBonus.toLocaleString('vi-VN')}đ)`);
   }
   return { tong, chiTiet };
+}
+
+/* ---------- lương nhân viên kho theo QUY CHẾ MỚI (chạy từ tháng 12/2026) ----------
+   Chốt 17/11 + 25/11 + 30/11/2026. Bản đầy đủ nằm trong Sổ Kho (repo so-kho-pyjama,
+   khối PAYNEW-CORE), file này tính LẠI cùng công thức để P&L có số tổng mà không phải
+   mở Sổ Kho. Tài liệu quy chế: .claude/shared/reference_luong_nhan_vien_kho.md
+   - Lương cứng: quỹ cả kho tuỳ số người đang làm hôm đó (cao điểm 1 bạn 3tr / từ 2 bạn 4tr;
+     thấp điểm 1,5tr / 2tr), mỗi ngày = quỹ ÷ số ngày tháng ÷ số bạn trong kỳ.
+     Kỳ làm lấy từ bảng warehouse_staff (ngày vào làm / nghỉ việc); lương cứng tính từ
+     NGÀY HÔM SAU ngày vào làm. Ai chưa khai thì đoán theo ngày quét đầu tiên.
+   - Tiền đơn: 300đ/đơn riêng, 150đ/đơn chung mỗi người. Hoàn: 2.000đ mọi kiện đã quét.
+   - Thưởng chất lượng: tỷ lệ lỗi kho vận riêng từng người (<0,5% = 500k; 0,5–1% = 250k; >1% = 0).
+     Người mới vào giữa tháng: tháng đầu không thưởng. Nghỉ việc giữa tháng: chia 2.
+   - Thưởng 16h: quỹ 500k, trễ chung cả kho dưới 10% thì chia đều cho người đủ điều kiện;
+     thiếu dữ liệu ngày nào thì chưa trả (giống Sổ Kho).
+   - Thưởng gắn bó: 1tr mỗi 6 tháng làm liên tục, tính từ ngày vào làm.
+   KHÁC Sổ Kho một điểm nhỏ: lỗi ghi bằMÃ ĐƠN HÀNG (không phải mã vận đơn) thì ở đây không
+   bắc cầu qua Sapo để tra người đóng, nên coi là "không tra được người" — theo quy chế thì
+   lỗi không tra được người không trừ thưởng của ai, nên chỉ lệch khi lỗi kiểu đó xuất hiện. */
+const PAY_FUND_HIGH = 4000000, PAY_FUND_HIGH_SOLO = 3000000;
+const PAY_FUND_LOW = 2000000, PAY_FUND_LOW_SOLO = 1500000;
+const PAY_FUND_16H = 500000, PAY_QUALITY_MAX = 500000, PAY_LOYALTY = 1000000;
+function payFund(high, n){
+  if (n <= 1) return high ? PAY_FUND_HIGH_SOLO : PAY_FUND_LOW_SOLO;
+  return high ? PAY_FUND_HIGH : PAY_FUND_LOW;
+}
+function payQualityAmount(loi2, don2){
+  if (!don2) return 0;
+  if (200 * loi2 < don2) return PAY_QUALITY_MAX;
+  if (100 * loi2 <= don2) return PAY_QUALITY_MAX / 2;
+  return 0;
+}
+// số tháng làm tròn kể từ ngày vào làm tới hết tháng đang tính -> mốc gắn bó 6/12/18…
+function payLoyaltyThisMonth(ngayVao, y, m){
+  if (!ngayVao) return 0;
+  const d = new Date(ngayVao);
+  if (isNaN(d)) return 0;
+  let months = (y - d.getFullYear()) * 12 + (m - 1 - d.getMonth());
+  if (d.getDate() > new Date(y, m, 0).getDate()) months -= 1;   // vào ngày 31, tháng này chỉ có 30 ngày
+  return (months > 0 && months % 6 === 0) ? PAY_LOYALTY : 0;
+}
+async function tinhLuongKhoThangMoi(y, m){
+  const D = new Date(y, m, 0).getDate();
+  const mm = String(m).padStart(2, '0');
+  const start = `${y}-${mm}-01`, end = `${y}-${mm}-${String(D).padStart(2, '0')}`;
+  const high = (m >= 9 || m <= 2);
+  async function all(path){
+    let out = [], off = 0;
+    while (true){
+      const rows = await sbFetch(path + `&order=id.asc&limit=1000&offset=${off}`) || [];
+      out = out.concat(rows);
+      if (rows.length < 1000) break;
+      off += 1000;
+    }
+    return out;
+  }
+  const safe = (p) => sbFetch(p).then(r => r || []).catch(() => null);
+  const [outb, rets, errs, nhanSu, cutoff, special] = await Promise.all([
+    all(`warehouse_outbound_checks?select=code,staff,co_staff,scan_date&scan_date=gte.${start}&scan_date=lte.${end}`),
+    all(`warehouse_return_checks?select=staff,scan_date&scan_date=gte.${start}&scan_date=lte.${end}`),
+    all(`warehouse_error_log?select=code,error_type&created_at=gte.${start}T00:00:00&created_at=lte.${end}T23:59:59`),
+    safe(`warehouse_staff?select=ten,chuc_vu,ngay_vao_lam,ngay_nghi_viec`),
+    safe(`warehouse_cutoff_daily?select=ngay,san,mau_so,tu_so,trang_thai&ngay=gte.${start}&ngay=lte.${end}`),
+    safe(`warehouse_special_days?select=ngay&ngay=gte.${start}&ngay=lte.${end}`),
+  ]);
+  const K = (st) => String(st || '').trim().toLowerCase();
+  const looksCode = (st) => /^(SPX|VTP|GHN|GHTK|JT|VNP)/i.test(String(st || '').replace(/\s+/g, '')) || /^[0-9]{8,}$/.test(String(st || ''));
+  const dirByKey = {};
+  (nhanSu || []).forEach(r => { if (K(r.ten)) dirByKey[K(r.ten)] = r; });
+  const isManager = (st) => {
+    const r = dirByKey[K(st)];
+    if (r) return r.chuc_vu !== 'dong_don';
+    return PAYROLL_MANAGERS.includes(K(st));
+  };
+  // ngày quét đầu tiên của từng người (dùng cho ai chưa khai nhân sự)
+  const firstScan = {}, people = {};
+  function touch(st, date){
+    const k = K(st);
+    if (!k || looksCode(st) || isManager(st)) return null;
+    if (!people[k]) people[k] = { name: String(st).trim(), rieng: 0, chung: 0, hoan: 0, loi2: 0 };
+    if (date && (!firstScan[k] || date < firstScan[k])) firstScan[k] = date;
+    return people[k];
+  }
+  outb.forEach(r => {
+    const a = touch(r.staff, r.scan_date), b = r.co_staff ? touch(r.co_staff, r.scan_date) : null;
+    if (a && b){ a.chung++; b.chung++; }
+    else if (a) a.rieng++;
+    else if (b) b.rieng++;
+  });
+  rets.forEach(r => { const p = touch(r.staff, r.scan_date); if (p) p.hoan++; });
+  // người đã khai nhân sự nhưng tháng này không quét đơn nào VẪN có lương cứng
+  (nhanSu || []).forEach(r => {
+    if (r.chuc_vu !== 'dong_don') return;
+    if (!r.ngay_vao_lam || r.ngay_vao_lam > end) return;
+    if (r.ngay_nghi_viec && r.ngay_nghi_viec < start) return;
+    const k = K(r.ten);
+    if (k && !people[k]) people[k] = { name: String(r.ten).trim(), rieng: 0, chung: 0, hoan: 0, loi2: 0 };
+  });
+  // lỗi kho vận -> người đóng (khớp mã vận đơn trong chính tháng đó)
+  const byCode = {};
+  outb.forEach(r => { const c = K(r.code); if (c) byCode[c] = r; });
+  (errs || []).filter(e => e.error_type === 'kho_van').forEach(e => {
+    const r = byCode[K(e.code)];
+    if (!r) return;                                   // không tra được người -> không trừ thưởng của ai
+    const a = people[K(r.staff)], b = r.co_staff ? people[K(r.co_staff)] : null;
+    if (a && b){ a.loi2 += 1; b.loi2 += 1; }          // đơn chung: mỗi người 0,5 lỗi (quy đổi ×2)
+    else if (a) a.loi2 += 2;
+  });
+  // kỳ làm từng người
+  const list = Object.keys(people).map(k => {
+    const p = people[k], r = dirByKey[k];
+    if (r && r.ngay_vao_lam){
+      const joinDay = r.ngay_vao_lam >= start ? +r.ngay_vao_lam.slice(8, 10) : 0;
+      p.joinDay = joinDay;
+      p.startDay = joinDay ? joinDay + 1 : 1;
+      p.endDay = (r.ngay_nghi_viec && r.ngay_nghi_viec <= end) ? +r.ngay_nghi_viec.slice(8, 10) : D;
+      p.ngayVao = r.ngay_vao_lam;
+      p.khai = true;
+    } else {
+      const f = firstScan[k] ? +firstScan[k].slice(8, 10) : 1;
+      p.joinDay = f > 1 ? f : 0;
+      p.startDay = f;
+      p.endDay = D;
+      p.khai = false;
+    }
+    p.don2 = 2 * p.rieng + p.chung;
+    return p;
+  });
+  // lương cứng: chia theo số người trong kỳ từng ngày
+  const nd = [0];
+  for (let d = 1; d <= D; d++) nd.push(list.filter(p => p.startDay <= d && d <= p.endDay).length);
+  list.forEach(p => {
+    p.cung = 0;
+    for (let d = p.startDay; d <= p.endDay; d++) p.cung += payFund(high, nd[d]) / D / nd[d];
+    p.tienDon = 300 * p.rieng + 150 * p.chung;
+    p.congHoan = 2000 * p.hoan;
+    p.factor = (!p.joinDay || p.joinDay <= 1) ? 1 : 0;        // vào giữa tháng: tháng đầu không thưởng
+    if (p.factor > 0 && p.endDay < D) p.factor = 0.5;          // nghỉ việc giữa tháng: chia 2
+    p.quality = payQualityAmount(p.loi2, p.don2) * p.factor;
+    p.loyalty = p.khai ? payLoyaltyThisMonth(p.ngayVao, y, m) : 0;
+  });
+  // thưởng 16h: cần đủ dữ liệu mọi ngày thường (ngày đặc biệt bỏ ra)
+  const specialSet = new Set((special || []).map(r => r.ngay));
+  const cutByDay = {};
+  (cutoff || []).forEach(r => {
+    if (r.trang_thai === 'dac_biet'){ specialSet.add(r.ngay); return; }
+    const b = cutByDay[r.ngay] || (cutByDay[r.ngay] = { n: 0, ok: 0, tu: 0, mau: 0 });
+    b.n++;
+    if (r.trang_thai === 'ok'){ b.ok++; b.tu += +r.tu_so || 0; b.mau += +r.mau_so || 0; }
+  });
+  let tu16 = 0, mau16 = 0, thieuNgay = 0, soNgayThuong = 0;
+  for (let d = 1; d <= D; d++){
+    const ds = `${y}-${mm}-${String(d).padStart(2, '0')}`;
+    if (specialSet.has(ds)) continue;
+    soNgayThuong++;
+    const b = cutByDay[ds];
+    if (!b || b.ok !== b.n){ thieuNgay++; continue; }
+    tu16 += b.tu; mau16 += b.mau;
+  }
+  const du16 = cutoff !== null && thieuNgay === 0 && soNgayThuong > 0;
+  const pass16 = du16 && (mau16 === 0 || 10 * tu16 < mau16);
+  const nElig = list.filter(p => p.factor > 0).length;
+  list.forEach(p => { p.bonus16 = (pass16 && p.factor > 0 && nElig) ? PAY_FUND_16H / nElig : 0; });
+  let tong = 0;
+  const chiTiet = [];
+  list.forEach(p => {
+    p.total = Math.round(p.cung + p.tienDon + p.congHoan + p.quality + p.bonus16 + p.loyalty);
+    tong += p.total;
+    chiTiet.push(`${p.name}: ${p.total.toLocaleString('vi-VN')}đ (cứng ${Math.round(p.cung).toLocaleString('vi-VN')}`
+      + `, ${p.rieng} đơn riêng + ${p.chung} chung + ${p.hoan} hoàn = ${(p.tienDon + p.congHoan).toLocaleString('vi-VN')}`
+      + `, thưởng CL ${p.quality.toLocaleString('vi-VN')}`
+      + (p.bonus16 ? `, 16h ${Math.round(p.bonus16).toLocaleString('vi-VN')}` : '')
+      + (p.loyalty ? `, gắn bó ${p.loyalty.toLocaleString('vi-VN')}` : '')
+      + (p.khai ? '' : ', CHƯA khai nhân sự nên đoán kỳ làm theo ngày quét đầu') + ')');
+  });
+  if (nhanSu === null) chiTiet.push('⚠️ chưa có bảng warehouse_staff — kỳ làm của tất cả đang phải đoán theo ngày quét đầu tiên');
+  if (!du16) chiTiet.push(cutoff === null
+    ? '⚠️ chưa có bảng warehouse_cutoff_daily — chưa tính được thưởng 16h'
+    : `⚠️ thiếu dữ liệu đơn trước 16h ${thieuNgay}/${soNgayThuong} ngày — chưa trả thưởng 16h (quỹ ${PAY_FUND_16H.toLocaleString('vi-VN')}đ)`);
+  else chiTiet.push(`đơn trễ 16h cả kho ${tu16}/${mau16} = ${(mau16 ? 100 * tu16 / mau16 : 0).toFixed(2)}% — ${pass16 ? 'ĐẠT' : 'KHÔNG đạt'} thưởng`);
+  return { tong: Math.round(tong), chiTiet };
 }
 
 // ---------- lương nhân viên live (21/10/2026) ----------
