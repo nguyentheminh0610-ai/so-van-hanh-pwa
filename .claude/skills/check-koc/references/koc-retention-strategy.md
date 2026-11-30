@@ -100,8 +100,9 @@ phải tổng đơn của shop. Thưởng người bán nhiều, không phải t
   **9% phẳng**, không có bậc thang.
 - Mức nền toàn shop **vẫn là 9%** — nếu thấy tài liệu nào ghi 11%/12% thì sai,
   sửa về 9%.
-- ⚠️ *Chưa xác nhận:* các combo chứa Chất Lông (CB-CL…) là sản phẩm riêng trên
-  sàn — hỏi lại chủ shop xem có áp bậc thang cho combo không trước khi trả lời KOC.
+- ❌ **Combo chứa Chất Lông (CB-CL…) KHÔNG áp bậc thang** — chủ shop chốt rõ
+  30/11. Combo là sản phẩm riêng trên sàn, giữ **9% phẳng** như mọi dòng khác.
+  Chỉ các SKU Quần Lông lẻ (CL01–CL14) mới có mốc 100 đơn.
 
 **⚠️ Không sửa lại được — nhớ kỹ trước khi đụng vào:** TikTok ghi rõ *"Không thể
 thay đổi ngưỡng đơn hàng sau khi đặt. Chỉ có thể tăng tỷ lệ hoa hồng và phải duy
@@ -136,8 +137,9 @@ Dùng khi KOC nhắn "shop tăng hoa hồng cho em được không", "em xin th�
 - **Không tự ý hứa mức cao hơn 10%** cho bất kỳ ai — mọi ngoại lệ phải hỏi chủ shop.
 - Luôn nói rõ **điều kiện** (100 đơn / 30tr một tháng), đừng nói trống "VIP được
   10%" — đúng bài học 30/10: giấu điều kiện làm KOC mất lòng tin.
-- KOC hỏi về sản phẩm **không phải Quần Lông** → chỉ nói 9% + 3% QC cửa hàng +
-  cửa mục tiêu 30tr, **không** nhắc bậc thang 100 đơn.
+- KOC hỏi về sản phẩm **không phải Quần Lông lẻ** (Chất Thun, Caro, Dép, **và cả
+  combo CB-CL**) → chỉ nói 9% + 3% QC cửa hàng + cửa mục tiêu 30tr, **không**
+  nhắc bậc thang 100 đơn.
 
 ## 4 công cụ thật đã xác minh trên TikTok Affiliate Center (29–30/10/2026)
 

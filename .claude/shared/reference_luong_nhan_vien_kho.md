@@ -1,0 +1,93 @@
+# Quy chế lương NV đóng đơn + hệ thống nhân sự kho
+
+Nơi tính: **web Sổ Kho Pyjama**, tab **6. Lương** (repo `so-kho-pyjama`, file
+`index.html`, khối giữa 2 mốc `PAYNEW-CORE-START` / `PAYNEW-CORE-END`).
+Lương NV **live** thì không ở đây — vẫn giữ Google Sheet "Live Somtime-Linh".
+Sổ Vận Hành chỉ nhận 1 con số "Tổng lương tháng" cho P&L.
+
+Cách mới chạy từ **1/12/2026** (`PN_START_MONTH`); tháng 11 trở về trước vẫn
+hiện cách cũ để đối chiếu.
+
+## 1. Lương cứng — quỹ cả kho, phụ thuộc SỐ NGƯỜI (chốt 30/11/2026)
+
+| | 1 người | Từ 2 người |
+|---|---|---|
+| Cao điểm (tháng 9 → hết tháng 2) | 3.000.000đ | 4.000.000đ → 2tr/người |
+| Thấp điểm (tháng 3 → 8) | 1.500.000đ | 2.000.000đ → 1tr/người |
+
+- Mỗi ngày = quỹ(theo số người đang trong kỳ hôm đó) ÷ số ngày của tháng ÷ số
+  người. Tháng 28 hay 31 ngày vẫn đủ quỹ.
+- Trả **cố định**, không trừ theo ngày công; các bạn làm hộ nhau thì tự bù trừ
+  ngoài sổ.
+- **Thay cho luật 17/11/2026** vốn để quỹ cố định 4tr mọi trường hợp → 1 bạn làm
+  một mình cũng ăn trọn 4tr.
+
+### Ngày vào làm giữa tháng
+Lương cứng tính **từ NGÀY HÔM SAU ngày vào làm** (chốt 30/11/2026: "vào ngày 15
+của tháng 30 ngày = 15 ngày lương" — chủ shop đếm như vậy).
+
+Ví dụ chuẩn chủ shop đưa (tháng 30 ngày, cao điểm): A làm từ trước, B vào ngày 15
+→ ngày 1–15 chỉ 1 người: A = 3tr/30×15 = 1.500.000đ; ngày 16–30 có 2 người: mỗi
+người 2tr/30×15 = 1.000.000đ → **A = 2.500.000đ, B = 1.000.000đ**.
+
+## 2. Tiền đơn (CỘNG THÊM lương cứng, không phải MAX — chốt trước 30/11/2026)
+- 300đ mỗi đơn đi **riêng**, 150đ mỗi đơn **chung** (2 người đóng cùng).
+- 2.000đ mỗi kiện hoàn đã quét, kể cả kiện huỷ chưa đi (`return_type='boom'`).
+- Chỉ cần QUÉT là tính, không bắt điền đủ sku/số lượng.
+
+## 3. Thưởng
+- **Chất lượng (lỗi kho vận)**, tính riêng từng người: lỗi quy đổi ÷ đơn quy đổi
+  — dưới 0,5% = 500k · 0,5–1% = 250k · trên 1% = 0. Đơn chung tính mỗi người 0,5
+  đơn và 0,5 lỗi. **Không có ngưỡng đơn tối thiểu** (chủ shop chốt 30/11/2026:
+  "lỗi cứ tính như thường" dù người mới quét ít đơn).
+- **Đơn trước 16h**: quỹ 500k cả kho, tỷ lệ trễ tính **chung cả kho cả tháng**
+  (tổng đơn trễ ÷ tổng đơn đến hạn) — dưới 10% thì mọi người nhận phần mình, từ
+  10% thì không ai nhận. Ngày đặc biệt (lễ/shipper nghỉ/sàn lỗi) bỏ khỏi tử và
+  mẫu. Tính tiền từ tháng 12/2026.
+- **Người mới vào giữa tháng: tháng đầu KHÔNG có thưởng nào** (cả chất lượng và
+  16h), từ tháng tiếp theo mới nhận; vào đúng ngày 1 thì nhận đủ (chốt
+  30/11/2026, **thay cho** luật 17/11 "vào ngày 2–15 chia 2, từ ngày 16 là 0").
+- Phần quỹ 16h của người chưa đủ điều kiện **dồn cho các bạn còn lại**, không bỏ
+  trống (chốt 30/11/2026).
+- **Nghỉ việc giữa tháng**: thưởng chia 2 (giữ chốt 17/11/2026).
+- **Gắn bó** 1.000.000đ mỗi 6 tháng liên tục: chủ shop cộng tay, sổ không tự tính.
+
+## 4. Hệ thống nhân sự (thêm 30/11/2026)
+
+Bảng Supabase **`warehouse_staff`**: `ten`, `chuc_vu`
+(`dong_don` | `quan_ly` | `live` | `khac`), `ngay_vao_lam`, `ngay_nghi_viec`,
+`ghi_chu`. DDL nằm cuối `schema.sql` của repo `so-kho-pyjama` — **phải chạy 1 lần
+trong Supabase > SQL Editor**, nếu không mục Nhân sự sẽ báo "chưa có bảng" và
+lương quay về cách đoán cũ.
+
+Màn hình: mục **"Nhân sự"** ở đầu tab 6. Lương — thêm/sửa/xoá người, chọn chức vụ
+và ngày vào làm/nghỉ việc.
+
+Vì sao cần: trước đây sổ **đoán** kỳ làm từ ngày quét đơn đầu tiên trong tháng →
+3 lỗi thật:
+1. Bạn cũ nghỉ phép mấy ngày đầu tháng bị tưởng "mới vào giữa tháng" → cắt lương
+   cứng oan.
+2. Bạn nghỉ cả tháng (không quét đơn nào) biến mất khỏi bảng lương → quỹ nhảy về
+   mức "1 người", người còn lại được trả sai.
+3. `chuc_vu='quan_ly'` thay cho danh sách tên cứng `PAY_MANAGERS` trong code.
+
+Thêm lợi: tên trong bảng này được đẩy vào nút chọn người trực ở **mọi máy** (trước
+đây danh sách chỉ nằm trong `localStorage` từng máy, phải thêm tay lại).
+
+Ai đang quét đơn mà **chưa khai** trong bảng nhân sự thì mục Nhân sự hiện cảnh
+báo + nút thêm nhanh; lương bạn đó tạm thời vẫn đoán theo ngày quét đầu tiên.
+
+## 5. Những chỗ hệ thống vẫn có thể sai (chưa xử lý, cần biết)
+- **Quên khai ngày vào làm** → rơi về cách đoán cũ, sai y như trước. Cảnh báo đã
+  có nhưng không chặn.
+- **Khai sai/lệch tên** (vd khai "Hùng" nhưng nút chọn người trực ghi "Hung")
+  → sổ coi là 2 người khác nhau: 1 người có lương cứng mà không có đơn, 1 người
+  có đơn mà phải đoán ngày vào làm. Khớp người theo TÊN, không phân biệt
+  hoa/thường, nhưng khác dấu/khác chữ là lệch.
+- **Từ 3 người trở lên**: quỹ vẫn là 4tr (cao điểm) chia đều → 1,33tr/người. Chủ
+  shop **chưa chốt** mức cho 3 người.
+- **Người nghỉ dài không lương** (nghỉ phép 2 tuần giữa tháng) vẫn ăn đủ lương
+  cứng vì không có ô "nghỉ không lương"; hiện phải tự bù trừ ngoài sổ.
+- **Nghỉ việc rồi vào lại** trong cùng tháng: bảng chỉ có 1 cặp ngày vào/ngày
+  nghỉ, không mô tả được 2 kỳ.
+- **Thưởng gắn bó** chưa tự tính dù đã có ngày vào làm.

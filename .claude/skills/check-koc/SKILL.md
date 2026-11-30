@@ -519,7 +519,8 @@ Chiến lược phân nhóm VIP/Thường để giữ chân KOC + bảng đối 
 
 ⚠️ **Mức hoa hồng đang áp (chốt 30/11/2026) — đọc trước khi trả lời bất kỳ KOC
 nào hỏi về %:** tiêu chuẩn **9%** toàn shop; **riêng Quần Lông (CL01–CL14) có
-bậc thang 9% → 10% từ đơn thứ 101** của mỗi KOC; QC cửa hàng **3%**; hoa hồng
+bậc thang 9% → 10% từ đơn thứ 101** của mỗi KOC (combo CB-CL **không** có bậc
+thang); QC cửa hàng **3%**; hoa hồng
 mục tiêu **10%** chỉ cho KOC GMV >30tr/tháng. **Mẫu câu trả lời KOC xin thêm %**
 nằm ở cuối mục "Hoa hồng bậc thang" trong
 [references/koc-retention-strategy.md](references/koc-retention-strategy.md) —
