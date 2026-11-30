@@ -71,8 +71,18 @@ Bảng Supabase **`warehouse_staff`**: `ten`, `chuc_vu`
 trong Supabase > SQL Editor**, nếu không mục Nhân sự sẽ báo "chưa có bảng" và
 lương quay về cách đoán cũ.
 
-Màn hình: mục **"Nhân sự"** ở đầu tab 6. Lương — thêm/sửa/xoá người, chọn chức vụ
-và ngày vào làm/nghỉ việc.
+Màn hình (sửa 30/11/2026 theo yêu cầu chủ shop): bảng **Nhân sự** nằm **ngay dưới
+thanh "Đang trực"** đầu trang, mở/đóng bằng nút **"Nhân sự"** cạnh các nút tên. Tab
+6. Lương chỉ còn 1 dòng chỉ đường.
+
+Thanh "Đang trực" **đã bỏ nút `+` và `✕`** (chủ shop chốt 30/11/2026) — chỉ còn nút
+chọn tên. Mọi việc thêm người / đổi chức vụ / cho nghỉ việc làm trong bảng Nhân sự.
+Danh sách nút trực = đúng những người **còn làm** trong bảng (bỏ chức vụ `live`), nên
+nhân sự có mấy người thì thanh trực hiện đúng bấy nhiêu nút, giống nhau ở mọi máy.
+Màn "Hôm nay ai đang trực?" bật trước khi tải xong bảng nên tự vẽ lại sau khi có dữ
+liệu; nút **"+ Người khác"** trong màn đó được GIỮ LẠI có chủ đích — người mới tới mà
+chưa khai nhân sự thì không có nút này sẽ bị kẹt không vào được app; nút đó nay ghi
+thẳng vào bảng Nhân sự (ngày vào làm = hôm nay, chức vụ NV đóng đơn).
 
 Vì sao cần: trước đây sổ **đoán** kỳ làm từ ngày quét đơn đầu tiên trong tháng →
 3 lỗi thật:
