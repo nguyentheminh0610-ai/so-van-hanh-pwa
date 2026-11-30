@@ -61,3 +61,12 @@ table{width:100%;border-collapse:collapse}
 </div>
 </div>
 </div>
+<!--
+GHI CHU (30/11/2026):
+- Mau nay da duoc LUU & AP DUNG vao Sapo: Cau hinh mau in > Phieu giao hang > Mau 1 > kho in 10x15cm.
+- Barcode: Sapo tu sinh anh dua vao class "tracking_info__tracking_number_barcode" + id "tracking_number_barcode".
+- QR: dang thu theo quy uoc tuong tu (class "tracking_info__tracking_number_qrcode" + id "tracking_number_qrcode").
+  CHUA XAC NHAN Sapo co sinh anh QR nay khong - ban Xem truoc khong render anh, phai in that moi biet.
+  Mau Hoa don ban hang dung co che KHAC cho QR thanh toan: <img paymentqrcode="" class="paymentqrcode print">
+  => Neu in that khong ra QR, go the <img ...qrcode...> di hoac doi sang cach khac.
+-->
