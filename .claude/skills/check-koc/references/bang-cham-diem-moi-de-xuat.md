@@ -32,24 +32,63 @@ Với KOC bán chủ yếu qua live, GPM tổng cao vống lên so với GPM vid
 có GPM tổng 1,2Tr nhưng **GPM video chỉ 77,3K** (98,59% GMV đến từ LIVE).
 Nếu đổi sang bộ chỉ số mới phải nói rõ lấy GPM nào.
 
-## Bảng đề xuất (tổng 100, giữ ngưỡng DUYỆT > 60)
+## A. Cách tính từng chỉ số (lấy số ở đâu, tính thế nào)
 
-| # | Nhóm | Chỉ số | Mục đích | Điểm |
+| # | Chỉ số | Lấy ở đâu trên hồ sơ KOC | Cách tính | Đơn vị |
 |---|---|---|---|---|
-| 1 | Sức bán đã chứng minh | Số món bán ra | Có thật sự bán được hàng chưa | 30 |
-| 2 | Hiệu quả mỗi video | DT kỳ vọng/video = view TB ÷ 1.000 × GPM video | 1 video đáng bao nhiêu tiền | 25 |
-| 3 | Khớp ngành hàng | % GMV hạng mục thời trang | Khán giả có quen mua đồ mặc không | 20 |
-| 4 | Khớp tầm giá | GMV từ mỗi khách hàng | Khách có chi ở mức giá shop không | 15 |
-| 5 | Live | Có live + GPM LIVE | Có đưa vào FS cho nhà sáng tạo được không | 10 |
+| 1 | Số món bán ra | Khối **Doanh số** → ô "Số món bán ra" | Lấy nguyên con số. **KHÔNG dùng GMV** | món |
+| 2 | DT mỗi video | Khối **Video** → "GPM video" + "Lượt xem video trung bình" | `view TB ÷ 1.000 × GPM video` | đồng |
+| 3 | % GMV thời trang | Khối **Doanh số** → biểu đồ "GMV theo hạng mục sản phẩm" | **Cộng dồn %** của mọi hạng mục thời trang | % |
+| 4 | GMV mỗi khách | Khối **Doanh số** → ô "GMV từ mỗi khách hàng" | Lấy nguyên. Nếu hiện dải (vd 129–258K) thì lấy **trung bình** | đồng |
+| 5 | Live | Khối **LIVE** → "GPM LIVE" + số buổi LIVE | 0 buổi hoặc `--` = không live | đồng |
 
-Mốc:
+Chi tiết từng chỉ số:
 
-1. ≥1.000: 30 · 300–999: 22 · 100–299: 14 · 30–99: 6 · <30: 0
-2. ≥80K: 25 · 40–80K: 18 · 20–40K: 10 · <20K: 3 — **mốc đã sửa, xem dưới**
-3. ≥50%: 20 · 20–49%: 14 · 1–19%: 8 · 0%: điều kiện loại (như cột E nay)
-4. **≥150K: 15 · 100–150K: 10 · 60–100K: 5 · <60K: 0** (chủ shop cho biết
-   26/11/2026: **GMV mỗi khách của shop là 150–170K**)
-5. GPM LIVE ≥50K: 10 · có live nhưng GPM thấp: 5 · không live: 0
+**1. Số món bán ra.** Con số thô, không quy ra tiền. Mục đích: KOC đã bán được
+hàng thật chưa, hay chỉ mới đi xin mẫu. Dùng số món thay GMV vì GMV bị méo bởi
+giá sản phẩm (bán 1 cái điện thoại = bán 20 bộ đồ ngủ).
+
+**2. DT mỗi video** = chỉ số GỘP của 2 thứ chủ shop quan tâm (GPM video + lượt
+xem TB). Ý nghĩa: **một video của KOC này thường bán ra bao nhiêu tiền cho shop**.
+Gộp lại để tránh 2 cái bẫy: GPM cao vống nhưng video chỉ vài trăm view, hoặc
+view triệu nhưng không ai mua.
+Ví dụ `thanhquyenreview1`: view TB 466, GPM video 175,1K →
+`466 ÷ 1.000 × 175.100 = 81.597` ≈ **81,6K/video**.
+⚠️ Phải lấy **GPM video** ở khối Video, KHÔNG lấy GPM tổng ở khối Doanh số
+(xem cảnh báo ngay trên).
+
+**3. % GMV thời trang.** Hạng mục thời trang gồm: Trang phục nam & đồ lót,
+Trang phục nữ & đồ lót, Phụ kiện thời trang, Giày dép, Hành lý & túi xách,
+Thời trang trẻ em, Thời trang Hồi giáo. Dòng "Khác" KHÔNG tính.
+Cộng % của mọi dòng thời trang có trong biểu đồ. Ví dụ `landoxinhhh`:
+Trang phục nữ 20% + Hành lý & túi xách 6% = **26%**.
+Đây là bản nâng cấp của cột E hiện nay (Có/Không) thành chấm theo mức độ, nhưng
+**vẫn giữ vai trò điều kiện loại**: 0% thời trang = loại thẳng, như cột E nay.
+
+**4. GMV mỗi khách.** Chấm **MỘT CHIỀU**: chỉ trừ điểm khi THẤP hơn tầm shop.
+Khách quen chi cao hơn giá shop là lợi thế (họ thấy đồ shop rẻ, dễ chốt), không
+phải điểm trừ. Mốc neo theo **GMV mỗi khách của shop = 150–170K** (chủ shop cho
+biết 26/11/2026).
+
+**5. Live.** Gộp 2 thứ chủ shop quan tâm (có live hay không + hiệu quả live).
+Mục đích: biết có đưa KOC này vào **Flash Sale cho nhà sáng tạo (live)** được
+không, hay chỉ làm video. Trọng số thấp (10) vì là kênh phụ: không live vẫn
+đậu được nếu 4 nhóm trên tốt.
+
+## B. KHUNG ĐIỂM (tổng 100, ngưỡng DUYỆT > 60)
+
+| Chỉ số | Tối đa | Bậc 1 | Bậc 2 | Bậc 3 | Bậc 4 | Bậc 5 |
+|---|---|---|---|---|---|---|
+| **1. Số món bán ra** | 30 | ≥1.000 → **30** | 300–999 → **22** | 100–299 → **14** | 30–99 → **6** | <30 → **0** |
+| **2. DT mỗi video** | 25 | ≥80K → **25** | 40–80K → **18** | 20–40K → **10** | <20K → **3** | — |
+| **3. % GMV thời trang** | 20 | ≥50% → **20** | 20–49% → **14** | 1–19% → **8** | 0% → **LOẠI THẲNG** | — |
+| **4. GMV mỗi khách** | 15 | ≥150K → **15** | 100–150K → **10** | 60–100K → **5** | <60K → **0** | — |
+| **5. Live** | 10 | GPM LIVE ≥50K → **10** | có live, GPM <50K → **5** | không live → **0** | — | — |
+| **TỔNG** | **100** | | | | | |
+
+**Kết quả:** tổng **> 60** → DUYỆT · đúng 60 hoặc thấp hơn → KHÔNG DUYỆT ·
+% thời trang = 0 → KHÔNG DUYỆT bất kể tổng điểm.
+Cột "Cộng tác ≥80%" vẫn **không tính điểm**, chỉ bật tin nhắc lên bài như nay.
 
 ## ⚠️ Bài học từ lượt chạy thử: mốc nhóm 2 ban đầu SAI 50–100 lần
 
