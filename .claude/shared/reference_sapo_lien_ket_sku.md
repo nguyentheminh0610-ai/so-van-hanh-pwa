@@ -75,3 +75,49 @@ tooltip tên đầy đủ) → "Xác nhận". Tìm sản phẩm bằng `?query=<
 - Dài+Short chỉ có M/L/XL: SKU `CT08/09/10-S|XXL|XXXL` và `QS-CT-0x-S` KHÔNG tồn tại trên Sapo (không có hàng) — biến thể sàn
   tương ứng để không nối, không phải lỗi.
 
+## ⚠️ "Đồng bộ sai" KHÔNG phải lúc nào cũng là liên kết sai — còn lỗi ĐẨY KHO BỊ SÀN TỪ CHỐI (chốt 30/11/2026)
+
+**Sự cố thật 30/11/2026:** chủ shop báo sản phẩm Shopee `26965417538` (Quần Kẻ Caro Đỏ Chất Dạ Noel)
+"đang đồng bộ sai", và trách đợt rà soát 16–17/11 "không tìm ra". Thật ra **liên kết của sản phẩm này
+hoàn toàn ĐÚNG (8/8 biến thể)** — đợt rà soát cũ không sai. Đây là một **loại lỗi khác hẳn**, đợt rà
+soát cũ chỉ soi bảng liên kết nên không thể thấy.
+
+### Cơ chế lỗi
+Sapo đẩy số "Có thể bán" sang sàn, nhưng **sàn TỪ CHỐI nhận** vì số đẩy xuống thấp hơn mức tồn mà sàn
+đang **giữ chỗ (reserve stock)** cho chương trình khuyến mãi/flash sale đang chạy. Sapo báo "Thất bại",
+**tồn trên sàn đứng yên ở số cũ** → sàn vẫn bán tiếp → kho Sapo âm dần. Càng âm càng không đẩy được.
+
+Thông báo lỗi tương ứng:
+- **Shopee:** `Stock should be larger than <N> (reserve stock number) for model <tên biến thể>`
+- **TikTok:** `Invalid Parameter. Parameter 'skus[].inventory[].quantity' for SKU <id> resulting open stock
+  lower than the minimum allowed open stock. Adjust the inventory quantity...`
+
+Số liệu đo được 30/11/2026 cho `DADO-M` (Chất Dạ Đỏ Cao Cấp - M, sp Shopee 26965417538):
+lần đẩy **thành công cuối** là 23/11 09:52 với số 19; từ 23/11 10:04 trở đi mọi lần đẩy số 0 đều
+**Thất bại** với `reserve stock number = 11`. Kho Sapo lúc kiểm: `DADO-M = -3` (còn DADO-L = -1,
+DADO-XL = -1, DADO-XXL = 9; DADEN-* vẫn 10–28). Tức Shopee treo 19 cái không có thật suốt 7 ngày.
+
+### Cách phát hiện (làm thường xuyên, rẻ và nhanh)
+Sapo → Kênh bán hàng → **Shopee / Tiktok Shop → Sản phẩm → tab "Đồng bộ kho thất bại"**.
+Tab này có sẵn số đếm, chỉ cần liếc. URL đi thẳng:
+`/admin/apps/shopee-channel/products?page=1&limit=20&sync_quantity_statuses=sqFAIL`
+(đổi `shopee-channel` → `tiktok-channel` cho TikTok).
+Bấm icon **đồng hồ (Lịch sử thao tác) → Lịch sử đồng bộ** của từng dòng để xem lần đẩy thành công cuối
+là số bao nhiêu, ngày nào → chính là số sàn đang treo sai.
+Đọc tồn Sapo nhanh trong tab Sapo đã đăng nhập: `fetch('/admin/products/search.json?query=<SKU>&limit=5')`
+(dùng `products/search.json`, **không** phải `products.json?query=` — cái sau luôn trả rỗng).
+
+### Có 2 loại thông báo khác nhau, đừng gộp
+| Thông báo | Nghĩa | Cách sửa |
+|---|---|---|
+| `Stock should be larger than N (reserve stock number)` / TikTok `minimum allowed open stock` | Biến thể đang nằm trong CTKM/flash sale giữ chỗ N cái | Gỡ biến thể khỏi chương trình (xem skill `shopee-promotion-product-management`) rồi đẩy lại |
+| `Thông tin sản phẩm chưa được cập nhật mới nhất. Thực hiện Cập nhật dữ liệu` | Dữ liệu sản phẩm sàn trong Sapo đã cũ | Bấm **"Cập nhật ngay"** ở đầu trang kênh |
+
+### Hiện trạng ghi nhận 30/11/2026 (chưa sửa, chờ chủ shop)
+- Shopee, tab lỗi = **3 sản phẩm**: (1) sp `26965417538` – `DADO-M`, lỗi reserve stock 11;
+  (2) sp `263582317…` – `Đen 01-XL`, `Hồng-M`, `Hồng-XL` lỗi "chưa cập nhật dữ liệu", cộng `5 Tất Đen -L/-XXL`
+  "Sản phẩm không có SKU" (hàng ngừng bán, chủ shop đã bảo bỏ qua từ 16/11); (3) sp Quần Flannel `1368627997`.
+- TikTok, tab lỗi = **1 sản phẩm**: Quần Lông Kuromi `CL05-L` (kho Sapo = 0) lỗi "minimum allowed open stock".
+- **Bài học:** rà "liên kết SKU" và rà "đồng bộ kho thất bại" là HAI việc khác nhau, phải làm cả hai.
+  Nên đưa tab "Đồng bộ kho thất bại" của cả 2 sàn vào báo cáo kho hằng ngày.
+
