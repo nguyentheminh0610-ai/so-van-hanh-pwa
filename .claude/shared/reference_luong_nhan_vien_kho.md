@@ -94,7 +94,8 @@ báo + nút thêm nhanh; lương bạn đó tạm thời vẫn đoán theo ngày
   cứng vì không có ô "nghỉ không lương"; hiện phải tự bù trừ ngoài sổ.
 - **Nghỉ việc rồi vào lại** trong cùng tháng: bảng chỉ có 1 cặp ngày vào/ngày
   nghỉ, không mô tả được 2 kỳ.
-- **Thưởng gắn bó** chưa tự tính dù đã có ngày vào làm.
+- **Thưởng gắn bó** tự cộng đúng tháng tròn mốc, nhưng nếu khai lại ngày vào làm
+  (vd người cũ vào lại) thì mốc 6 tháng tính lại từ đầu.
 
 ## 6. Tình trạng thực tế 30/11/2026 (kiểm bằng API Supabase)
 - Tháng 11/2026: **6.179 đơn đi**, chỉ có 2 tên quét: **Giáp** (NV đóng đơn) và
