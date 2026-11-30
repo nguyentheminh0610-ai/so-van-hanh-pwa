@@ -222,3 +222,40 @@ rất tốn công mà thường trượt.
 - Đơn combo được Sapo **tách sẵn thành dòng thành phần** ngay khi tạo đơn: trong `line_items` KHÔNG hề
   có SKU `CB-…` nào (0/9.315 đơn), chỉ thấy mã gốc. Nên đếm mã gốc là đã gồm cả combo, đừng cộng thêm.
 - Số lượng đơn/ngày của shop ~93 nên `limit=250` chia theo NGÀY là đủ, không bị cắt.
+
+
+## Rà toàn bộ "cộng tay quên gỡ" — kết quả 30/11/2026
+
+Quét **455 biến thể không phải combo**, đọc TOÀN BỘ lịch sử kho từng mã (phải phân trang, xem bẫy dưới),
+lọc `change_type='on_hand'` + `reason` chứa `correction`, rồi tìm các **đợt cộng tay hàng loạt**
+(cùng ngày, cùng giá trị, ≥2 mã) mà **một phần đã được gỡ còn một phần thì chưa**.
+
+### 4 mã cộng tay chưa gỡ (đợt có mã khác đã gỡ rồi → gần như chắc là sót)
+
+| Mã | Đợt cộng | Cộng | Cả đợt | Đã gỡ | Tồn Sapo 30/11 |
+|---|---|---|---|---|---|
+| `CL08-M` (Patrick M) | 14/09/2026 | +50 | 12 mã (CL06/07/08 × M/L/XL/XXL) | 11 | **38** |
+| `CL11-M` | 14/09/2026 | +10 | 18 mã (CL09–CL14 × M/L/XL) | 16 | **0** |
+| `CL12-M` | 14/09/2026 | +10 | (cùng đợt trên) | | **20** |
+| `CL06-S` | 20/11/2026 | +20 | 2 mã | 1 | **63** |
+
+Đợt gỡ của 14/09 chạy ngày **28/09/2026** (và CL13-M gỡ sớm 16/09). Chủ shop xác nhận CL08-M thực tế
+**còn 0** → đúng là tồn ảo. 3 mã còn lại cần chủ shop đếm tay rồi chỉnh.
+
+### Đã loại trừ (KHÔNG phải lỗi)
+- Các chỉnh tay lẻ +1/+2/+3 rải rác (kiểm kho hằng ngày) — nhiều và bình thường, đừng báo động.
+- 2 cụm năm 2025 (`10/12/2025 +10`, `27/10/2025 +5`) trùng ngày nhưng khác mục đích, không đủ bằng chứng là sót.
+
+### ⚠️ BẪY: API lịch sử kho mặc định CHỈ TRẢ 250 BẢN GHI GẦN NHẤT
+Lần quét đầu em dùng `?page=1&limit=250` cho mọi mã → **bỏ sót toàn bộ đợt 14/09** ở những mã bán chạy
+(CL08-M có 367 bản ghi) và suýt kết luận sai. **Phải lặp `page=1,2,3…` tới khi trả về <250.**
+4 mã `CL01-M/L/XL/XXL` chạm trần 2.500 bản ghi (10 trang) → lịch sử xa hơn chưa đọc tới, nếu nghi ngờ
+CL01 thì phải kéo thêm trang.
+
+### Script rà lại (chạy trong tab Sapo đã đăng nhập)
+1. Liệt kê biến thể: `/admin/products.json?limit=250&page=N` → lấy `sku`, `inventory_item_id`, `inventory_quantity`
+   (bỏ SKU `CB-` vì tồn combo là số dẫn xuất).
+2. Mỗi biến thể: kéo hết trang `/admin/inventory_adjustments/inventory_items/<iid>.json?page=N&limit=250`,
+   giữ các `changes[]` có `change_type==='on_hand'` và `reason` chứa `correction`.
+3. Gom theo `(ngày, delta)` với delta ≥ 5 và ≥2 mã; trong mỗi nhóm, mã nào **không** có `-delta` ở ngày sau
+   = nghi sót. Chỉ báo nhóm nào đã có ít nhất 1 mã được gỡ (chứng tỏ ý định là gỡ cả đợt).
