@@ -142,19 +142,44 @@ sàn báo hết hàng ngay, mà Shopee vẫn nhận (đúng mức tối thiểu 
 đặt `Kho hàng = Dự trữ + n`. Không phải gỡ khỏi CTKM, không mất giá khuyến mãi, đảo ngược được.
 Lưu ý: Sapo sẽ VẪN báo "Thất bại" cho tới khi reserved giảm — đó là bình thường, miễn available đúng.
 
-### Đã loại trừ (đừng đi lại đường này)
-Reserved KHÔNG đến từ Flash Sale của Shop (không có chương trình nào "Đang diễn ra") và KHÔNG từ
-Chương Trình Shopee ("Chương trình đã đăng ký" = Promotions 2026 nhưng "Chưa có lịch đăng ký tham gia").
-Chỉ còn "Khuyến Mãi của Shop" đang chạy (chương trình tên **"chuẩn"**, 30/11/2026 13:00 → 30/04/2027 14:00,
-`/portal/marketing/discount/531467025862885`, 31 SKU) — cột "Số lượng sản phẩm khuyến mãi" ghi
-"Không giới hạn" nhưng Shopee vẫn giữ chỗ (`promotion_info.ongoing_campaign_list` = type 8).
-Trong trang chi tiết CTKM cột "Kho hàng" hiện số KHÁC trang sản phẩm — đừng tin cột đó, dùng API ở trên.
+### ⚠️ "Dự trữ" đến từ ĐÂU: CHƯA XÁC ĐỊNH ĐƯỢC — và 2 giả thuyết đã bị BÁC BỎ
+
+Chủ shop hỏi đúng chỗ ("khuyến mãi của shop làm gì giữ hàng được?"), nên phải ghi rõ để phiên sau
+không đoán lại:
+
+- ❌ **KHÔNG phải "Khuyến Mãi của Shop"**. Chương trình duy nhất đang chạy là **"chuẩn"**
+  (30/11/2026 13:00 → 30/04/2027 14:00, `/portal/marketing/discount/531467025862885`, 31 SKU).
+  Bằng chứng bác bỏ: `DADEN-XXL` **có** trong chương trình đó nhưng `total_reserved_stock = 0`.
+  Nằm trong CTKM mà vẫn không bị giữ chỗ → CTKM không phải nguyên nhân.
+- ❌ **KHÔNG phải đơn chưa giao xong**. Đếm thật qua `/admin/orders.json` 30 ngày (5.343 đơn):
+  tổng DADO bán ra chỉ **39 cái**, trong đó đơn còn `status=open` chỉ **8 cái** (M 3, L 3, XL 2) —
+  trong khi riêng màu Đỏ đang bị giữ **44**. Không khớp.
+- ❌ Flash Sale của Shop: không có chương trình nào "Đang diễn ra".
+- ❌ Chương Trình Shopee: "Chương trình đã đăng ký" = *Promotions 2026* nhưng "Chưa có lịch đăng ký tham gia".
+
+Tooltip của Shopee chỉ nói "Kho hàng … bao gồm số lượng được dự trữ cho khuyến mãi"; API trả
+`promotion_info.ongoing_campaign_list = [8,8,8,8,8,8]` (6 mục, trong khi có 7 biến thể bị giữ chỗ — cũng
+không khớp nốt). **Hướng còn chưa kiểm: bán hàng xuyên biên giới (SIP)** — mọi chương trình trong danh
+sách đều gắn nhãn "Chương trình khuyến mãi tại Shop nước ngoài", và cuối trang sản phẩm Shopee ghi rõ
+thông tin được đồng bộ sang cửa hàng Malaysia/Philippines/Singapore; tồn chia cho các gian nước ngoài
+rất có thể hiện ra thành "Dự trữ" ở gian VN. Chưa tìm được trang xác nhận (`/portal/settings/shop/sip`
+trả 404). **Phiên sau: hỏi CSKH Shopee hoặc tìm mục "Bán Hàng Toàn Cầu" rồi ghi kết quả vào đây.**
+
+May là **không cần biết nguồn** vẫn chữa được (xem mục trên: đặt Kho hàng = Dự trữ).
+
+Ghi chú phụ: trong trang chi tiết CTKM cột "Kho hàng" hiện số KHÁC trang sản phẩm — đừng tin cột đó, dùng API.
 
 ### Hiện trạng ghi nhận 30/11/2026 (chưa sửa, chờ chủ shop)
 - Shopee, tab lỗi = **3 sản phẩm**: (1) sp `26965417538` – `DADO-M`, lỗi reserve stock 11;
   (2) sp `263582317…` – `Đen 01-XL`, `Hồng-M`, `Hồng-XL` lỗi "chưa cập nhật dữ liệu", cộng `5 Tất Đen -L/-XXL`
   "Sản phẩm không có SKU" (hàng ngừng bán, chủ shop đã bảo bỏ qua từ 16/11); (3) sp Quần Flannel `1368627997`.
 - TikTok, tab lỗi = **1 sản phẩm**: Quần Lông Kuromi `CL05-L` (kho Sapo = 0) lỗi "minimum allowed open stock".
+  Đo thật trên TikTok Seller (sp `1733705856607676498`, tìm bằng SKU trong ô "Tên sản phẩm, ID hoặc SKU"):
+  `CL05-M` = 5, `CL05-L` = 5, `CL05-XL` = 149, `CL05-XXL` = **0**. Sapo: 0 / 0 / 149 / 0.
+  → **TikTok CÓ cho để 0** (XXL đang là 0), nên "minimum allowed open stock" là mức riêng của từng SKU,
+  chỉ M và L bị ghim ở 5. Lần đẩy cuối lọt của CL05-L đúng là 5 (25/11 20:26), từ 4 trở xuống là trượt.
+  Nghi do tồn đã cam kết cho một chương trình/flash sale đang chạy của riêng 2 SKU đó — **chưa kiểm được**
+  (`/promotion/list` trả trang trắng). Phiên sau vào Khuyến mãi của TikTok tìm 2 SKU này rồi ghi kết quả.
 - **Bài học:** rà "liên kết SKU" và rà "đồng bộ kho thất bại" là HAI việc khác nhau, phải làm cả hai.
   Nên đưa tab "Đồng bộ kho thất bại" của cả 2 sàn vào báo cáo kho hằng ngày.
 
