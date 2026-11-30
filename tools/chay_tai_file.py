@@ -167,6 +167,60 @@ def lay_income_shopee(check, thu_muc_sp, downloads):
     return False
 
 
+def nhan_ky(ky):
+    """'2026-10' -> '01/10/2026 – 31/10/2026' (y hệt up_so_van_hanh.py)."""
+    import calendar
+    nam, thang = map(int, ky.split('-'))
+    cuoi = calendar.monthrange(nam, thang)[1]
+    return '01/%02d/%d – %02d/%02d/%d' % (thang, nam, cuoi, thang, nam)
+
+
+def so_da_co_ky(ky):
+    """Sổ đã có bản ghi cho kỳ này chưa? None = không hỏi được server.
+    Dùng để việc CHẠY BÙ không bao giờ ghi đè số đã có (số cũ có thể do chủ shop
+    tự chốt tay, không được tự đè)."""
+    import json
+    import re
+    import urllib.parse
+    import urllib.request
+    try:
+        src = open(os.path.join(REPO, 'init.js'), encoding='utf-8').read()
+        url = re.search(r"SUPABASE_URL = '([^']+)'", src).group(1)
+        key = re.search(r"SUPABASE_ANON_KEY = '([^']+)'", src).group(1)
+        q = '%s/rest/v1/monthly_reports?select=label&label=eq.%s' % (
+            url, urllib.parse.quote(nhan_ky(ky)))
+        req = urllib.request.Request(q, headers={'apikey': key,
+                                                 'Authorization': 'Bearer ' + key})
+        return bool(json.load(urllib.request.urlopen(req, timeout=30)))
+    except Exception as e:
+        print('  (không hỏi được Supabase: %s)' % e)
+        return None
+
+
+def roles_bat_buoc(lich):
+    import json
+    with open(os.path.join(REPO, 'tools', 'registry_tai_file.json'),
+              encoding='utf-8') as f:
+        reg = json.load(f)
+    return {e['role'] for e in reg['files']
+            if e['lich'] == lich and e.get('bat_buoc') and e.get('role')}
+
+
+def du_file_bat_buoc(check, downloads, lich='thang'):
+    co = {role_cua(check, os.path.join(downloads, f)) for f in _xls(downloads)}
+    thieu = roles_bat_buoc(lich) - co
+    return (not thieu), sorted(thieu)
+
+
+def ky_truoc_do(ky, lui):
+    nam, thang = map(int, ky.split('-'))
+    thang -= lui
+    while thang <= 0:
+        thang += 12
+        nam -= 1
+    return '%d-%02d' % (nam, thang)
+
+
 def gom_bo_file_tu_drive(check, ky, downloads):
     """Lấy lại bộ file tháng ĐÃ xếp trên Drive thay vì mở sàn tải lại (chốt
     30/11/2026: chủ shop chỉ muốn tải ngày 1 và 15). Drive giữ cả file của các

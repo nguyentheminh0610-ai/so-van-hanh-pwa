@@ -829,7 +829,9 @@ async function tinhLuongKhoThangMoi(y, m){
     if (!b || b.ok !== b.n){ thieuNgay++; continue; }
     tu16 += b.tu; mau16 += b.mau;
   }
-  const du16 = cutoff !== null && thieuNgay === 0 && soNgayThuong > 0;
+  // Thiếu dữ liệu ngày nào thì bỏ ngày đó khỏi tử/mẫu, vẫn thưởng theo các ngày có dữ
+  // liệu (anh Minh chốt 30/11/2026, phương án b). Chỉ khi KHÔNG có ngày nào thì mới chưa tính.
+  const du16 = cutoff !== null && soNgayThuong > 0 && thieuNgay < soNgayThuong;
   const pass16 = du16 && (mau16 === 0 || 10 * tu16 < mau16);
   const nElig = list.filter(p => p.factor > 0).length;
   list.forEach(p => { p.bonus16 = (pass16 && p.factor > 0 && nElig) ? PAY_FUND_16H / nElig : 0; });
@@ -848,8 +850,9 @@ async function tinhLuongKhoThangMoi(y, m){
   if (nhanSu === null) chiTiet.push('⚠️ chưa có bảng warehouse_staff — kỳ làm của tất cả đang phải đoán theo ngày quét đầu tiên');
   if (!du16) chiTiet.push(cutoff === null
     ? '⚠️ chưa có bảng warehouse_cutoff_daily — chưa tính được thưởng 16h'
-    : `⚠️ thiếu dữ liệu đơn trước 16h ${thieuNgay}/${soNgayThuong} ngày — chưa trả thưởng 16h (quỹ ${PAY_FUND_16H.toLocaleString('vi-VN')}đ)`);
-  else chiTiet.push(`đơn trễ 16h cả kho ${tu16}/${mau16} = ${(mau16 ? 100 * tu16 / mau16 : 0).toFixed(2)}% — ${pass16 ? 'ĐẠT' : 'KHÔNG đạt'} thưởng`);
+    : `⚠️ cả tháng không có ngày nào có dữ liệu đơn trước 16h — chưa trả thưởng 16h (quỹ ${PAY_FUND_16H.toLocaleString('vi-VN')}đ)`);
+  else chiTiet.push(`đơn trễ 16h cả kho ${tu16}/${mau16} = ${(mau16 ? 100 * tu16 / mau16 : 0).toFixed(2)}% — ${pass16 ? 'ĐẠT' : 'KHÔNG đạt'} thưởng`
+    + (thieuNgay ? ` (bỏ qua ${thieuNgay}/${soNgayThuong} ngày thiếu dữ liệu)` : ''));
   return { tong: Math.round(tong), chiTiet };
 }
 

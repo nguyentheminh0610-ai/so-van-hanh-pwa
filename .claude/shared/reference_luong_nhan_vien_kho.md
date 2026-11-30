@@ -47,6 +47,11 @@ người 2tr/30×15 = 1.000.000đ → **A = 2.500.000đ, B = 1.000.000đ**.
   (tổng đơn trễ ÷ tổng đơn đến hạn) — dưới 10% thì mọi người nhận phần mình, từ
   10% thì không ai nhận. Ngày đặc biệt (lễ/shipper nghỉ/sàn lỗi) bỏ khỏi tử và
   mẫu. Tính tiền từ tháng 12/2026.
+- **Ngày thiếu dữ liệu 16h** (job 20:00 trên PC không chạy): **bỏ ngày đó khỏi tử và
+  mẫu**, vẫn thưởng theo các ngày có dữ liệu (chủ shop chốt 30/11/2026, phương án b).
+  Chỉ khi cả tháng không có ngày nào có dữ liệu thì mới chưa tính được. **Thay cho**
+  cơ chế cũ: thiếu đúng 1 ngày là cả kho mất 500k dù tỷ lệ trễ thật có đạt — PC
+  tắt/mất mạng 1 ngày là mất oan.
 - **Người mới vào giữa tháng: tháng đầu KHÔNG có thưởng nào** (cả chất lượng và
   16h), từ tháng tiếp theo mới nhận; vào đúng ngày 1 thì nhận đủ (chốt
   30/11/2026, **thay cho** luật 17/11 "vào ngày 2–15 chia 2, từ ngày 16 là 0").
@@ -90,8 +95,11 @@ báo + nút thêm nhanh; lương bạn đó tạm thời vẫn đoán theo ngày
   → sổ coi là 2 người khác nhau: 1 người có lương cứng mà không có đơn, 1 người
   có đơn mà phải đoán ngày vào làm. Khớp người theo TÊN, không phân biệt
   hoa/thường, nhưng khác dấu/khác chữ là lệch.
-- **Người nghỉ dài không lương** (nghỉ phép 2 tuần giữa tháng) vẫn ăn đủ lương
-  cứng vì không có ô "nghỉ không lương"; hiện phải tự bù trừ ngoài sổ.
+- **Người nghỉ dài vẫn ăn đủ lương cứng** — đây là CỐ Ý, không phải lỗi (chủ shop
+  chốt 30/11/2026, đã từ chối đề xuất thêm ô "nghỉ không lương"): lương cứng đã chia
+  đôi khi có 2 bạn, nên bạn nghỉ dài phải xếp buổi làm bù cho bạn kia, hoặc 2 bạn tự
+  deal tiền/ngày nghỉ với nhau; cuối tháng chủ shop **cứ trả đủ cả 2 bạn** đúng số đã
+  thoả thuận. Sổ không trừ, không cần cơ chế gì thêm.
 - **Nghỉ việc rồi vào lại** trong cùng tháng: bảng chỉ có 1 cặp ngày vào/ngày
   nghỉ, không mô tả được 2 kỳ.
 - **Thưởng gắn bó** tự cộng đúng tháng tròn mốc, nhưng nếu khai lại ngày vào làm
@@ -132,7 +140,10 @@ Job 20:00 trên PC mới ghi bảng `warehouse_cutoff_daily` **từ 18/11/2026**
 thiếu 17 ngày đầu (tháng 11 chỉ là tháng xem thử nên không ảnh hưởng tiền).
 Số thật 18–29/11: trễ **223/2.365 đơn = 9,43%** — sát ngưỡng 10%.
 
-⚠️ **Cơ chế hiện tại**: thiếu dữ liệu **1 ngày** trong tháng là `h16state = "thieu"` →
-**cả kho không ai nhận quỹ 500k** tháng đó, dù tỷ lệ trễ thực tế có đạt. PC tắt/mất mạng
-1 ngày là mất thưởng. Chủ shop chưa chốt cách xử lý (bỏ qua ngày thiếu và tính trên các
-ngày có dữ liệu, hay giữ như hiện tại).
+**ĐÃ SỬA 30/11/2026** (phương án b): ngày thiếu dữ liệu bị bỏ khỏi tử và mẫu, thưởng
+vẫn trả theo các ngày có dữ liệu — xem mục 3. Thử lại trên dữ liệu thật tháng 11 (chỉ
+12/30 ngày có số): trễ 9,43% → **ĐẠT** thưởng, Giáp sẽ là 6.568.300đ nếu tháng 11 trả
+theo luật mới (trước khi sửa thì mất 500k vì thiếu 18 ngày).
+
+Dù vậy vẫn nên để job 20:00 chạy đều: càng ít ngày có dữ liệu thì tỷ lệ càng dễ bị một
+ngày xấu kéo lệch.
