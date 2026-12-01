@@ -1,6 +1,11 @@
-# Cột I "Style kênh" — đề xuất lượng hoá (CHƯA CHỐT, chủ shop làm cuối)
+# Cột I "Style kênh" — đề xuất lượng hoá (⛔ KHÔNG CÒN CẦN — 01/12/2026)
 
-Ngày ghi: 26/11/2026. Trạng thái: **đề xuất chờ chủ shop chốt**, chưa áp dụng.
+**Cột I đã bị bỏ khỏi rubric** khi chủ shop chốt bảng 3 cột mới ngày 01/12/2026
+(xem [bang-cham-diem-moi-de-xuat.md](bang-cham-diem-moi-de-xuat.md)). Vai trò
+"kênh có hợp đồ mặc không" giờ do **% GMV thời trang** (nhân vào số món) đảm
+nhận. File này chỉ còn giá trị lịch sử.
+
+Ngày ghi: 26/11/2026. Trạng thái cũ: đề xuất chờ chủ shop chốt.
 Hiện tại cột I vẫn chấm theo quy tắc cũ trong SKILL.md Step 3 (mặc định
 `Phù hợp vừa`, hạ `ít` khi kênh rõ ràng lệch chủ đề).
 

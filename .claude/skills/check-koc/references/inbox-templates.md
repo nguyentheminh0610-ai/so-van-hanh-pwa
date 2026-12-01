@@ -5,8 +5,9 @@ B (Nội dung tin nhắn). **Always re-read this tab live before sending** —
 the shop owner edits wording directly and often. Snapshot below is from
 2026-10-13, for orientation only.
 
-**Báo KOC review thêm mẫu mới** (used when O column says "Rcm KOC thêm 1
-sản phẩm"):
+**Báo KOC review thêm mẫu mới** — ⛔ **KHÔNG DÙNG NỮA từ 01/12/2026** (chủ shop
+chốt bỏ bước chủ động mời KOC thêm mẫu; cờ "Rcm KOC thêm 1 sản phẩm" không còn
+được công thức cột O sinh ra từ dòng 376). Giữ lại chỉ để hiểu lịch sử:
 > Chào bạn, shop thấy bạn rất phù hợp với sản phẩm bên mình nên muốn gửi
 > tặng thêm 1 mẫu nữa để bạn lên thêm nội dung ạ. Mình gửi bạn ảnh tham
 > khảo trước nha!

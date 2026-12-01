@@ -37,19 +37,17 @@ steps below, there's no different "manual mode" vs "scheduled mode".
 | | Claude | Shop owner |
 |---|---|---|
 | Checking for new requests, scoring, writing the sheet | ✅ always | — |
-| Sending the **text** reply to a KOC (any of the 5 templates below) | ✅ always | — |
+| Sending the **text** reply to a KOC (templates below) | ✅ always | — |
 | Clicking **"Chấp thuận" / "Từ chối"** on a sample request | ❌ never | ✅ always theirs |
-| Sending the **reference photo** for a "thêm mẫu" offer | ❌ never | ✅ always theirs — Claude's message only *announces* a photo is coming, Claude never attaches/sends one itself |
+| Deciding a **CHỜ ANH XEM** row (KOC mới / không tìm được hồ sơ / "Khác" che thời trang) | ❌ never — ghi lên Book rồi để đó | ✅ theirs — gõ DUYỆT / KHÔNG DUYỆT vào cột J tab 2 |
 | Solving a **CAPTCHA** | ❌ never | ✅ theirs — Claude stops and asks |
-| Filling Book E/F/G (SKU + Hành động) for a DUYỆT row | ✅ always | — |
-| Confirming a "thêm mẫu" approval landed, writing the order note + sổ kho | ✅ always, but only once the shop owner says the approval happened | tells Claude when they've clicked Chấp thuận |
+| Filling Book E/F/G (SKU + Hành động) for a DUYỆT **or CHỜ ANH XEM** row | ✅ always | — |
+| Confirming a "thêm/đổi mẫu" approval landed, writing the order note + sổ kho (Part 2) | ✅ always, but only once the shop owner says the approval happened | tells Claude when they've clicked Chấp thuận |
 
-So concretely, after Claude sends the "Báo KOC review thêm mẫu mới" text
-(the "Rcm KOC thêm 1 sản phẩm" case), **the shop owner still has two
-manual steps left**: (1) pick and send the actual reference photo in that
-same chat, and (2) later click Chấp thuận for the KOC's original request
-whenever they're ready — Claude does not chase either of these, it only
-picks the follow-up back up in Part 2 once told the approval happened.
+**Bỏ từ 01/12/2026 (chủ shop chốt): Claude KHÔNG còn chủ động nhắn KOC "review
+thêm mẫu mới"** (cờ cũ "Rcm KOC thêm 1 sản phẩm" khi số món ≥3.000). Công thức
+cột O từ dòng 376 không sinh cờ này nữa. Part 2 vẫn giữ cho trường hợp chính
+chủ shop tự đề nghị thêm/đổi mẫu với KOC.
 
 **Claude must never, under any circumstance in this skill:**
 - Click Chấp thuận/Từ chối on a sample request, or any other button that
@@ -89,9 +87,10 @@ Vì vậy từ nay:
 
 1. **Bước 0 — dọn việc dở của lượt trước, LÀM ĐẦU TIÊN mỗi lượt.** Đọc
    `'3.Quản lý Book'!A2:G` (đọc tới dòng cuối có tên ở cột B). Dòng nào có
-   tên + D = `DUYỆT` mà **E, F hoặc G trống** → đó là KOC lượt trước bỏ dở:
-   lấy SKU (mục 2) rồi điền E/F/G như Step 6. Ghi rõ trong báo cáo Telegram
-   "đã điền bù Book dòng …".
+   tên + D = `DUYỆT` **hoặc `CHỜ ANH XEM`** mà **E, F hoặc G trống** → đó là
+   KOC lượt trước bỏ dở: lấy SKU (mục 2) rồi điền E/F/G như Step 6 (G của dòng
+   CHỜ ANH XEM = `Chờ anh duyệt tay`). Ghi rõ trong báo cáo Telegram "đã điền
+   bù Book dòng …".
 2. **Đọc SKU bằng API của trang, KHÔNG bấm mở từng dòng.** Bấm mở nhiều
    dòng liên tiếp chính là thứ làm TikTok bật CAPTCHA. Trên trang
    `affiliate/sample/sample-request`, chạy 1 lần `javascript_tool`: lấy URL
@@ -108,8 +107,7 @@ Vì vậy từ nay:
 3. **Thứ tự mới: Step 4 (ghi Nhập KOC) → Step 6 (điền Book) → Step 5
    (nhắn KOC).** Điền Book chỉ cần Sheets API, không đụng TikTok, nên làm
    ngay sau khi ghi Nhập KOC. Phần nhắn tin (dễ gặp CAPTCHA nhất) để cuối.
-   G ghi `Chưa bấm duyệt mẫu` trước; sau khi gửi được tin "Báo KOC review
-   thêm mẫu mới" thì mới đổi sang `Chờ KOC phản hồi thêm mẫu`.
+   G ghi `Chưa bấm duyệt mẫu` cho DUYỆT, `Chờ anh duyệt tay` cho CHỜ ANH XEM.
 4. Gặp CAPTCHA ở bất kỳ bước nào: dừng, báo Telegram **kèm danh sách KOC
    chưa nhắn** (tên + loại tin cần gửi), để lượt sau / chủ shop làm tiếp.
 
@@ -144,70 +142,86 @@ theo dõi" tab and re-run `get_page_text`.
 searches don't find the creator at all; retry the search once, and if it
 still fails just leave GPM/age blank rather than blocking on it.
 
-Fields to pull:
-- **GPM** (₫) — top of "Doanh số"
-- **Tần suất đăng bài ước tính** (%) — under "Số liệu cộng tác" — this is
-  the "Cộng tác" figure
-- **Số món bán ra** — raw unit count, NOT GMV
-- **Hạng mục sản phẩm KOC đang bán** — đọc từ biểu đồ tròn **"GMV theo hạng
-  mục sản phẩm"** (có lúc trang hiện tên tiếng Anh "Revenue of categories")
-  trong khối "Doanh số": lấy **ĐỦ mọi dòng** kèm %. **KHÔNG dùng dòng "Danh
-  mục" ở đầu hồ sơ** — nó chỉ hiện 1 mục đầu rồi ", +2" (có khi hiện cả mã số
-  như `601739`), xem Step 3 cột E. `get_page_text` trả đủ tên + %; hoặc chạy
+Fields to pull (**bộ chỉ số mới, chốt 01/12/2026** — xem
+[references/bang-cham-diem-moi-de-xuat.md](references/bang-cham-diem-moi-de-xuat.md)
+để hiểu vì sao; tất cả nằm trên 1 trang hồ sơ):
+
+- **Tần suất đăng bài ước tính** (%) — khối "Số liệu cộng tác" — đây là
+  "Cộng tác" (cột D). Không tính điểm, chỉ để bật tin nhắc lên bài.
+- **Số món bán ra** — khối "Doanh số", raw unit count, NOT GMV → cột F.
+- **Biểu đồ "GMV theo hạng mục sản phẩm"** (có lúc hiện tiếng Anh "Revenue of
+  categories") trong khối "Doanh số": lấy **ĐỦ mọi dòng** kèm %. Từ đó tính
+  **% thời trang** (cộng mọi dòng thời trang, xem Step 3) → cột S, và **% dòng
+  "Khác"** → cột T. **KHÔNG dùng dòng "Danh mục" ở đầu hồ sơ** — nó chỉ hiện 1
+  mục đầu rồi ", +2". `get_page_text` trả đủ tên + %; hoặc chạy
   `javascript_tool` trên trang chi tiết:
   ```js
   (()=>{const t=document.body.innerText;const m=t.match(/(?:Revenue of categories|GMV theo hạng mục sản phẩm)\s*\n([\s\S]*?)\n(?:Số liệu cộng tác|Collaboration metrics)/i);if(!m)return null;const L=m[1].split('\n').map(s=>s.trim()).filter(Boolean);const n=L.filter(s=>!/%$/.test(s)),p=L.filter(s=>/%$/.test(s));return n.map((x,i)=>x+' '+(p[i]||'?'))})()
   ```
   Trả `null` = biểu đồ chưa tải (đợi vài giây, thử lại 1 lần) hoặc KOC chưa có
   doanh số.
-- **Tuổi 18-24% + 25-34%** — under "Người theo dõi" → "Tuổi"
+- **GPM video** (₫) + **Lượt xem video trung bình** — khối **"Video"** → cột U
+  (chia 1000, đơn vị nghìn) và V. ⚠️ Phải lấy GPM ở khối Video, **KHÔNG lấy GPM
+  tổng ở khối Doanh số** (KOC bán qua live thì GPM tổng cao vống).
+- **GPM LIVE** (₫) + **Số buổi LIVE** — khối **"LIVE"** → cột W (nghìn) và X.
+  `--` hoặc 0 buổi = không live → X = 0, W để trống.
+- **GMV từ mỗi khách hàng** (₫) — khối "Doanh số" → cột Y (nghìn). Hiện dải
+  (vd 129–258K) thì lấy trung bình.
+- **Hồ sơ** → cột Z: `Có số liệu` (bình thường) / `Không tìm được hồ sơ`
+  (search 2 lần vẫn không ra) / `Chưa có doanh số` (hồ sơ mở được nhưng khối
+  Doanh số trống, KOC mới).
 
-### Step 3: score (exact rubric)
+Không cần lấy tuổi 18–34, GPM tổng, Style kênh nữa (cột G/H/I để trống).
 
-| Sheet col | Field | Rule |
-|---|---|---|
-| D | Cộng tác ≥80% | `Có` if Tần suất đăng bài ≥ 80%, else `Không`. If TikTok shows `--` (no data), treat as `Không` — can't confirm it. **`Không` does NOT raise the approval bar** (chốt 2026-11-05, thay cho quy tắc cũ "cộng tác <80% thì phải >80 điểm"): the DUYỆT threshold is `K>60` for everyone, and a low-cộng-tác KOC who passes simply gets the "cf sẽ lên bài" reminder (inbox row 3) on top. D only drives that reminder now. |
-| E | Có SP liên quan | **Chốt 25/11/2026 — xem mục "Cột E" ngay dưới bảng.** `Có` nếu biểu đồ "GMV theo hạng mục sản phẩm" có **bất kỳ** hạng mục thời trang nào, dù % nhỏ. `Không` chỉ khi đã đọc đủ biểu đồ và **không có** hạng mục thời trang nào. Không đọc được biểu đồ → `Có` + báo chủ shop. |
-| F | Số đơn bán | raw number from "Số món bán ra" |
-| G | GPM (nghìn VNĐ/đơn) | the ₫ figure **divided by 1000** (column is in thousands) |
-| H | KH 18-34 (%) | (18-24% + 25-34%) as a **fraction**, e.g. `82.4%` → `0.824` |
-| I | Style kênh | judgment call: `Phù hợp nhiều` / `Phù hợp vừa` / `Phù hợp ít`. No strict rule — default to `Phù hợp vừa` unless the content is obviously off-topic for loungewear (e.g. a sports/pickleball-only channel → `Phù hợp ít`). **Đang có đề xuất lượng hoá chờ chủ shop chốt (26/11/2026), chưa áp dụng:** [references/style-kenh-de-xuat.md](references/style-kenh-de-xuat.md). |
+### Step 3: score (exact rubric) — BẢN 3 CỘT, chốt 01/12/2026
 
-#### Cột E "Có SP liên quan" — đọc từ biểu đồ GMV theo hạng mục (chốt 25/11/2026)
+**Thay toàn bộ rubric cũ** (D/E/F/G/H/I: cộng tác, có SP liên quan, số đơn, GPM
+tổng, tuổi 18–34, style kênh) từ **dòng 376 (STT 375) trở xuống**. Dòng 2–375
+giữ công thức cũ, **cố ý, đừng sửa** (lý do như lần đổi 05/11: sửa cả cột làm
+RANK lệch → ~230 dòng Book gán nhầm người). Lịch sử đề xuất, dữ liệu chạy thử,
+lý do từng mốc: [references/bang-cham-diem-moi-de-xuat.md](references/bang-cham-diem-moi-de-xuat.md).
 
-**Sự cố thật (chủ shop phát hiện 25/11/2026):** `landoxinhhh` (STT 280) và
-`bgaune` (STT 313) bị chấm E = `Không` → 0 điểm → KHÔNG DUYỆT, trong khi cả 2
-đều có bán thời trang. Nguyên nhân: lượt chấm chỉ đọc dòng **"Danh mục"** ở
-đầu hồ sơ / danh sách yêu cầu mẫu, mà TikTok chỉ hiện **1 mục đầu + ", +2"**
-(`Máy tính & thiết bị văn phòng, +2`; `Điện thoại & đồ điện tử`), các mục thời
-trang nằm trong phần ẩn. Thực tế biểu đồ GMV của landoxinhhh có Trang phục nữ
-& đồ lót 20% + Hành lý & túi xách 6%; của bgaune có Phụ kiện thời trang 25% +
-Trang phục nữ & đồ lót 12%. Chủ shop chốt: **đọc luôn từ biểu đồ "GMV theo
-hạng mục sản phẩm"**, thay cho quy tắc cũ "xem category ở đầu hồ sơ".
+**Công thức tự tính K/L/O/P/AA** từ các cột F, S–Z. Claude chỉ điền số liệu
+(Step 4), **không tự tính điểm**.
 
-Quy tắc:
+| Cột | Đạt | Tạm | Yếu |
+|---|---|---|---|
+| **1. Số món thời trang** = F × S (số món × % thời trang) | ≥1.000 → **40** | 300–999 → **20** | <300 → **0** |
+| **2. Kênh bán hàng** = kênh mạnh hơn trong 2 kênh | Video ≥60K/video **hoặc** Live GPM ≥500K và ≥10 buổi → **35** | Video 20–60K/video **hoặc** có live chưa đạt → **20** | cả hai yếu → **5** |
+| **2b. Có live** (X ≥ 1 buổi) | **+10** | | |
+| **3. GMV mỗi khách** (Y, nghìn) | ≥100K → **15** | 60–100K → **10** | <60K → **0** |
 
-1. Lấy đủ mọi dòng của biểu đồ (Step 2). **Hạng mục thời trang** gồm: Trang
-   phục nam & đồ lót, Trang phục nữ & đồ lót, Phụ kiện thời trang, Giày dép,
-   Hành lý & túi xách, Thời trang trẻ em, Thời trang Hồi giáo (và tên tiếng
-   Anh tương ứng nếu trang hiện tiếng Anh).
-2. Có **ít nhất 1** hạng mục thời trang trong biểu đồ, **bất kể % bao nhiêu**
-   và bất kể nó đứng thứ mấy → E = `Có`.
-3. E = `Không` **chỉ khi** đã đọc được biểu đồ và không dòng nào là thời trang
-   (dòng "Khác" không tính là thời trang). Khi ghi `Không`, **ghi vào cột M**
-   đúng các hạng mục đã đọc, dạng `Hạng mục GMV: Làm đẹp 70%, Đồ gia dụng 20%,
-   Khác 10%` — để chủ shop nhìn sheet là kiểm được. Chỉ chép tên hạng mục + %,
-   không thêm nhận xét (cột O dò chữ "hết hàng" / "sai giới tính" / "không phù
-   hợp" trong cột M để bật tin nhắn — đừng viết các chữ đó).
-4. **Không đọc được biểu đồ** (không tìm được hồ sơ KOC, biểu đồ trống vì chưa
-   có doanh số, trang lỗi) → **không được ghi `Không`**. Ghi `Có` (nguyên tắc
-   nới tay sẵn có: nghi ngờ thì nghiêng về `Có`), ghi cột M `Chưa đọc được
-   hạng mục GMV`, và nêu tên KOC đó trong báo cáo Telegram để chủ shop xem lại.
-5. Tuyệt đối không suy E từ dòng "Danh mục" 1 mục + ", +N", cũng không suy từ
-   cột danh mục trên trang "Yêu cầu hàng mẫu".
+- DT/video (nghìn) = `V ÷ 1.000 × U` (view TB × GPM video).
+- Tổng 100. **DUYỆT khi K ≥ 60** (từ 60 trở lên — khác ngưỡng cũ `>60`).
+- **% thời trang** = cộng % mọi dòng thời trang trên biểu đồ GMV theo hạng mục:
+  Trang phục nam & đồ lót, Trang phục nữ & đồ lót, Phụ kiện thời trang, Giày
+  dép, Hành lý & túi xách, Thời trang trẻ em, Thời trang Hồi giáo. "Khác" và
+  Thể thao **không** tính.
 
-Columns J (Ghi đè thủ công), N (unused) stay **blank** — don't fill them
-in. M (Ghi chú) cũng để trống, **trừ** 2 trường hợp ở mục Cột E ngay trên.
+**Ba trạng thái kết quả (cột L):**
+
+| L | Khi nào | Nhắn KOC? | Lên Book? |
+|---|---|---|---|
+| `DUYỆT` | K ≥ 60 | chỉ nhắc lên bài nếu D = Không | ✅ G = `Chưa bấm duyệt mẫu` |
+| `KHÔNG DUYỆT` | K < 60, hoặc % thời trang = 0 (và Khác < 30%) | ✅ "chọn hoàn tiền mẫu" | ❌ |
+| `CHỜ ANH XEM` | Z ≠ `Có số liệu` (KOC mới chưa có doanh số / không tìm được hồ sơ), **hoặc** % thời trang = 0 nhưng dòng "Khác" ≥ 30% (có thể đang che thời trang) | ❌ **KHÔNG nhắn gì** | ✅ G = `Chờ anh duyệt tay`, U ghi lý do |
+
+Chủ shop chỉ xem **tab 3 Book**, nên mọi ca cần anh để mắt phải lên Book. Anh
+quyết bằng cách gõ `DUYỆT` / `KHÔNG DUYỆT` vào **cột J tab 2** của dòng đó →
+L đổi theo, dòng Book **vẫn giữ nguyên vị trí** (cột AA giữ chỗ) → lượt sau
+Claude thấy L đã đổi thì nhắn KOC theo kết quả anh chọn và đổi G tương ứng.
+
+**⭐ KOC tốt** (định nghĩa chốt 01/12/2026): **K ≥ 85**, hoặc **live đạt chuẩn**
+(W ≥ 500 và X ≥ 10). Đánh dấu ở Book cột U: `⭐ KOC tốt: {số món TT} món TT,
+live {GPM}/{buổi} buổi, {DT/video}K/video` và liệt kê riêng trong báo Telegram
+để anh cân nhắc add vào flash sale live / chăm sóc thêm.
+
+Cột D vẫn điền `Có`/`Không` theo Tần suất đăng bài ≥80% (`--` → `Không`) —
+chỉ để cột O bật tin nhắc lên bài. Cột E điền `Có` nếu S > 0, `Không` nếu S = 0
+(chỉ để đọc cho quen mắt, công thức mới không dùng E). G/H/I để trống.
+J (Ghi đè) và N để trống. M (Ghi chú): ghi `Hạng mục GMV: …` (chép đủ tên + %)
+khi S = 0 hoặc T ≥ 30%, để anh kiểm; đừng viết các chữ "hết hàng" / "sai giới
+tính" / "không phù hợp" vào M (cột O dò các chữ đó để bật tin).
 
 ### Step 4: write to the sheet
 
@@ -216,14 +230,18 @@ in. M (Ghi chú) cũng để trống, **trừ** 2 trường hợp ở mục Cộ
 stale row count. [feedback_gsheet_row_verification](../../shared/feedback_gsheet_row_verification.md) A header row means
 `STT N` sits at spreadsheet row `N+1`.
 
-Write A–I as plain values (dates as `DD/MM/YYYY`, today's date), then
-write K, L, O, P as **formulas** copied from the row above with the row
-number swapped — see
-[references/sheet-structure.md](references/sheet-structure.md) for the
-exact formula text (semicolon-separated, Vietnamese locale — don't use
-commas). Never hand-calculate K/L/O/P yourself; always use the formulas,
-and never touch J/K/L/O/P's formula convention — those must stay
-formula-driven for every row so the sheet keeps working.
+Write as plain values (dates as `DD/MM/YYYY`, today's date), **2 dải riêng
+cho mỗi dòng**:
+- `A:F` — STT, ngày, tên, D (Cộng tác Có/Không), E (Có/Không theo S), F (số món).
+- `S:Z` — % thời trang (số thập phân, vd `0.9925`), % Khác (thập phân), GPM
+  video (nghìn), View TB, GPM LIVE (nghìn, trống nếu không live), Số buổi LIVE
+  (0 nếu không live), GMV/khách (nghìn), Hồ sơ (đúng 1 trong 3 giá trị dropdown).
+- M chỉ khi cần (xem Step 3). G/H/I/J/N để trống.
+
+**K, L, O, P, AA là công thức đã dựng sẵn tới dòng 3000 — TUYỆT ĐỐI không
+ghi/đè.** Không tự tính điểm. Exact formula text (semicolon-separated,
+Vietnamese locale) nằm ở [references/sheet-structure.md](references/sheet-structure.md),
+chỉ dùng để sửa khi bước kiểm phát hiện ô mất công thức.
 
 ### Step 5: message each one
 
@@ -237,29 +255,43 @@ owner edits wording — current snapshot for reference only:
 |---|---|
 | `Nhắn KOC chọn hoàn tiền mẫu` (i.e. `L` = KHÔNG DUYỆT) | "Nhắn KOC chọn hoàn tiền mẫu" |
 | `Đã tự duyệt (cộng tác <80%)...` | "cf sẽ lên bài" |
-| `Rcm KOC thêm 1 sản phẩm` | "Báo KOC review thêm mẫu mới" — **after sending, set the Book row's Hành động to "Chờ KOC phản hồi thêm mẫu"**, not "Chưa bấm duyệt mẫu" (see Part 2) |
+| `Chờ chủ shop xem - KHÔNG nhắn KOC` (i.e. `L` = CHỜ ANH XEM) | **không nhắn gì**, chỉ ghi Book + báo Telegram |
 | `Nhắn KOC đổi mẫu khác` / `Nhắn KOC chờ hàng` | matching inbox row (triggered by keywords typed into column M, not part of the normal new-KOC flow) |
 | O is empty and L = DUYỆT | no message needed |
 
-A row can carry **two flags joined by `" | "`** (e.g. a low-cộng-tác
-DUYỆT that also qualifies for the thêm-sản-phẩm nudge) — send **both**
-messages as separate chat bubbles in that case.
+⛔ Cờ cũ `Rcm KOC thêm 1 sản phẩm` → tin "Báo KOC review thêm mẫu mới" **đã bỏ
+từ 01/12/2026** (chủ shop chốt). Dòng ≤375 còn hiện cờ này thì **bỏ qua, không
+nhắn**.
 
-### Step 6: for every DUYỆT, fill the Book row too
+A row can carry **two flags joined by `" | "`** — send **both** messages as
+separate chat bubbles in that case.
+
+**Dòng CHỜ ANH XEM đã được anh ghi đè (lượt sau):** ở Bước 0 đọc Book, dòng
+nào D đã đổi từ `CHỜ ANH XEM` sang `DUYỆT`/`KHÔNG DUYỆT` mà G vẫn là `Chờ anh
+duyệt tay` → nhắn KOC theo O của dòng đó, rồi đổi G sang `Chưa bấm duyệt mẫu`
+(DUYỆT) hoặc `Đã từ chối` (KHÔNG DUYỆT).
+
+### Step 6: for every DUYỆT **and CHỜ ANH XEM**, fill the Book row too
 
 This is not optional, do it immediately after scoring, not just when
 asked:
 1. Read the new row's `P` (RANK) value → the matching Book row is
-   `RANK + 1`.
+   `RANK + 1`. (Từ 01/12/2026 RANK đếm cả dòng CHỜ ANH XEM, và giữ chỗ kể cả
+   khi anh ghi đè sang KHÔNG DUYỆT sau đó — cột AA tab 2 lo việc này.)
+   **Dòng CHỜ ANH XEM:** E/F điền SKU như thường, **G = `Chờ anh duyệt tay`**,
+   **U (Ghi chú Book)** ghi lý do ngắn: `Không tìm được hồ sơ` / `KOC mới, chưa
+   có doanh số` / `Khác {T}%, thời trang 0% — hạng mục: …`.
+   **Dòng ⭐ KOC tốt** (K ≥ 85 hoặc live đạt chuẩn): U ghi `⭐ KOC tốt: …` như
+   Step 3.
 2. Lấy SKU KOC xin (e.g. "Chất Lông-Shin, L") từ kết quả API đã đọc ở
    Step 1 — **không bấm mở từng dòng** trên "Yêu cầu hàng mẫu" (dễ bật
    CAPTCHA, sự cố 23/11/2026; xem mục "Chống bỏ dở giữa chừng" đầu Part 1).
 3. Map it to the dropdown value in `'0.Danh mục SKU'!F2:F45` (e.g.
    `CL01 - Chất Lông-Shin`) and write that into Book columns **E and F**
    (same value in both — KOC asked for it, shop is sending exactly that).
-4. Set Book column **G (Hành động)** to `Chưa bấm duyệt mẫu` — unless
-   you also sent the "Báo KOC review thêm mẫu mới" message this round, in
-   which case use `Chờ KOC phản hồi thêm mẫu` instead (see Step 5 table).
+4. Set Book column **G (Hành động)**: `Chưa bấm duyệt mẫu` cho DUYỆT,
+   `Chờ anh duyệt tay` cho CHỜ ANH XEM. (`Chờ KOC phản hồi thêm mẫu` chỉ còn
+   dùng khi chính chủ shop đề nghị thêm/đổi mẫu — Part 2.)
    **Never leave G blank** — the shop owner wants an explicit value they
    can scan for, not an implied "blank = pending".
 5. **(CHỐT 2026-11-16 — thay cho quy tắc copy-format bên dưới) KHÔNG cần copy
@@ -269,14 +301,16 @@ asked:
    bước copyPaste (9/11 dòng 83–93 mất công thức; 11/11 các dòng 147+ của
    Nhập KOC và 83+ của Book mất format/dropdown) → chủ shop phải nhờ sửa tay.
    Quy tắc ghi sau này:
-   - **Nhập KOC**: chỉ ghi vào A (STT), B (ngày), C–I (số liệu). TUYỆT ĐỐI
-     không ghi/đè K, L, O, P (công thức đã có sẵn đến dòng 3000). Tìm "dòng
-     trống tiếp theo" theo **cột C**, KHÔNG theo K/L/O/P (các cột đó luôn có
-     công thức nên không bao giờ "trống"). KHÔNG dùng `append_values`/
+   - **Nhập KOC**: chỉ ghi vào A (STT), B (ngày), C–F và S–Z (số liệu), M khi
+     cần. TUYỆT ĐỐI không ghi/đè K, L, O, P, AA (công thức đã có sẵn đến dòng
+     3000). Tìm "dòng trống tiếp theo" theo **cột C**, KHÔNG theo K/L/O/P/AA
+     (các cột đó luôn có công thức nên không bao giờ "trống"). KHÔNG dùng `append_values`/
      `appendCells`/`insertDimension` (chèn dòng sẽ làm lệch/phá format) —
      dùng `update_values` với range cụ thể.
-   - **Book**: chỉ ghi vào E, F, G (và I–P, R như mô tả ở koc-post-tracking).
-     Không ghi vào A–D, Q, S, T (công thức).
+   - **Book**: chỉ ghi vào E, F, G, U (và I–P, R như mô tả ở koc-post-tracking).
+     Không ghi vào A–D, H, Q, S, T (công thức).
+   - Màu Book: `Chờ anh duyệt tay` → cả dòng **vàng nhạt** (thêm 01/12/2026,
+     để anh nhìn ra ngay ca cần quyết); `Đã duyệt` xanh lá; `Đã từ chối` đỏ nhạt.
    - Ghi bằng `update_values` thì số/ngày phải đúng kiểu: ngày ghi dạng
      `DD/MM/YYYY`, % ghi dạng số thập phân (0.824) — format ô đã có sẵn.
    - **Sau khi ghi, kiểm 1 lần**: đọc lại dòng vừa ghi bằng `get_spreadsheet`
@@ -340,6 +374,10 @@ e" / "đã bấm xong" about a specific KOC. This is **not** part of the
 Part 1 loop — do this only when explicitly told a specific approval just
 happened, and confirm which KOC if it's ambiguous (don't guess from
 whoever's topical).
+
+Lưu ý 01/12/2026: Claude **không còn chủ động mời KOC thêm mẫu** ở Part 1, nên
+"thêm/đổi mẫu" từ nay chỉ xảy ra khi **chính chủ shop** đề nghị với KOC. Phần
+còn lại của Part 2 giữ nguyên.
 
 1. **Confirm the approval actually landed** — check
    "Yêu cầu hàng mẫu" → "Sẵn sàng vận chuyển". There's a real delay
@@ -537,10 +575,14 @@ không tự hứa mức cao hơn.
 
 ## Report back
 
-End with a short summary: how many new KOC were scored, their
-DUYỆT/KHÔNG DUYỆT split, which messages went out, and which DUYỆT rows
-got Book entries. Với mỗi KOC bị chấm E = `Không`, ghi kèm tên + các hạng
-mục GMV đã đọc; KOC nào không đọc được biểu đồ hạng mục thì nêu tên riêng
-(chốt 25/11/2026). If any step above was skipped (e.g. couldn't find a
-creator's profile, GPM/age left blank), say so explicitly rather than
-reporting a clean sweep.
+End with a short summary (Telegram), gom **3 nhóm** (chốt 01/12/2026):
+
+1. **DUYỆT** — tên + điểm, đã nhắn gì, dòng Book nào.
+2. **CHỜ ANH XEM** — tên + lý do (`không tìm được hồ sơ` / `chưa có doanh số` /
+   `Khác {T}%, thời trang 0%`) + dòng Book. Nhắc anh: gõ DUYỆT/KHÔNG DUYỆT
+   vào cột J tab 2.
+3. **⭐ KOC tốt** — tên + 1 dòng số liệu (món TT, live GPM/buổi, DT/video).
+
+Rồi KHÔNG DUYỆT (tên + điểm, đã nhắn hoàn tiền mẫu). KOC nào % thời trang = 0
+ghi kèm các hạng mục GMV đã đọc. If any step above was skipped (CAPTCHA, chưa
+nhắn ai), say so explicitly rather than reporting a clean sweep.

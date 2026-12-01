@@ -1,7 +1,36 @@
-# Bộ chỉ số chấm điểm KOC mới — ĐỀ XUẤT (chưa áp dụng)
+# Bộ chỉ số chấm điểm KOC mới — ✅ ĐÃ ÁP DỤNG 01/12/2026 (bản 3 cột)
 
-Ngày ghi: 26/11/2026. Trạng thái: **đề xuất + đã chạy thử 5 KOC**, chưa thay
-công thức cột K. Cách chấm đang chạy thật vẫn là bảng trong SKILL.md Step 3.
+Ngày ghi: 26/11/2026. **Chủ shop chốt và Claude đã đưa vào sheet ngày
+01/12/2026** từ dòng 376 (STT 375) trở xuống. Rubric đang chạy thật nằm ở
+SKILL.md Step 3; công thức thật ở sheet-structure.md. File này giữ **lịch sử
+đi tới quyết định** (các bản 5 cột / 3 bậc / đổi chỗ Live…) và dữ liệu chạy thử.
+
+## BẢN CHỐT 01/12/2026 — 3 cột (thay mọi bảng bên dưới)
+
+| Cột | Đạt | Tạm | Yếu |
+|---|---|---|---|
+| 1. Số món thời trang = số món × % thời trang | ≥1.000 → **40** | 300–999 → **20** | <300 → **0** |
+| 2. Kênh bán hàng, lấy kênh mạnh hơn | Video ≥60K/video **hoặc** Live GPM ≥500K & ≥10 buổi → **35** | Video 20–60K **hoặc** có live chưa đạt → **20** | cả hai yếu → **5** |
+| 2b. Có live | **+10** | | |
+| 3. GMV mỗi khách | ≥100K → **15** | 60–100K → **10** | <60K → **0** |
+
+DUYỆT khi **≥60**. % thời trang = 0 → KHÔNG DUYỆT, trừ khi "Khác" ≥30% → CHỜ
+ANH XEM. KOC mới / không tìm được hồ sơ → CHỜ ANH XEM, không nhắn, lên Book
+cho chủ shop quyết. ⭐ KOC tốt = ≥85 hoặc live đạt chuẩn.
+
+Vì sao gộp 5 cột thành 3 (chủ shop OK 01/12/2026): bảng 5 cột **phạt cả KOC
+chuyên live lẫn chuyên video** (chỉ ai giỏi cả 2 kênh mới ăn đủ 45 điểm),
+**số món không phân biệt ngành** (KOC bán 5.000 món đồ gia dụng vẫn 30 điểm khi
+thời trang chỉ còn 10), và **ngưỡng 60 thực chất là 65** vì bậc điểm lẻ 8.
+Gộp kênh + nhân số món với % thời trang + mọi bậc chia hết cho 5 sửa cả 3 cùng
+lúc. Chạy thử 5 KOC: 100 / 80 / 80 / 35 / 20 — `gucuaquatdca06` (312 món × 92% =
+288, không live) và `minhrosivip` trượt; chủ shop chấp nhận.
+
+Bỏ hẳn bước mời KOC "review thêm mẫu" (cờ Rcm) theo yêu cầu chủ shop 01/12/2026.
+
+---
+
+## LỊCH SỬ (các bản trước khi chốt)
 
 Liên quan: [style-kenh-de-xuat.md](style-kenh-de-xuat.md) (cột I).
 

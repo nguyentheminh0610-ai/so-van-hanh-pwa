@@ -1,5 +1,12 @@
 # project_koc_inbox_messaging_rules
 
+> ⛔ **Cập nhật 01/12/2026 (chủ shop chốt):** cờ **"Rcm KOC thêm 1 sản phẩm"** và tin
+> "Báo KOC review thêm mẫu mới" **đã bỏ hẳn** — Claude không còn chủ động mời KOC
+> thêm mẫu. Công thức cột O từ dòng 376 không sinh cờ này. Đồng thời rubric chấm
+> điểm đổi sang bản 3 cột + trạng thái thứ ba `CHỜ ANH XEM` (xem
+> `.claude/skills/check-koc/SKILL.md` Step 3). Các đoạn dưới nói về Rcm chỉ còn
+> giá trị lịch sử.
+
 > Cấu trúc cột 'Cảnh báo xử lý' (công thức tự động) trong sheet Bảng Chấm Điểm KOC và tab 'inbox' chứa mẫu tin nhắn gửi KOC theo từng trường hợp — khi nào dùng, dùng mẫu nào.
 
 > Bản chuẩn nằm trong repo (cả Mac lẫn PC đều đọc được). Memory cục bộ
