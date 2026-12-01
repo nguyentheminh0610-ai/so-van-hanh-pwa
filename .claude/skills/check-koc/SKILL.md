@@ -39,7 +39,7 @@ steps below, there's no different "manual mode" vs "scheduled mode".
 | Checking for new requests, scoring, writing the sheet | ✅ always | — |
 | Sending the **text** reply to a KOC (templates below) | ✅ always | — |
 | Clicking **"Chấp thuận" / "Từ chối"** on a sample request | ❌ never | ✅ always theirs |
-| Deciding a **CHỜ ANH XEM** row (KOC mới / không tìm được hồ sơ / "Khác" che thời trang) | ❌ never — ghi lên Book rồi để đó | ✅ theirs — gõ DUYỆT / KHÔNG DUYỆT vào cột J tab 2 |
+| Deciding a **CHỜ ANH XEM** row (KOC mới / không tìm được hồ sơ / "Khác" che thời trang) | ❌ never — ghi lên Book rồi để đó; lượt sau thấy anh đã đổi G thì ghi J tab 2 + nhắn KOC | ✅ theirs — trên Book đổi G sang `Đã duyệt` / `Đã từ chối` |
 | Solving a **CAPTCHA** | ❌ never | ✅ theirs — Claude stops and asks |
 | Filling Book E/F/G (SKU + Hành động) for a DUYỆT **or CHỜ ANH XEM** row | ✅ always | — |
 | Confirming a "thêm/đổi mẫu" approval landed, writing the order note + sổ kho (Part 2) | ✅ always, but only once the shop owner says the approval happened | tells Claude when they've clicked Chấp thuận |
@@ -206,10 +206,13 @@ lý do từng mốc: [references/bang-cham-diem-moi-de-xuat.md](references/bang-
 | `KHÔNG DUYỆT` | K < 60, hoặc % thời trang = 0 (và Khác < 30%) | ✅ "chọn hoàn tiền mẫu" | ❌ |
 | `CHỜ ANH XEM` | Z ≠ `Có số liệu` (KOC mới chưa có doanh số / không tìm được hồ sơ), **hoặc** % thời trang = 0 nhưng dòng "Khác" ≥ 30% (có thể đang che thời trang) | ❌ **KHÔNG nhắn gì** | ✅ G = `Chờ anh duyệt tay`, U ghi lý do |
 
-Chủ shop chỉ xem **tab 3 Book**, nên mọi ca cần anh để mắt phải lên Book. Anh
-quyết bằng cách gõ `DUYỆT` / `KHÔNG DUYỆT` vào **cột J tab 2** của dòng đó →
-L đổi theo, dòng Book **vẫn giữ nguyên vị trí** (cột AA giữ chỗ) → lượt sau
-Claude thấy L đã đổi thì nhắn KOC theo kết quả anh chọn và đổi G tương ứng.
+Chủ shop chỉ xem **tab 3 Book**, nên mọi ca cần anh để mắt phải lên Book, và
+anh quyết **ngay trên Book**: đổi cột G từ `Chờ anh duyệt tay` sang **`Đã
+duyệt`** (= duyệt) hoặc **`Đã từ chối`** (= từ chối). Lượt sau, ở Bước 0, Claude
+thấy dòng D = `CHỜ ANH XEM` mà G đã đổi → **ghi `DUYỆT` / `KHÔNG DUYỆT` vào cột J
+tab 2** cho dòng đó (L đổi theo; dòng Book giữ nguyên vị trí nhờ cột AA) → rồi
+nhắn KOC theo O mới (KHÔNG DUYỆT → tin hoàn tiền mẫu; DUYỆT + D = Không → nhắc
+lên bài). Anh vẫn có thể gõ thẳng cột J tab 2 nếu muốn, kết quả như nhau.
 
 **⭐ KOC tốt** (định nghĩa chốt 01/12/2026): **K ≥ 85**, hoặc **live đạt chuẩn**
 (W ≥ 500 và X ≥ 10). Đánh dấu ở Book cột U: `⭐ KOC tốt: {số món TT} món TT,
@@ -266,10 +269,13 @@ nhắn**.
 A row can carry **two flags joined by `" | "`** — send **both** messages as
 separate chat bubbles in that case.
 
-**Dòng CHỜ ANH XEM đã được anh ghi đè (lượt sau):** ở Bước 0 đọc Book, dòng
-nào D đã đổi từ `CHỜ ANH XEM` sang `DUYỆT`/`KHÔNG DUYỆT` mà G vẫn là `Chờ anh
-duyệt tay` → nhắn KOC theo O của dòng đó, rồi đổi G sang `Chưa bấm duyệt mẫu`
-(DUYỆT) hoặc `Đã từ chối` (KHÔNG DUYỆT).
+**Dòng CHỜ ANH XEM đã được anh quyết (lượt sau):** ở Bước 0 đọc Book, dòng nào
+D = `CHỜ ANH XEM` mà G đã là `Đã duyệt` hoặc `Đã từ chối` → tìm dòng tab 2 theo
+tên (cột C), ghi J = `DUYỆT` / `KHÔNG DUYỆT` tương ứng, đọc lại O rồi nhắn KOC
+theo O. Ngược lại, nếu anh gõ thẳng J ở tab 2 (D trên Book đã thành DUYỆT /
+KHÔNG DUYỆT nhưng G còn `Chờ anh duyệt tay`) → nhắn theo O rồi đổi G sang
+`Chưa bấm duyệt mẫu` (DUYỆT) hoặc `Đã từ chối` (KHÔNG DUYỆT). Ghi vào báo
+Telegram "đã xử lý ca chờ: …".
 
 ### Step 6: for every DUYỆT **and CHỜ ANH XEM**, fill the Book row too
 
@@ -579,8 +585,8 @@ End with a short summary (Telegram), gom **3 nhóm** (chốt 01/12/2026):
 
 1. **DUYỆT** — tên + điểm, đã nhắn gì, dòng Book nào.
 2. **CHỜ ANH XEM** — tên + lý do (`không tìm được hồ sơ` / `chưa có doanh số` /
-   `Khác {T}%, thời trang 0%`) + dòng Book. Nhắc anh: gõ DUYỆT/KHÔNG DUYỆT
-   vào cột J tab 2.
+   `Khác {T}%, thời trang 0%`) + dòng Book. Nhắc anh: trên Book đổi Hành động
+   sang `Đã duyệt` hoặc `Đã từ chối`, lượt sau Claude nhắn KOC giúp.
 3. **⭐ KOC tốt** — tên + 1 dòng số liệu (món TT, live GPM/buổi, DT/video).
 
 Rồi KHÔNG DUYỆT (tên + điểm, đã nhắn hoàn tiền mẫu). KOC nào % thời trang = 0
