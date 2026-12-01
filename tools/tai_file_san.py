@@ -721,7 +721,19 @@ def mo_dang_nhap(san):
             profile_dir(san), channel='chrome', headless=False, accept_downloads=True)
         for i, u in enumerate(urls):
             page = ctx.pages[0] if (i == 0 and ctx.pages) else ctx.new_page()
-            page.goto(u)
+            # Không để 1 trang mở lỗi làm sập cả cửa sổ (1/12/2026: tab Affiliate hiện
+            # about:blank — TikTok chuyển hướng nhiều lần, goto ném lỗi giữa chừng).
+            try:
+                page.goto(u, timeout=60000, wait_until='commit')
+            except Exception as e:
+                print('  (mở %s lỗi: %s — thử lại bằng cách khác)' % (u, str(e)[:80]))
+                try:
+                    page.evaluate("u => { window.location.href = u }", u)
+                except Exception:
+                    page.set_content(
+                        '<h2 style="font-family:sans-serif">Dán địa chỉ này vào thanh địa chỉ '
+                        'rồi đăng nhập:</h2><p style="font-size:18px"><a href="%s">%s</a></p>'
+                        % (u, u))
         try:
             while ctx.pages:
                 ctx.pages[0].wait_for_event('close', timeout=0)
