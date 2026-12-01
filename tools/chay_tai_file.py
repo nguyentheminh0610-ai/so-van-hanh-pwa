@@ -88,6 +88,12 @@ def chon_lan_thang(ky):
     return None if da_hoan_tat('thang', ky, 1) else 1
 
 
+def kiem_phien(t):
+    """Chrome riêng còn đăng nhập 3 trang (TikTok Seller, Shopee, TikTok Affiliate)?
+    tai_file_san.py tự gửi Telegram nếu mất. rc 0 = tốt."""
+    return chay([PY, os.path.join(t, 'tai_file_san.py'), '--kiem-phien'])
+
+
 def chay(cmd, them_env=None):
     print('\n$ ' + ' '.join(cmd))
     env = None
@@ -306,12 +312,17 @@ def main():
     args = ap.parse_args()
 
     lan = None
+    t = os.path.join(REPO, 'tools')
     if args.lich == 'thang':
         ky = ky_thang_truoc()
         lan = args.lan or chon_lan_thang(ky)
         if lan is None:
-            print('Kỳ %s: đã xong phần việc của hôm nay. Bỏ qua.' % ky)
-            return 0
+            print('Kỳ %s: đã xong phần việc của hôm nay. Chỉ kiểm phiên đăng nhập.' % ky)
+            # KIỂM PHIÊN MỖI SÁNG (chốt 1/12/2026): task chạy hằng ngày nhưng trước đây
+            # ngày thường thoát ngay, nên Chrome riêng hết phiên lúc nào không ai biết,
+            # tới đúng mùng 1 mới lộ → tải file + KOC cùng hỏng. Giờ ngày nào cũng mở
+            # Chrome ẩn ~30s xem 3 trang còn đăng nhập không; mất là Telegram ngay hôm đó.
+            return kiem_phien(t)
         downloads = os.path.join(os.path.expanduser('~'), 'Downloads',
                                  'svh-%s-l%d' % (ky, lan))
         # Chạy sớm có chủ đích → bộ kiểm không coi "đơn chưa hoàn thành" là lỗi,
@@ -328,8 +339,6 @@ def main():
     print('=== Tải file Sổ Vận Hành | lịch=%s | kỳ=%s | lần=%s ===' % (args.lich, ky, lan))
     print('Thư mục tải: %s' % downloads)
     print('Ổ Drive    : %s' % DRIVE_ROOT)
-
-    t = os.path.join(REPO, 'tools')
 
     check = nap_bo_nhan_dien() if args.lich == 'thang' else None
 
@@ -350,6 +359,11 @@ def main():
                          'file nào từ Drive (%s). Chủ shop kiểm tra giúp.' % (ky, DRIVE_ROOT))
             return 1
     else:
+        # Kiểm phiên TRƯỚC khi tải: mất phiên thì 1 tin Telegram rõ ràng rồi dừng
+        # (không đánh dấu → mai tự thử lại), thay vì để bước tải lỗi giữa chừng.
+        if kiem_phien(t) != 0:
+            print('⚠ Chrome riêng mất phiên — đã báo Telegram. Dừng, mai tự thử lại.')
+            return 1
         rc = chay([PY, os.path.join(t, 'tai_file_san.py'),
                    '--lich', args.lich, '--downloads', downloads])
         if rc != 0:

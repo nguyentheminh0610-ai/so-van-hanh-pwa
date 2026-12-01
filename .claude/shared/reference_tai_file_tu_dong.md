@@ -120,8 +120,9 @@ file = thêm 1 mục vào mảng `files`:
 py -m pip install playwright openpyxl
 py -m playwright install chromium
 cd C:\sokho\so-van-hanh-pwa
-py tools\tai_file_san.py --login tiktok    # đăng nhập TikTok vào profile script
-py tools\tai_file_san.py --login shopee    # đăng nhập Shopee
+# đăng nhập 3 trang vào profile script: bấm đúp scripts\dang-nhap-tai-file.bat
+# (tương đương `py tools\tai_file_san.py --login ca-hai`, nhưng .bat còn tự kiểm + chạy bù)
+py tools\tai_file_san.py --kiem-phien      # kiểm Chrome riêng còn đăng nhập không (rc=1 nếu mất)
 # (tuỳ chọn) đặt biến môi trường cấp Máy: TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID,
 #            và SVH_DRIVE_ROOT nếu ổ Drive không phải "G:\My Drive"
 powershell -ExecutionPolicy Bypass -File scripts\setup-tai-file-task.ps1
@@ -222,3 +223,27 @@ mới, kỳ cũ còn dở bị bỏ rơi (đã dính thật T10/2026).
   Telegram nói rõ câu đó mỗi lần lưu số tạm.
 - Lưu số tạm thì đánh dấu `…-l{n}-sotam.done`, **KHÔNG** đánh dấu hoàn tất → lượt sau có Income
   là tự tính lại ghi đè. Đã có `sotam` mà Income vẫn chưa về thì im lặng chờ, không nhắc lại.
+
+## Cập nhật 1/12/2026 — kiểm phiên mỗi sáng + đăng nhập 1 cửa sổ + tự chạy bù
+
+**Sự cố:** sáng 1/12 profile Chrome riêng hết phiên cả TikTok lẫn Shopee → tải file T11
+hỏng, bộ file "không hợp lệ" (thực ra 0 file), KOC 09:00 báo nhầm "TikTok đổi API". Chủ
+shop mở Chrome thường thấy vẫn đăng nhập nên không tin tin báo; tin báo lại bảo "chạy lệnh
+py ... --login" trong khi chủ shop dùng chuột. Mất cả buổi sáng cho một việc 2 phút.
+
+**Sửa (0 token khi chạy):**
+1. **`tai_file_san.py --kiem-phien`** — mở Chrome riêng ẩn, vào 3 trang (TikTok Seller
+   đơn hàng, Shopee đơn hàng, TikTok Affiliate), kiểm cả URL lẫn ô mật khẩu trên trang.
+   Mất phiên → 1 tin Telegram nói rõ *Chrome RIÊNG của script, Chrome thường không liên
+   quan* + đường dẫn file .bat. `--khong-telegram` để chỉ in (dùng trong .bat).
+2. **`chay_tai_file.py`** gọi kiểm phiên **mỗi sáng 05:30** (ngày thường trước đây thoát
+   ngay) và kiểm **trước khi tải** ngày 1/15 (mất phiên → dừng, không đánh dấu, mai thử lại).
+3. **`dang-nhap-tai-file.bat`** mở 1 cửa sổ 3 tab (thêm tab Affiliate cho KOC), đóng cửa sổ
+   xong tự `--kiem-phien`, đủ 3 thì tự `Start-ScheduledTask` "Tai file thang" → chờ xong →
+   "Dong bo KOC". Chủ shop không phải gõ lệnh gì. `dang-nhap-koc.bat` chỉ còn gọi sang file này.
+4. **`koc_auto_sync.py`**: `mat_dang_nhap()` kiểm thêm `input[type=password]`; khi "không bắt
+   được request" thì kiểm đăng nhập lần cuối trước khi đổ cho "TikTok đổi API"; tin báo
+   dùng cùng lời với tải file.
+
+Chưa test được trên PC từ Mac (Playwright chỉ chạy thử với profile trống trên Mac). Lần
+chạy thật đầu tiên là 05:30 ngày 2/12 — nếu Telegram không có tin gì là kiểm phiên OK.

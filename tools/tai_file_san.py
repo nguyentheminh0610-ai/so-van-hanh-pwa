@@ -13,9 +13,11 @@ cookie cũng KHÔNG tái tạo được. Playwright mở Chrome thật nên tran
 ================================  CÀI 1 LẦN TRÊN PC  ===========================
   py -m pip install playwright openpyxl
   py -m playwright install chromium
-  # Đăng nhập 1 lần vào profile của script cho TỪNG sàn (mở cửa sổ, tự login):
-  py tools\tai_file_san.py --login tiktok
-  py tools\tai_file_san.py --login shopee
+  # Đăng nhập 1 lần vào profile của script (mở cửa sổ 3 tab, tự login) — hoặc bấm đúp
+  # scripts\dang-nhap-tai-file.bat (nó còn tự kiểm lại + chạy bù 2 task sau khi xong):
+  py tools\tai_file_san.py --login ca-hai
+  # Kiểm Chrome riêng còn đăng nhập không (chay_tai_file.py gọi MỖI SÁNG, chốt 1/12/2026):
+  py tools\tai_file_san.py --kiem-phien
 ===============================================================================
 
 Chạy thật (Task Scheduler gọi):
@@ -61,7 +63,38 @@ TG_CHAT = os.environ.get('TELEGRAM_CHAT_ID', '')
 LOGIN_HINTS = {
     'tiktok': ('/account/login', 'login', 'passport'),
     'shopee': ('/login', '/signin', 'subaccount/login'),
+    # TikTok Affiliate (script KOC dùng) — cùng profile Chrome riêng này
+    'affiliate': ('affiliate.tiktok.com/connection', '/login', 'passport', 'accounts.tiktok'),
 }
+
+# Trang dùng để KIỂM PHIÊN mỗi sáng (chốt 1/12/2026 — sau sự cố 1/12: profile hết
+# phiên cả 2 sàn mà không ai biết cho tới đúng sáng mùng 1, tải file + KOC cùng hỏng).
+AFFILIATE_URL = ('https://affiliate.tiktok.com/insights/transaction-analysis'
+                 '?shop_region=VN&shop_id=7494594978743617682')
+TRANG_KIEM_PHIEN = (
+    ('tiktok', 'https://seller-vn.tiktok.com/order?tab=all'),
+    ('shopee', 'https://banhang.shopee.vn/portal/sale/order'),
+    ('affiliate', AFFILIATE_URL),
+)
+# Tên miền PHẢI còn đứng ở đó sau khi tải trang. Đo thật 1/12/2026 (profile trống):
+# Affiliate chưa đăng nhập KHÔNG hiện form login mà chuyển hẳn sang trang quảng cáo
+# seller.tiktok.com (US) → chỉ dò URL login / ô mật khẩu thì tưởng "còn đăng nhập".
+HOST_MONG_DOI = {'tiktok': 'seller-vn.tiktok.com', 'shopee': 'banhang.shopee.vn',
+                 'affiliate': 'affiliate.tiktok.com'}
+TEN_SAN = {'tiktok': 'TikTok Seller', 'shopee': 'Shopee', 'affiliate': 'TikTok Affiliate (KOC)'}
+
+# Tin Telegram DUY NHẤT cho mọi trường hợp mất đăng nhập (tải file lẫn KOC dùng chung
+# profile). Chốt 1/12/2026: tin cũ bảo "chạy lệnh py ... --login" làm chủ shop tưởng
+# Chrome thường bị đăng xuất, mất cả buổi sáng.
+def tin_mat_dang_nhap(sans):
+    ten = ', '.join(TEN_SAN.get(x, x) for x in sans)
+    return ('⚠ Chrome RIÊNG của script trên PC đã bị đăng xuất: %s.\n'
+            '(Chrome thường anh đang dùng KHÔNG liên quan — vẫn đăng nhập là bình thường.)\n'
+            'Cách sửa (2 phút): trên PC bấm đúp\n'
+            'C:\\sokho\\so-van-hanh-pwa\\scripts\\dang-nhap-tai-file.bat\n'
+            '→ đăng nhập trong cửa sổ Chrome hiện ra (3 tab: TikTok Seller, Shopee, '
+            'TikTok Affiliate) → đóng cửa sổ. Máy tự kiểm lại và tự chạy bù tải file '
+            'tháng + đồng bộ KOC ngay sau đó.' % ten)
 
 
 def bao_telegram(msg):
@@ -90,6 +123,56 @@ def profile_dir(san=None):
 def la_trang_dang_nhap(url, san):
     u = (url or '').lower()
     return any(h in u for h in LOGIN_HINTS.get(san, ()))
+
+
+def trang_chua_dang_nhap(page, san):
+    """Chưa đăng nhập? Kiểm cả URL lẫn NỘI DUNG trang: TikTok Affiliate có lúc hiện
+    form đăng nhập ngay tại URL cũ, không chuyển hướng (sự cố 1/12/2026 — script KOC
+    chỉ nhìn URL nên báo nhầm 'TikTok đổi API')."""
+    if la_trang_dang_nhap(page.url, san):
+        return True
+    host = HOST_MONG_DOI.get(san)
+    if host and host not in (page.url or '').lower():
+        return True   # bị đẩy sang tên miền khác (vd Affiliate → seller.tiktok.com)
+    try:
+        if page.locator("input[type='password']").count() > 0:
+            return True
+    except Exception:
+        pass
+    return False
+
+
+def kiem_phien(gui_telegram=True):
+    """Mở Chrome riêng (ẩn), vào lần lượt 3 trang, xem còn đăng nhập không.
+    Trả danh sách sàn ĐÃ MẤT phiên (rỗng = tất cả còn tốt). Chạy mỗi sáng từ
+    chay_tai_file.py và sau khi đăng nhập xong trong dang-nhap-tai-file.bat."""
+    from playwright.sync_api import sync_playwright
+    mat = []
+    with sync_playwright() as p:
+        ctx = p.chromium.launch_persistent_context(
+            profile_dir(), channel='chrome',
+            headless=(os.environ.get('SVH_HIEN') != '1'),
+            args=['--disable-blink-features=AutomationControlled'])
+        try:
+            for san, url in TRANG_KIEM_PHIEN:
+                page = ctx.new_page()
+                try:
+                    page.goto(url, timeout=60000, wait_until='domcontentloaded')
+                    page.wait_for_timeout(6000)
+                    ok = not trang_chua_dang_nhap(page, san)
+                except Exception as e:
+                    print('  %s: không mở được trang (%s) — coi như CHƯA rõ, không báo'
+                          % (TEN_SAN[san], str(e)[:80]))
+                    ok = True
+                print('  %-24s %s' % (TEN_SAN[san], 'còn đăng nhập' if ok else 'MẤT PHIÊN → ' + page.url))
+                if not ok:
+                    mat.append(san)
+                page.close()
+        finally:
+            ctx.close()
+    if mat and gui_telegram:
+        bao_telegram(tin_mat_dang_nhap(mat))
+    return mat
 
 
 # --------------------------------------------------------------------------
@@ -628,7 +711,11 @@ def mo_dang_nhap(san):
         urls.append(next((e['export']['url'] for e in reg['files'] if e['san'] == s_),
                          'https://seller-vn.tiktok.com' if s_ == 'tiktok'
                          else 'https://banhang.shopee.vn'))
-    print('Mở Chrome để đăng nhập. Đăng nhập xong thì ĐÓNG cửa sổ Chrome.')
+    if san == 'ca-hai':
+        # tab 3: TikTok Affiliate — script KOC dùng cùng profile này (chốt 1/12/2026,
+        # trước đây phải chạy riêng dang-nhap-koc.bat, dễ quên 1 trong 2)
+        urls.append(AFFILIATE_URL)
+    print('Mở Chrome RIÊNG của script để đăng nhập. Đăng nhập xong thì ĐÓNG cửa sổ Chrome.')
     with sync_playwright() as p:
         ctx = p.chromium.launch_persistent_context(
             profile_dir(san), channel='chrome', headless=False, accept_downloads=True)
@@ -653,14 +740,27 @@ def main():
     ap.add_argument('--login', choices=['tiktok', 'shopee', 'ca-hai'],
                     help='mở cửa sổ đăng nhập 1 lần cho sàn này rồi thoát')
     ap.add_argument('--chi', help='chỉ tải đúng 1 id trong registry (để test)')
+    ap.add_argument('--kiem-phien', action='store_true',
+                    help='chỉ kiểm Chrome riêng còn đăng nhập 3 trang không (rc=1 nếu mất)')
+    ap.add_argument('--khong-telegram', action='store_true',
+                    help='(đi kèm --kiem-phien) chỉ in ra, không gửi Telegram')
     args = ap.parse_args()
 
     if args.login:
         mo_dang_nhap(args.login)
         return 0
 
+    if args.kiem_phien:
+        print('Kiểm phiên đăng nhập Chrome riêng (%s):' % profile_dir())
+        mat = kiem_phien(gui_telegram=not args.khong_telegram)
+        if mat:
+            print('MẤT PHIÊN: %s' % ', '.join(TEN_SAN[x] for x in mat))
+            return 1
+        print('OK — cả 3 trang còn đăng nhập.')
+        return 0
+
     if not (args.lich and args.downloads):
-        ap.error('cần --lich và --downloads (hoặc --login)')
+        ap.error('cần --lich và --downloads (hoặc --login / --kiem-phien)')
 
     try:
         from playwright.sync_api import sync_playwright
@@ -699,9 +799,8 @@ def main():
                     else:
                         print('    ✗ %s' % msg)
                         if 'MẤT ĐĂNG NHẬP' in msg:
-                            bao_telegram('⚠ Tải file Sổ Vận Hành: %s. Chủ shop chạy lại '
-                                         '`py tools\\tai_file_san.py --login %s` để đăng nhập.'
-                                         % (msg, san))
+                            bao_telegram('Tải file Sổ Vận Hành dừng: %s.\n' % msg
+                                         + tin_mat_dang_nhap([san]))
                             # mất đăng nhập 1 sàn thì bỏ nốt file của sàn đó
                             break
                         if entry.get('bat_buoc'):

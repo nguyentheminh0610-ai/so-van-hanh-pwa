@@ -59,8 +59,8 @@ không phải `<a href>`; link cũ `export_task/list` hết chữ ký thì trả
   [`tools/koc_auto_sync.py`](../../tools/koc_auto_sync.py) (Playwright + ghi
   Supabase, 0 token) + [`scripts/setup-koc-sync-task.ps1`](../../scripts/setup-koc-sync-task.ps1)
   (đăng ký Task Scheduler tuần/lần). Còn CHỜ setup 1 lần trên PC: cài
-  Playwright + `py tools\koc_auto_sync.py --login` (đăng nhập TikTok vào
-  profile script). Bản này gọi API nội bộ qua trang (mượn chữ ký phiên) thay
+  Playwright + đăng nhập vào profile script (từ 1/12/2026: bấm đúp
+  `scripts\dang-nhap-tai-file.bat`, 3 tab, xem reference_chrome_rieng_cho_script.md). Bản này gọi API nội bộ qua trang (mượn chữ ký phiên) thay
   vì tải file — cùng nguyên tắc 0-token-trên-PC; nếu API đổi thì chuyển sang
   bấm Export tải file.
   **Cập nhật 17/11/2026 — vì sao mục "Cần anh xử lý" từng đứng yên:** nó đọc

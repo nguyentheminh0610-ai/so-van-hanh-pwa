@@ -1,11 +1,4 @@
 @echo off
-chcp 65001 >nul
-cd /d C:\sokho\so-van-hanh-pwa
-echo Dang mo Chrome rieng cho script KOC...
-echo 1) Dang nhap TikTok Affiliate trong cua so Chrome vua hien ra.
-echo 2) Vao duoc trang Trung tam lien ket thi quay lai cua so DEN nay, bam Enter.
-echo.
-py tools\koc_auto_sync.py --login
-echo.
-echo Xong. Co the dong cua so nay.
-pause
+rem Tu 1/12/2026: KOC dung chung profile Chrome rieng voi tai file thang, nen dang nhap
+rem CHUNG 1 cua so (3 tab) qua dang-nhap-tai-file.bat — no con tu kiem lai + chay bu 2 task.
+call "%~dp0dang-nhap-tai-file.bat"

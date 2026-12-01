@@ -23,7 +23,11 @@ Lịch: Task Scheduler gọi `py C:\sokho\so-van-hanh-pwa\tools\koc_auto_sync.py
       (`--theo-yeu-cau`, xem theo_yeu_cau() cuối file). Cài: scripts\setup-koc-sync-task.ps1
 
 Mất đăng nhập (TikTok đăng xuất profile, vài tuần/lần) → script tự gửi Telegram
-báo + thoát, KHÔNG fail âm thầm. Chủ shop chạy lại `--login` để đăng nhập lại.
+báo + thoát, KHÔNG fail âm thầm. Chủ shop bấm đúp scripts\dang-nhap-tai-file.bat
+(đăng nhập cả 3: TikTok Seller, Shopee, TikTok Affiliate — cùng 1 profile Chrome riêng;
+chốt 1/12/2026). Profile này được tai_file_san.py --kiem-phien kiểm MỖI SÁNG 05:30.
+Nhận biết chưa đăng nhập: cả URL lẫn form mật khẩu trên trang (1/12/2026: Affiliate hiện
+form login ngay tại URL cũ, không chuyển hướng → bản cũ báo nhầm "TikTok đổi API").
 ===============================================================================
 """
 import json
@@ -73,6 +77,15 @@ OPT_KY_TRUOC = 8   # mã time_option_type nhận khoảng ngày tuỳ ý
 # KHÔNG commit token lên repo public.
 TG_TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN", "")
 TG_CHAT = os.environ.get("TELEGRAM_CHAT_ID", "")
+
+# Tin mất đăng nhập — CÙNG LỜI với tai_file_san.py (chung profile Chrome riêng).
+TIN_MAT_DANG_NHAP = (
+    "⚠️ KOC auto-sync: Chrome RIÊNG của script trên PC đã bị đăng xuất TikTok Affiliate.\n"
+    "(Chrome thường anh đang dùng KHÔNG liên quan — vẫn đăng nhập là bình thường.)\n"
+    "Cách sửa (2 phút): trên PC bấm đúp\n"
+    "C:\\sokho\\so-van-hanh-pwa\\scripts\\dang-nhap-tai-file.bat\n"
+    "→ đăng nhập trong cửa sổ Chrome hiện ra (3 tab) → đóng cửa sổ. "
+    "Máy tự kiểm lại và tự chạy bù tải file tháng + đồng bộ KOC ngay sau đó.")
 
 
 def bao_telegram(msg):
@@ -330,15 +343,25 @@ def chay(login_only=False):
         page.on("request", on_request)
 
         def mat_dang_nhap():
-            return LOGIN_HINT in page.url or "/login" in page.url or "accounts.tiktok" in page.url
+            u = page.url
+            if (LOGIN_HINT in u or "/login" in u or "accounts.tiktok" in u
+                    or "passport" in u):
+                return True
+            if "affiliate.tiktok.com" not in u:
+                # đo thật 1/12/2026: chưa đăng nhập thì bị đẩy hẳn sang trang quảng cáo
+                # seller.tiktok.com, không có form login nào để dò
+                return True
+            try:   # form mật khẩu ngay tại URL cũ (sự cố 1/12/2026)
+                return page.locator("input[type='password']").count() > 0
+            except Exception:
+                return False
 
         # --- Giai đoạn 1: hàng mẫu đang mở -> mục "Cần anh xử lý" (chạy TRƯỚC vì gấp nhất)
         try:
             keo_hang_mau(page)
         except Exception as e:
             if mat_dang_nhap():
-                bao_telegram("⚠️ KOC auto-sync: Chrome đã BỊ ĐĂNG XUẤT TikTok. "
-                             "Chạy lại `py tools\\koc_auto_sync.py --login` để đăng nhập.")
+                bao_telegram(TIN_MAT_DANG_NHAP)
                 print("CHƯA ĐĂNG NHẬP. Đã báo Telegram. Thoát.")
                 ctx.close(); sys.exit(2)
             print("  Lỗi kéo hàng mẫu:", e)
@@ -350,8 +373,7 @@ def chay(login_only=False):
         page.wait_for_timeout(6000)
 
         if mat_dang_nhap():
-            bao_telegram("⚠️ KOC auto-sync: Chrome đã BỊ ĐĂNG XUẤT TikTok. "
-                         "Chạy lại `py tools\\koc_auto_sync.py --login` để đăng nhập.")
+            bao_telegram(TIN_MAT_DANG_NHAP)
             print("CHƯA ĐĂNG NHẬP. Đã báo Telegram. Thoát.")
             ctx.close(); sys.exit(2)
 
@@ -379,8 +401,13 @@ def chay(login_only=False):
 
         by_type = captured["by_type"]
         if "url" not in captured or not by_type:
+            if mat_dang_nhap():   # kiểm lại lần cuối trước khi đổ cho "TikTok đổi API"
+                bao_telegram(TIN_MAT_DANG_NHAP)
+                print("CHƯA ĐĂNG NHẬP. Đã báo Telegram. Thoát.")
+                ctx.close(); sys.exit(2)
             bao_telegram("⚠️ KOC auto-sync: không bắt được request đã ký của TikTok "
-                         "(có thể TikTok đổi giao diện/API). Cần kiểm tra lại script.")
+                         "(đã kiểm: VẪN đăng nhập → có thể TikTok đổi giao diện/API). "
+                         "Cần kiểm tra lại script.")
             print("KHÔNG bắt được request detail_list/get. Đã báo Telegram. Thoát.")
             ctx.close(); sys.exit(3)
 
@@ -487,7 +514,7 @@ def theo_yeu_cau():
         chay()
         goi(loc, "PATCH", {"status": "done", "finished_at": bay_gio()})
     except SystemExit as e:   # chay() thoát bằng sys.exit khi mất đăng nhập / TikTok đổi API
-        ly_do = {2: "Chrome trên PC đã bị đăng xuất TikTok — cần đăng nhập lại (scripts\\dang-nhap-koc.bat)",
+        ly_do = {2: "Chrome RIÊNG của script trên PC đã bị đăng xuất TikTok — bấm đúp scripts\\dang-nhap-tai-file.bat để đăng nhập lại",
                  3: "Không bắt được / bị TikTok từ chối request (có thể TikTok đổi giao diện)",
                  4: "TikTok trả về 0 dòng",
                  5: "TikTok trả GMV = 0 dù có đơn — không ghi, cần kiểm tra script"}.get(e.code, "Lỗi mã %s" % e.code)
