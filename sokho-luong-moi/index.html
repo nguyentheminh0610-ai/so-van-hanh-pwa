@@ -815,7 +815,7 @@
           <label class="inline"><input type="checkbox" id="unplist-pending-only" /> Chỉ đơn chưa đi</label>
           <button class="btn ghost small" id="unplist-refresh">Làm mới</button>
         </div>
-        <p class="hint" style="margin:0 0 10px;">Các đơn bạn kho ghi "đã in nhưng chưa đóng được", ngày gần nhất lên trên. Đơn ghi <b>Hết hàng</b> không bị tính trễ khi xét thưởng 16h — nếu kiểm lại thấy kho <b>vẫn còn hàng</b> thì quản lý bấm <b>Sửa</b> đổi sang "Khác": đơn bị tính trễ lại từ lần quét 20:00 kế tiếp và <b>bị khoá</b>, bạn kho không ghi "Hết hàng" lại được nữa. <b>Xoá</b> chỉ dùng khi ghi nhầm (không khoá). Đơn chưa in phiếu (chưa có mã vận đơn) thì gõ <b>mã đơn</b> của sàn vào ô quét.</p>
+        <p class="hint" style="margin:0 0 10px;">Các đơn bạn kho ghi "đã in nhưng chưa đóng được", ngày gần nhất lên trên. Đơn ghi <b>Hết hàng</b> được miễn tính trễ <b>3 ngày</b> kể từ lần ghi đầu tiên (quá 3 ngày tính như thường) — nếu kiểm lại thấy kho <b>vẫn còn hàng</b> thì quản lý bấm <b>Sửa</b> đổi sang "Khác": đơn bị tính trễ lại từ lần quét 20:00 kế tiếp và <b>bị khoá</b>, bạn kho không ghi "Hết hàng" lại được nữa. <b>Xoá</b> chỉ dùng khi ghi nhầm (không khoá). Đơn chưa in phiếu (chưa có mã vận đơn) thì gõ <b>mã đơn</b> của sàn vào ô quét.</p>
         <div class="twrap">
           <table>
             <thead><tr><th>Mã đơn</th><th>Sàn</th><th>Lý do</th><th>Ghi chú</th><th>Người ghi</th><th>Giờ</th><th>Tình trạng</th><th></th></tr></thead>
@@ -989,6 +989,7 @@
   // Chốt 17/11/2026: chỉ còn 2 lý do. Giữ nhãn cũ để dòng chưa chuyển (nếu còn) vẫn hiện đúng chữ.
   var UNPACKED_REASON_LABELS = { het_hang:"Hết hàng", khac:"Khác", thieu_hang:"Thiếu hàng (cũ)", loi_hang:"Lỗi hàng (cũ)" };
   var UNPACKED_LOCK = "[Quản lý: kho còn hàng]"; // dấu khoá (04/12/2026): mã đã bị quản lý gỡ "Hết hàng" thì không ghi "Hết hàng" lại được
+  var UNPACKED_HH_DAYS = 3;  // "Hết hàng" chỉ miễn tính trễ 3 ngày kể từ lần ghi đầu tiên (chốt 04/12/2026)
   var UNPACKED_OTHER_MIN = 10; // "Khác" phải ghi lý do chi tiết tối thiểu 10 ký tự (database cũng kiểm)
   var UNPACKED_STALE_DAYS = 7; // quản lý được cảnh báo nhẹ khi đơn treo quá 7 ngày
   var RECON_PERIODS = 3; // gộp 3 kỳ báo cáo gần nhất khi đối chiếu tự động
@@ -1655,7 +1656,7 @@
   var LATE_ACK_KEY = "kho_late_ack"; // "yyyy-mm-dd|tên" đã xác nhận trên máy này
   var LATE_GROUPS = [
     { key:"unpacked", cls:"", name:"Đã in phiếu, chưa đóng", hint:"Phiếu còn trong kho. Tìm phiếu và đóng ngay — tích đơn đi là tự hết." },
-    { key:"hethang", cls:"packed", name:"Hết hàng", hint:"Không tính trễ khi xét thưởng. Quản lý kiểm lại: kho còn hàng thì sửa/xoá ở Danh sách → Đã in nhưng chưa đóng được." },
+    { key:"hethang", cls:"packed", name:"Hết hàng", hint:"Miễn tính trễ 3 ngày kể từ lần ghi hết hàng đầu tiên, quá 3 ngày bị tính như thường. Kho còn hàng thì quản lý sửa ở Danh sách → Đã in nhưng chưa đóng được." },
     { key:"packed", cls:"packed", name:"Đã đóng, hãng chưa lấy", hint:"Kiện còn sót trong kho. Tìm kiện và giao shipper." }
   ];
   var lateState = { items:[], open:{}, ackChecked:null, acked:false };
@@ -1673,12 +1674,20 @@
       if(!pending.length) return { rows:rows, ticked:{}, reasons:{}, rkeys:{} };
       return Promise.all([
         sbGet(T_OUTBOUND + "?code=" + encodeURIComponent(lateInList(pending)) + "&select=code"),
-        sbGet(T_UNPACKED + "?code=" + encodeURIComponent(lateInList(pending)) + "&select=code,reason,note&order=created_at.asc").catch(function(){ return []; })
+        sbGet(T_UNPACKED + "?code=" + encodeURIComponent(lateInList(pending)) + "&select=code,reason,note,created_at&order=created_at.asc").catch(function(){ return []; })
       ]).then(function(res){
         var ticked = {}, reasons = {};
         (res[0] || []).forEach(function(r){ ticked[String(r.code).toUpperCase()] = true; });
-        var rkeys = {};
-        (res[1] || []).forEach(function(r){ var c = String(r.code).toUpperCase(); rkeys[c] = (rkeys[c] === "khoa" || String(r.note || "").indexOf("[Quản lý") === 0) ? "khoa" : r.reason; reasons[c] = (UNPACKED_REASON_LABELS[r.reason] || r.reason || "") + (r.note ? ": " + r.note : ""); });
+        var rkeys = {}, hhFirst = {};
+        (res[1] || []).forEach(function(r){ var c = String(r.code).toUpperCase(); rkeys[c] = (rkeys[c] === "khoa" || String(r.note || "").indexOf("[Quản lý") === 0) ? "khoa" : r.reason;
+          if(r.reason === "het_hang" && !hhFirst[c]) hhFirst[c] = dateStr(new Date(r.created_at)); reasons[c] = (UNPACKED_REASON_LABELS[r.reason] || r.reason || "") + (r.note ? ": " + r.note : ""); });
+        Object.keys(rkeys).forEach(function(c){   /* "Hết hàng" chỉ miễn 3 ngày kể từ lần ghi đầu (chốt 04/12/2026) */
+          if(rkeys[c] === "het_hang" && hhFirst[c] && lateDays(hhFirst[c]) >= UNPACKED_HH_DAYS){
+            rkeys[c] = "het_hang_qua"; reasons[c] = "Hết hàng từ " + fmtDayShort(hhFirst[c]) + ", quá " + UNPACKED_HH_DAYS + " ngày — đang tính trễ";
+          } else if(rkeys[c] === "het_hang" && hhFirst[c]){
+            reasons[c] = "báo hết hàng " + fmtDayShort(hhFirst[c]) + ", miễn tới hết " + fmtDayShort(dateStr(new Date(new Date(hhFirst[c] + "T00:00:00").getTime() + (UNPACKED_HH_DAYS - 1) * 86400000)));
+          }
+        });
         return { rows:rows, ticked:ticked, reasons:reasons, rkeys:rkeys };
       });
     }).then(function(d){
@@ -1703,7 +1712,7 @@
   function lateRowsHtml(list){
     return list.map(function(o){
       var dat = o.tao ? fmtDayShort(dateStr(new Date(o.tao))) : "?";
-      var extra = o.group === "hethang" ? "" : o.group === "packed" ? (o.tichBoi ? " · " + escapeHtml(o.tichBoi) + " đã tích" : "") : (o.reason ? " · " + escapeHtml(o.reason) : "");
+      var extra = o.group === "hethang" ? (o.reason ? " · " + escapeHtml(o.reason) : "") : o.group === "packed" ? (o.tichBoi ? " · " + escapeHtml(o.tichBoi) + " đã tích" : "") : (o.reason ? " · " + escapeHtml(o.reason) : "");
       return '<div class="late-row"><div><div class="code" data-copy="' + escapeHtml(o.code) + '" title="Bấm để copy">' + escapeHtml(o.code) + '</div>' +
         '<div class="meta">' + escapeHtml(PLATFORMS[o.san] || o.san || "?") + ' · đặt ' + dat + extra + '</div></div>' +
         '<div class="days">' + lateDaysLabel(o.days) + '</div></div>';
@@ -3365,6 +3374,10 @@
      Tử số từ tối 04/12 là ĐIỂM TRỄ do job 20:00 ghi (tools/sync_cutoff_daily.py): đơn trễ ngày đầu = 1 điểm,
      mỗi tối sau đó vẫn chưa đi +10 điểm (cộng dồn); đơn hoả tốc và đơn bạn kho ghi "Hết hàng" không tính. */
   var PN_16H_PCT_NEW = 5, PN_16H_PCT_OLD = 10, PN_16H_PCT_NEW_FROM = "2026-12";
+  /* Chủ nhật mặc định là NGÀY NGHỈ của thưởng 16h từ 04/12/2026 (anh Minh chốt) — bỏ khỏi tử và mẫu như ngày
+     đặc biệt; job 20:00 không ghi gì tối Chủ nhật và dời hạn đơn sang thứ 2. Ngày lễ: đánh dấu "ngày đặc biệt". */
+  var PN_SUNDAY_OFF_FROM = "2026-12-04";
+  function pnSundayOff(ds){ return ds >= PN_SUNDAY_OFF_FROM && new Date(ds + "T00:00:00").getDay() === 0; }
   function pn16Pct(ym){ return String(ym || "") >= PN_16H_PCT_NEW_FROM ? PN_16H_PCT_NEW : PN_16H_PCT_OLD; }
   var PN_16H_START = "2026-12";    // thưởng 16h bắt đầu TÍNH TIỀN từ tháng này; tháng trước đó chỉ xem số thử (anh Minh chốt 25/11/2026)
   var PN_QUALITY_BONUS = 500000;   // thưởng lỗi đơn mức cao nhất mỗi người (dưới 0,5%); 0,5–1% = một nửa; trên 1% = 0
@@ -3442,7 +3455,7 @@
     var X = 0, Y = 0, nSpecial = 0, tuAll = 0, mauAll = 0, days16 = [];
     for(d = 1; d <= o.lastDay; d++){
       var ds = dateOf(d);
-      if(o.special[ds]){ nSpecial++; days16.push({ ds: ds, special: true }); continue; }   // ngày đặc biệt: bỏ khỏi tử và mẫu (vẫn tính ngày công, vẫn chia quỹ)
+      if(o.special[ds] || pnSundayOff(ds)){ nSpecial++; days16.push({ ds: ds, special: true }); continue; }   // ngày đặc biệt: bỏ khỏi tử và mẫu (vẫn tính ngày công, vẫn chia quỹ)
       Y++;
       var cd = o.cutoff[ds];
       if(!cd){ X++; days16.push({ ds: ds, missing: true }); continue; }
@@ -3801,7 +3814,7 @@
           : "Số xem thử · tính thưởng từ tháng 12") + '</span>';
     }
     $("cut-note").textContent = Y === 0 ? "Tháng này chưa có ngày nào để tính."
-      : "Dưới " + out.pct16 + "% cả tháng là cả kho đạt thưởng 16h. Trễ = hãng chưa lấy lúc 20:00: ngày đầu 1 điểm, mỗi ngày sau vẫn chưa đi +10 điểm; không tính đơn hoả tốc và đơn báo hết hàng. Đã có số liệu " + have + "/" + Y + " ngày" +
+      : "Dưới " + out.pct16 + "% cả tháng là cả kho đạt thưởng 16h. Trễ = hãng chưa lấy lúc 20:00: ngày đầu 1 điểm, mỗi ngày sau vẫn chưa đi +10 điểm; không tính đơn hoả tốc, Chủ nhật, ngày lễ; đơn báo hết hàng miễn 3 ngày. Đã có số liệu " + have + "/" + Y + " ngày" +
         (out.nSpecial ? ", " + out.nSpecial + " ngày đặc biệt không tính" : "") + ". Bấm vào một ngày để xem đơn trễ.";
     renderCutoffGrid();
     if(cutSel) loadCutoffDetail();
@@ -3809,7 +3822,7 @@
   function renderCutoffGrid(){
     $("cut-grid").innerHTML = cutDays.map(function(x){
       var off = x.special || x.missing, bad = !off && x.mau > 0 && 100 * x.tu >= pn16Pct(x.ds.slice(0, 7)) * x.mau;
-      var title = x.special ? "Ngày đặc biệt, không tính" : (x.missing ? "Chưa có số liệu" : x.tu + " điểm trễ / " + x.mau + " đơn đến hạn");
+      var title = x.special ? (pnSundayOff(x.ds) ? "Chủ nhật, không tính" : "Ngày đặc biệt, không tính") : (x.missing ? "Chưa có số liệu" : x.tu + " điểm trễ / " + x.mau + " đơn đến hạn");
       return '<button type="button" class="cut-day' + (off ? " off" : "") + (bad ? " bad" : "") + (x.ds === cutSel ? " sel" : "") + '" data-day="' + x.ds + '" title="' + title + '">' +
         '<span class="d">' + (+x.ds.slice(8)) + '</span><span class="p">' + (x.special ? "—" : (x.missing ? "?" : cutPct(x.tu, x.mau))) + '</span></button>';
     }).join("");

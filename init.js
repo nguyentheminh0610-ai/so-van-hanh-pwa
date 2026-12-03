@@ -826,6 +826,7 @@ async function tinhLuongKhoThangMoi(y, m){
   for (let d = 1; d <= D; d++){
     const ds = `${y}-${mm}-${String(d).padStart(2, '0')}`;
     if (specialSet.has(ds)) continue;
+    if (ds >= '2026-12-04' && new Date(ds + 'T00:00:00').getDay() === 0) continue;   // Chủ nhật nghỉ (chốt 04/12/2026)
     soNgayThuong++;
     const b = cutByDay[ds];
     if (!b || b.ok !== b.n){ thieuNgay++; continue; }

@@ -34,7 +34,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from check_don_chua_lay import tim_don, gui_telegram, CRED, VN, GIO_CHOT  # noqa: E402
-from sync_cutoff_daily import sb  # noqa: E402
+from sync_cutoff_daily import sb, ngay_nghi, han_thuc  # noqa: E402
 
 SAN_KEY = {'TikTok': 'tiktok', 'Shopee': 'shopee'}
 BAO_TU_NGAY = 2   # Telegram chỉ báo đơn trễ từ 2 ngày trở lên (chủ shop: có lỗi mới báo)
@@ -67,14 +67,19 @@ def main():
     hom_qua = '--chot-hom-qua' in sys.argv
     kq, tong, _ = tim_don(cred, now - datetime.timedelta(days=1) if hom_qua else now)
     rows = {}
+    # hạn dời qua Chủ nhật / ngày lễ (chốt 04/12/2026), giống thưởng 16h
+    nghi = ngay_nghi(now.date() - datetime.timedelta(days=20), now.date() + datetime.timedelta(days=7))
     for d in kq:
         mvd = (d['mvd'] or '').strip().upper()
         if d['tt'] != 'Đã xử lý, chờ lấy' or not mvd:
             continue
         if d.get('hoa_toc'):   # chốt 04/12/2026: đơn hoả tốc không tính đơn trễ
             continue
+        han = han_thuc(d['tao'], nghi)
+        if han > now.date():
+            continue   # hạn đã dời sang ngày làm việc sau (vd đơn thứ 7 chiều, chạy Chủ nhật) -> chưa trễ
         rows[mvd] = {'ma_van_don': mvd, 'san': SAN_KEY[d['san']], 'ma_don': d['ma'],
-                     'tao_luc': d['tao'].isoformat(), 'han': han_cua(d['tao']).isoformat(),
+                     'tao_luc': d['tao'].isoformat(), 'han': han.isoformat(),
                      'da_tich': False, 'tich_boi': None, 'tich_luc': None, 'quet_luc': now.isoformat()}
     tich = da_tich(list(rows)) if rows else {}
     for mvd, (staff, luc) in tich.items():

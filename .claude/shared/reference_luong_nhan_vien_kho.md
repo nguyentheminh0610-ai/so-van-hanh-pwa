@@ -64,6 +64,14 @@ người 2tr/30×15 = 1.000.000đ → **A = 2.500.000đ, B = 1.000.000đ**.
     quét lại "Hết hàng" bị chặn, job cũng không miễn nữa. **Xoá** thì không khoá (chỉ dùng khi ghi nhầm).
     Đơn chưa in phiếu (chưa có mã vận đơn) thì bạn kho gõ **mã đơn sàn**; job khớp cả mã vận đơn lẫn mã đơn.
   - Điểm 1–3/12/2026 giữ nguyên số đã ghi (anh Minh chốt 04/12/2026), luật mới chạy từ tối 04/12.
+  - **Chủ nhật mặc định là ngày nghỉ** (từ 04/12/2026), ngày lễ anh Minh đánh dấu "ngày đặc biệt" ở
+    Sổ Kho: không tính tử/mẫu, tối đó job không ghi gì; đơn có hạn rơi vào ngày nghỉ được **dời hạn
+    sang ngày làm việc kế tiếp** (đơn thứ 7 sau 16h / Chủ nhật → hạn thứ 2), không bị +10 oan.
+  - **"Hết hàng" chỉ miễn 3 ngày** kể từ lần ghi hết hàng ĐẦU TIÊN (ghi 03/12 → miễn 03, 04, 05/12;
+    tối 06/12 tính lại như thường, tồn thì +10). Ghi lại nhiều lần không gia hạn.
+  - Giữ luật 16h của shop (hạn trong ngày), KHÔNG theo hạn giao của sàn dù Shopee cho tới hôm sau.
+  - Đơn chưa in phiếu ("Chưa xử lý") là lỗi kho, tính như thường.
+  - Không khoá Sửa/Xoá bằng PIN (anh Minh chốt 04/12/2026: không cần).
   - Đơn tồn bị phạt tối đa 30 ngày kể từ ngày đặt (job lùi 30 ngày Sapo). Tối nào job không chạy
     thì mất điểm phạt tối đó (không cộng bù), ngày đó bỏ khỏi tử và mẫu như luật 30/11.
   - Code: `tools/sync_cutoff_daily.py` (job 20:00), khối PAYNEW-CORE trong

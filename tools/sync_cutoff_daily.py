@@ -12,8 +12,11 @@
     · đơn đến hạn từ các ngày TRƯỚC (lùi 10 ngày) mà tối nay vẫn chưa lấy = +10 điểm MỖI TỐI, cộng dồn
       (trễ 1 ngày = 1, 2 ngày = 11, 3 ngày = 21...). Điểm phạt cộng vào tu_so của NGÀY CHẠY, không sửa ngày cũ;
     · đơn HOẢ TỐC (la_hoa_toc): bỏ khỏi cả tử và mẫu;
-    · đơn bạn kho đã ghi "Hết hàng" (dòng mới nhất trong warehouse_unpacked_log): không tính điểm nào,
-      vẫn nằm trong mẫu. Quản lý sửa/xoá dòng đó ở Sổ Kho (Danh sách → Đã in nhưng chưa đóng được) khi
+    · NGÀY NGHỈ (chốt 04/12/2026): Chủ nhật mặc định + ngày anh Minh đánh dấu lễ/đặc biệt ở Sổ Kho. Tối ngày
+      nghỉ job không ghi gì; đơn có hạn rơi vào ngày nghỉ được DỜI hạn sang ngày làm việc kế tiếp (vào mẫu
+      ngày đó), nên không bị phạt +10 oan vì shipper nghỉ;
+    · đơn bạn kho đã ghi "Hết hàng" (dòng mới nhất trong warehouse_unpacked_log): MIỄN 3 NGÀY kể từ lần ghi
+      hết hàng đầu tiên (chốt 04/12/2026), sau đó tính như thường (tồn thì +10 mỗi tối). Vẫn nằm trong mẫu. Quản lý sửa/xoá dòng đó ở Sổ Kho (Danh sách → Đã in nhưng chưa đóng được) khi
       kho thật ra còn hàng -> từ tối đó đơn bị tính lại.
   tu_so vì vậy là ĐIỂM, có thể lớn hơn số đơn trễ. Chi tiết từng đơn + lý do ghi ở warehouse_cutoff_orders.tinh_trang.
 - Chạy 20:00 (sau lượt shipper cuối + độ trễ Sapo), chỉ chốt NGÀY HÔM NAY. Không chốt lại ngày cũ vì
@@ -61,16 +64,53 @@ def sb(method, path, body=None, prefer=None):
 
 
 KHOA_QL = '[Quản lý'   # ghi chú quản lý đặt khi sửa "Hết hàng" -> mã đó KHÔNG bao giờ được miễn nữa
+MIEN_HET_HANG = 3      # "Hết hàng" chỉ miễn 3 ngày kể từ lần ghi ĐẦU TIÊN (chốt 04/12/2026), sau đó tính như thường
+CN_TU = datetime.date(2026, 12, 4)   # Chủ nhật mặc định là ngày nghỉ, áp dụng từ 04/12/2026 (chốt 04/12/2026)
+
+
+def ngay_nghi(tu, den):
+    """Tập ngày KHÔNG tính thưởng 16h trong [tu, den]: Chủ nhật (từ CN_TU) + ngày anh Minh đánh dấu ở
+    Sổ Kho (warehouse_special_days: lễ / shipper nghỉ / sàn lỗi) + ngày bảng 16h đã để 'dac_biet'."""
+    nghi = set()
+    d = tu
+    while d <= den:
+        if d >= CN_TU and d.weekday() == 6:
+            nghi.add(d)
+        d += datetime.timedelta(days=1)
+    for path in ('warehouse_special_days?ngay=gte.%s&ngay=lte.%s&select=ngay',
+                 'warehouse_cutoff_daily?ngay=gte.%s&ngay=lte.%s&trang_thai=eq.dac_biet&select=ngay'):
+        for r in sb('GET', path % (tu.isoformat(), den.isoformat())) or []:
+            nghi.add(datetime.date.fromisoformat(r['ngay']))
+    return nghi
+
+
+def han_thuc(tao, nghi):
+    """Hạn phải đi: đặt trước 16:00 -> trong ngày, từ 16:00 -> hôm sau; rơi vào ngày nghỉ thì dời sang
+    ngày làm việc kế tiếp (đơn đặt thứ 7 sau 16h / Chủ nhật -> hạn thứ 2)."""
+    h = tao.date() if tao.hour < GIO_CHOT else tao.date() + datetime.timedelta(days=1)
+    while h in nghi:
+        h += datetime.timedelta(days=1)
+    return h
+
+
+def ngay_lam_tre(han, hom_nay, nghi):
+    """Số ngày làm việc đã trễ (bỏ ngày nghỉ) — chỉ để hiển thị."""
+    n, d = 0, han
+    while d < hom_nay:
+        d += datetime.timedelta(days=1)
+        if d not in nghi:
+            n += 1
+    return n
 
 
 def het_hang(codes):
-    """Mã vận đơn nào bạn kho đã ghi "Hết hàng" ở mục "Đơn đã in nhưng chưa đóng được" (warehouse_unpacked_log).
-    Lấy dòng MỚI NHẤT của từng mã: quản lý sửa lý do / xoá dòng (kho thật ra còn hàng) thì đơn bị tính lại.
+    """{mã: ngày ghi "Hết hàng" ĐẦU TIÊN} của các mã bạn kho đã ghi "Hết hàng" ở mục "Đơn đã in nhưng chưa
+    đóng được" (warehouse_unpacked_log). Chỉ tính khi dòng MỚI NHẤT của mã là het_hang: quản lý sửa lý do /
+    xoá dòng (kho thật ra còn hàng) thì đơn bị tính lại.
     Mã đã có trong Tích đơn đi thì KHÔNG coi là hết hàng nữa (đã đóng mà hãng chưa lấy = lỗi kho).
     `codes` gồm cả mã vận đơn lẫn MÃ ĐƠN sàn (đơn chưa in phiếu không có mã vận đơn, bạn kho gõ mã đơn).
     Mã có dòng quản lý đã sửa (ghi chú bắt đầu "[Quản lý") thì bị khoá: quét lại "Hết hàng" cũng không miễn."""
-    khoa = set()
-    moi = {}
+    khoa, moi, dau = set(), {}, {}
     codes = [c for c in codes if c]
     for i in range(0, len(codes), 80):
         lo = ','.join('"%s"' % c for c in codes[i:i + 80])
@@ -78,26 +118,31 @@ def het_hang(codes):
                     % urllib.parse.quote(lo)) or []:
             c = r['code'].strip().upper()
             moi[c] = r.get('reason')
+            if r.get('reason') == 'het_hang' and c not in dau:
+                t = datetime.datetime.fromisoformat(r['created_at'].replace('Z', '+00:00'))
+                dau[c] = t.astimezone(VN).date()
             if (r.get('note') or '').startswith(KHOA_QL):
                 khoa.add(c)
         # đã tích đơn đi = đã đóng được -> "hết hàng" không còn đúng, kiện nằm sót là lỗi kho (tính điểm)
         for r in sb('GET', 'warehouse_outbound_checks?code=in.(%s)&select=code' % urllib.parse.quote(lo)) or []:
             moi.pop(r['code'].strip().upper(), None)
-    return {c for c, ly_do in moi.items() if ly_do == 'het_hang' and c not in khoa}
+    return {c: dau[c] for c, ly_do in moi.items() if ly_do == 'het_hang' and c not in khoa and c in dau}
 
 
-def dem(cred, now):
+def dem(cred, now, nghi):
     """Trả (mau, tre, ton, bo, tong):
-    mau = số đơn đến hạn HÔM NAY theo sàn (đã bỏ hoả tốc);
-    tre = đơn đến hạn hôm nay mà hãng chưa lấy; ton = đơn đến hạn từ các ngày TRƯỚC vẫn chưa lấy (phạt +10);
-    mỗi đơn có khoá 'het_hang' (True = bạn kho báo hết hàng -> không tính điểm); bo = số đơn hoả tốc bỏ ra."""
+    mau = số đơn có hạn (đã dời qua ngày nghỉ) đúng HÔM NAY theo sàn (đã bỏ hoả tốc);
+    tre = đơn hạn hôm nay mà hãng chưa lấy (1 điểm); ton = đơn hạn từ ngày trước vẫn chưa lấy (phạt +10);
+    mỗi đơn có 'het_hang' = True khi đang trong 3 ngày miễn (không tính điểm), 'hh_tu' = ngày ghi hết hàng
+    đầu tiên (kể cả đã quá hạn miễn); bo = số đơn hoả tốc hạn hôm nay bỏ ra."""
     chot = now.replace(hour=GIO_CHOT, minute=0, second=0, microsecond=0)
-    tu = chot - datetime.timedelta(days=1)
     tu_xa = chot - datetime.timedelta(days=LUI_PHAT)
+    hom_nay = now.date()
     fmt = lambda t: t.astimezone(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
     don, page = [], 1
     while True:
         # Bỏ &fields=... (18/11/2026: Sapo trả 400 "Can't convert value to List" với tham số này)
+        # lấy tới "bây giờ": đơn đặt thứ 7 sau 16h vẫn lấy được khi chạy thứ 2 (hạn đã dời sang thứ 2)
         rows = api(cred, '/admin/orders.json?created_on_min=%s&created_on_max=%s&limit=250&page=%d'
                    % (fmt(tu_xa), fmt(chot), page)).get('orders', [])
         if not rows:
@@ -113,12 +158,14 @@ def dem(cred, now):
         t = gio_vn(o['created_on'])
         if not (tu_xa <= t < chot):
             continue
-        hom_nay = t >= tu
+        han = han_thuc(t, nghi)
+        if han > hom_nay:
+            continue
         if la_hoa_toc(o):
-            bo += 1 if hom_nay else 0
+            bo += 1 if han == hom_nay else 0
             continue
         san = SAN_KEY[o['source_name']]
-        if hom_nay:
+        if han == hom_nay:
             mau[san] += 1
         phieu = [f for f in (o.get('fulfillments') or []) if f.get('status') != 'cancelled']
         if not phieu:
@@ -128,14 +175,15 @@ def dem(cred, now):
         else:
             continue
         mvd = next((f.get('tracking_number') for f in phieu if f.get('tracking_number')), None)
-        han = t.date() if t.hour < GIO_CHOT else t.date() + datetime.timedelta(days=1)
-        (tre if hom_nay else ton).append({
+        (tre if han == hom_nay else ton).append({
             'san': san, 'ma_don': o.get('source_identifier') or str(o['id']), 'tao_luc': t.isoformat(),
-            'tinh_trang': tt, 'ma_van_don': mvd, 'ngay_tre': (now.date() - han).days})
+            'tinh_trang': tt, 'ma_van_don': mvd, 'ngay_tre': ngay_lam_tre(han, hom_nay, nghi)})
     ma = lambda d: [x for x in ((d['ma_van_don'] or '').strip().upper(), (d['ma_don'] or '').strip().upper()) if x]
     hh = het_hang(sorted({c for d in tre + ton for c in ma(d)}))
     for d in tre + ton:
-        d['het_hang'] = any(c in hh for c in ma(d))
+        tu_ngay = min([hh[c] for c in ma(d) if c in hh] or [None], key=lambda x: x or datetime.date.max)
+        d['hh_tu'] = tu_ngay
+        d['het_hang'] = bool(tu_ngay) and (hom_nay - tu_ngay).days < MIEN_HET_HANG
     return mau, tre, ton, bo, len(don)
 
 
@@ -153,18 +201,25 @@ def main():
             print('Không ghi sổ trước 16:00.')
             sys.exit(0)
     cred = json.load(open(CRED))
-    mau, tre, ton, bo, tong = dem(cred, now)
+    nghi = ngay_nghi(now.date() - datetime.timedelta(days=LUI_PHAT + 7), now.date())
+    if now.date() in nghi:
+        print('%s là ngày nghỉ (Chủ nhật / lễ / ngày đặc biệt) — không tính thưởng 16h, không ghi gì. '
+              'Đơn hạn hôm nay được dời sang ngày làm việc kế tiếp.' % ngay)
+        return
+    mau, tre, ton, bo, tong = dem(cred, now, nghi)
     S = ('tiktok', 'shopee')
     moi = {s: sum(1 for d in tre if d['san'] == s and not d['het_hang']) for s in S}
     phat = {s: sum(1 for d in ton if d['san'] == s and not d['het_hang']) for s in S}
     hh = {s: sum(1 for d in tre + ton if d['san'] == s and d['het_hang']) for s in S}
+    qua = lambda d: d['hh_tu'] and not d['het_hang']   # đã ghi hết hàng nhưng quá 3 ngày miễn
     tu = {s: moi[s] + DIEM_TON * phat[s] for s in S}
     for s in S:
         print('%s %s: mẫu %d, điểm trễ %d = %d đơn trễ hôm nay + %d đơn tồn x%d (%.1f%%); không tính %d đơn báo hết hàng'
               % (ngay, s, mau[s], tu[s], moi[s], phat[s], DIEM_TON, 100.0 * tu[s] / mau[s] if mau[s] else 0, hh[s]))
     for d in ton:
         print('  tồn: %s | %s | %s | trễ %d ngày%s' % (d['ma_van_don'] or '(chưa có MVĐ)', d['san'], d['ma_don'],
-                                                    d['ngay_tre'], ' | HẾT HÀNG, không tính' if d['het_hang'] else ''))
+                                                    d['ngay_tre'], ' | HẾT HÀNG (ghi %s), còn miễn' % d['hh_tu'].strftime('%d/%m') if d['het_hang']
+                                                    else ' | hết hàng QUÁ %d NGÀY, tính lại' % MIEN_HET_HANG if qua(d) else ''))
     print('[đã quét %d đơn Sapo; bỏ %d đơn hoả tốc hôm nay]' % (tong, bo))
     if not ghi:
         print('(chạy thử — thêm --ghi-so để ghi vào Sổ Kho)')
@@ -185,7 +240,11 @@ def main():
 
     def dong(d, la_ton):
         if d['het_hang']:
-            tt = 'Báo hết hàng — không tính'
+            tt = 'Báo hết hàng %s — miễn %d ngày, không tính' % (d['hh_tu'].strftime('%d/%m'), MIEN_HET_HANG)
+        elif la_ton and d['hh_tu']:
+            tt = 'Hết hàng quá %d ngày, trễ %d ngày — phạt +%d điểm' % (MIEN_HET_HANG, d['ngay_tre'], DIEM_TON)
+        elif d['hh_tu']:
+            tt = 'Hết hàng quá %d ngày — 1 điểm' % MIEN_HET_HANG
         elif la_ton:
             tt = 'Tồn, trễ %d ngày — phạt +%d điểm' % (d['ngay_tre'], DIEM_TON)
         else:
