@@ -815,7 +815,7 @@
           <label class="inline"><input type="checkbox" id="unplist-pending-only" /> Chỉ đơn chưa đi</label>
           <button class="btn ghost small" id="unplist-refresh">Làm mới</button>
         </div>
-        <p class="hint" style="margin:0 0 10px;">Các đơn bạn kho ghi "đã in nhưng chưa đóng được", ngày gần nhất lên trên. Đơn ghi <b>Hết hàng</b> không bị tính trễ khi xét thưởng 16h — nếu kiểm lại thấy kho <b>vẫn còn hàng</b> thì quản lý bấm <b>Sửa</b> (đổi lý do) hoặc <b>Xoá</b>, đơn đó sẽ bị tính trễ lại như thường từ lần quét 20:00 kế tiếp.</p>
+        <p class="hint" style="margin:0 0 10px;">Các đơn bạn kho ghi "đã in nhưng chưa đóng được", ngày gần nhất lên trên. Đơn ghi <b>Hết hàng</b> không bị tính trễ khi xét thưởng 16h — nếu kiểm lại thấy kho <b>vẫn còn hàng</b> thì quản lý bấm <b>Sửa</b> đổi sang "Khác": đơn bị tính trễ lại từ lần quét 20:00 kế tiếp và <b>bị khoá</b>, bạn kho không ghi "Hết hàng" lại được nữa. <b>Xoá</b> chỉ dùng khi ghi nhầm (không khoá). Đơn chưa in phiếu (chưa có mã vận đơn) thì gõ <b>mã đơn</b> của sàn vào ô quét.</p>
         <div class="twrap">
           <table>
             <thead><tr><th>Mã đơn</th><th>Sàn</th><th>Lý do</th><th>Ghi chú</th><th>Người ghi</th><th>Giờ</th><th>Tình trạng</th><th></th></tr></thead>
@@ -988,6 +988,7 @@
   // Lý do đơn đã in nhưng chưa đóng được trong ngày.
   // Chốt 17/11/2026: chỉ còn 2 lý do. Giữ nhãn cũ để dòng chưa chuyển (nếu còn) vẫn hiện đúng chữ.
   var UNPACKED_REASON_LABELS = { het_hang:"Hết hàng", khac:"Khác", thieu_hang:"Thiếu hàng (cũ)", loi_hang:"Lỗi hàng (cũ)" };
+  var UNPACKED_LOCK = "[Quản lý: kho còn hàng]"; // dấu khoá (04/12/2026): mã đã bị quản lý gỡ "Hết hàng" thì không ghi "Hết hàng" lại được
   var UNPACKED_OTHER_MIN = 10; // "Khác" phải ghi lý do chi tiết tối thiểu 10 ký tự (database cũng kiểm)
   var UNPACKED_STALE_DAYS = 7; // quản lý được cảnh báo nhẹ khi đơn treo quá 7 ngày
   var RECON_PERIODS = 3; // gộp 3 kỳ báo cáo gần nhất khi đối chiếu tự động
@@ -1654,7 +1655,7 @@
   var LATE_ACK_KEY = "kho_late_ack"; // "yyyy-mm-dd|tên" đã xác nhận trên máy này
   var LATE_GROUPS = [
     { key:"unpacked", cls:"", name:"Đã in phiếu, chưa đóng", hint:"Phiếu còn trong kho. Tìm phiếu và đóng ngay — tích đơn đi là tự hết." },
-    { key:"hethang", cls:"packed", name:"Đã in phiếu, chưa đóng · Bạn kho báo HẾT HÀNG", hint:"Không tính trễ khi xét thưởng. Quản lý kiểm lại: kho còn hàng thì sửa/xoá ở Danh sách → Đã in nhưng chưa đóng được." },
+    { key:"hethang", cls:"packed", name:"Hết hàng", hint:"Không tính trễ khi xét thưởng. Quản lý kiểm lại: kho còn hàng thì sửa/xoá ở Danh sách → Đã in nhưng chưa đóng được." },
     { key:"packed", cls:"packed", name:"Đã đóng, hãng chưa lấy", hint:"Kiện còn sót trong kho. Tìm kiện và giao shipper." }
   ];
   var lateState = { items:[], open:{}, ackChecked:null, acked:false };
@@ -1677,7 +1678,7 @@
         var ticked = {}, reasons = {};
         (res[0] || []).forEach(function(r){ ticked[String(r.code).toUpperCase()] = true; });
         var rkeys = {};
-        (res[1] || []).forEach(function(r){ var c = String(r.code).toUpperCase(); rkeys[c] = r.reason; reasons[c] = (UNPACKED_REASON_LABELS[r.reason] || r.reason || "") + (r.note ? ": " + r.note : ""); });
+        (res[1] || []).forEach(function(r){ var c = String(r.code).toUpperCase(); rkeys[c] = (rkeys[c] === "khoa" || String(r.note || "").indexOf("[Quản lý") === 0) ? "khoa" : r.reason; reasons[c] = (UNPACKED_REASON_LABELS[r.reason] || r.reason || "") + (r.note ? ": " + r.note : ""); });
         return { rows:rows, ticked:ticked, reasons:reasons, rkeys:rkeys };
       });
     }).then(function(d){
@@ -2527,7 +2528,16 @@
       return;
     }
     var staff = state.staffName;
-    insertRow(T_UNPACKED, { code: code, platform: platform, reason: reason, note: note || null, staff: staff, scan_date: todayStr() }).then(function(){
+    var check = reason === "het_hang"
+      ? sbGet(T_UNPACKED+"?code=eq."+encodeURIComponent(code)+"&note=like."+encodeURIComponent("[Quản lý*")+"&select=id&limit=1").catch(function(){ return []; })
+      : Promise.resolve([]);
+    check.then(function(locked){
+      if(locked && locked.length){
+        showToast("unpacked-toast","err","Đơn "+code+" quản lý đã kiểm: kho CÒN hàng — không ghi Hết hàng được. Tìm hàng và đóng đơn.");
+        codeInput.select();
+        return;
+      }
+      return insertRow(T_UNPACKED, { code: code, platform: platform, reason: reason, note: note || null, staff: staff, scan_date: todayStr() }).then(function(){
       showToast("unpacked-toast","ok","Đã ghi đơn "+code+" chưa đóng được.");
       codeInput.value = "";
       state.unpackedPlatform = null;
@@ -2537,6 +2547,7 @@
     }, function(err){
       showToast("unpacked-toast","err","Có lỗi khi lưu, thử lại.");
       console.error(err);
+    });
     });
   }
   function syncUnpackedNoteRequired(){
@@ -4203,7 +4214,7 @@
     if(btn.classList.contains("edit")){ unplistEditId = id; renderListsUnpacked(); return; }
     if(btn.classList.contains("cancel")){ unplistEditId = null; renderListsUnpacked(); return; }
     if(btn.classList.contains("del")){
-      if(!confirm('Xoá dòng ghi "'+(UNPACKED_REASON_LABELS[row.reason] || row.reason)+'" của đơn '+row.code+'?\n\nXoá xong đơn này sẽ bị tính trễ như thường nếu chưa đi. Không hoàn tác được.')) return;
+      if(!confirm('Xoá dòng ghi "'+(UNPACKED_REASON_LABELS[row.reason] || row.reason)+'" của đơn '+row.code+'?\n\nXoá xong đơn này sẽ bị tính trễ như thường nếu chưa đi. Không hoàn tác được.\n\nLưu ý: XOÁ không khoá đơn — bạn kho vẫn quét lại "Hết hàng" được. Nếu kho còn hàng, dùng nút SỬA (đổi sang "Khác") để khoá luôn.')) return;
       btn.disabled = true; btn.textContent = "Đang xoá…";
       deleteById(T_UNPACKED, id).then(function(){ loadListsUnpacked(); loadLateOrders(); })
         .catch(function(err){ console.error(err); btn.disabled = false; btn.textContent = "Xoá"; alert("Xoá thất bại, thử lại."); });
@@ -4211,6 +4222,12 @@
     }
     if(btn.classList.contains("save")){
       var reason = tr.querySelector(".u-reason").value, note = tr.querySelector(".u-note").value.trim();
+      /* Quản lý bỏ "Hết hàng" -> gắn dấu khoá vào ghi chú: bạn kho quét lại "Hết hàng" sẽ bị chặn, job 20:00 cũng không miễn nữa */
+      if(row.reason === "het_hang" && reason !== "het_hang"){
+        note = note.replace(/^\[Quản lý[^\]]*\]\s*/, "");
+        if(note.length < UNPACKED_OTHER_MIN) note = "kho còn hàng" + (note ? " — " + note : "");
+        note = UNPACKED_LOCK + " " + note;
+      }
       if(reason === "khac" && note.length < UNPACKED_OTHER_MIN){ alert('Chọn "Khác" thì phải ghi lý do chi tiết, tối thiểu '+UNPACKED_OTHER_MIN+' ký tự (vd: "kho còn hàng, bạn chưa tìm kỹ").'); return; }
       btn.disabled = true; btn.textContent = "Đang lưu…";
       patchWhere(T_UNPACKED, "code=eq."+encodeURIComponent(row.code), { reason: reason, note: note || null }).then(function(){

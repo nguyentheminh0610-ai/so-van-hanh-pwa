@@ -60,6 +60,12 @@ người 2tr/30×15 = 1.000.000đ → **A = 2.500.000đ, B = 1.000.000đ**.
     (vẫn nằm trong mẫu). Quản lý xem lại ở Sổ Kho → Danh sách → "Đã in nhưng chưa đóng
     được", thấy kho còn hàng thì **Sửa** lý do hoặc **Xoá** → từ tối đó đơn bị tính lại.
     Đơn đã tích đơn đi thì "hết hàng" mất hiệu lực (đã đóng được thì hết hàng là sai).
+    Quản lý **Sửa** bỏ "Hết hàng" → ghi chú có dấu `[Quản lý: kho còn hàng]` = **khoá**: bạn kho
+    quét lại "Hết hàng" bị chặn, job cũng không miễn nữa. **Xoá** thì không khoá (chỉ dùng khi ghi nhầm).
+    Đơn chưa in phiếu (chưa có mã vận đơn) thì bạn kho gõ **mã đơn sàn**; job khớp cả mã vận đơn lẫn mã đơn.
+  - Điểm 1–3/12/2026 giữ nguyên số đã ghi (anh Minh chốt 04/12/2026), luật mới chạy từ tối 04/12.
+  - Đơn tồn bị phạt tối đa 30 ngày kể từ ngày đặt (job lùi 30 ngày Sapo). Tối nào job không chạy
+    thì mất điểm phạt tối đó (không cộng bù), ngày đó bỏ khỏi tử và mẫu như luật 30/11.
   - Code: `tools/sync_cutoff_daily.py` (job 20:00), khối PAYNEW-CORE trong
     `sokho-luong-moi/index.html` (`pn16Pct`), `init.js` (`tinhLuongKhoThangMoi`).
 - **Ngày thiếu dữ liệu 16h** (job 20:00 trên PC không chạy): **bỏ ngày đó khỏi tử và

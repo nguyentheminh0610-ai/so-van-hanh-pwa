@@ -37,13 +37,14 @@ import urllib.request
 import urllib.parse
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from check_don_chua_lay import api, gio_vn, la_hoa_toc, CRED, SAN, VN, GIO_CHOT, LUI_NGAY  # noqa: E402
+from check_don_chua_lay import api, gio_vn, la_hoa_toc, CRED, SAN, VN, GIO_CHOT  # noqa: E402
 
 SUPABASE_URL = "https://dyvublxyrldmmnsrfvpz.supabase.co"
 # khoá anon công khai (cùng khoá app Sổ Kho và sync_returns_feed.py đang dùng)
 SUPABASE_KEY = ("eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImR5dnVibHh5cmxkbW1uc3JmdnB6Iiwicm9s"
                 "ZSI6ImFub24iLCJpYXQiOjE3ODg1MzU4MzMsImV4cCI6MjEwNDExMTgzM30.jM3hD0hNMZ5osaZHDDe5PSm9rQ1Jr6IdWFF0VjT1edI")
 GIU_CHI_TIET_NGAY = 40
+LUI_PHAT = 30   # đơn tồn tới 30 ngày vẫn bị phạt mỗi tối (cảnh báo đơn trễ chỉ lùi LUI_NGAY = 10 ngày)
 DIEM_TON = 10   # mỗi tối đơn tồn từ ngày trước vẫn chưa đi: +10 điểm trễ (chốt 04/12/2026)
 SAN_KEY = {'tiktokshop': 'tiktok', 'shopee': 'shopee'}
 
@@ -59,21 +60,30 @@ def sb(method, path, body=None, prefer=None):
         return json.loads(raw) if raw else None
 
 
+KHOA_QL = '[Quản lý'   # ghi chú quản lý đặt khi sửa "Hết hàng" -> mã đó KHÔNG bao giờ được miễn nữa
+
+
 def het_hang(codes):
     """Mã vận đơn nào bạn kho đã ghi "Hết hàng" ở mục "Đơn đã in nhưng chưa đóng được" (warehouse_unpacked_log).
     Lấy dòng MỚI NHẤT của từng mã: quản lý sửa lý do / xoá dòng (kho thật ra còn hàng) thì đơn bị tính lại.
-    Mã đã có trong Tích đơn đi thì KHÔNG coi là hết hàng nữa (đã đóng mà hãng chưa lấy = lỗi kho)."""
+    Mã đã có trong Tích đơn đi thì KHÔNG coi là hết hàng nữa (đã đóng mà hãng chưa lấy = lỗi kho).
+    `codes` gồm cả mã vận đơn lẫn MÃ ĐƠN sàn (đơn chưa in phiếu không có mã vận đơn, bạn kho gõ mã đơn).
+    Mã có dòng quản lý đã sửa (ghi chú bắt đầu "[Quản lý") thì bị khoá: quét lại "Hết hàng" cũng không miễn."""
+    khoa = set()
     moi = {}
     codes = [c for c in codes if c]
     for i in range(0, len(codes), 80):
         lo = ','.join('"%s"' % c for c in codes[i:i + 80])
-        for r in sb('GET', 'warehouse_unpacked_log?code=in.(%s)&select=code,reason,created_at&order=created_at.asc'
+        for r in sb('GET', 'warehouse_unpacked_log?code=in.(%s)&select=code,reason,note,created_at&order=created_at.asc'
                     % urllib.parse.quote(lo)) or []:
-            moi[r['code'].strip().upper()] = r.get('reason')
+            c = r['code'].strip().upper()
+            moi[c] = r.get('reason')
+            if (r.get('note') or '').startswith(KHOA_QL):
+                khoa.add(c)
         # đã tích đơn đi = đã đóng được -> "hết hàng" không còn đúng, kiện nằm sót là lỗi kho (tính điểm)
         for r in sb('GET', 'warehouse_outbound_checks?code=in.(%s)&select=code' % urllib.parse.quote(lo)) or []:
             moi.pop(r['code'].strip().upper(), None)
-    return {c for c, ly_do in moi.items() if ly_do == 'het_hang'}
+    return {c for c, ly_do in moi.items() if ly_do == 'het_hang' and c not in khoa}
 
 
 def dem(cred, now):
@@ -83,7 +93,7 @@ def dem(cred, now):
     mỗi đơn có khoá 'het_hang' (True = bạn kho báo hết hàng -> không tính điểm); bo = số đơn hoả tốc bỏ ra."""
     chot = now.replace(hour=GIO_CHOT, minute=0, second=0, microsecond=0)
     tu = chot - datetime.timedelta(days=1)
-    tu_xa = chot - datetime.timedelta(days=LUI_NGAY)
+    tu_xa = chot - datetime.timedelta(days=LUI_PHAT)
     fmt = lambda t: t.astimezone(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
     don, page = [], 1
     while True:
@@ -122,9 +132,10 @@ def dem(cred, now):
         (tre if hom_nay else ton).append({
             'san': san, 'ma_don': o.get('source_identifier') or str(o['id']), 'tao_luc': t.isoformat(),
             'tinh_trang': tt, 'ma_van_don': mvd, 'ngay_tre': (now.date() - han).days})
-    hh = het_hang([(d['ma_van_don'] or '').strip().upper() for d in tre + ton])
+    ma = lambda d: [x for x in ((d['ma_van_don'] or '').strip().upper(), (d['ma_don'] or '').strip().upper()) if x]
+    hh = het_hang(sorted({c for d in tre + ton for c in ma(d)}))
     for d in tre + ton:
-        d['het_hang'] = (d['ma_van_don'] or '').strip().upper() in hh
+        d['het_hang'] = any(c in hh for c in ma(d))
     return mau, tre, ton, bo, len(don)
 
 
