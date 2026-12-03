@@ -91,11 +91,15 @@ async function cskhLoadRows(){
   // shun.lai2910 #21) bị coi là "chưa có phiếu" → thẻ đỏ "Giao thiếu nhưng chưa có phiếu gửi bù" treo
   // mãi dù case đã xử lý xong, chủ shop tưởng máy chưa làm.
   const resendAllP = sbFetch('resend_cases?select=id,platform,orig_order_code,status&limit=5000').catch(() => []);
+  // Mã vận đơn ĐÃ có dòng lỗi trong Sổ Kho (luồng gửi bù tự ghi khi xong, hoặc anh/nhân viên ghi tay).
+  // Thẻ nào trùng mã thì coi như đã ghi (dup), không bắt anh bấm lại (sửa 04/12/2026, case _ciara07_ #56).
+  const errCodesP = sbFetch('warehouse_error_log?select=code&limit=5000').catch(() => []);
   const [reviews, returns] = await Promise.all([
     sbFetch('cskh_reviews?select=*&review_date=gte.' + since + '&order=review_date.desc&limit=2000'),
     sbFetch('cskh_returns?select=*&request_date=gte.' + since + '&order=request_date.desc&limit=2000'),
   ]);
-  cskhRows = { reviews: reviews || [], returns: returns || [], chats: (await chatsP) || [], resend: (await resendP) || [], resendAll: (await resendAllP) || [] };
+  cskhRows = { reviews: reviews || [], returns: returns || [], chats: (await chatsP) || [], resend: (await resendP) || [], resendAll: (await resendAllP) || [],
+    errCodes: new Set(((await errCodesP) || []).map(r => String(r.code || '')).filter(Boolean)) };
   return cskhRows;
 }
 
@@ -158,7 +162,9 @@ function cskhRowInfo(tbl, row, resendOrders){
   // đã đóng mà task ghi bước mới sau đó (khách nhắn lại) → tự mở lại
   const reopened = ackedRaw && !!last && last.state !== 'xong' && last.at.getTime() > ackedAt + 60000;
   const acked = ackedRaw && !reopened;
-  const st = row.errlog_status || 'none';
+  const st0 = row.errlog_status || 'none';
+  const inSoKho = !!row.errlog_code && !!cskhRows.errCodes && cskhRows.errCodes.has(String(row.errlog_code));
+  const st = inSoKho && (st0 === 'suggest' || st0 === 'owned_resend') ? 'dup' : st0;
   const isMissing = row.shop_error_kind === 'giao_thieu' || st === 'owned_resend';
   const resendOwns = isMissing && !!row.order_code && resendOrders.has(row.platform + '|' + row.order_code);
   const xongLine = !!last && last.state === 'xong' && kind !== 'review';   // đánh giá: [xong] của task không đóng thẻ
