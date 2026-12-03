@@ -85,11 +85,17 @@ async function cskhLoadRows(){
   // Nguồn chat: bảng chưa tạo thì coi như rỗng.
   const chatsP = sbFetch('cskh_chat_errors?select=*&chat_date=gte.' + since + '&order=chat_date.desc&limit=2000').catch(() => []);
   const resendP = resendLoadRows().catch(() => []);
+  // Danh sách GỌN của MỌI phiếu gửi bù (không giới hạn ngày) chỉ để biết đơn giao thiếu nào đã có phiếu.
+  // Sửa 04/12/2026: resendLoadRows chỉ tải phiếu đang mở + phiếu tạo trong 14 ngày, nên phiếu đã gửi bù
+  // xong từ lâu (vlbd_aivri #5, _ciara07_ #7) và phiếu đã huỷ vì sàn hoàn tiền (obe9hvmo5o #8,
+  // shun.lai2910 #21) bị coi là "chưa có phiếu" → thẻ đỏ "Giao thiếu nhưng chưa có phiếu gửi bù" treo
+  // mãi dù case đã xử lý xong, chủ shop tưởng máy chưa làm.
+  const resendAllP = sbFetch('resend_cases?select=id,platform,orig_order_code,status&limit=5000').catch(() => []);
   const [reviews, returns] = await Promise.all([
     sbFetch('cskh_reviews?select=*&review_date=gte.' + since + '&order=review_date.desc&limit=2000'),
     sbFetch('cskh_returns?select=*&request_date=gte.' + since + '&order=request_date.desc&limit=2000'),
   ]);
-  cskhRows = { reviews: reviews || [], returns: returns || [], chats: (await chatsP) || [], resend: (await resendP) || [] };
+  cskhRows = { reviews: reviews || [], returns: returns || [], chats: (await chatsP) || [], resend: (await resendP) || [], resendAll: (await resendAllP) || [] };
   return cskhRows;
 }
 
@@ -197,7 +203,9 @@ function cskhRowInfo(tbl, row, resendOrders){
 
 function cskhBuildCases(){
   const rs = cskhRows.resend || [];
-  const resendOrders = new Set(rs.filter(r => r.status !== 'cancelled').map(r => r.platform + '|' + r.orig_order_code));
+  // Đơn giao thiếu ĐÃ CÓ phiếu gửi bù ở bất kỳ trạng thái nào (đang mở / đã gửi xong / đã huỷ vì sàn hoàn
+  // tiền) → việc nằm ở phiếu, không dựng thêm thẻ "chưa có phiếu gửi bù" (sửa 04/12/2026, xem cskhLoadRows).
+  const resendOrders = new Set([...rs, ...(cskhRows.resendAll || [])].map(r => r.platform + '|' + r.orig_order_code));
   const infos = [];
   cskhRows.reviews.forEach(r => infos.push(cskhRowInfo('cskh_reviews', r, resendOrders)));
   cskhRows.returns.forEach(r => infos.push(cskhRowInfo('cskh_returns', r, resendOrders)));

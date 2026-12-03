@@ -1,6 +1,6 @@
 /* Service worker đơn giản: cache các file tĩnh của app để mở nhanh/offline-first
    phần giao diện (dữ liệu tính toán/lưu lịch sử vẫn cần mạng để gọi Supabase). */
-const CACHE_NAME = 'vanhanh-shop-v68'; // v66: tab KOC quy hoach lai (top 5 Video/LIVE + Xem them, bo muc VIP, nut Cap nhat ngay); v65: Hau mai xep 3 khu Chat/Danh gia/Tra hang, nut Ghi So Kho chon loi kho/san pham; v64: Hau mai co vong doi case (Xong -> tu an 3 ngay) + nhom 'Dang theo doi'; v63: gop 2 tab CSKH+Gui bu thanh 'Hau mai' + 'Thong ke hau mai'; v62: koc.js doc koc_sample_requests; v61: them tab "Gui bu" (resend.js); v60: tab "Hieu suat SKU"
+const CACHE_NAME = 'vanhanh-shop-v71'; // v71: Hau mai khong con bao 'giao thieu chua co phieu gui bu' cho don da co phieu xong/huy (04/12/2026); v66: tab KOC quy hoach lai (top 5 Video/LIVE + Xem them, bo muc VIP, nut Cap nhat ngay); v65: Hau mai xep 3 khu Chat/Danh gia/Tra hang, nut Ghi So Kho chon loi kho/san pham; v64: Hau mai co vong doi case (Xong -> tu an 3 ngay) + nhom 'Dang theo doi'; v63: gop 2 tab CSKH+Gui bu thanh 'Hau mai' + 'Thong ke hau mai'; v62: koc.js doc koc_sample_requests; v61: them tab "Gui bu" (resend.js); v60: tab "Hieu suat SKU"
 const ASSETS = [
   './',
   './index.html',
@@ -35,10 +35,20 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
-  // Chỉ cache-first cho tài nguyên CÙNG GỐC (app shell) — mọi request tới
-  // Supabase hoặc CDN SheetJS luôn đi thẳng ra mạng, không cache.
-  if (url.origin !== self.location.origin) return;
+  // Chỉ xử lý tài nguyên CÙNG GỐC (app shell) — mọi request tới Supabase hoặc CDN
+  // SheetJS luôn đi thẳng ra mạng, không cache.
+  if (url.origin !== self.location.origin || event.request.method !== 'GET') return;
+  // MẠNG TRƯỚC, cache chỉ để dự phòng khi mất mạng (đổi 23/11/2026, trước là cache
+  // trước). Lý do: mỗi lần đẩy bản mới, cache-trước làm lần mở đầu vẫn hiện GIAO DIỆN
+  // CŨ, phải tải lại 1-2 lần mới thấy bản mới — chủ shop tưởng "chưa làm" (23/11, lúc
+  // quy hoạch lại tab KOC). Mạng-trước thì có mạng là luôn thấy bản mới nhất ngay.
   event.respondWith(
-    caches.match(event.request).then((cached) => cached || fetch(event.request))
+    fetch(event.request, { cache: 'no-cache' }).then((res) => {
+      if (res && res.ok){
+        const copy = res.clone();
+        caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy)).catch(() => {});
+      }
+      return res;
+    }).catch(() => caches.match(event.request))
   );
 });
