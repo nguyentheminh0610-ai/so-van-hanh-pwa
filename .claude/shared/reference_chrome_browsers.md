@@ -51,6 +51,37 @@ nên lỗi chập chờn. Cách làm chắc: `select_browser` → `tabs_context_
 thì là nhầm Chrome. Tên "Browser N" trả về không đáng tin. Đã ghi vào bước 0 của
 các task `cskh-inbox-*`.
 
+## ⚠️ Phiên TikTok Seller tự hết hạn sau ĐÚNG 7 NGÀY (chốt 04/12/2026)
+
+TikTok Seller Center trên Chrome Minh **tự đăng xuất đúng 7 ngày sau lần đăng nhập gần nhất**
+(hộp "登录过期，请重新登录" / bị đẩy về `/account/login`). Đây là quy định của TikTok, không
+phải lỗi Chrome hay lỗi task, và Claude không được nhập mật khẩu nên **chỉ chủ shop đăng nhập
+lại được**. Đối chiếu cờ `C:\sokho\cskh-log\*tiktok-logout*.flag`:
+
+| Hết hạn | Đăng nhập lại | Khoảng cách tới lần hết hạn kế |
+|---|---|---|
+| 28/10 00:34 | — | 7 ngày → 04/11 00:41 |
+| 18/11 21:11 | ~22:00 18/11 | 7 ngày → 25/11 21:42 |
+| 25/11 21:42 | ~00:20 26/11 | 7 ngày → 03/12 00:26 |
+| 03/12 00:26 | ~11:30 03/12 | dự kiến ~11:30 10/12 |
+
+Vì chủ shop hay đăng nhập lại vào buổi tối/đêm nên lần hết hạn kế cũng rơi vào đêm → CSKH
+TikTok chết cả đêm (03/12: 00:26 → 11:30, 11 tiếng) và lượt quét đánh giá/trả hàng 08:00 bị chặn.
+
+**Cách phòng (đã cài 04/12/2026):**
+1. `scripts/watchdog.py` (Task Scheduler `Claude - Watchdog`, 30 phút/lần, 0 token) tính
+   mốc hết hạn = lần cuối còn thấy đăng xuất (mtime cờ `tiktok-logout-alert-*.flag`) + 7 ngày,
+   nhắc Telegram **trước 36 giờ và trước 6 giờ** (chỉ trong khung 08–21h) để chủ shop đăng
+   xuất rồi đăng nhập lại vào lúc tiện ban ngày.
+2. Chủ shop chủ động đăng nhập lại sớm → bấm đúp `Da dang nhap lai TikTok.bat` trên Desktop
+   (= `python scripts/watchdog.py --tiktok-login`) để watchdog tính lại mốc 7 ngày.
+   (Giả định đăng nhập lại sớm sẽ mở phiên 7 ngày mới — chưa kiểm chứng; nếu sai thì phiên vẫn
+   hết hạn theo mốc cũ, task CSKH báo "đăng xuất" như trước và cờ mới tự sửa lại mốc.)
+3. Lượt quét bị chặn được tự chạy bù (xem `review-return-check/SKILL.md` mục "Tự chạy bù").
+
+Task CSKH gặp TikTok đăng xuất vẫn làm như cũ: tạo/cập nhật cờ `tiktok-logout-alert-<ngày>.flag`,
+báo Telegram tối đa ~1 giờ/lần. **Đừng đổi tên kiểu cờ này** — watchdog dựa vào nó.
+
 ## Cách dùng
 
 ```

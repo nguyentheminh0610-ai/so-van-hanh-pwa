@@ -34,7 +34,7 @@ version) but go reconcile the doc, the shop owner corrects this often.
 - **Out of scope / paused:** inbox/chat messages. Don't check inbox
   proactively. Only touch a specific inbox conversation when the shop owner
   explicitly names that case.
-- **Lịch chạy: 2 lần/ngày, cách nhau 12 tiếng — 08:00 và 20:00** (chốt
+- **Lịch chạy: 2 lần/ngày, cách nhau 12 tiếng — 08:00 và 20:00** (từ 04/12/2026 thêm lượt bù 11h/14h/23h chỉ chạy khi lượt trước bị chặn, xem "Tự chạy bù") (chốt
   2026-10-13, thay cho quy tắc "chỉ chạy khi được gọi" trước đây). Shop
   owner vẫn có thể gọi tay thêm bất kỳ lúc nào. Khi chạy theo lịch (không
   có ai đang chat), chỉ gửi 1 dòng Telegram khi có case mới (chốt 17/11/2026, mục 6 ở CƠ CHẾ CHUẨN; khung cũ dài: Telegram qua [reference_telegram_bot](../daily-warehouse-report/references/reference_telegram_bot.md),
@@ -199,6 +199,20 @@ Telegram riêng cho loại này (chỉ tin 1 dòng "Có K case mới" ở mục 
    `{"status":"ok"|"blocked","note":"<ngắn, vd Shopee bị chặn: Chrome mất đăng nhập>","n_reviews":N,"n_returns":M,"n_flagged":K}`
    (`ran_at` tự điền). `blocked` khi có sàn không đọc được. POST lỗi (bảng chưa
    tạo) thì bỏ qua, không dừng lượt chạy.
+
+### Tự chạy bù khi lượt trước bị chặn (chốt 04/12/2026)
+
+**Sự cố 03/12/2026:** phiên TikTok Seller trên Chrome Minh hết hạn lúc 00:26 (xem mục "Phiên
+TikTok hết hạn sau 7 ngày" trong [reference_chrome_browsers](../../shared/reference_chrome_browsers.md)),
+lượt 08:14 ghi `blocked`. Chủ shop đăng nhập lại khoảng 11:30 nhưng không có lượt nào quét lại
+cho tới 20:27 → Sổ Vận Hành treo băng đỏ "Máy quét đang kẹt" 12 tiếng dù TikTok đã vào được.
+
+**Cách sửa:** task `review-return-check-twice-daily` giờ được gọi 5 lần/ngày
+(cron `0 8,11,14,20,23 * * *`). 08h và 20h vẫn là 2 lượt quét chính, luôn quét đầy đủ.
+11h / 14h / 23h là **lượt bù**: bước 0 của prompt task đọc 1 dòng `cskh_run_log` mới nhất,
+nếu `ok` và chưa quá 11 giờ thì dừng ngay (1 lệnh curl, không mở Chrome, không ghi log);
+nếu `blocked` thì quét lại toàn bộ. Nhờ vậy sau khi sàn vào lại được, băng đỏ tự tắt trong
+tối đa ~3 giờ thay vì 12 giờ. Chống nhắn trùng vẫn dựa vào bước C.1 (đọc dòng 3 ngày gần nhất).
 
 ### ⚠️ Chỉ chạy ở MỘT nơi (chốt 17/11/2026)
 
