@@ -47,6 +47,21 @@ người 2tr/30×15 = 1.000.000đ → **A = 2.500.000đ, B = 1.000.000đ**.
   (tổng đơn trễ ÷ tổng đơn đến hạn) — dưới 10% thì mọi người nhận phần mình, từ
   10% thì không ai nhận. Ngày đặc biệt (lễ/shipper nghỉ/sàn lỗi) bỏ khỏi tử và
   mẫu. Tính tiền từ tháng 12/2026.
+- **Chốt 04/12/2026 (thay ngưỡng 10% ở trên, áp dụng cả tháng 12/2026; điểm phạt tính
+  từ tối 04/12/2026)** — lý do: kho để đơn tồn nhiều ngày (đơn đặt 30/11 tới 04/12 chưa
+  đi) mà cách cũ mỗi đơn chỉ tính 1 lần trễ, và có bạn lười tìm hàng nên tích "Hết hàng":
+  - Tử số là **ĐIỂM TRỄ**: đơn đến hạn hôm nay mà 20:00 hãng chưa lấy = **1 điểm**; mỗi
+    tối sau đó vẫn chưa đi **+10 điểm, cộng dồn** (trễ 1 ngày = 1, 2 ngày = 11, 3 ngày = 21).
+    Điểm phạt cộng vào ngày chạy, không sửa số ngày cũ. Áp cả đơn "Đã đóng, hãng chưa lấy".
+  - Ngưỡng: điểm trễ ÷ đơn đến hạn **dưới 5%** mới thưởng (trước là 10%).
+  - **Đơn hoả tốc không tính** (cả tử lẫn mẫu): Sapo `shipment_category = "express"` /
+    carrier `SPX_INSTANT`, mã vận đơn kiểu `VN268784686024O`.
+  - **Đơn bạn kho ghi "Hết hàng"** ở "Đơn đã in nhưng chưa đóng được" **không tính điểm**
+    (vẫn nằm trong mẫu). Quản lý xem lại ở Sổ Kho → Danh sách → "Đã in nhưng chưa đóng
+    được", thấy kho còn hàng thì **Sửa** lý do hoặc **Xoá** → từ tối đó đơn bị tính lại.
+    Đơn đã tích đơn đi thì "hết hàng" mất hiệu lực (đã đóng được thì hết hàng là sai).
+  - Code: `tools/sync_cutoff_daily.py` (job 20:00), khối PAYNEW-CORE trong
+    `sokho-luong-moi/index.html` (`pn16Pct`), `init.js` (`tinhLuongKhoThangMoi`).
 - **Ngày thiếu dữ liệu 16h** (job 20:00 trên PC không chạy): **bỏ ngày đó khỏi tử và
   mẫu**, vẫn thưởng theo các ngày có dữ liệu (chủ shop chốt 30/11/2026, phương án b).
   Chỉ khi cả tháng không có ngày nào có dữ liệu thì mới chưa tính được. **Thay cho**

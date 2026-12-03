@@ -8,6 +8,8 @@ Chạy 20:00 hằng ngày trên PC (scripts/run-don-chua-lay.ps1), script thuầ
 Phạm vi (chủ shop chốt): chỉ đơn ĐÃ CÓ MÃ VẬN ĐƠN mà hãng CHƯA lấy lúc 20:00 — tức TikTok "Chờ lấy
 hàng" / Shopee "Đã xử lý" (Sapo: có phiếu giao, `issued_on` rỗng). Đơn "Chưa xử lý" KHÔNG tính.
 Chỉ xét đơn tạo trước 16:00 hôm nay (đơn sau 16:00 hạn là hôm sau), lùi 10 ngày.
+Chốt 04/12/2026: BỎ đơn HOẢ TỐC (check_don_chua_lay.la_hoa_toc) khỏi danh sách. Đơn bạn kho ghi "Hết hàng"
+vẫn ghi vào đây, Sổ Kho tự tách ra khu riêng (đọc warehouse_unpacked_log lúc hiển thị).
 
 Đối chiếu mã vận đơn với "Tích đơn đi" (warehouse_outbound_checks), chia 2 nhóm:
 - CHƯA tích -> "Đã in phiếu, chưa đóng": phiếu còn trong kho. Sổ Kho tự bỏ khỏi cảnh báo NGAY khi
@@ -68,6 +70,8 @@ def main():
     for d in kq:
         mvd = (d['mvd'] or '').strip().upper()
         if d['tt'] != 'Đã xử lý, chờ lấy' or not mvd:
+            continue
+        if d.get('hoa_toc'):   # chốt 04/12/2026: đơn hoả tốc không tính đơn trễ
             continue
         rows[mvd] = {'ma_van_don': mvd, 'san': SAN_KEY[d['san']], 'ma_don': d['ma'],
                      'tao_luc': d['tao'].isoformat(), 'han': han_cua(d['tao']).isoformat(),

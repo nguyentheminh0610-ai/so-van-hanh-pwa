@@ -75,6 +75,18 @@ def gio_vn(s):
     return t.astimezone(VN)
 
 
+def la_hoa_toc(o):
+    """Đơn HOẢ TỐC (vd Shopee SPX Instant, mã vận đơn kiểu VN268784686024O). Chủ shop chốt 04/12/2026:
+    không tính vào cảnh báo đơn trễ lẫn thưởng 16h — tài xế hoả tốc tới lấy riêng, không theo chuyến
+    shipper trong ngày. Kiểm thật trên Sapo 04/12/2026: đơn có `shipment_category = "express"` và
+    shipping_lines/phiếu giao ghi carrier "SPX_INSTANT" (đơn thường là "fast" / "NHANH")."""
+    if (o.get('shipment_category') or '').lower() == 'express':
+        return True
+    ds = list(o.get('shipping_lines') or [])
+    ds += [(f.get('tracking_info') or {}) for f in (o.get('fulfillments') or [])]
+    return any('INSTANT' in (x.get('carrier') or '').upper() for x in ds)
+
+
 def tim_don(cred, now):
     chot = now.replace(hour=GIO_CHOT, minute=0, second=0, microsecond=0)
     tu = chot - datetime.timedelta(days=LUI_NGAY)
@@ -102,7 +114,7 @@ def tim_don(cred, now):
         else:
             continue  # hãng đã lấy
         kq.append({'san': SAN[o['source_name']], 'ma': o.get('source_identifier') or str(o['id']),
-                   'tao': gio_vn(o['created_on']), 'tt': tt,
+                   'tao': gio_vn(o['created_on']), 'tt': tt, 'hoa_toc': la_hoa_toc(o),
                    'mvd': next((f.get('tracking_number') for f in phieu if f.get('tracking_number')), '')})
     kq.sort(key=lambda d: (d['san'], d['tao']))
     return kq, len(don), page - 1

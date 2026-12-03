@@ -65,3 +65,10 @@ Sửa trên nền bản live, không sửa trên nền bản repo nếu 2 bản 
 
 Hệ quả đã thấy: bản 30/11 làm trên nền 25/11 nên **mất tweak 26/11** (khối "Hoàn về chưa nhận" có
 thanh cuộn riêng, chỉ hiện ~4 dòng). Chưa khôi phục — chờ anh Minh quyết.
+
+## Chốt 04/12/2026 (anh Minh)
+- BỎ thẻ quản lý "Kiểm tra đóng chung theo ngày" (khối HTML `copack-mgr` + hàm `ccCompute/ccRender/ccFetch`). Đóng chung vẫn chạy như cũ.
+- Danh sách đã tích: 3 tab theo thứ tự Đơn đi → Đơn hoàn → **Đã in nhưng chưa đóng được** (xem lại theo ngày, đánh dấu đã đi/chưa đi; quản lý Sửa lý do / Xoá — bạn kho lười tìm hàng mà tích "Hết hàng").
+- Bảng đơn trễ: đơn chưa đóng mà bạn kho báo "Hết hàng" tách ra khu riêng; đơn hoả tốc bị job bỏ khỏi bảng.
+- Thưởng 16h: điểm trễ (1 điểm ngày đầu, +10 mỗi tối tồn), bỏ hoả tốc + đơn báo hết hàng, ngưỡng dưới 5%. Chi tiết: `.claude/shared/reference_luong_nhan_vien_kho.md` mục 3.
+- Không cần chạy SQL mới. Kéo thả `index.html` lên GitHub (repo so-kho-pyjama) như mọi lần.

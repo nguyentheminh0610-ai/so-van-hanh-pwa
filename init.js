@@ -683,7 +683,9 @@ async function tinhLuongKhoThangCu(y, m){ // m: 1-12
    - Tiền đơn: 300đ/đơn riêng, 150đ/đơn chung mỗi người. Hoàn: 2.000đ mọi kiện đã quét.
    - Thưởng chất lượng: tỷ lệ lỗi kho vận riêng từng người (<0,5% = 500k; 0,5–1% = 250k; >1% = 0).
      Người mới vào giữa tháng: tháng đầu không thưởng. Nghỉ việc giữa tháng: chia 2.
-   - Thưởng 16h: quỹ 500k, trễ chung cả kho dưới 10% thì chia đều cho người đủ điều kiện;
+   - Thưởng 16h: quỹ 500k, ĐIỂM trễ chung cả kho dưới 5% thì chia đều cho người đủ điều kiện
+     (chốt 04/12/2026, thay ngưỡng 10%; tu_so do job 20:00 ghi đã gồm phạt +10 điểm/ngày tồn,
+     đã bỏ đơn hoả tốc và đơn báo hết hàng);
      thiếu dữ liệu ngày nào thì chưa trả (giống Sổ Kho).
    - Thưởng gắn bó: 1tr mỗi 6 tháng làm liên tục, tính từ ngày vào làm.
    KHÁC Sổ Kho một điểm nhỏ: lỗi ghi bằMÃ ĐƠN HÀNG (không phải mã vận đơn) thì ở đây không
@@ -832,7 +834,7 @@ async function tinhLuongKhoThangMoi(y, m){
   // Thiếu dữ liệu ngày nào thì bỏ ngày đó khỏi tử/mẫu, vẫn thưởng theo các ngày có dữ
   // liệu (anh Minh chốt 30/11/2026, phương án b). Chỉ khi KHÔNG có ngày nào thì mới chưa tính.
   const du16 = cutoff !== null && soNgayThuong > 0 && thieuNgay < soNgayThuong;
-  const pass16 = du16 && (mau16 === 0 || 10 * tu16 < mau16);
+  const pass16 = du16 && (mau16 === 0 || 100 * tu16 < 5 * mau16);   // dưới 5% (chốt 04/12/2026)
   const nElig = list.filter(p => p.factor > 0).length;
   list.forEach(p => { p.bonus16 = (pass16 && p.factor > 0 && nElig) ? PAY_FUND_16H / nElig : 0; });
   let tong = 0;
@@ -851,7 +853,7 @@ async function tinhLuongKhoThangMoi(y, m){
   if (!du16) chiTiet.push(cutoff === null
     ? '⚠️ chưa có bảng warehouse_cutoff_daily — chưa tính được thưởng 16h'
     : `⚠️ cả tháng không có ngày nào có dữ liệu đơn trước 16h — chưa trả thưởng 16h (quỹ ${PAY_FUND_16H.toLocaleString('vi-VN')}đ)`);
-  else chiTiet.push(`đơn trễ 16h cả kho ${tu16}/${mau16} = ${(mau16 ? 100 * tu16 / mau16 : 0).toFixed(2)}% — ${pass16 ? 'ĐẠT' : 'KHÔNG đạt'} thưởng`
+  else chiTiet.push(`điểm trễ 16h cả kho ${tu16}/${mau16} đơn = ${(mau16 ? 100 * tu16 / mau16 : 0).toFixed(2)}% — ${pass16 ? 'ĐẠT' : 'KHÔNG đạt'} thưởng`
     + (thieuNgay ? ` (bỏ qua ${thieuNgay}/${soNgayThuong} ngày thiếu dữ liệu)` : ''));
   return { tong: Math.round(tong), chiTiet };
 }
