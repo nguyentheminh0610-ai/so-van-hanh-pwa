@@ -137,6 +137,13 @@ khắc phục + xin sửa đánh giá (mục "MỤC ĐÍCH" đầu file).
 
 ## Lưu ý vận hành
 
+- **TikTok chỉ cho gửi tối đa 5 tin khi khách chưa trả lời** (gặp 04/12/2026: sau 3 tin luồng LỖI hiện "You can
+  send 2 more messages before they reply"). Luồng LỖI dùng 3, còn 2 → không gửi thêm gì cho tới khi khách trả lời.
+- Gửi thật 04/12/2026 (lượt đầu, 6 khách): `select_browser` Chrome Minh bị một task khác đổi sang Chrome vàng giữa
+  chừng → báo "Tab ... is not in Claude's tab group". Cách chạy được: gọi `select_browser 40800ac7…` **riêng**
+  ngay trước MỖI `browser_batch`. Ô nhập ở Business Suite ~(880,722), nút gửi ~(1100,723) trên khung 1568 rộng;
+  khung chat tải chậm thì chữ gõ không vào ô → luôn zoom kiểm số ký tự (vd 346/6000) trước khi bấm gửi.
+
 - Mở chat từ trang đơn sẽ làm Seller Center ghi dòng hệ thống "Customer Service7682 đã bắt đầu cuộc trò chuyện" —
   vô hại, khách không thấy tin nào, nhưng đừng mở đi mở lại vô cớ.
 - TikTok cá nhân có thể giới hạn nhắn người lạ (khách chặn tin nhắn, chỉ bạn bè nhắn được). Gặp → không thử lách,
