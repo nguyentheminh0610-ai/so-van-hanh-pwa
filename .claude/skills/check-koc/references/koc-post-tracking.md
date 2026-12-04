@@ -1,5 +1,10 @@
 # Theo dõi KOC đã lên bài chưa + hiệu quả (tab "3.Quản lý Book", cột I–T)
 
+> ⛔ **NGỪNG ghi vào Google Sheet từ 04/12/2026** — chủ shop xoá cột I–U của tab
+> "3.Quản lý Book". Mọi hướng dẫn ghi cột I–T/U bên dưới là lịch sử, KHÔNG làm
+> theo. Chỉ phần nguồn số liệu trên TikTok còn dùng để tham khảo. Số liệu cũ nằm
+> ở tab ẩn `_sao lưu 4-12 Book`.
+
 Chốt 2026-10-28 (chủ shop Minh). Mục tiêu: sau khi tặng mẫu free cho KOC,
 chủ shop mở Google Sheet là biết ngay **đứa nào đã lên bài, đứa nào ôm mẫu
 mất tích, và video đó hiệu quả tới đâu** (view / đơn / doanh thu / ROI).

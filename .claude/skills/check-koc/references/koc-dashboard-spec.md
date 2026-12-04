@@ -33,7 +33,7 @@ lịch sử / Đánh giá & Trả hàng → thêm nút **"Chấm điểm KOC"** 
 ## Màn hình gồm 2 phần
 
 ### Phần 1 — Bảng tổng quan
-Bảng full lấy từ tab "3.Quản lý Book" (cột A–U): KOC, điểm, kết quả, mẫu yêu
+Bảng full lấy từ tab "3.Quản lý Book" (⛔ 04/12/2026: sheet chỉ còn cột A–H, I–U đã xoá): KOC, điểm, kết quả, mẫu yêu
 cầu, mẫu gửi, hành động, đã lên bài, ngày đăng, link, view, đơn, GMV, số video,
 hoa hồng, đơn/1.000 view, giá vốn, ROI, xếp loại, ghi chú.
 
