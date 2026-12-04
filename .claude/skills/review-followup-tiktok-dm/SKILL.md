@@ -36,19 +36,20 @@ shop đã bác bảng đó ngày 04/12. Chọn luồng theo nội dung đánh gi
 
 Khách trả lời câu hỏi nguyên nhân mà hoá ra là hàng lỗi → chạy tiếp tin 2 + 3 của Luồng LỖI.
 
-## Luồng LỖI — khách đã nói rõ hàng lỗi trong đánh giá (chủ shop chốt bước 04/12/2026)
+## Luồng LỖI — khách đã nói rõ hàng lỗi trong đánh giá (chủ shop duyệt câu chữ 04/12/2026)
 
-Thứ tự 3 bước do chủ shop đặt; **câu chữ Claude soạn 04/12, chờ chủ shop duyệt**. Gửi 3 tin liền nhau, thay
-`<lỗi>` bằng đúng lỗi khách ghi (vd "bị bung chỉ ở ống quần"):
+Gửi 3 tin riêng, liền nhau, nguyên văn; tin 1 thay `<sản phẩm>` và `<lỗi>` theo đúng lời khách ghi
+(vd "quần lông Shin", "bị may chỉ ẩu"). Chủ shop sửa cho ngắn gọn 04/12/2026, thay bản Claude soạn cùng ngày.
 
-1. **Báo lý do nhắn qua đây:** Chào bạn ạ, mình là SOME.TIME, shop bạn đặt <sản phẩm> trên TikTok Shop ạ. Shop thấy bạn có đánh giá sản phẩm <lỗi>, shop nhắn trong tin nhắn đơn hàng trên TikTok Shop mà không liên hệ được với bạn nên xin phép nhắn qua đây ạ.
-2. **Xin lỗi thật lòng:** Shop thật sự xin lỗi bạn vì đã để bạn nhận phải sản phẩm bị lỗi như vậy ạ. Đây là lỗi bên mình chưa kiểm tra kĩ trước khi giao hàng, shop đã ghi nhận và báo lại bộ phận kho để kiểm tra kĩ hơn, không để lặp lại nữa ạ.
-3. **Đề xuất khắc phục + xin sửa đánh giá:** Dạ đây là sản phẩm chủ lực của shop, bị đánh giá xấu thì shop bị sàn phạt và ảnh hưởng nhiều lắm ạ. Shop mong được khắc phục cho bạn bằng 1 trong 2 cách: shop hỗ trợ đổi sản phẩm mới miễn phí, hoặc shop hoàn bạn 30k ạ. Mong bạn hoan hỉ chọn giúp shop 1 cách và hỗ trợ shop sửa lại đánh giá một chút ạ. Shop cảm ơn bạn nhiều ạ.
+1. Chào bạn ạ, mình là SOME.TIME ạ. Shop thấy bạn đánh giá <sản phẩm> <lỗi>, nhắn qua tin nhắn đơn hàng không được nên shop xin phép nhắn qua đây ạ.
+2. Mình thực sự rất xin lỗi bạn vì trải nghiệm mua hàng chưa được tốt, mình cam kết sẽ cải thiện ngay vấn đề này ạ.
+3. Shop xin phép hỗ trợ bạn đổi lại hàng mới miễn phí hoặc là gửi bạn 20k đền bù được không ạ? Vì đây là sản phẩm chủ lực của shop, nên đánh giá xấu bị phạt và ảnh hưởng nhiều lắm ạ. Mong hoan hỉ giúp shop với ạ huhuhuhu.
 
-**Phương án hoàn 30k (MỚI, chủ shop thêm 04/12/2026):** chỉ dùng cho khách đánh giá xấu vì hàng lỗi, đưa ra cùng
-lúc với đổi miễn phí, khách chọn 1. Khách chọn → ghi sổ `[chờ anh] Khách chọn <đổi / hoàn 30k>` rồi:
+**Phương án đền bù 20k (chủ shop chốt 04/12/2026; ban đầu nói 30k, cùng ngày đổi lại 20k):** chỉ cho khách đánh
+giá xấu vì hàng lỗi, đưa cùng lúc với đổi miễn phí, khách chọn 1. Khách chọn → ghi sổ `[chờ anh] Khách chọn
+<đổi / đền 20k>` rồi:
 - **đổi:** gửi hướng dẫn đổi hàng (TikTok) ở [hau-mai-mau-tin-moi-nhat](../../shared/hau-mai-mau-tin-moi-nhat.md).
-- **hoàn 30k:** Claude KHÔNG tự chuyển tiền / tự hoàn (Hard rule 2 review-return-check). Cách hoàn (chuyển khoản hay
+- **đền 20k:** Claude KHÔNG tự chuyển tiền / tự hoàn (Hard rule 2 review-return-check). Cách trả (chuyển khoản hay
   hoàn trên sàn) chủ shop chưa chốt → ghi `[chờ anh]`, anh tự làm.
 Khách đồng ý sửa đánh giá → ghi `▸ … [xong]` sau khi kiểm đánh giá đã đổi sao trên Seller Center.
 
@@ -128,7 +129,7 @@ Trước khi trả lời: đọc [cskh-nho-boi-canh](../../shared/cskh-nho-boi-c
 **Thay cho bảng trả lời theo bộ tin hậu mãi chung (chủ shop bác 04/12/2026 vì sai mục đích):** mục tiêu luôn là
 khắc phục + xin sửa đánh giá (mục "MỤC ĐÍCH" đầu file).
 - Khách nói ra là hàng lỗi → tin 2 + 3 của Luồng LỖI.
-- Khách chọn đổi / hoàn 30k → làm như mục "Phương án hoàn 30k".
+- Khách chọn đổi / đền 20k → làm như mục "Phương án đền bù 20k".
 - Lý do khác (size, form, giá, giao nhầm, giao thiếu...) → chủ shop **chưa train** → trả lời 1 câu ghi nhận ngắn,
   ghi `[chờ anh]` kèm nguyên văn khách nói, anh tự xử lý. Giao thiếu vẫn mở phiếu theo
   [resend-missing-item](../resend-missing-item/SKILL.md) như thường.
