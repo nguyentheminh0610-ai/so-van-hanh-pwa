@@ -43,6 +43,18 @@ người 2tr/30×15 = 1.000.000đ → **A = 2.500.000đ, B = 1.000.000đ**.
   — dưới 0,5% = 500k · 0,5–1% = 250k · trên 1% = 0. Đơn chung tính mỗi người 0,5
   đơn và 0,5 lỗi. **Không có ngưỡng đơn tối thiểu** (chủ shop chốt 30/11/2026:
   "lỗi cứ tính như thường" dù người mới quét ít đơn).
+  - **Lỗi thuộc tháng nào = ngày bạn kho TÍCH đơn đó, không phải ngày ghi lỗi**
+    (chủ shop chốt 04/12/2026, thay cho cách cũ lọc theo ngày ghi lỗi `created_at`).
+    Ví dụ chủ shop đưa: hôm nay Giáp tích đơn A, 2 tháng sau mới ghi lỗi cho mã A
+    thì % lỗi vẫn tính vào tháng/ngày Giáp tích đơn A. Lý do: khách thường báo lỗi
+    muộn, tính theo ngày ghi thì lỗi rơi sang tháng sau, sai người sai tháng. Mã
+    không tra được ngày tích (kho chưa quét / gõ sai mã) thì đành tính theo ngày ghi.
+    Hệ quả: ghi lỗi muộn làm % lỗi của tháng CŨ đổi theo — xem lại lương tháng cũ
+    sẽ thấy số khác lúc chốt. Code: hàm `errInRange` trong Sổ Kho.
+  - **Mỗi mã vận đơn chỉ được ghi 1 lỗi** trong `warehouse_error_log` (chủ shop chốt
+    04/12/2026). Web Sổ Kho chặn lúc bấm "Ghi lại" và báo ngày đã ghi; skill/script
+    nào tự insert cũng phải dò trùng theo mã trước (bảng CHƯA có ràng buộc unique
+    — còn 1 cặp trùng cũ: 862761673401 ghi 2 lần ngày 11/11/2026).
 - **Đơn trước 16h**: quỹ 500k cả kho, tỷ lệ trễ tính **chung cả kho cả tháng**
   (tổng đơn trễ ÷ tổng đơn đến hạn) — dưới 10% thì mọi người nhận phần mình, từ
   10% thì không ai nhận. Ngày đặc biệt (lễ/shipper nghỉ/sàn lỗi) bỏ khỏi tử và

@@ -732,7 +732,9 @@ async function tinhLuongKhoThangMoi(y, m){
   const [outb, rets, errs, nhanSu, cutoff, special] = await Promise.all([
     all(`warehouse_outbound_checks?select=code,staff,co_staff,scan_date&scan_date=gte.${start}&scan_date=lte.${end}`),
     all(`warehouse_return_checks?select=staff,scan_date&scan_date=gte.${start}&scan_date=lte.${end}`),
-    all(`warehouse_error_log?select=code,error_type&created_at=gte.${start}T00:00:00&created_at=lte.${end}T23:59:59`),
+    // Lỗi thuộc tháng TÍCH đơn, không phải tháng ghi lỗi (chốt 04/12/2026): lấy mọi lỗi ghi từ đầu
+    // tháng trở đi; bên dưới chỉ lỗi nào khớp mã với đơn đi TRONG tháng (byCode) mới được tính.
+    all(`warehouse_error_log?select=code,error_type&created_at=gte.${start}T00:00:00`),
     safe(`warehouse_staff?select=ten,chuc_vu,ngay_vao_lam,ngay_nghi_viec`),
     safe(`warehouse_cutoff_daily?select=ngay,san,mau_so,tu_so,trang_thai&ngay=gte.${start}&ngay=lte.${end}`),
     safe(`warehouse_special_days?select=ngay&ngay=gte.${start}&ngay=lte.${end}`),
