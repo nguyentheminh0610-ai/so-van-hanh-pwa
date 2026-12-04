@@ -1,8 +1,10 @@
 # Bộ chỉ số chấm điểm KOC mới — ✅ ĐÃ ÁP DỤNG 01/12/2026 (bản 3 cột)
 
 Ngày ghi: 26/11/2026. **Chủ shop chốt và Claude đã đưa vào sheet ngày
-01/12/2026** từ dòng 376 (STT 375) trở xuống. Rubric đang chạy thật nằm ở
-SKILL.md Step 3; công thức thật ở sheet-structure.md. File này giữ **lịch sử
+01/12/2026** từ dòng 376 (STT 375) trở xuống. **04/12/2026: chuyển sang tab
+mới "2.Chấm KOC"** (cột tiêu chí mới nằm ngay sau Số món, có cột Món thời trang
+/ DT mỗi video / Điểm thành phần hiện sẵn; tab cũ lưu trữ ở cuối). Rubric đang
+chạy thật nằm ở SKILL.md Step 3; công thức + chữ cái cột thật ở sheet-structure.md. File này giữ **lịch sử
 đi tới quyết định** (các bản 5 cột / 3 bậc / đổi chỗ Live…) và dữ liệu chạy thử.
 
 ## BẢN CHỐT 01/12/2026 — 3 cột (thay mọi bảng bên dưới)
