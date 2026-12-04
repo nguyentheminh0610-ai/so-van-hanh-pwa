@@ -190,3 +190,25 @@ lên sổ khi chưa chắc là lỗi shop. Script này là **lưới an toàn ph
 - Lần chạy đầu 22/11/2026 đã thêm 6 khách: `thiingaatieuu`, `soncotu25`, `ben.bantumlum`, `trwn.baozx`, `hihibuy1`, `isywp_`.
 - Chạy tay: `python scripts/doi_soat_chat.py --dry-run` (chỉ xem) · bỏ `--dry-run` để ghi · `--days 14` để nhìn lại xa hơn.
 
+## TỰ ĐIỀN MÃ ĐƠN + MÃ VẬN ĐƠN CHO THẺ HẬU MÃI (chốt 04/12/2026)
+
+**Vì sao:** 04/12 chủ shop hỏi "sao thẻ soncotu25 không có mã đơn" — 10 thẻ (đa số thẻ "Đối soát
+nhật ký chat") thiếu mã đơn / mã vận đơn vì thẻ chỉ có mã khi dòng nhật ký tình cờ chép mã. Chủ shop
+chốt: **thẻ nào cũng phải có đủ mã đơn + mã vận đơn, anh không tự đi tìm nữa.**
+
+**Cách làm (0 token):** `scripts/doi_soat_chat.py` chạy 30 phút/lần, sau phần đối soát có thêm phần
+`fill_codes()`: dòng nào ở `cskh_chat_errors` (và dòng lỗi shop / đang chờ xử lý ở `cskh_returns`,
+`cskh_reviews`) còn trống `errlog_code` thì tự tra rồi điền:
+- thiếu mã đơn → tìm trong mọi dòng nhật ký của khách đó; Shopee tra thêm Sapo theo tên khách.
+  Chỉ điền khi ra **đúng 1 đơn**; nhiều đơn thì để trống (không đoán).
+- có mã đơn → tra Sapo ra mã vận đơn, ghi vào `errlog_code` (đúng mã mà nút "Ghi Sổ Kho" dùng).
+
+**Việc của lượt CSKH (để script có cái mà tra):** khi ghi nhật ký `cskh-log` một hội thoại loại
+`khieu_nai` / `doi_tra` / `sau_mua` (khách báo rách, bẩn, giao nhầm, giao thiếu...), **luôn chép mã
+đơn ở khung "Đơn hàng" bên phải khung chat vào trường `context`** (vd "Đơn 587082905675662638, ...").
+Khách TikTok có nhiều đơn mà nhật ký không ghi mã thì script không tự tra được (Sapo không lưu tên
+TikTok) → thẻ sẽ thiếu mã.
+
+**Điền tay khi cần:** mã đơn → mã vận đơn bằng
+`.claude/skills/resend-missing-item/scripts/order_to_tracking.sh <mã đơn>`, rồi PATCH `order_code` +
+`errlog_code` vào dòng tương ứng.

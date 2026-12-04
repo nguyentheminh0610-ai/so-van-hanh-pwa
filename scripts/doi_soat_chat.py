@@ -16,8 +16,11 @@ Chạy tay:
     python scripts/doi_soat_chat.py                    # ghi thật
     python scripts/doi_soat_chat.py --days 14          # nhìn lại bao nhiêu ngày nhật ký (mặc định 7)
 Chi tiết: .claude/shared/hau-mai-so-van-hanh.md
+
+Phần 2 - TỰ ĐIỀN MÃ (chốt 04/12/2026): thẻ nào trên sổ thiếu mã đơn / mã vận đơn thì script tự tra
+(nhật ký chat + Sapo) rồi điền, để chủ shop không phải tự đi tìm mã. Xem fill_codes() bên dưới.
 """
-import argparse, datetime as dt, glob, io, json, os, re, sys, urllib.error, urllib.parse, urllib.request
+import argparse, datetime as dt, glob, io, json, os, re, subprocess, sys, urllib.error, urllib.parse, urllib.request
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LOG_DIR = os.environ.get('CSKH_LOG_DIR', r'C:\sokho\cskh-log')
@@ -195,6 +198,116 @@ def insert(row):
         raise
 
 
+# ---------------------------------------------------------------------------------------------
+# PHẦN 2 - TỰ ĐIỀN MÃ ĐƠN + MÃ VẬN ĐƠN (chốt 04/12/2026)
+# Vì sao: thẻ đối soát chỉ có mã đơn khi dòng nhật ký tình cờ chép mã -> 04/12 có 10 thẻ thiếu mã,
+# chủ shop phải tự mở sàn tìm mới bấm được "Ghi Sổ Kho". Giờ script tự tra, không tốn token:
+#   - thiếu MÃ ĐƠN : tìm trong MỌI dòng nhật ký của khách đó (kể cả dòng hỏi ship), Shopee thì tra
+#                    thêm Sapo theo tên khách. Chỉ điền khi ra ĐÚNG 1 đơn - nhiều đơn thì để trống
+#                    (đoán sai mã còn tệ hơn để trống), lượt CSKH / chủ shop xem chat.
+#   - thiếu MÃ VẬN ĐƠN: tra Sapo theo mã đơn (giống resend-missing-item/scripts/order_to_tracking.sh).
+# Sapo lỗi / thiếu file mật khẩu thì bỏ qua êm, phần đối soát ở trên vẫn chạy bình thường.
+SAPO_CRED = os.path.join(os.path.expanduser('~'), '.config', 'sapo', 'credentials.json')
+SAPO_UA = ('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) '
+           'Chrome/131.0.0.0 Safari/537.36')   # Cloudflare chặn nếu không giả Chrome
+FILL_MAX = 40      # tối đa số lượt hỏi Sapo mỗi lần chạy; dòng mới tra trước để dòng cũ tra không ra không chiếm hết lượt
+
+
+def sapo_orders(query):
+    """-> list đơn Sapo khớp từ khoá, hoặc None nếu không gọi được. urllib dính lỗi SSL trên PC nên dùng curl;
+    khoá API đưa qua stdin (-K -) để không lộ trên dòng lệnh."""
+    try:
+        c = json.load(io.open(SAPO_CRED, encoding='utf-8'))
+        cfg = 'user = "%s:%s"\n' % (c['api_key'], c['api_secret'])
+        url = 'https://%s/admin/orders.json?query=%s&limit=10' % (c['store'], urllib.parse.quote(query))
+        r = subprocess.run(['curl', '-s', '--max-time', '40', '-K', '-', '-A', SAPO_UA, '-H', 'Accept: application/json', url],
+                           input=cfg.encode('utf-8'), capture_output=True, timeout=60)
+        return json.loads(r.stdout.decode('utf-8', 'replace')).get('orders') or []
+    except Exception:
+        return None
+
+
+def sapo_tracking(o):
+    for f in o.get('fulfillments') or []:
+        t = f.get('tracking_number') or f.get('tracking_code')
+        if t:
+            return str(t)
+    return ''
+
+
+def log_orders(days=60):
+    """-> {(platform, user): [mã đơn xuất hiện trong BẤT KỲ dòng nhật ký nào của khách]}"""
+    since = (dt.date.today() - dt.timedelta(days=days)).isoformat()
+    out = {}
+    for f in sorted(glob.glob(os.path.join(LOG_DIR, '20??-??-??.jsonl'))):
+        if os.path.basename(f)[:10] < since:
+            continue
+        with io.open(f, encoding='utf-8', errors='replace') as fh:
+            for line in fh:
+                try:
+                    d = json.loads(line)
+                except ValueError:
+                    continue
+                if not isinstance(d, dict):
+                    continue
+                plat, user = str(d.get('platform') or '').lower(), norm(d.get('user'))
+                both = str(d.get('last_msg') or '') + ' ' + str(d.get('context') or '')
+                for rx in RE_ORDER:
+                    for m in rx.finditer(both):
+                        lst = out.setdefault((plat, user), [])
+                        if m.group(1) not in lst:
+                            lst.append(m.group(1))
+    return out
+
+
+def fill_codes(dry):
+    since = (dt.date.today() - dt.timedelta(days=45)).isoformat()
+    logmap, calls, filled, left = None, 0, 0, 0
+    for tbl, datecol in (('cskh_chat_errors', 'chat_date'), ('cskh_returns', 'request_date'), ('cskh_reviews', 'review_date')):
+        rows = sb('GET', '%s?select=*&%s=gte.%s&acked_at=is.null&errlog_code=is.null&order=id.desc&limit=500' % (tbl, datecol, since))
+        for r in rows or []:
+            if (r.get('errlog_status') or 'none') == 'dismissed':
+                continue
+            # bảng trả hàng / đánh giá có hàng trăm dòng thường - chỉ điền cho dòng là lỗi shop hoặc đang chờ xử lý
+            if tbl != 'cskh_chat_errors' and not (r.get('shop_error_kind') or r.get('needs_action')):
+                continue
+            plat, user, order = r.get('platform'), norm(r.get('customer')), r.get('order_code')
+            body = {}
+            if not order and user:
+                if logmap is None:
+                    logmap = log_orders()
+                cands = list(logmap.get((plat, user), []))
+                if not cands and plat == 'shopee' and calls < FILL_MAX:
+                    calls += 1          # Sapo lưu tên khách Shopee = tên đăng nhập; TikTok thì không
+                    day = str(r.get(datecol) or '')
+                    lo = (dt.date.fromisoformat(day) - dt.timedelta(days=45)).isoformat() if day else ''
+                    for o in sapo_orders(user) or []:
+                        if norm((o.get('customer') or {}).get('first_name')) == user and lo <= str(o.get('created_on') or '')[:10] <= day:
+                            cands.append(str(o.get('name') or ''))
+                if len(cands) == 1 and cands[0]:
+                    order = body['order_code'] = cands[0]
+            if order and calls < FILL_MAX:
+                calls += 1
+                os_ = sapo_orders(order) or []
+                hit = [o for o in os_ if order in (str(o.get('name')), str(o.get('reference_number')), str(o.get('source_identifier')))] or (os_ if len(os_) == 1 else [])
+                tr = sapo_tracking(hit[0]) if hit else ''
+                if tr:
+                    body['errlog_code'] = tr
+            if not body:
+                left += 1
+                continue
+            filled += 1
+            print('%s %s #%s %s | don=%s | van_don=%s' % ('SE DIEN ' if dry else 'DA DIEN ', tbl, r['id'], r.get('customer'),
+                                                         order or '-', body.get('errlog_code') or '-'))
+            if not dry:
+                if tbl == 'cskh_chat_errors' and 'progress_note' in r:
+                    body['progress_note'] = ((r.get('progress_note') or '') + '\n▸ %s · Tự điền %s (tra nhật ký chat + Sapo).' % (
+                        dt.datetime.now().strftime('%d/%m %H:%M'),
+                        ' + '.join(x for x, k in (('mã đơn', 'order_code'), ('mã vận đơn', 'errlog_code')) if k in body))).strip()
+                sb('PATCH', '%s?id=eq.%s' % (tbl, r['id']), body)
+    print('OK dien_ma=%d con_thieu=%d%s' % (filled, left, ' (dry-run)' if dry else ''))
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--dry-run', action='store_true')
@@ -225,6 +338,10 @@ def main():
         else:
             skipped += 1
     print('OK khach_bao_loi=%d them=%d da_co=%d%s' % (len(hits), added, skipped, ' (dry-run)' if a.dry_run else ''))
+    try:
+        fill_codes(a.dry_run)
+    except Exception as e:       # điền mã là phần phụ - lỗi thì báo 1 dòng, không làm hỏng lượt đối soát
+        print('CANH BAO dien ma loi: %s' % str(e)[:200])
     return 0
 
 
