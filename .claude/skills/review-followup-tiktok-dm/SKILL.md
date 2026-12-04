@@ -22,10 +22,40 @@ Chạy thử (không gửi) 04/12/2026 với 8 case trên sổ — kết quả �
 - Chỉ chạy trên PC Windows (Chrome Minh `40800ac7…`, xem [reference_chrome_browsers](../../shared/reference_chrome_browsers.md)) —
   cùng Chrome này đã đăng nhập cả Seller Center lẫn tài khoản TikTok của shop (tiktok.com → Business Suite).
 
-## Câu mở đầu (chủ shop duyệt 04/12/2026)
+## MỤC ĐÍCH nhắn tin (chủ shop chốt 04/12/2026 — đọc trước)
 
-Gửi đúng 1 tin, nguyên văn, chỉ thay `<sản phẩm>` bằng tên ngắn của món trong đơn (vd "quần lông Shin",
-"bộ dài Shin 02"):
+Nhắn khách đánh giá xấu là để **xin khách hoan hỉ cho shop khắc phục lỗi và SỬA LẠI ĐÁNH GIÁ**, không phải chỉ
+thu thập lý do. Vì vậy KHÔNG dùng nguyên bộ tin hậu mãi chung (đổi size / giao nhầm...) cho khách đánh giá — chủ
+shop đã bác bảng đó ngày 04/12. Chọn luồng theo nội dung đánh giá:
+
+| Nội dung đánh giá | Luồng |
+|---|---|
+| **Nói rõ sản phẩm bị lỗi** (bung chỉ, may ẩu, rách, bẩn, ố, in hỏng...) | **Luồng LỖI** ngay bên dưới (3 tin) |
+| Không ghi gì | Câu mở đầu hỏi nguyên nhân (mục kế) |
+| Có ghi nhưng không phải lỗi sản phẩm (size, form, giá...) | Câu mở đầu hỏi nguyên nhân — chủ shop sẽ train thêm từng loại sau |
+
+Khách trả lời câu hỏi nguyên nhân mà hoá ra là hàng lỗi → chạy tiếp tin 2 + 3 của Luồng LỖI.
+
+## Luồng LỖI — khách đã nói rõ hàng lỗi trong đánh giá (chủ shop chốt bước 04/12/2026)
+
+Thứ tự 3 bước do chủ shop đặt; **câu chữ Claude soạn 04/12, chờ chủ shop duyệt**. Gửi 3 tin liền nhau, thay
+`<lỗi>` bằng đúng lỗi khách ghi (vd "bị bung chỉ ở ống quần"):
+
+1. **Báo lý do nhắn qua đây:** Chào bạn ạ, mình là SOME.TIME, shop bạn đặt <sản phẩm> trên TikTok Shop ạ. Shop thấy bạn có đánh giá sản phẩm <lỗi>, shop nhắn trong tin nhắn đơn hàng trên TikTok Shop mà không liên hệ được với bạn nên xin phép nhắn qua đây ạ.
+2. **Xin lỗi thật lòng:** Shop thật sự xin lỗi bạn vì đã để bạn nhận phải sản phẩm bị lỗi như vậy ạ. Đây là lỗi bên mình chưa kiểm tra kĩ trước khi giao hàng, shop đã ghi nhận và báo lại bộ phận kho để kiểm tra kĩ hơn, không để lặp lại nữa ạ.
+3. **Đề xuất khắc phục + xin sửa đánh giá:** Dạ đây là sản phẩm chủ lực của shop, bị đánh giá xấu thì shop bị sàn phạt và ảnh hưởng nhiều lắm ạ. Shop mong được khắc phục cho bạn bằng 1 trong 2 cách: shop hỗ trợ đổi sản phẩm mới miễn phí, hoặc shop hoàn bạn 30k ạ. Mong bạn hoan hỉ chọn giúp shop 1 cách và hỗ trợ shop sửa lại đánh giá một chút ạ. Shop cảm ơn bạn nhiều ạ.
+
+**Phương án hoàn 30k (MỚI, chủ shop thêm 04/12/2026):** chỉ dùng cho khách đánh giá xấu vì hàng lỗi, đưa ra cùng
+lúc với đổi miễn phí, khách chọn 1. Khách chọn → ghi sổ `[chờ anh] Khách chọn <đổi / hoàn 30k>` rồi:
+- **đổi:** gửi hướng dẫn đổi hàng (TikTok) ở [hau-mai-mau-tin-moi-nhat](../../shared/hau-mai-mau-tin-moi-nhat.md).
+- **hoàn 30k:** Claude KHÔNG tự chuyển tiền / tự hoàn (Hard rule 2 review-return-check). Cách hoàn (chuyển khoản hay
+  hoàn trên sàn) chủ shop chưa chốt → ghi `[chờ anh]`, anh tự làm.
+Khách đồng ý sửa đánh giá → ghi `▸ … [xong]` sau khi kiểm đánh giá đã đổi sao trên Seller Center.
+
+## Câu mở đầu hỏi nguyên nhân (chủ shop duyệt 04/12/2026)
+
+Dùng cho đánh giá không ghi gì hoặc ghi nội dung không phải lỗi sản phẩm. Gửi đúng 1 tin, nguyên văn, chỉ thay
+`<sản phẩm>` bằng tên ngắn của món trong đơn (vd "quần lông Shin", "bộ dài Shin 02"):
 
 > Chào bạn ạ, mình là SOME.TIME, shop bạn đặt <sản phẩm> trên TikTok Shop ạ. Shop thấy bạn để lại đánh giá chưa tốt mà nhắn trong tin nhắn đơn hàng chưa thấy bạn phản hồi nên shop xin phép nhắn qua đây ạ. Không biết sản phẩm hoặc dịch vụ bên mình có vấn đề gì khiến bạn chưa hài lòng ạ? Bạn chia sẻ giúp shop để shop hỗ trợ xử lý cho bạn nhé ạ.
 
@@ -93,21 +123,15 @@ Chủ shop chốt 04/12/2026: Claude xử lý luôn trên chat TikTok, không ch
 chạy kế mở Business Suite messages, **chỉ đọc các cuộc do skill này mở** (những `@ID` có dòng `▸ … TikTok cá nhân`
 trên sổ). Tin khác trong hộp (KOC, bạn bè, đối tác) **không đụng**.
 
-Trước khi trả lời: đọc [cskh-nho-boi-canh](../../shared/cskh-nho-boi-canh.md) (tra sổ + đọc lại cả đoạn), rồi
-xử lý theo [hau-mai-mau-tin-moi-nhat](../../shared/hau-mai-mau-tin-moi-nhat.md):
+Trước khi trả lời: đọc [cskh-nho-boi-canh](../../shared/cskh-nho-boi-canh.md) (tra sổ + đọc lại cả đoạn).
 
-| Khách nói | Làm |
-|---|---|
-| Rộng / chật / dài, nhận đúng món đã đặt | Case 4 đổi size: câu sẵn sàng đổi → hướng dẫn đổi (TikTok) → hỏi lý do. Không xin lỗi, không mã. |
-| Giao nhầm mẫu/màu/size | Case 2: xin ảnh/video (nếu chưa có) → xin lỗi + lý do → hướng xử lý → hướng dẫn đổi → mã 10k (xem dưới) → tin báo mã. |
-| Hàng lỗi (rách, bẩn, tuột chỉ, bung chỉ...) | Case 3: như case 2, câu xin lỗi "chưa kiểm tra kĩ trước khi giao hàng". |
-| Giao thiếu | Case 1 + mở phiếu `resend_cases` theo [resend-missing-item](../resend-missing-item/SKILL.md). |
-| Chê chung (giá, chất vải, không giống hình, form xấu) không đòi gì | Cảm ơn ngắn, ghi `[chờ anh]` kèm nguyên văn. |
-| Đòi bồi thường thêm / hoàn tiền giữ hàng | Trả lời theo mẫu, đòi thêm → `[chờ anh]`. |
-
-- **Hạn 15 ngày** kể từ ngày Đã giao giữ nguyên như hậu mãi thường.
-- **Mã 10k:** thẻ voucher chỉ gửi được trong chat Seller Center → gửi thẻ bên chat sàn, rồi báo khách trên TikTok
-  "shop đã gửi mã trong tin nhắn đơn hàng trên TikTok Shop"; không gửi được → `[chờ anh]`. *(Claude đề xuất 04/12, chủ shop chưa chốt.)*
+**Thay cho bảng trả lời theo bộ tin hậu mãi chung (chủ shop bác 04/12/2026 vì sai mục đích):** mục tiêu luôn là
+khắc phục + xin sửa đánh giá (mục "MỤC ĐÍCH" đầu file).
+- Khách nói ra là hàng lỗi → tin 2 + 3 của Luồng LỖI.
+- Khách chọn đổi / hoàn 30k → làm như mục "Phương án hoàn 30k".
+- Lý do khác (size, form, giá, giao nhầm, giao thiếu...) → chủ shop **chưa train** → trả lời 1 câu ghi nhận ngắn,
+  ghi `[chờ anh]` kèm nguyên văn khách nói, anh tự xử lý. Giao thiếu vẫn mở phiếu theo
+  [resend-missing-item](../resend-missing-item/SKILL.md) như thường.
 - Mỗi bước nối dòng `▸` vào `message_note`, kèm dòng kiểm `☑` như cskh-nho-boi-canh việc 4.
 
 ## Lưu ý vận hành
