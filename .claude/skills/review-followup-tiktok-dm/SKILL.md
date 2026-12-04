@@ -135,6 +135,19 @@ khắc phục + xin sửa đánh giá (mục "MỤC ĐÍCH" đầu file).
   [resend-missing-item](../resend-missing-item/SKILL.md) như thường.
 - Mỗi bước nối dòng `▸` vào `message_note`, kèm dòng kiểm `☑` như cskh-nho-boi-canh việc 4.
 
+## Lịch chạy tự động — cách rẻ nhất (chốt 04/12/2026)
+
+**Không có task riêng.** Gắn vào task sẵn có `review-return-check-twice-daily`, chỉ ở **2 lượt chính 08h/20h**
+(lượt bù 2 giờ/lần bỏ qua), làm sau khi quét đánh giá/trả hàng (Chrome Minh đã mở sẵn, không tốn thêm 1 phiên):
+1. `python scripts/review_dm_due.py` — 0 token, đọc Supabase, in `to_send` (case cần nhắn) và `waiting_reply`
+   (đã nhắn TikTok, dòng ▸ cuối còn `[chờ khách]`, kèm `tiktok_id`).
+2. Cả 2 rỗng → không mở tiktok.com. Có việc → chạy skill này, với `waiting_reply` chỉ mở đúng các cuộc trong danh sách.
+
+Vì sao chọn cách này: task riêng chạy dày (vd 15 phút) sẽ khởi động phiên Claude + mở Chrome mỗi lần dù hầu như
+không có gì; gộp vào lượt 08h/20h vừa khớp mốc 24h, vừa dùng chung lượt đang mở sàn. Đổi lại khách trả lời trên
+TikTok có thể chờ tới ~12 giờ mới được xử lý. Nếu chủ shop muốn trả lời nhanh hơn thì thêm cùng bước kiểm 0 token vào
+các lượt CSKH inbox (chỉ mở TikTok khi `waiting_reply` có người).
+
 ## Lưu ý vận hành
 
 - **TikTok chỉ cho gửi tối đa 5 tin khi khách chưa trả lời** (gặp 04/12/2026: sau 3 tin luồng LỖI hiện "You can
