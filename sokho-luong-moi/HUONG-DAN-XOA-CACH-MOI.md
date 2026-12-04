@@ -72,3 +72,8 @@ thanh cuộn riêng, chỉ hiện ~4 dòng). Chưa khôi phục — chờ anh Mi
 - Bảng đơn trễ: đơn chưa đóng mà bạn kho báo "Hết hàng" tách ra khu riêng; đơn hoả tốc bị job bỏ khỏi bảng.
 - Thưởng 16h: điểm trễ (1 điểm ngày đầu, +10 mỗi tối tồn), bỏ hoả tốc + đơn báo hết hàng, ngưỡng dưới 5%. Chi tiết: `.claude/shared/reference_luong_nhan_vien_kho.md` mục 3.
 - Không cần chạy SQL mới. Kéo thả `index.html` lên GitHub (repo so-kho-pyjama) như mọi lần.
+
+## 04/12/2026: đã khôi phục khung cuộn "Hoàn về chưa nhận" (anh Minh hỏi "sao chưa thấy xong")
+- Khối `.retalert-scroll` (max-height 150px, ~4 dòng, thanh cuộn riêng) bọc `retalert-list` + nút "Xem thêm" + `retalert-list-old`.
+- Lần 26/11 chỉ commit vào `so-van-hanh-pwa`, KHÔNG đẩy lên repo `so-kho-pyjama` nên web thật chưa bao giờ có; rồi bản 30/11 đè mất luôn. Lần này đã đẩy lên cả 2 repo, nhãn bản "04/12/2026 b".
+- Nhớ: sửa Sổ Kho xong phải đẩy `index.html` lên repo `so-kho-pyjama` (file ở gốc repo, xuống dòng CRLF) thì web thật mới đổi.
