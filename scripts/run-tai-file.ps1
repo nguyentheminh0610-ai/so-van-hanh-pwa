@@ -18,3 +18,14 @@ $Log = Join-Path $LogDir "tai-file.log"
 
 $pyExe = $py.Source
 cmd /c "echo ===== $(Get-Date -Format 'yyyy-MM-dd HH:mm') ===== >> `"$Log`" & `"$pyExe`" tools\chay_tai_file.py --lich thang >> `"$Log`" 2>&1"
+
+# Chot 4/12/2026: chep duoi log len Drive. Ly do: log nam tren PC (logs/ bi gitignore)
+# nen tu Mac khong soi duoc vi sao mot ky dung im (da mat may ngay doan mo voi T10/2026).
+# Drive for Desktop tu day len cloud -> doc duoc tu may khac, 0 token.
+try {
+  $DriveRoot = $env:SVH_DRIVE_ROOT; if (-not $DriveRoot) { $DriveRoot = "G:\My Drive" }
+  $Dest = Join-Path $DriveRoot "Dashboard Vận Hành - Data\_nhat-ky"
+  if (-not (Test-Path $Dest)) { New-Item -ItemType Directory -Force $Dest | Out-Null }
+  Get-Content $Log -Tail 400 -Encoding UTF8 |
+    Set-Content (Join-Path $Dest "tai-file-moi-nhat.log") -Encoding UTF8
+} catch { Write-Host "[CANH BAO] Khong chep duoc log len Drive: $_" }

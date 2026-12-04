@@ -290,14 +290,21 @@ def chay_bu_ky_cu(check, t, ky_moi, so_ky=3):
         tmp = tempfile.mkdtemp(prefix='svh-bu-%s-' % ky)
         try:
             print('\n=== CHẠY BÙ kỳ %s (sổ còn trống) — chỉ dùng file có trên Drive ===' % ky)
-            if gom_bo_file_tu_drive(check, ky, tmp) == 0:
-                print('Drive chưa có file nào của kỳ %s → bỏ qua.' % ky)
-                continue
+            n = gom_bo_file_tu_drive(check, ky, tmp)
             lay_income_shopee(check, thu_muc_san_cua_ky(ky, 'Shopee'), tmp)
             du, thieu = du_file_bat_buoc(check, tmp)
-            if not du and thieu != ['income']:
-                print('Kỳ %s thiếu file bắt buộc (%s) → bỏ qua, không báo.'
-                      % (ky, ', '.join(thieu)))
+            if n == 0 or (not du and thieu != ['income']):
+                # Báo ĐÚNG 1 LẦN mỗi kỳ (không nhắc mỗi sáng). Trước đây bỏ qua im
+                # lặng hoàn toàn → T10/2026 đứng im nhiều ngày mà không ai biết vì sao.
+                print('Kỳ %s: Drive gom được %d file, còn thiếu %s → bỏ qua.'
+                      % (ky, n, ', '.join(thieu) or 'không rõ'))
+                if not da_hoan_tat('thang', ky, 2, 'bu-thieu'):
+                    danh_dau_hoan_tat('thang', ky, 2, 'bu-thieu')
+                    bao_telegram('⚠ Sổ Vận Hành kỳ %s chưa lên được: sổ còn trống nhưng '
+                                 'trên Drive gom được %d file, thiếu %s. Máy KHÔNG tải lại '
+                                 'được kỳ cũ từ sàn (sàn chỉ xuất "tháng trước"), nên anh '
+                                 'tải tay bộ thiếu bỏ vào thư mục tháng đó trên Drive giúp em.'
+                                 % (ky, n, ', '.join(thieu) or 'không rõ'))
                 continue
             len_so(check, t, ky, 2, tmp)
         finally:
@@ -317,6 +324,12 @@ def main():
         ky = ky_thang_truoc()
         lan = args.lan or chon_lan_thang(ky)
         if lan is None:
+            # LỖI ĐÃ DÍNH (phát hiện 4/12/2026): chạy bù nằm sau nhánh này nên hôm
+            # nào kỳ mới đã xong việc là thoát luôn, kỳ cũ còn dở KHÔNG được bù —
+            # đúng cái mà chạy bù sinh ra để chống. Bù không cần trình duyệt (chỉ
+            # dùng file đã có trên Drive) nên phải chạy TRƯỚC khi thoát.
+            if not args.lan:
+                chay_bu_ky_cu(nap_bo_nhan_dien(), t, ky)
             print('Kỳ %s: đã xong phần việc của hôm nay. Chỉ kiểm phiên đăng nhập.' % ky)
             # KIỂM PHIÊN MỖI SÁNG (chốt 1/12/2026): task chạy hằng ngày nhưng trước đây
             # ngày thường thoát ngay, nên Chrome riêng hết phiên lúc nào không ai biết,

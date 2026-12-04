@@ -247,3 +247,26 @@ py ... --login" trong khi chủ shop dùng chuột. Mất cả buổi sáng cho 
 
 Chưa test được trên PC từ Mac (Playwright chỉ chạy thử với profile trống trên Mac). Lần
 chạy thật đầu tiên là 05:30 ngày 2/12 — nếu Telegram không có tin gì là kiểm phiên OK.
+
+## Cập nhật 4/12/2026 — vá lỗi chạy bù + log lên Drive
+
+Chủ shop hỏi "sao chưa thấy xong tháng 10": sổ vẫn chỉ có tới T9 (bản ghi mới nhất
+cập nhật 30/10), **cả T10 và T11 đều chưa lên**.
+
+- **LỖI THẬT đã vá:** `chay_bu_ky_cu()` bị đặt SAU nhánh `lan is None` trong `main()`,
+  nên hôm nào kỳ mới đã xong việc là script thoát luôn (chỉ kiểm phiên) → kỳ cũ còn dở
+  **không bao giờ được bù**, đúng cái mà chạy bù sinh ra để chống. Nay bù chạy trước,
+  và bù không cần trình duyệt nên mất phiên Chrome vẫn bù được.
+- **Không im lặng nữa:** kỳ nào sổ còn trống mà Drive thiếu file thì Telegram báo
+  **đúng 1 lần/kỳ** (marker `…-l2-bu-thieu.done`), ghi rõ gom được mấy file / thiếu gì.
+  Trước đây bỏ qua im lặng hoàn toàn → đứng im nhiều ngày không ai biết vì sao.
+- **Log lên Drive:** `run-tai-file.ps1` chép 400 dòng cuối `logs/tai-file.log` vào
+  `Dashboard Vận Hành - Data/_nhat-ky/tai-file-moi-nhat.log`. `logs/` bị gitignore nên
+  từ Mac trước đây không soi được log PC, mất mấy ngày đoán mò. Giờ đọc được qua Drive.
+- **`scripts/chay-tai-file-ngay.bat`** — bấm đúp là chạy ngay 1 lượt (khỏi chờ 05:30)
+  rồi in 40 dòng log cuối.
+
+**Nguyên nhân T11 vẫn đang treo:** profile Chrome riêng mất phiên (mục 1/12 ở trên) —
+phải bấm `scripts/dang-nhap-tai-file.bat` đăng nhập lại mới tải được file T11 từ sàn.
+T10 thì không cần: file đã đủ trên Drive (có cả Income chủ shop tải tay 30/11), chỉ
+chờ lượt chạy có bản vá này.
