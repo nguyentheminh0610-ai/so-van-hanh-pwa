@@ -703,16 +703,52 @@ rõ khoảng gốc + cách tính vào cột O để chủ shop kiểm lại. C�
 cách xử lý chính thức (trung điểm / cận trên / cận dưới) trước khi chạy đại
 trà — việc này **chưa chốt**, đừng tự ý coi là đã quyết.
 
-### Gửi lời mời (CHƯA LÀM THẬT — chờ chủ shop duyệt pipeline trước)
+### Gửi lời mời — ĐÃ DÒ XONG form (05/12/2026), VẪN CHƯA BẤM GỬI THẬT
 
-Trang chủ Affiliate Center có thẻ **"Cộng tác mục tiêu"** → nút **"Mời nhà sáng
-tạo"**, và trang "Tìm nhà sáng tạo" có nút **"Mời"** trên từng dòng/hồ sơ +
-**"Mời hàng loạt"** khi tick nhiều dòng (tối đa 50 dòng mỗi trang kết quả).
-Claude **chưa bấm vào luồng mời thật lần nào** (05/12/2026) — mới dừng ở bước
-xem trang liệt kê + trang chi tiết. Trước khi bật b bước 1 (gửi lời mời) ở
-trên, cần dò tiếp: nút "Mời" mở form gì (chọn SKU, đặt hoa hồng, thời hạn),
-giới hạn mời/ngày, và lời mời có áp được mức 9% như cộng tác mở hay phải set
-tay. Ghi kết quả dò vào đây khi làm xong.
+Bấm "Mời" trên một dòng ở "Tìm nhà sáng tạo" (hoặc nút "Mời" trên trang chi
+tiết hồ sơ) mở modal **"Mời @{username} để cộng tác"**, có sẵn 2 tab:
+
+- **"Đang diễn ra"** — danh sách các lời mời Cộng tác mục tiêu **đã có sẵn**,
+  tick chọn 1 cái rồi bấm "Mời" ở cuối modal là **thêm luôn creator này vào
+  lời mời đó** (không phải tạo lời mời mới, không phải nhập lại SKU/hoa hồng).
+- **"Tạo lời mời mới"** — làm từ đầu, chỉ dùng khi không có sẵn lời mời phù hợp.
+
+**Phát hiện quan trọng: chủ shop ĐÃ CÓ SẴN lời mời tên "Quần lông 9%"**
+(`invitation_id=7714234618759022337`, link
+`affiliate/collaboration/target-invitation/detail?invitation_id=7714234618759022337`),
+tạo từ trước, **hiệu lực tới 31/8/2027**. Chi tiết:
+
+- Sản phẩm gắn sẵn: **"Quần Chất Lông 2 Mặt Hoạt Hình Shin Cậu Bé Bút Chì
+  Sometime Ống Rộng Có Túi Mặc Ở Nhà Siêu Ấm"** (ID `1733705750182134930`,
+  169.000₫) — **chỉ 1 mẫu**, hoa hồng tiêu chuẩn 9% + Quảng cáo cửa hàng
+  **2,00%** (⚠️ lệch với 3% ghi trong
+  [koc-retention-strategy.md](references/koc-retention-strategy.md) — chưa rõ
+  cái nào đúng, cần chủ shop xác nhận; có thể 2% là set riêng cho lời mời này,
+  không phải mức chung).
+- Tài khoản Zalo liên hệ: `(+84) 0988884610`.
+- **Nội dung lời mời soạn sẵn ghi "quần caro"**, không phải "quần lông" —
+  lệch với tên lời mời. Khả năng cao là chữ cũ copy nhầm từ lời mời khác. Có
+  thể đây chính là lý do chữ cần chủ shop sửa lại trước khi Claude dùng lời
+  mời này cho KOC thật.
+- Đã mời **1 người: `vuvuiveeee`** (0 sản phẩm thêm vào trang trưng bày, 0 nội
+  dung đã đăng) — tên này trùng với 1 dòng trong tab "9.Nhập KOC (cũ, dừng
+  4/12/2026)", tức KOC này **đã có trong hệ dedupe hiện tại**, không bị mời
+  trùng nếu chạy Part 4.
+
+**Việc cần chủ shop quyết trước khi Claude bấm gửi lời mời thật lần đầu:**
+1. Sửa lại chữ "quần caro" → "quần lông" (hoặc nội dung khác) trong lời mời
+   này trên TikTok (`Chỉnh sửa lời mời`), vì Claude không tự sửa nội dung lời
+   mời kinh doanh.
+2. Xác nhận lại 1 sản phẩm Shin có đủ không, hay cần "Chỉnh sửa sản phẩm" để
+   thêm các mẫu quần lông khác (CL khác, combo...) — nếu chỉ 1 mẫu thì KOC
+   được mời chỉ bán được đúng mẫu Shin.
+3. Xác nhận mức Quảng cáo cửa hàng 2% hay 3%.
+
+Sau khi 3 điểm trên được chốt, bước 1 của luồng mỗi lượt (ở trên) sẽ: mở modal
+Mời cho từng KOC có cột P = `Mời`, chọn tab "Đang diễn ra" → tick "Quần lông
+9%" → bấm "Mời" ở cuối modal, rồi ghi ngày vào Q. Chưa thử bấm nút "Mời" cuối
+cùng này lần nào (05/12/2026 chỉ mở tới "Xem chi tiết", đã Hủy/đóng lại, không
+gửi gì).
 
 ### Tin nhắn mời (nháp, CHƯA chủ shop duyệt chữ)
 
