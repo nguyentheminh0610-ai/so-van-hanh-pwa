@@ -619,13 +619,39 @@ làm chậm việc chấm KOC xin mẫu.
 - Hoa hồng mời: **9% như hiện tại** (không tăng để hút KOC mới).
 - **Chưa kèm mẫu free** trong lời mời — chạy ổn hệ thống chấm/ghi sheet trước,
   mẫu free tính sau.
-- Ngưỡng DUYỆT: **≥85 điểm** (cao hơn ngưỡng 60 của Part 1, vì mục tiêu là
-  "doanh số + độ phù hợp" khi chủ động mời, không phải chỉ đủ điều kiện gửi mẫu
-  free).
+- Ngưỡng điểm rubric: **≥85 điểm** (cao hơn ngưỡng 60 của Part 1, vì mục tiêu
+  là "doanh số + độ phù hợp" khi chủ động mời, không phải chỉ đủ điều kiện gửi
+  mẫu free).
 - Chạy **cùng khung giờ** với lượt chấm KOC 4h sáng (nối tiếp, không phải lịch
   riêng).
-- Mục tiêu: quét ra tới khi đủ **20 KOC đạt DUYỆT** mỗi lượt (không phải 20 KOC
-  bất kỳ — dừng sớm hơn nếu quét hết trang phù hợp).
+- Mục tiêu: quét ra tới khi đủ **20 KOC đạt đủ điều kiện** mỗi lượt (không phải
+  20 KOC bất kỳ — dừng sớm hơn nếu quét hết trang phù hợp).
+
+**Chốt thêm 05/12/2026 (sau khi xem 2 KOC chạy thử không hợp phong cách kênh)
+— SIẾT LẠI thành 3 CỬA, phải đạt ĐỦ CẢ 3 mới được ghi vào sheet (không ghi
+KOC KHÔNG đạt, kể cả KHÔNG DUYỆT lẫn CHỜ ANH XEM — khác hẳn Part 1, nơi mọi
+KOC xin mẫu đều phải ghi vào tab 2 dù đạt hay không):**
+
+1. **Điểm rubric ≥85** (công thức M, như trên).
+2. **Khán giả 18-24 tuổi phải là nhóm đông nhất** trong 5 nhóm tuổi (18-24 /
+   25-34 / 35-44 / 45-54 / 55+) ở khối "Người theo dõi" trên hồ sơ — so trực
+   tiếp %, không cần ngưỡng tối thiểu, chỉ cần 18-24 cao hơn cả 4 nhóm còn lại.
+3. **Có ít nhất 1 video ở khối "Video ví dụ" cho thấy người mặc sản phẩm lên
+   người** (outfit/try-on) — loại kênh chỉ quay sản phẩm đặt bàn, treo móc,
+   hoặc mannequin không có người mặc. Xem bằng cách zoom ảnh đại diện video
+   (`computer` action `zoom`) hoặc mở link video nếu ảnh đại diện không rõ.
+
+KOC thiếu dữ liệu để xác minh cửa 2/3 (hồ sơ ẩn demographics, hoặc không có
+video mẫu nào hiển thị) → **bỏ qua, không ghi**, không đoán.
+
+⚠️ **Về nội dung do AI tạo (chốt 05/12/2026, KHÔNG phải cửa loại tự động):**
+chủ shop hỏi liệu Claude xác minh được kênh có phải do AI tạo video (không
+phải người thật) hay không. Claude **không đảm bảo xác minh được chắc chắn**
+— chỉ làm best-effort: nhìn kỹ ảnh đại diện/video tìm dấu hiệu bất thường (da
+quá mịn giả, tay/ngón biến dạng, ánh sáng không nhất quán, nền lặp y hệt giữa
+nhiều video). Nghi ngờ thì ghi lý do cụ thể vào cột "Nghi ngờ AI-gen" để chủ
+shop tự xem video quyết định — **không tự loại KOC chỉ vì nghi ngờ**, vì không
+chắc chắn và dễ bỏ sót KOC thật.
 
 **Sheet riêng:** tab mới **"4.Tìm KOC"** (sheetId `1014644964`), KHÔNG ghi
 chung với tab "2.Chấm KOC" — lý do: KOC ở tab 2 tự rơi vào tab "3.Quản lý Book"
@@ -649,10 +675,17 @@ tab 2 nhưng KHÔNG nối Book/RANK** (không có cột Q/R như tab 2):
 | **L** | Điểm thành phần | **formula**, text, giống hệt logic tab 2 cột K |
 | **M** | Tổng điểm | **formula**, giống hệt logic tab 2 cột M |
 | **N** | Kết quả (DUYỆT từ 85đ) | **formula** — `=IF(C="";""; IF(hồ sơ thiếu;"CHỜ ANH XEM"; IF(M>=85;"DUYỆT";"KHÔNG DUYỆT")))` — **ngưỡng 85, khác tab 2 (ngưỡng 60)** |
-| O | Ghi chú | manual — số thô để kiểm + ghi rõ khi phải suy đoán (xem dưới) |
-| **P** | Anh duyệt (Mời / Bỏ) | dropdown — **chủ shop điền**, Claude không tự set |
-| Q | Ngày gửi lời mời | manual — Claude ghi sau khi gửi lời mời thật |
-| R | Ghi chú lời mời | manual |
+| O | Tuổi 18-24 đông nhất? | dropdown `Có`/`Không` — **cửa 2**, Claude tự xác minh trước khi quyết định có ghi dòng này không (chỉ ghi khi = `Có`) |
+| P | Video có mẫu mặc lên? | dropdown `Có`/`Không` — **cửa 3**, tương tự (chỉ ghi khi = `Có`) |
+| Q | Nghi ngờ AI-gen | manual, để trống nếu ổn — ghi lý do cụ thể nếu nghi ngờ, KHÔNG phải cửa loại, chỉ để chủ shop tham khảo |
+| R | Ghi chú | manual — số thô để kiểm + ghi rõ khi phải suy đoán (xem dưới) |
+| **S** | Anh duyệt (Mời / Bỏ) | dropdown — **chủ shop điền**, Claude không tự set |
+| T | Ngày gửi lời mời | manual — Claude ghi sau khi gửi lời mời thật |
+| U | Ghi chú lời mời | manual |
+
+**Quan trọng: cột O và P đã LÀ 2 trong 3 cửa lọc** (xem mục chốt 05/12/2026
+phía trên) — một dòng chỉ được ghi vào sheet khi cả 3 cửa đều đạt (M≥85, O=Có,
+P=Có). Không ghi dòng nào thiếu 1 trong 3.
 
 Công thức L/M/N đã nhân xuống tới **dòng 500** bằng `copyPaste PASTE_FORMULA`
 (đủ dùng ~25 ngày ở nhịp 20 KOC/ngày — hết thì nhân thêm, không viết tay).
@@ -661,9 +694,9 @@ là `ONE_OF_LIST` đơn giản, không phải multi-select chip).
 
 ### Luồng mỗi lượt chạy (thứ tự bắt buộc)
 
-1. **Dọn việc dở lượt trước** — đọc tab "4.Tìm KOC" cột P, dòng nào = `Mời` mà
-   cột Q còn trống → gửi lời mời Cộng tác mục tiêu cho người đó trước (xem
-   "Gửi lời mời" dưới), ghi ngày vào Q.
+1. **Dọn việc dở lượt trước** — đọc tab "4.Tìm KOC" cột S, dòng nào = `Mời` mà
+   cột T còn trống → gửi lời mời Cộng tác mục tiêu cho người đó trước (xem
+   "Gửi lời mời" dưới), ghi ngày vào T.
 2. **Tìm KOC mới** — vào `affiliate.tiktok.com/affiliate/creator` (menu
    "Khám phá các nhà sáng tạo" → "Tìm nhà sáng tạo"), lọc **Hạng mục sản phẩm
    = Trang phục nữ & đồ lót**, tick **"Chưa mời trong 90 ngày qua"**. Đọc
@@ -673,16 +706,23 @@ là `ONE_OF_LIST` đơn giản, không phải multi-select chip).
    theo hạng mục (đọc ở khối "GMV theo hạng mục sản phẩm" — nếu không thấy %
    trong `get_page_text`, **resize cửa sổ rộng ra trước** vì bảng chú thích dễ
    bị cắt ở màn hẹp), GPM video, Lượt xem video trung bình, GPM LIVE, Buổi
-   LIVE, GMV/khách.
+   LIVE, GMV/khách, **% theo nhóm tuổi ở khối "Người theo dõi"** (cửa 2), và
+   **lướt qua "Video ví dụ"** xem có cảnh mặc đồ lên người không (cửa 3).
 3. **Dedupe trước khi ghi**: bỏ qua KOC đã có ở cột C tab "2.Chấm KOC", cột C
    tab "9.Nhập KOC (cũ, dừng 4/12/2026)", **và** cột C tab "4.Tìm KOC" (đọc hết
    3 cột này trước khi quét để không ghi trùng).
-4. **Tính & ghi** A:K như Step 6 của Part 1 (tự nhân Món thời trang = số món ×
-   %TT, DT mỗi video = view TB × GPM video ÷ 1000). Ghi số thô vào O để kiểm.
-5. Dừng khi đủ **20 dòng N = DUYỆT** trong lượt, hoặc hết trang kết quả phù hợp.
-6. Báo Telegram: số KOC đã quét, số DUYỆT mới (tên rút gọn), số lời mời đã gửi
-   ở bước 1, nhắc chủ shop vào tab "4.Tìm KOC" điền cột P cho các dòng DUYỆT
-   mới.
+4. **Xét đủ 3 cửa trước khi quyết định ghi** (xem mục chốt 05/12/2026 ở trên:
+   M≥85, tuổi 18-24 đông nhất, có video mặc đồ). **Thiếu 1 trong 3 → bỏ qua
+   hẳn, không ghi dòng nào cho KOC đó** — khác Part 1, nơi mọi KOC xin mẫu đều
+   phải có mặt trong tab dù đạt hay không.
+5. **Chỉ KOC đạt đủ 3 cửa mới ghi** A:K + O:Q như Step 6 của Part 1 (tự nhân
+   Món thời trang = số món × %TT, DT mỗi video = view TB × GPM video ÷ 1000;
+   O/P ghi `Có`/`Có`; Q để trống trừ khi nghi ngờ AI-gen). Ghi số thô vào R
+   để kiểm.
+6. Dừng khi đủ **20 dòng đạt đủ 3 cửa** trong lượt, hoặc hết trang kết quả phù hợp.
+7. Báo Telegram: số KOC đã quét, số đạt đủ 3 cửa (tên rút gọn), số bị loại vì
+   thiếu cửa nào (gộp số, không cần liệt kê từng người), số lời mời đã gửi ở
+   bước 1, nhắc chủ shop vào tab "4.Tìm KOC" điền cột S cho các dòng mới.
 
 ### ⚠️ Vướng mắc đã phát hiện khi chạy thử 05/12/2026 — CHƯA CHỐT
 
@@ -699,9 +739,16 @@ sau khi đã cộng tác. Hai KOC chạy thử:
 
 **Nhưng sẽ có trường hợp khoảng này bắc qua ngưỡng 60/100 và đổi hẳn kết quả.**
 Tạm thời Claude lấy **trung điểm của khoảng** làm số ghi vào cột I, và luôn ghi
-rõ khoảng gốc + cách tính vào cột O để chủ shop kiểm lại. Cần chủ shop chốt
+rõ khoảng gốc + cách tính vào cột R để chủ shop kiểm lại. Cần chủ shop chốt
 cách xử lý chính thức (trung điểm / cận trên / cận dưới) trước khi chạy đại
 trà — việc này **chưa chốt**, đừng tự ý coi là đã quyết.
+
+**05/12/2026 — đã xoá 2 dòng chạy thử khỏi sheet.** Sau khi chủ shop siết
+thêm cửa 2 (tuổi 18-24) cùng ngày, soát lại 2 KOC chạy thử ban đầu
+(`hoakhenh26`, `huongtrancamau`) thì **cả 2 đều KHÔNG đạt cửa 2** —
+`hoakhenh26` nhóm đông nhất là 35-44 (37,3%, 18-24 chỉ 7,6%); `huongtrancamau`
+nhóm đông nhất là 25-34 (45,9%, 18-24 chỉ 21,6%). Đã xoá cả 2 dòng (A2:K3 +
+O2:U3) — sheet hiện trống, đúng tinh thần "chỉ ghi KOC đạt đủ điều kiện".
 
 ### Gửi lời mời — ĐÃ DÒ XONG form (05/12/2026), VẪN CHƯA BẤM GỬI THẬT
 
@@ -745,8 +792,8 @@ tạo từ trước, **hiệu lực tới 31/8/2027**. Chi tiết:
 3. Xác nhận mức Quảng cáo cửa hàng 2% hay 3%.
 
 Sau khi 3 điểm trên được chốt, bước 1 của luồng mỗi lượt (ở trên) sẽ: mở modal
-Mời cho từng KOC có cột P = `Mời`, chọn tab "Đang diễn ra" → tick "Quần lông
-9%" → bấm "Mời" ở cuối modal, rồi ghi ngày vào Q. Chưa thử bấm nút "Mời" cuối
+Mời cho từng KOC có cột S = `Mời`, chọn tab "Đang diễn ra" → tick "Quần lông
+9%" → bấm "Mời" ở cuối modal, rồi ghi ngày vào T. Chưa thử bấm nút "Mời" cuối
 cùng này lần nào (05/12/2026 chỉ mở tới "Xem chi tiết", đã Hủy/đóng lại, không
 gửi gì).
 

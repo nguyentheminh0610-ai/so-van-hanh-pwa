@@ -96,6 +96,15 @@
         "cd '/private/tmp/claude-502/-Users-apple-Documents-App-c-a-Minh-so-van-hanh-pwa/1a62ebf8-1b75-40f6-b52e-6a9551e3a5ae/scratchpad/sokhoLM' && exec python3 -m http.server 8881"
       ],
       "port": 8881
+    },
+    {
+      "name": "socuoi-preview",
+      "runtimeExecutable": "bash",
+      "runtimeArgs": [
+        "-c",
+        "cd '/private/tmp/claude-502/-Users-apple-Documents-App-c-a-Minh-so-van-hanh-pwa/1c9ffc78-64cd-478b-b674-91d8066c729e/scratchpad/socuoi' && exec python3 -m http.server 8811"
+      ],
+      "port": 8811
     }
   ]
 }
