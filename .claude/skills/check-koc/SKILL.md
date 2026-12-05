@@ -601,3 +601,125 @@ End with a short summary (Telegram), gom **3 nhóm** (chốt 01/12/2026):
 Rồi KHÔNG DUYỆT (tên + điểm, đã nhắn hoàn tiền mẫu). KOC nào % thời trang = 0
 ghi kèm các hạng mục GMV đã đọc. If any step above was skipped (CAPTCHA, chưa
 nhắn ai), say so explicitly rather than reporting a clean sweep.
+
+## Part 4 — Chủ động tìm & mời KOC mới (outreach, chốt 05/12/2026)
+
+**Lý do có mục này:** Part 1 chỉ chấm KOC **tự đến** xin mẫu. Chủ shop muốn
+thêm chiều ngược lại — Claude chủ động lên trang "Tìm nhà sáng tạo" của TikTok
+Affiliate Center, chấm những KOC phù hợp quần lông bằng **đúng rubric đời mới**
+(dòng ≥376 cũ / từ 01/12 trên tab "2.Chấm KOC"), ghi vào **sheet riêng** (không
+chung với KOC tự đến), để chủ shop **duyệt tay từng người** trước khi Claude
+gửi lời mời hợp tác mục tiêu.
+
+**Tách bạch với Part 1:** chạy **sau khi Part 1 xong hẳn**, lỗi ở Part 4 (vd
+CAPTCHA, hết hạn mức) chỉ báo riêng trong Telegram, không được làm hỏng hay
+làm chậm việc chấm KOC xin mẫu.
+
+**Chốt với chủ shop 05/12/2026:**
+- Hoa hồng mời: **9% như hiện tại** (không tăng để hút KOC mới).
+- **Chưa kèm mẫu free** trong lời mời — chạy ổn hệ thống chấm/ghi sheet trước,
+  mẫu free tính sau.
+- Ngưỡng DUYỆT: **≥85 điểm** (cao hơn ngưỡng 60 của Part 1, vì mục tiêu là
+  "doanh số + độ phù hợp" khi chủ động mời, không phải chỉ đủ điều kiện gửi mẫu
+  free).
+- Chạy **cùng khung giờ** với lượt chấm KOC 4h sáng (nối tiếp, không phải lịch
+  riêng).
+- Mục tiêu: quét ra tới khi đủ **20 KOC đạt DUYỆT** mỗi lượt (không phải 20 KOC
+  bất kỳ — dừng sớm hơn nếu quét hết trang phù hợp).
+
+**Sheet riêng:** tab mới **"4.Tìm KOC"** (sheetId `1014644964`), KHÔNG ghi
+chung với tab "2.Chấm KOC" — lý do: KOC ở tab 2 tự rơi vào tab "3.Quản lý Book"
+qua RANK và kéo theo luồng "chưa bấm duyệt mẫu", trong khi KOC ở Part 4 chưa hề
+xin mẫu gì, không nên lẫn vào Book. Cấu trúc cột A–R, **mô phỏng lại rubric của
+tab 2 nhưng KHÔNG nối Book/RANK** (không có cột Q/R như tab 2):
+
+| Col | Name | Type |
+|---|---|---|
+| A | STT | manual |
+| B | Ngày tìm KOC | manual `DD/MM/YYYY` |
+| C | Tên KOC | manual — cột dedupe |
+| D | Link kênh | manual, link `affiliate/creator/detail?cid=...` |
+| E | Món thời trang (số món × % thời trang) | manual, Claude tự tính |
+| F | DT mỗi video (nghìn) (view TB × GPM video ÷ 1000) | manual, Claude tự tính |
+| G | GPM LIVE (nghìn) | manual, 0 nếu không live |
+| H | Số buổi LIVE | manual, 0 nếu không live |
+| I | GMV/khách (nghìn) | manual — ⚠️ xem mục "Vướng mắc" dưới |
+| J | % Khác (GMV) | manual, fraction 0–1 |
+| K | Hồ sơ | dropdown `Có số liệu`/`Không tìm được hồ sơ`/`Chưa có doanh số` |
+| **L** | Điểm thành phần | **formula**, text, giống hệt logic tab 2 cột K |
+| **M** | Tổng điểm | **formula**, giống hệt logic tab 2 cột M |
+| **N** | Kết quả (DUYỆT từ 85đ) | **formula** — `=IF(C="";""; IF(hồ sơ thiếu;"CHỜ ANH XEM"; IF(M>=85;"DUYỆT";"KHÔNG DUYỆT")))` — **ngưỡng 85, khác tab 2 (ngưỡng 60)** |
+| O | Ghi chú | manual — số thô để kiểm + ghi rõ khi phải suy đoán (xem dưới) |
+| **P** | Anh duyệt (Mời / Bỏ) | dropdown — **chủ shop điền**, Claude không tự set |
+| Q | Ngày gửi lời mời | manual — Claude ghi sau khi gửi lời mời thật |
+| R | Ghi chú lời mời | manual |
+
+Công thức L/M/N đã nhân xuống tới **dòng 500** bằng `copyPaste PASTE_FORMULA`
+(đủ dùng ~25 ngày ở nhịp 20 KOC/ngày — hết thì nhân thêm, không viết tay).
+Dropdown K/P dùng `setDataValidation` trực tiếp (không cần copy từ đâu, vì đây
+là `ONE_OF_LIST` đơn giản, không phải multi-select chip).
+
+### Luồng mỗi lượt chạy (thứ tự bắt buộc)
+
+1. **Dọn việc dở lượt trước** — đọc tab "4.Tìm KOC" cột P, dòng nào = `Mời` mà
+   cột Q còn trống → gửi lời mời Cộng tác mục tiêu cho người đó trước (xem
+   "Gửi lời mời" dưới), ghi ngày vào Q.
+2. **Tìm KOC mới** — vào `affiliate.tiktok.com/affiliate/creator` (menu
+   "Khám phá các nhà sáng tạo" → "Tìm nhà sáng tạo"), lọc **Hạng mục sản phẩm
+   = Trang phục nữ & đồ lót**, tick **"Chưa mời trong 90 ngày qua"**. Đọc
+   `get_page_text` lấy danh sách (tên, GMV, số món, view TB — đủ lọc sơ bộ),
+   bấm "Mời" trên từng dòng để mở hồ sơ chi tiết (hoặc mở link
+   `affiliate/creator/detail?cid=...`) lấy đủ số liệu chấm: Số món bán ra, %
+   theo hạng mục (đọc ở khối "GMV theo hạng mục sản phẩm" — nếu không thấy %
+   trong `get_page_text`, **resize cửa sổ rộng ra trước** vì bảng chú thích dễ
+   bị cắt ở màn hẹp), GPM video, Lượt xem video trung bình, GPM LIVE, Buổi
+   LIVE, GMV/khách.
+3. **Dedupe trước khi ghi**: bỏ qua KOC đã có ở cột C tab "2.Chấm KOC", cột C
+   tab "9.Nhập KOC (cũ, dừng 4/12/2026)", **và** cột C tab "4.Tìm KOC" (đọc hết
+   3 cột này trước khi quét để không ghi trùng).
+4. **Tính & ghi** A:K như Step 6 của Part 1 (tự nhân Món thời trang = số món ×
+   %TT, DT mỗi video = view TB × GPM video ÷ 1000). Ghi số thô vào O để kiểm.
+5. Dừng khi đủ **20 dòng N = DUYỆT** trong lượt, hoặc hết trang kết quả phù hợp.
+6. Báo Telegram: số KOC đã quét, số DUYỆT mới (tên rút gọn), số lời mời đã gửi
+   ở bước 1, nhắc chủ shop vào tab "4.Tìm KOC" điền cột P cho các dòng DUYỆT
+   mới.
+
+### ⚠️ Vướng mắc đã phát hiện khi chạy thử 05/12/2026 — CHƯA CHỐT
+
+Trang hồ sơ nhà sáng tạo (`affiliate/creator/detail`) hiển thị **"GMV từ mỗi
+khách hàng"** là một **KHOẢNG** (vd `0₫-130,4K₫` hoặc `130,4K₫-260,9K₫`), KHÔNG
+phải một số điểm như cột GMV/khách KOC tự đến (tab 2) vốn lấy từ số liệu thật
+sau khi đã cộng tác. Hai KOC chạy thử:
+
+- `hoakhenh26`: khoảng 0–130,4K. Lấy cận dưới (0) → Khách 0đ → Tổng 60đ → KHÔNG
+  DUYỆT. Lấy cận trên (130,4) → Khách 15đ → Tổng 75đ → **vẫn KHÔNG DUYỆT** (ngưỡng
+  85). May là trường hợp này không đổi kết quả dù chọn đầu nào.
+- `huongtrancamau`: khoảng 130,4K–260,9K, cả 2 đầu đều ≥100 → Khách luôn 15đ,
+  không ảnh hưởng. Tổng 90đ → DUYỆT.
+
+**Nhưng sẽ có trường hợp khoảng này bắc qua ngưỡng 60/100 và đổi hẳn kết quả.**
+Tạm thời Claude lấy **trung điểm của khoảng** làm số ghi vào cột I, và luôn ghi
+rõ khoảng gốc + cách tính vào cột O để chủ shop kiểm lại. Cần chủ shop chốt
+cách xử lý chính thức (trung điểm / cận trên / cận dưới) trước khi chạy đại
+trà — việc này **chưa chốt**, đừng tự ý coi là đã quyết.
+
+### Gửi lời mời (CHƯA LÀM THẬT — chờ chủ shop duyệt pipeline trước)
+
+Trang chủ Affiliate Center có thẻ **"Cộng tác mục tiêu"** → nút **"Mời nhà sáng
+tạo"**, và trang "Tìm nhà sáng tạo" có nút **"Mời"** trên từng dòng/hồ sơ +
+**"Mời hàng loạt"** khi tick nhiều dòng (tối đa 50 dòng mỗi trang kết quả).
+Claude **chưa bấm vào luồng mời thật lần nào** (05/12/2026) — mới dừng ở bước
+xem trang liệt kê + trang chi tiết. Trước khi bật b bước 1 (gửi lời mời) ở
+trên, cần dò tiếp: nút "Mời" mở form gì (chọn SKU, đặt hoa hồng, thời hạn),
+giới hạn mời/ngày, và lời mời có áp được mức 9% như cộng tác mở hay phải set
+tay. Ghi kết quả dò vào đây khi làm xong.
+
+### Tin nhắn mời (nháp, CHƯA chủ shop duyệt chữ)
+
+> Chào bạn, mình là Sometime, shop đồ ngủ trên TikTok Shop. Mình xem kênh bạn
+> thấy rất hợp với dòng quần lông đang bán tốt bên mình, nên vừa gửi bạn lời
+> mời hợp tác với hoa hồng 9%. Bạn nhận lời mời xong có thể thêm sản phẩm lên
+> giỏ hàng và làm nội dung nhé. Nếu cần thông tin sản phẩm hay muốn trải
+> nghiệm mẫu, bạn nhắn mình ạ. Cảm ơn bạn!
+
+Chưa thêm vào tab `inbox` — chờ chủ shop duyệt chữ trước.

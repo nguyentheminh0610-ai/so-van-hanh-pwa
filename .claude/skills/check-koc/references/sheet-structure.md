@@ -183,3 +183,13 @@ sửa dòng cũ để RANK không lệch.)
 Format is `{CODE} - {Tên phân loại}`, e.g. `CL01 - Chất Lông-Shin`,
 `CT01 - Chất Thun-Màu 01`. Pull the live list before mapping a creator's
 requested pattern name to the dropdown value — don't guess the code.
+
+## Tab "4.Tìm KOC" (sheetId `1014644964`) — chốt 05/12/2026, Part 4
+
+Tạo riêng cho luồng Claude **chủ động tìm & mời KOC mới** (xem
+[SKILL.md Part 4](../SKILL.md)) — KHÔNG dùng chung với tab "2.Chấm KOC" vì
+KOC ở đây chưa hề xin mẫu, không nên rơi vào Book qua RANK. Cấu trúc cột, công
+thức L/M/N (nhân xuống dòng 500 bằng copyPaste), ngưỡng DUYỆT **85đ** (khác
+ngưỡng 60đ của tab 2), và vướng mắc "GMV/khách là khoảng chứ không phải số
+điểm" khi lấy từ trang Tìm nhà sáng tạo — toàn bộ chi tiết nằm ở SKILL.md Part
+4, không lặp lại ở đây để tránh 2 nguồn lệch nhau khi sửa.
