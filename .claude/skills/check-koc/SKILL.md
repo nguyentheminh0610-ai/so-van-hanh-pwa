@@ -769,34 +769,34 @@ tạo từ trước, **hiệu lực tới 31/8/2027**. Chi tiết:
 - Sản phẩm gắn sẵn: **"Quần Chất Lông 2 Mặt Hoạt Hình Shin Cậu Bé Bút Chì
   Sometime Ống Rộng Có Túi Mặc Ở Nhà Siêu Ấm"** (ID `1733705750182134930`,
   169.000₫) — **chỉ 1 mẫu**, hoa hồng tiêu chuẩn 9% + Quảng cáo cửa hàng
-  **2,00%** (⚠️ lệch với 3% ghi trong
-  [koc-retention-strategy.md](references/koc-retention-strategy.md) — chưa rõ
-  cái nào đúng, cần chủ shop xác nhận; có thể 2% là set riêng cho lời mời này,
-  không phải mức chung).
+  **2,00%**.
 - Tài khoản Zalo liên hệ: `(+84) 0988884610`.
-- **Nội dung lời mời soạn sẵn ghi "quần caro"**, không phải "quần lông" —
-  lệch với tên lời mời. Khả năng cao là chữ cũ copy nhầm từ lời mời khác. Có
-  thể đây chính là lý do chữ cần chủ shop sửa lại trước khi Claude dùng lời
-  mời này cho KOC thật.
+- Nội dung lời mời soạn sẵn ghi "quần caro" (chữ cũ copy nhầm từ lời mời
+  khác) — chủ shop sẽ tự sửa trên TikTok, Claude không tự sửa nội dung lời
+  mời kinh doanh.
 - Đã mời **1 người: `vuvuiveeee`** (0 sản phẩm thêm vào trang trưng bày, 0 nội
   dung đã đăng) — tên này trùng với 1 dòng trong tab "9.Nhập KOC (cũ, dừng
   4/12/2026)", tức KOC này **đã có trong hệ dedupe hiện tại**, không bị mời
   trùng nếu chạy Part 4.
 
-**Việc cần chủ shop quyết trước khi Claude bấm gửi lời mời thật lần đầu:**
-1. Sửa lại chữ "quần caro" → "quần lông" (hoặc nội dung khác) trong lời mời
-   này trên TikTok (`Chỉnh sửa lời mời`), vì Claude không tự sửa nội dung lời
-   mời kinh doanh.
-2. Xác nhận lại 1 sản phẩm Shin có đủ không, hay cần "Chỉnh sửa sản phẩm" để
-   thêm các mẫu quần lông khác (CL khác, combo...) — nếu chỉ 1 mẫu thì KOC
-   được mời chỉ bán được đúng mẫu Shin.
-3. Xác nhận mức Quảng cáo cửa hàng 2% hay 3%.
+**Chủ shop chốt 10/12/2026 (3 điểm từng để ngỏ):**
+1. Chữ "quần caro" → chủ shop tự sửa trên TikTok, không cần Claude làm.
+2. **Chỉ giữ đúng 1 mẫu quần chất lông (Shin)** trong lời mời — không thêm CL
+   khác/combo. Lời mời này chỉ dành riêng cho dòng quần chất lông.
+3. **Quảng cáo cửa hàng = 2%** (không phải 3%) — mức 2% là đúng cho lời mời
+   "Quần lông 9%" này, dù chính sách chung ở
+   [koc-retention-strategy.md](references/koc-retention-strategy.md) (dòng
+   "Hoa hồng Quảng cáo cửa hàng") ghi 3% cho mọi KOC đang hợp tác. Đây là
+   **ngoại lệ có chủ ý cho riêng lời mời outreach KOC mới của Part 4** — chủ
+   shop xác nhận không phải lỗi, không cần sửa chính sách chung.
 
-Sau khi 3 điểm trên được chốt, bước 1 của luồng mỗi lượt (ở trên) sẽ: mở modal
-Mời cho từng KOC có cột S = `Mời`, chọn tab "Đang diễn ra" → tick "Quần lông
-9%" → bấm "Mời" ở cuối modal, rồi ghi ngày vào T. Chưa thử bấm nút "Mời" cuối
-cùng này lần nào (05/12/2026 chỉ mở tới "Xem chi tiết", đã Hủy/đóng lại, không
-gửi gì).
+Cả 3 điểm đã chốt, lời mời "Quần lông 9%" dùng được ngay sau khi chủ shop sửa
+xong chữ "quần caro". Bước 1 của luồng mỗi lượt (ở trên) sẽ: mở modal Mời cho
+từng KOC có cột S = `Mời`, chọn tab "Đang diễn ra" → tick "Quần lông 9%" →
+bấm "Mời" ở cuối modal, rồi ghi ngày vào T. Chưa thử bấm nút "Mời" cuối cùng
+này lần nào (05/12/2026 chỉ mở tới "Xem chi tiết", đã Hủy/đóng lại, không gửi
+gì) — **vẫn chờ chủ shop duyệt cho bấm gửi thật lần đầu** sau khi xem danh
+sách thử.
 
 ### Tin nhắn mời (nháp, CHƯA chủ shop duyệt chữ)
 
