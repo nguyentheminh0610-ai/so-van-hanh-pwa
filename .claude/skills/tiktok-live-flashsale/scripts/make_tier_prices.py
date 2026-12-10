@@ -20,7 +20,11 @@ MCP tool hands back under "values". Row 5 (0-indexed 4) is the header
 row after. Column B holds "CODE - Ten mau" (e.g. "CL01 - Chat Long-Shin");
 only the part before " - " is the SKU prefix used for matching.
 
-<tier> is one of: normal | mini | spike
+<tier> is one of: norday | normal | mini | spike
+  norday -> column "Nor day"                (index 3) -- giá bán ngày thường,
+            KHÔNG giảm gì cả (không phải 1 mức giảm giá, dùng khi cần xuất
+            đúng giá niêm yết hiện tại cho 1 sản phẩm, vd đối chiếu hoặc nạp
+            giá gốc cho 1 flash sale 0%)
   normal -> column "Nor FS + Live"          (index 4)
   mini   -> column "Mini FS + Live + KOC 80" (index 5)
   spike  -> column "Spike FS + Live+KOC 90"  (index 6)
@@ -47,7 +51,7 @@ import json
 import re
 import sys
 
-TIER_COL = {"normal": 4, "mini": 5, "spike": 6}
+TIER_COL = {"norday": 3, "normal": 4, "mini": 5, "spike": 6}
 CODE_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9\-]*$")
 
 

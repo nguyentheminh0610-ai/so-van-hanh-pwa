@@ -26,6 +26,7 @@ in a given slot -- that is a product-selection call for the shop owner.
 It emits every matching row so the owner can pick per slot when they
 upload, or split the output into several per-slot files themselves.
 """
+import argparse
 import json
 import sys
 import os
@@ -41,9 +42,8 @@ def vnd(n):
 def print_approval_summary(kept, names):
     by_price = {}
     for d in kept:
-        prefix, _, size = d["seller_sku"].rpartition("-")
-        if not prefix:
-            prefix, size = size, ""
+        prefix = d["prefix"]
+        size = d["seller_sku"][len(prefix) + 1:] if d["seller_sku"] != prefix else ""
         g = by_price.setdefault((prefix, d["deal_price"]), {"sizes": set(), "curs": set()})
         g["sizes"].add(size)
         if d["current_price"]:
@@ -78,10 +78,15 @@ def print_approval_summary(kept, names):
 def main():
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
-    if len(sys.argv) != 4:
-        print(__doc__)
-        sys.exit(1)
-    tier_prices_path, mapping_path, out_path = sys.argv[1], sys.argv[2], sys.argv[3]
+    ap = argparse.ArgumentParser()
+    ap.add_argument("tier_prices_json")
+    ap.add_argument("shopee_sku_mapping_json")
+    ap.add_argument("out_xlsx")
+    ap.add_argument("--keep-no-discount", action="store_true",
+                    help="Giữ cả dòng có deal_price >= current_price thay vì bỏ -- dùng khi xuất giá "
+                         "KHÔNG phải một mức giảm thật (vd tier 'norday', chốt 10/12/2026)")
+    args = ap.parse_args()
+    tier_prices_path, mapping_path, out_path = args.tier_prices_json, args.shopee_sku_mapping_json, args.out_xlsx
 
     tier_prices = json.load(open(tier_prices_path, encoding="utf-8"))
     cache = json.load(open(mapping_path, encoding="utf-8"))
@@ -97,20 +102,32 @@ def main():
     # dedupe: same (product_id, model_id) can repeat if the export has dup rows
     seen_keys = set()
 
+    # Longest-prefix match (see build_deal_file.py for why a naive rsplit is
+    # wrong for two-size-token combo SKUs like "CB-CL01CL06-L-L"). Chốt
+    # 10/12/2026, cùng fix với bản TikTok.
+    known_prefixes = sorted(tier_prices.keys(), key=len, reverse=True)
+
+    def match_prefix(sku):
+        for p in known_prefixes:
+            if sku == p or sku.startswith(p + "-"):
+                return p
+        return None
+
     for r in rows:
         sku = r["seller_sku"]
-        prefix = sku.rsplit("-", 1)[0] if "-" in sku else sku
-        seen_prefixes_in_cache.add(prefix)
-        if prefix not in tier_prices:
+        prefix = match_prefix(sku)
+        if prefix is None:
+            seen_prefixes_in_cache.add(sku.rsplit("-", 1)[0] if "-" in sku else sku)
             continue
+        seen_prefixes_in_cache.add(prefix)
         key = (r["product_id"], r["model_id"])
         if key in seen_keys:
             continue
         seen_keys.add(key)
         deal_price = int(tier_prices[prefix])
         cur = r.get("current_price")
-        if cur is not None and deal_price >= cur:
-            skipped_bad_price.append({**r, "deal_price": deal_price})
+        if cur is not None and deal_price >= cur and not args.keep_no_discount:
+            skipped_bad_price.append({**r, "deal_price": deal_price, "prefix": prefix})
             continue
         kept.append({
             "product_id": r["product_id"],
@@ -118,6 +135,7 @@ def main():
             "deal_price": deal_price,
             "seller_sku": sku,
             "current_price": cur,
+            "prefix": prefix,
         })
 
     requested_prefixes = set(tier_prices.keys())
@@ -137,7 +155,7 @@ def main():
         print(f"\nWARNING: {len(skipped_no_price)} SKU code(s) in tier_prices have NO row at all in "
               f"the Shopee catalog export (not matched, or cache is stale): {sorted(skipped_no_price)}")
     if skipped_bad_price:
-        bad_prefixes = sorted(set(d["seller_sku"].rsplit('-', 1)[0] for d in skipped_bad_price))
+        bad_prefixes = sorted(set(d["prefix"] for d in skipped_bad_price))
         print(f"\nWARNING: {len(skipped_bad_price)} size-row(s) across {len(bad_prefixes)} SKU code(s) "
               f"were dropped because deal_price >= current Shopee price (not a real discount): {bad_prefixes}")
 

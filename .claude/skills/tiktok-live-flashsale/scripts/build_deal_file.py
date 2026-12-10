@@ -94,6 +94,10 @@ def main():
                      help="Skill root (contains data/sku_mapping.json and assets/flash_deal_template.xlsx)")
     ap.add_argument("--only-product", action="append", default=[],
                     help="Chỉ giữ SKU của product_id này (lặp lại được) -- vd FS KOC chỉ có 1 tin đăng")
+    ap.add_argument("--keep-no-discount", action="store_true",
+                    help="Giữ cả dòng có deal_price >= current_price thay vì bỏ -- dùng khi xuất giá "
+                         "KHÔNG phải một mức giảm thật (vd tier 'norday' = giá niêm yết ngày thường, "
+                         "chốt 10/12/2026)")
     args = ap.parse_args()
 
     skill_dir = args.skill_dir
@@ -138,7 +142,7 @@ def main():
         seen_prefixes_in_cache.add(prefix)
         deal_price = int(tier_prices[prefix])
         cur = r.get("current_price")
-        if cur is not None and deal_price >= cur:
+        if cur is not None and deal_price >= cur and not args.keep_no_discount:
             skipped_bad_price.append({**r, "deal_price": deal_price, "prefix": prefix})
             continue
         kept.append({
