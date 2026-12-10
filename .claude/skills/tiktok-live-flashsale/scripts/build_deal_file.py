@@ -50,9 +50,8 @@ def print_approval_summary(kept, skill_dir):
     # (prefix, deal) -> sizes + giá gốc của từng size
     by_price = {}
     for d in kept:
-        prefix, _, size = d["seller_sku"].rpartition("-")
-        if not prefix:
-            prefix, size = size, ""
+        prefix = d["prefix"]
+        size = d["seller_sku"][len(prefix) + 1:] if d["seller_sku"] != prefix else ""
         g = by_price.setdefault((prefix, d["deal_price"]), {"sizes": set(), "curs": set()})
         g["sizes"].add(size)
         if d["current_price"]:
@@ -111,17 +110,36 @@ def main():
     skipped_no_price = set()
     skipped_bad_price = []
 
+    # Longest-prefix match against the known SKU codes in tier_prices, not a
+    # naive rsplit on the last "-" -- some combo SKUs carry TWO size tokens
+    # (e.g. "CB-CL01CL06-L-L", "CB-CL01CL06-XXL-XXL"), so stripping only the
+    # last "-SIZE" leaves a bogus prefix like "CB-CL01CL06-L" that never
+    # matches the sheet's "CB-CL01CL06". Matching against the real prefix set
+    # (longest first) is correct for 1-token, 2-token and legacy combined-token
+    # (e.g. "-LXL") sizes alike. Chốt 10/12/2026 sau khi phát hiện 14/16 mã
+    # combo quần Lông trong "Gia FS" bị bỏ sót vì lỗi này.
+    known_prefixes = sorted(tier_prices.keys(), key=len, reverse=True)
+
+    def match_prefix(sku):
+        for p in known_prefixes:
+            if sku == p or sku.startswith(p + "-"):
+                return p
+        return None
+
     seen_prefixes_in_cache = set()
     for r in rows:
         sku = r["seller_sku"]
-        prefix = sku.rsplit("-", 1)[0] if "-" in sku else sku
-        seen_prefixes_in_cache.add(prefix)
-        if prefix not in tier_prices:
+        prefix = match_prefix(sku)
+        if prefix is None:
+            # Không khớp mã nào trong tier_prices -- fallback về kiểu cũ chỉ để
+            # báo cáo "seen_prefixes_in_cache" cho đúng (không ảnh hưởng kết quả).
+            seen_prefixes_in_cache.add(sku.rsplit("-", 1)[0] if "-" in sku else sku)
             continue
+        seen_prefixes_in_cache.add(prefix)
         deal_price = int(tier_prices[prefix])
         cur = r.get("current_price")
         if cur is not None and deal_price >= cur:
-            skipped_bad_price.append({**r, "deal_price": deal_price})
+            skipped_bad_price.append({**r, "deal_price": deal_price, "prefix": prefix})
             continue
         kept.append({
             "product_id": str(r["product_id"]),
@@ -129,6 +147,7 @@ def main():
             "deal_price": deal_price,
             "seller_sku": sku,
             "current_price": cur,
+            "prefix": prefix,
         })
 
     # SKU codes requested in tier_prices but with zero matching rows in the cache at all
@@ -152,7 +171,7 @@ def main():
               f"the cached mapping (not in the TikTok catalog, or the cache is stale -- re-export "
               f"and refresh data/sku_mapping.json): {sorted(skipped_no_price)}")
     if skipped_bad_price:
-        bad_prefixes = sorted(set(d["seller_sku"].rsplit('-', 1)[0] for d in skipped_bad_price))
+        bad_prefixes = sorted(set(d["prefix"] for d in skipped_bad_price))
         print(f"\nWARNING: {len(skipped_bad_price)} size-row(s) across {len(bad_prefixes)} SKU code(s) "
               f"were dropped because deal_price >= current cached price (not a real discount): "
               f"{bad_prefixes}")

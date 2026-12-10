@@ -1,4 +1,29 @@
-# Known data-quality issues (as of the 2026-10-04 catalog export)
+# Known data-quality issues (as of the 2026-10-04 catalog export; updated 10/12/2026)
+
+## 0. (Chốt 10/12/2026) Combo SKU prefix matching fixed -- two-size-token combos now included
+
+`build_deal_file.py` used to compute each catalog row's "prefix" with a naive
+`seller_sku.rsplit("-", 1)[0]`. That's correct for plain SKUs (`CL01-M` ->
+`CL01`) and for legacy combined-size-token combos (`CB-CL01CL06-LXL` ->
+`CB-CL01CL06`), but **wrong** for the newer "mix-and-match any 2 sizes" combo
+style the real catalog actually uses for most "combo quần Lông" listings --
+e.g. `CB-CL01CL06-L-L` or `CB-CL01CL06-XXL-XXL`, where rsplit only strips the
+last `-SIZE` and leaves a bogus prefix like `CB-CL01CL06-L` that never matches
+the sheet's `CB-CL01CL06`. Result: 174 real SKU-variant rows across 14 combo
+codes were silently dropped from every TikTok flash-sale file built before
+this date (216 rows shipped instead of 390 for the 12/12 Spike sale).
+
+**Fixed**: the script now does a longest-prefix match against the known codes
+in `tier_prices.json` (checks `sku == prefix` or `sku.startswith(prefix + "-")`,
+trying longer prefixes first) instead of a single rsplit. This is correct for
+1-token, 2-token and legacy combined-token sizes alike, and needs no change to
+`tier_prices.json` or `sku_mapping.json`.
+
+**Still unmatched after the fix** -- genuinely don't exist in the real TikTok
+catalog under any naming variant found (checked both `CB-<A><B>` and the
+reversed `CB-<B><A>`): `CB-CL01CL07`, `CB-CL06CL08`. Same as issue #2 below --
+ask the shop owner which real combo product these should map to before adding
+them. Don't guess.
 
 These aren't bugs in the scripts -- they're real mismatches between the
 "Gia FS" price sheet and the live TikTok catalog. `build_deal_file.py`
