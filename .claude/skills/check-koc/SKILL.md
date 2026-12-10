@@ -724,12 +724,12 @@ là `ONE_OF_LIST` đơn giản, không phải multi-select chip).
    thiếu cửa nào (gộp số, không cần liệt kê từng người), số lời mời đã gửi ở
    bước 1, nhắc chủ shop vào tab "4.Tìm KOC" điền cột S cho các dòng mới.
 
-### ⚠️ Vướng mắc đã phát hiện khi chạy thử 05/12/2026 — CHƯA CHỐT
+### GMV/khách hiển thị dạng khoảng — CHỐT 10/12/2026: lấy cận trên
 
 Trang hồ sơ nhà sáng tạo (`affiliate/creator/detail`) hiển thị **"GMV từ mỗi
 khách hàng"** là một **KHOẢNG** (vd `0₫-130,4K₫` hoặc `130,4K₫-260,9K₫`), KHÔNG
 phải một số điểm như cột GMV/khách KOC tự đến (tab 2) vốn lấy từ số liệu thật
-sau khi đã cộng tác. Hai KOC chạy thử:
+sau khi đã cộng tác. Hai KOC chạy thử (05/12/2026):
 
 - `hoakhenh26`: khoảng 0–130,4K. Lấy cận dưới (0) → Khách 0đ → Tổng 60đ → KHÔNG
   DUYỆT. Lấy cận trên (130,4) → Khách 15đ → Tổng 75đ → **vẫn KHÔNG DUYỆT** (ngưỡng
@@ -737,11 +737,12 @@ sau khi đã cộng tác. Hai KOC chạy thử:
 - `huongtrancamau`: khoảng 130,4K–260,9K, cả 2 đầu đều ≥100 → Khách luôn 15đ,
   không ảnh hưởng. Tổng 90đ → DUYỆT.
 
-**Nhưng sẽ có trường hợp khoảng này bắc qua ngưỡng 60/100 và đổi hẳn kết quả.**
-Tạm thời Claude lấy **trung điểm của khoảng** làm số ghi vào cột I, và luôn ghi
-rõ khoảng gốc + cách tính vào cột R để chủ shop kiểm lại. Cần chủ shop chốt
-cách xử lý chính thức (trung điểm / cận trên / cận dưới) trước khi chạy đại
-trà — việc này **chưa chốt**, đừng tự ý coi là đã quyết.
+**Chủ shop chốt 10/12/2026: dùng cận trên của khoảng** làm số ghi vào cột I
+(thay cho "tạm lấy trung điểm" trước đó) — lý do: cận trên là mức GMV/khách
+*tốt nhất* mà kênh đó đã từng đạt trong khoảng hiển thị, phù hợp tinh thần
+Part 4 là chủ động đi mời KOC có tiềm năng, nên ưu tiên không bỏ sót người có
+thể đạt ngưỡng cao. Luôn ghi rõ khoảng gốc + cận trên đã lấy vào cột R để chủ
+shop kiểm lại.
 
 **05/12/2026 — đã xoá 2 dòng chạy thử khỏi sheet.** Sau khi chủ shop siết
 thêm cửa 2 (tuổi 18-24) cùng ngày, soát lại 2 KOC chạy thử ban đầu
