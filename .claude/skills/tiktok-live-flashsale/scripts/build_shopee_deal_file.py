@@ -146,7 +146,15 @@ def main():
     ws.title = "Sheet"
     ws.append(["Mã sản phẩm", "Mã phân loại hàng", "Giá đã giảm"])
     for d in kept:
-        ws.append([d["product_id"], d["model_id"], d["deal_price"]])
+        # Shopee's bulk-upload parser wants these as NUMBERS, not text --
+        # openpyxl wrote the cached (string) product_id/model_id straight in,
+        # which left the cells as Text and made Shopee reject the whole file
+        # ("Tập tin tải chứa một số thông tin không thể định dạng"). Safe to
+        # cast here: Shopee's IDs are 11-12 digits, well inside a double's
+        # ~15-17 safe digits of precision -- unlike TikTok's 19-digit IDs
+        # (build_deal_file.py), which must stay as text or they'd silently
+        # round. Chốt 11/12/2026.
+        ws.append([int(d["product_id"]), int(d["model_id"]), d["deal_price"]])
     wb.save(out_path)
 
     print(f"Wrote {len(kept)} rows to {out_path}")
