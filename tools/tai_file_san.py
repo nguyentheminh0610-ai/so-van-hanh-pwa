@@ -411,6 +411,62 @@ def tt_tai_chinh(page, tu, den, downloads):
     raise RuntimeError('TikTok chưa sinh xong file Tài chính sau 240 giây')
 
 
+def tt_shop_performance(page, tu, den, downloads):
+    """TikTok — Shop Performance (kênh bán KOC/shop + traffic). ĐÃ KIỂM THẬT 11/12/2026:
+    Số liệu phân tích → Phân tích cửa hàng → khối "Số liệu chính" → bộ lịch (arco, mặc định
+    chế độ "Tùy chỉnh", ngày hiện "1" không zero-pad) → chọn tu..den → icon tải
+    (data-testid="export-button") → tải thẳng file Shop_Performance_<ngày xuất>.xlsx.
+    Kỳ thật nằm ở dòng 1 file ("Ngày phân tích: dd/mm/yyyy-dd/mm/yyyy") → đọc lại để
+    chắc chắn không tải nhầm kỳ. Trang Liên kết (affiliate) có CAPTCHA nên KHÔNG dùng."""
+    page.goto('https://seller-vn.tiktok.com/compass/data-overview', wait_until='domcontentloaded',
+              timeout=60000)
+    page.wait_for_timeout(9000)
+    dong_popup(page)
+    page.wait_for_timeout(1500)
+    dong_popup(page)
+    page.locator('.m4b-date-picker-range').first.click(timeout=10000)
+    page.wait_for_timeout(1200)
+    try:   # chế độ "Tùy chỉnh" (mặc định đã bật; bấm lại cho chắc)
+        page.locator('.m4b-date-picker-range-mode-item').first.click(timeout=3000)
+        page.wait_for_timeout(600)
+    except Exception:
+        pass
+    muc_tieu = tu.year * 12 + tu.month
+    for _ in range(30):
+        hdr = page.locator('.arco-picker-header-value').first.inner_text().strip()   # "11/2026"
+        m, y = [int(x) for x in re.findall(r'\d+', hdr)[:2]]
+        if y * 12 + m == muc_tieu:
+            break
+        if y * 12 + m < muc_tieu:
+            raise RuntimeError('Bộ lịch đang ở %s, trước tháng cần chọn' % hdr)
+        page.locator('.arco-picker-header').first.locator(
+            '.arco-picker-header-icon:not(.arco-picker-header-icon-hidden)').nth(1).click()   # ‹
+        page.wait_for_timeout(350)
+    else:
+        raise RuntimeError('Không lùi được bộ lịch tới %02d/%d' % (tu.month, tu.year))
+    body = page.locator('.arco-picker-body').first
+    for ngay in (tu.day, den.day):
+        body.locator('.arco-picker-cell-in-view .arco-picker-date-value',
+                     has_text=re.compile(r'^0?%d$' % ngay)).first.click(timeout=8000)
+        page.wait_for_timeout(600)
+    page.wait_for_timeout(6000)   # số liệu tải lại theo kỳ mới
+    with page.expect_download(timeout=90000) as dl:
+        page.locator('[data-testid="export-button"]').first.click(timeout=10000)
+    d = dl.value
+    dest = os.path.join(downloads, d.suggested_filename)
+    d.save_as(dest)
+    # chống tải nhầm kỳ: đọc dòng 1 của file
+    import openpyxl
+    wb = openpyxl.load_workbook(dest, read_only=True)
+    o = next(wb.worksheets[0].iter_rows(min_row=1, max_row=1, values_only=True))[0] or ''
+    wb.close()
+    mong = '%s-%s' % (tu.strftime('%d/%m/%Y'), den.strftime('%d/%m/%Y'))
+    if mong not in str(o).replace(' ', ''):
+        os.remove(dest)
+        raise RuntimeError('File Shop Performance sai kỳ: "%s", mong đợi %s' % (o, mong))
+    return dest
+
+
 # ---------------------------------------------------------------- SHOPEE (chốt 18/11/2026)
 SP_THANG_EN = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august',
                'september', 'october', 'november', 'december']
@@ -610,6 +666,7 @@ def sp_income(page, tu, den, downloads):
 
 
 LUONG = {'tt_don_hang': tt_don_hang, 'tt_tra_hang': tt_tra_hang, 'tt_tai_chinh': tt_tai_chinh,
+         'tt_shop_performance': tt_shop_performance,
          'sp_don_hang': sp_don_hang, 'sp_tra_hang': sp_tra_hang, 'sp_income': sp_income}
 
 
@@ -813,6 +870,9 @@ def main():
                         if 'MẤT ĐĂNG NHẬP' in msg:
                             bao_telegram('Tải file Sổ Vận Hành dừng: %s.\n' % msg
                                          + tin_mat_dang_nhap([san]))
+                            # Sửa 11/12/2026: trước đây không ghi vào `loi` → rc=0 dù tải
+                            # 0 file → chay_tai_file đánh dấu "đã tải" → T11/2026 kẹt.
+                            loi.append('%s: %s' % (entry['mo_ta'], msg))
                             # mất đăng nhập 1 sàn thì bỏ nốt file của sàn đó
                             break
                         if entry.get('bat_buoc'):

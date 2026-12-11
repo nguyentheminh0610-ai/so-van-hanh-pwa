@@ -68,6 +68,9 @@ Tải vào một thư mục riêng cho tháng đó, ví dụ `~/Downloads/so-van
 | Trả hàng | `Đơn trả hàng_hoàn tiền-....xlsx` | ✅ |
 | Tài chính | `income_20260914001237(UTC+7).xlsx` (sheet `Chi tiết đơn hàng`, có cột `Tổng số tiền quyết toán`) | ✅ |
 | Creator List | `Transaction_Analysis_Creator_List_20260901-20260930.xlsx` | — |
+| Shop Performance (kênh bán + traffic, thêm 11/12/2026) | `Shop_Performance_<ngày xuất>.xlsx` — Phân tích cửa hàng → Số liệu chính → icon tải; kỳ ở ô A1 | — |
+
+Khu "Kênh bán TikTok" (KOC/shop tự bán, video/LIVE/thẻ SP, traffic): xem [reference_tiktok_channel_breakdown.md](../../shared/reference_tiktok_channel_breakdown.md).
 
 **BẪY:** file tài chính TikTok lọc theo **ngày quyết toán**, không phải ngày đặt đơn — phải chọn đúng kỳ, đừng để mặc định.
 

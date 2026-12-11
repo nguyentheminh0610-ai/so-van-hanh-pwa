@@ -203,6 +203,154 @@ function findColKey(headerKeys, patterns){
 }
 
 // ============================================================
+// KÊNH BÁN TIKTOK — KOC (liên kết) vs SHOP tự bán (chốt 11/12/2026, chủ shop
+// Minh yêu cầu; kiểm thật với số dashboard tháng 11/2026).
+// Nguồn 1 — file "Tất cả đơn hàng" (đã tự tải hằng tháng): mỗi đơn có cột
+//   "Order Channel" (LIVE / Videos / Product cards) + "Creator Handle" (tài
+//   khoản đăng video/live). Handle là kênh của shop → SHOP, handle khác → KOC.
+//   Đơn hợp lệ = đã thanh toán HOẶC COD, và Order Amount > 0 (đơn 0đ là hàng
+//   mẫu KOC). Định nghĩa này ra ĐÚNG Y số dashboard T11/2026: 6.538 đơn,
+//   GMV 1.207.268.822đ.
+//   Đây là quy KÊNH THEO ĐIỂM ĐẶT ĐƠN (đơn đặt ở đâu tính ở đó). Thẻ sản phẩm
+//   không có handle nên KHÔNG tách được KOC/shop → xếp vào shop.
+// Nguồn 2 — file "Shop_Performance_*.xlsx" (Số liệu phân tích → Phân tích cửa
+//   hàng → Số liệu chính → icon tải): GMV từng kênh ĐÚNG NHƯ DASHBOARD (có cộng
+//   GMV "gián tiếp": khách xem video/live rồi mới mua qua thẻ sản phẩm) + traffic
+//   (lượt xem trang, khách truy cập, tỷ lệ chuyển đổi, hiển thị/nhấp sản phẩm).
+//   File này không có SỐ ĐƠN theo kênh — nên số đơn lấy từ nguồn 1.
+// ============================================================
+// Tài khoản TikTok của SHOP ("tài khoản kết nối"). Đối chiếu T11/2026: GMV
+// LIVE/Video của handle này khớp cột "…của người bán" trong file dashboard.
+// Shop thêm kênh mới thì bổ sung handle vào đây.
+const TIKTOK_SHOP_HANDLES = ['sometime.official'];
+const KENH_TT_KEYS = ['kocVideo', 'kocLive', 'shopLive', 'shopVideo', 'theSanPham', 'khongRo'];
+
+function parsePctCell(v){
+  if (v === null || v === undefined || v === '') return null;
+  const s = String(v).trim();
+  if (s.endsWith('%')) return num(s.slice(0, -1).replace(',', '.')) / 100;
+  return num(s);
+}
+
+/** Đọc file Shop_Performance: dòng "Tổng giá trị" → GMV theo kênh + traffic. */
+function parseTiktokShopPerformance(aoa){
+  if (!aoa || !aoa.length) return null;
+  const hdrIdx = aoa.findIndex(r => r && r.some(c => nfc(String(c || '')).trim() === 'GMV'));
+  if (hdrIdx < 0) return null;
+  const hdr = aoa[hdrIdx].map(c => nfc(String(c || '')).trim());
+  const tot = aoa.find((r, i) => i > hdrIdx && r && /^(Tổng giá trị|Total)/i.test(nfc(String(r[0] || '')).trim()));
+  if (!tot) return null;
+  const col = (re) => { const i = hdr.findIndex(h => re.test(h)); return i < 0 ? null : i; };
+  const get = (re) => { const i = col(re); return i === null ? null : num(tot[i]); };
+  const missing = [];
+  const need = (re, ten) => { const v = get(re); if (v === null) missing.push(ten); return v; };
+  const ky = nfc(String((aoa[0] || [])[0] || '')).match(/(\d{2})\/(\d{2})\/(\d{4})\s*-\s*(\d{2})\/(\d{2})\/(\d{4})/);
+  const ctrIdx = col(/^Tỷ lệ chuyển đổi$/i);
+  const out = {
+    tu: ky ? `${ky[3]}-${ky[2]}-${ky[1]}` : null,
+    den: ky ? `${ky[6]}-${ky[5]}-${ky[4]}` : null,
+    gmv: need(/^GMV$/i, 'GMV'),
+    donHang: get(/^Đơn hàng$/i),
+    khachHang: get(/^Khách hàng$/i),
+    soMon: get(/^Số món bán ra$/i),
+    hoanTien: get(/^Hoàn tiền$/i),
+    luotXemTrang: get(/^Lượt xem trang$/i),
+    khachTruyCap: get(/^Khách truy cập$/i),
+    tyLeChuyenDoi: ctrIdx === null ? null : parsePctCell(tot[ctrIdx]),
+    luotHienThiSP: get(/^Lượt hiển thị sản phẩm$/i),
+    luotNhapSP: get(/^Lượt nhấp vào sản phẩm$/i),
+    aov: get(/^AOV$/i),
+    kenh: {
+      kocLive: need(/^GMV nhờ buổi LIVE của nhà sáng tạo$/i, 'GMV nhờ buổi LIVE của nhà sáng tạo'),
+      kocVideo: need(/^GMV nhờ video của nhà sáng tạo$/i, 'GMV nhờ video của nhà sáng tạo'),
+      shopLive: need(/^GMV nhờ buổi LIVE của tài khoản kết nối$/i, 'GMV nhờ buổi LIVE của tài khoản kết nối'),
+      shopVideo: need(/^GMV nhờ video của tài khoản kết nối$/i, 'GMV nhờ video của tài khoản kết nối'),
+      theSanPham: need(/^GMV thẻ sản phẩm$/i, 'GMV thẻ sản phẩm'),
+    },
+    // phần "trực tiếp" (không gồm gián tiếp) — để đối chiếu với file đơn hàng
+    trucTiep: {
+      kocLive: get(/^GMV LIVE của nhà sáng tạo$/i),
+      kocVideo: get(/^GMV video của nhà sáng tạo$/i),
+      shopLive: get(/^GMV LIVE của người bán$/i),
+      shopVideo: get(/^GMV video của người bán$/i),
+    },
+  };
+  out.thieuCot = missing;
+  return out;
+}
+
+/** Số đơn + GMV + doanh thu đơn hoàn thành theo kênh, từ file Tất cả đơn hàng. */
+function computeKenhTikTok(ttRows, ttCompleted, ttOrderRevenue){
+  const hdr = ttRows.length ? Object.keys(ttRows[0]) : [];
+  const C_CH = findColKey(hdr, [/^order\s*channel$/i]);
+  const C_CR = findColKey(hdr, [/^creator\s*handle$/i]);
+  if (!C_CH || !C_CR) return null; // file tháng cũ chưa có 2 cột này
+  const C_AMT = findColKey(hdr, [/^order\s*amount$/i]);
+  const C_PAID = findColKey(hdr, [/^paid\s*time$/i]);
+  const C_PM = findColKey(hdr, [/^payment\s*method$/i]);
+  const shopSet = new Set(TIKTOK_SHOP_HANDLES.map(h => h.toLowerCase()));
+  const seg = {};
+  for (const k of KENH_TT_KEYS) seg[k] = { soDon: 0, gmv: 0, soDonHoanThanh: 0, doanhThu: 0 };
+  const seen = new Set();
+  let don0d = 0;
+  const kocHandles = new Set();
+  for (const r of ttRows){
+    const oid = r['Order ID'];
+    if (oid === undefined || oid === null || !/^\d{6,}$/.test(String(oid).trim())) continue;
+    if (seen.has(oid)) continue;
+    seen.add(oid);
+    const amt = C_AMT ? num(r[C_AMT]) : 0;
+    const daTra = (C_PAID && r[C_PAID]) || (C_PM && /khi giao h|cash on delivery|\bcod\b/i.test(nfc(String(r[C_PM] || ''))));
+    if (!daTra) continue;
+    if (amt <= 0){ don0d++; continue; }
+    const ch = nfc(String(r[C_CH] || '')).toLowerCase();
+    const cr = String(r[C_CR] || '').trim().toLowerCase();
+    let k;
+    if (/live/.test(ch)) k = !cr ? 'khongRo' : (shopSet.has(cr) ? 'shopLive' : 'kocLive');
+    else if (/video/.test(ch)) k = !cr ? 'khongRo' : (shopSet.has(cr) ? 'shopVideo' : 'kocVideo');
+    else if (/product|thẻ|the san pham|showcase/.test(ch)) k = 'theSanPham';
+    else k = 'khongRo';
+    if (k === 'kocLive' || k === 'kocVideo') kocHandles.add(cr);
+    const s = seg[k];
+    s.soDon++; s.gmv += amt;
+    if (oid in ttCompleted){ s.soDonHoanThanh++; s.doanhThu += (ttOrderRevenue[oid] || 0); }
+  }
+  return { seg, don0d, soKoc: kocHandles.size };
+}
+
+function combineKenhTikTok(items){
+  const have = items.filter(Boolean);
+  if (!have.length) return null;
+  const dons = have.map(k => k.donHang).filter(Boolean);
+  const dbs = have.map(k => k.dashboard).filter(Boolean);
+  let donHang = null;
+  if (dons.length){
+    const seg = {};
+    for (const k of KENH_TT_KEYS){
+      seg[k] = { soDon: 0, gmv: 0, soDonHoanThanh: 0, doanhThu: 0 };
+      for (const d of dons) for (const f of Object.keys(seg[k])) seg[k][f] += num(d.seg[k] && d.seg[k][f]);
+    }
+    donHang = { seg, don0d: dons.reduce((s, d) => s + num(d.don0d), 0), soKoc: null };
+  }
+  let dashboard = null;
+  if (dbs.length){
+    const sum = (g) => dbs.reduce((s, d) => s + num(g(d)), 0);
+    dashboard = {
+      tu: dbs.map(d => d.tu).filter(Boolean).sort()[0] || null,
+      den: dbs.map(d => d.den).filter(Boolean).sort().pop() || null,
+      thieuCot: [],
+      kenh: {}, trucTiep: {},
+    };
+    for (const f of ['gmv', 'donHang', 'khachHang', 'soMon', 'hoanTien', 'luotXemTrang', 'khachTruyCap', 'luotHienThiSP', 'luotNhapSP']) dashboard[f] = sum(d => d[f]);
+    for (const k of ['kocLive', 'kocVideo', 'shopLive', 'shopVideo', 'theSanPham']) dashboard.kenh[k] = sum(d => d.kenh && d.kenh[k]);
+    for (const k of ['kocLive', 'kocVideo', 'shopLive', 'shopVideo']) dashboard.trucTiep[k] = sum(d => d.trucTiep && d.trucTiep[k]);
+    dashboard.tyLeChuyenDoi = dashboard.khachTruyCap ? dashboard.khachHang / dashboard.khachTruyCap : null;
+    dashboard.aov = dashboard.donHang ? dashboard.gmv / dashboard.donHang : null;
+  }
+  return { donHang, dashboard, thangThieu: items.length - have.length };
+}
+
+// ============================================================
 // Tự nhận diện file (sàn + loại báo cáo + tháng) — dùng bởi UI upload
 // (init.js) để gộp 7 ô chọn file riêng lẻ thành 1 dropzone duy nhất. Nhận
 // diện theo NỘI DUNG file (tên sheet / cột header) là chính vì bắt buộc với
@@ -225,6 +373,7 @@ const ROLE_META = {
   tiktokVideoAnalysis: { platform: 'TikTok', label: 'Video Analysis', required: false },
   tiktokCreatorList: { platform: 'TikTok', label: 'Creator List (Transaction Analysis)', required: false },
   tiktokLiveList: { platform: 'TikTok', label: 'Live List (Transaction Analysis)', required: false },
+  tiktokShopPerformance: { platform: 'TikTok', label: 'Shop Performance (kênh bán + traffic)', required: false },
 };
 
 // TikTok: tên file KHÔNG có ngày thật (khác Shopee) — không được suy tháng
@@ -237,7 +386,9 @@ const ROLE_META = {
 // (Creator/Live List — Transaction Analysis) KHÁC 2 role trên — tên file
 // loại này CÓ mang đúng khoảng ngày dữ liệu thật (`..._YYYYMMDD-YYYYMMDD`)
 // nên KHÔNG nằm trong danh sách loại trừ này — xem detectMonthFromDateRangeInFilename().
-const NO_FILENAME_MONTH_ROLES = new Set(['tiktokOrders', 'tiktokReturns', 'tiktokFinance', 'tiktokAffiliateOrders', 'tiktokVideoAnalysis']);
+// tiktokShopPerformance: đuôi tên file là NGÀY XUẤT (Shop_Performance_20261211), tháng
+// dữ liệu đọc từ dòng 1 "Ngày phân tích: 01/11/2026-30/11/2026".
+const NO_FILENAME_MONTH_ROLES = new Set(['tiktokOrders', 'tiktokReturns', 'tiktokFinance', 'tiktokAffiliateOrders', 'tiktokVideoAnalysis', 'tiktokShopPerformance']);
 const DATE_RANGE_FILENAME_ROLES = new Set(['tiktokCreatorList', 'tiktokLiveList']);
 
 function detectRoleFromContent(wb){
@@ -272,6 +423,7 @@ function detectRoleFromContent(wb){
   //  - "Báo cáo Dịch vụ Hiển thị trả theo CPC"  → ĐỦ mọi chiến dịch (dùng cái này)
   //  - "Chiến dịch nhóm - Shopee"               → CHỈ chiến dịch nhóm, THIẾU chiến dịch lẻ
   const dong1 = String((firstAOA[0] || [])[0] || '');
+  if (/^Ngày phân tích:/i.test(nfc(dong1))) return 'tiktokShopPerformance';
   if (/Dịch vụ Hiển thị trả theo CPC/i.test(dong1)) return 'shopeeAds';
   if (/^Chiến dịch nhóm\s*-\s*Shopee/i.test(dong1)) return 'shopeeAds';
 
@@ -351,6 +503,14 @@ function detectMonthForRole(role, wb){
           const m = modeMonthFromDates(rows.map(r => r[col]));
           if (m) return m;
         }
+      }
+      return null;
+    }
+    if (role === 'tiktokShopPerformance'){
+      const p = parseTiktokShopPerformance(sheetToAOA(getSheet(wb)));
+      if (p && p.tu){
+        const [y, m] = p.tu.split('-');
+        return { monthKey: y + '-' + m, label: 'Tháng ' + parseInt(m, 10) + '/' + y };
       }
       return null;
     }
@@ -470,6 +630,7 @@ async function computeAll(files){
   const wbVid = files.tiktokVideoAnalysis ? await readWorkbook(files.tiktokVideoAnalysis) : null;
   const wbCreatorList = files.tiktokCreatorList ? await readWorkbook(files.tiktokCreatorList) : null;
   const wbLiveList = files.tiktokLiveList ? await readWorkbook(files.tiktokLiveList) : null;
+  const wbShopPerf = files.tiktokShopPerformance ? await readWorkbook(files.tiktokShopPerformance) : null;
   // "Chốt lại tháng" (lỗi #5): file trả/hoàn của THÁNG SAU — tuỳ chọn, chỉ có
   // khi bấm nút Chốt lại tháng (init.js tự tải từ bản ghi tháng N+1 đã lưu).
   const wbRrNext = files.nextShopeeReturnRefund ? await readWorkbook(files.nextShopeeReturnRefund) : null;
@@ -497,6 +658,7 @@ async function computeAll(files){
     tiktokVideoAnalysis: wbVid ? sheetToAOA(getSheet(wbVid)) : null,
     tiktokCreatorList: wbCreatorList ? sheetToAOA(getSheet(wbCreatorList)) : null,
     tiktokLiveList: wbLiveList ? sheetToAOA(getSheet(wbLiveList)) : null,
+    tiktokShopPerformance: wbShopPerf ? sheetToAOA(getSheet(wbShopPerf)) : null,
   };
   return computeAllFromAOA(aoa);
 }
@@ -1773,6 +1935,22 @@ function computeAllFromAOA(aoa){
     ? { table1: kocTable1, table2: kocTable2, liveTable: kocLiveTable, ctorCtrTable: kocCtorCtrTable }
     : null;
 
+  // ---------- Kênh bán TikTok: KOC vs shop tự bán (11/12/2026) ----------
+  const kenhDon = computeKenhTikTok(ttRows, ttCompleted, ttOrderRevenue);
+  let shopPerf = parseTiktokShopPerformance(aoa.tiktokShopPerformance);
+  if (shopPerf && shopPerf.thieuCot.length){
+    // File tuỳ chọn → KHÔNG dùng chữ "THIẾU CỘT" (up_so_van_hanh.py coi đó là lỗi chặn Lưu cả tháng).
+    warnings.push('TikTok Shop Performance (file tuỳ chọn): không thấy cột ' + shopPerf.thieuCot.join(', ') + ' — TikTok có thể đã đổi tên cột, số GMV theo kênh kiểu dashboard đang thiếu. Số đơn theo kênh (file đơn hàng) không ảnh hưởng.');
+  }
+  if (shopPerf && minDate && shopPerf.tu){
+    const thangDon = minDate.getFullYear() + '-' + String(minDate.getMonth() + 1).padStart(2, '0');
+    if (shopPerf.tu.slice(0, 7) !== thangDon){
+      warnings.push(`TikTok Shop Performance: file là kỳ ${shopPerf.tu} → ${shopPerf.den}, khác tháng của file đơn hàng (${thangDon}) — tải nhầm kỳ, đã BỎ file này (không hiện số kênh kiểu dashboard).`);
+      shopPerf = null;
+    }
+  }
+  const kenhTikTok = (kenhDon || shopPerf) ? { donHang: kenhDon, dashboard: shopPerf } : null;
+
   // Tự kiểm (lỗi #8): tiền trung bình/đơn < 1.000đ nghĩa là gần như chắc chắn
   // parse số sai định dạng (vd. file xuất kiểu Anh) — cảnh báo ngay.
   const tongHoanThanhCheck = Object.keys(spCompleted).length + Object.keys(ttCompleted).length;
@@ -1895,6 +2073,7 @@ function computeAllFromAOA(aoa){
     hoanVeKhoDetail: hoanVeKhoDetailAll, hoanVeKhoNgoaiKyCount,
     dailyRevenue,
     kenh, sanPham,
+    kenhTikTok,
     affiliateKoc,
     khuVuc,
     skuPerformance,
@@ -2154,6 +2333,10 @@ function combineMonthlyResults(entries){
   })).sort((a, b) => b.tongSL - a.tongSL);
   const skuPerformance = Object.keys(skuMap).length ? { periodDays: totalPeriodDays || null, items: skuItems } : null;
 
+  // kenhTikTok — cộng tuyệt đối từng kênh; tỷ lệ (chuyển đổi, CTR) tính lại trên tổng.
+  const kenhTikTok = combineKenhTikTok(list.map(d => d.kenhTikTok));
+  if (kenhTikTok && kenhTikTok.thangThieu) warnings.push(`Kênh bán TikTok: ${kenhTikTok.thangThieu} tháng trong kỳ gộp chưa có dữ liệu kênh — số gộp chỉ tính các tháng có.`);
+
   // pnl — cộng các tháng CÓ pnl (tháng lưu công thức cũ chưa có thì bỏ qua);
   // chi phí vận hành nhập tay (data.chiPhiVanHanh) cộng theo từng khoản.
   const pnlList = list.map(d => d.pnl).filter(Boolean);
@@ -2187,6 +2370,7 @@ function combineMonthlyResults(entries){
     hoanVeKhoDetail, hoanVeKhoNgoaiKyCount,
     dailyRevenue,
     kenh, sanPham,
+    kenhTikTok,
     affiliateKoc: null,
     khuVuc,
     skuPerformance,

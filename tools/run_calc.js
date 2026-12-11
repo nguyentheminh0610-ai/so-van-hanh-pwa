@@ -73,6 +73,17 @@ if (asJson){
       line('  ' + x.ten.slice(0, 26), 'DT ' + f(x.doanhThu) + ' | vốn ' + f(x.giaVon) + ' | lãi gộp ' + (x.laiGop === null ? '— (thiếu giá vốn)' : f(x.laiGop)));
     });
   }
+  const kt = res.kenhTikTok;
+  if (kt){
+    console.log('--- kênh bán TikTok ---');
+    if (kt.donHang) for (const [k, v] of Object.entries(kt.donHang.seg))
+      line('  đơn hàng: ' + k, f(v.soDon) + ' đơn | GMV ' + f(v.gmv) + ' | HT ' + f(v.soDonHoanThanh) + ' đơn, DT ' + f(v.doanhThu));
+    if (kt.dashboard){
+      for (const [k, v] of Object.entries(kt.dashboard.kenh)) line('  dashboard GMV: ' + k, f(v));
+      line('  dashboard GMV / đơn', f(kt.dashboard.gmv) + ' / ' + f(kt.dashboard.donHang));
+      line('  traffic: khách truy cập / CĐ', f(kt.dashboard.khachTruyCap) + ' / ' + kt.dashboard.tyLeChuyenDoi);
+    }
+  }
   console.log('--- cảnh báo (' + res.warnings.length + ') ---');
   for (const w of res.warnings) console.log('  ⚠', w.length > 160 ? w.slice(0, 157) + '…' : w);
 }

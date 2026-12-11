@@ -294,3 +294,17 @@ tải mà Drive rỗng thì **xoá marker** để lượt sau tải lại.
 
 Chrome riêng vẫn phải đăng nhập lại (`scripts/dang-nhap-tai-file.bat`) mới tải được T11.
 T10 thì không cần: 6/6 file đã đủ trên Drive, chỉ chờ lượt chạy có bản vá này.
+
+**Bổ sung cùng ngày (phiên PC, 11/12/2026):** thêm gốc rễ cho Lỗi 2 — trong
+`tai_file_san.py`, khi một file báo "MẤT ĐĂNG NHẬP" thì code gửi Telegram nhưng **không ghi
+vào danh sách lỗi** → script vẫn trả rc=0 dù tải 0 file → `chay_tai_file` tưởng tải xong.
+Nay ghi vào `loi` để rc≠0. Kiểm thật 11/12: profile `koc-chrome-profile` **còn phiên TikTok**
+(tải được Shop Performance + đơn hàng T11). File đơn hàng T11 + Shop Performance T10, T11 đã
+được đặt sẵn vào thư mục Drive của từng tháng; marker T11 sai đã đổi tên thành `.bak-kep-11-12`.
+
+## Thêm file Shop Performance (kênh bán + traffic TikTok) — 11/12/2026
+Registry `tiktok_shop_performance_thang` (tuỳ chọn, role `tiktokShopPerformance`), hàm
+`tt_shop_performance`. Đã chạy thật trên PC: tải đúng kỳ T10 (lùi lịch 2 tháng) và T11, số
+khớp dashboard. Chi tiết: [reference_tiktok_channel_breakdown.md](reference_tiktok_channel_breakdown.md).
+Thiếu file này thì sổ vẫn có số đơn theo kênh (từ file đơn hàng), chỉ thiếu GMV kiểu
+dashboard + traffic.

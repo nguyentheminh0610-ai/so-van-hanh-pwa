@@ -77,6 +77,7 @@ def main(folder, out_path):
     put('tiktokVideoAnalysis', 'tiktokVideoAnalysis')
     put('tiktokCreatorList', 'tiktokCreatorList')
     put('tiktokLiveList', 'tiktokLiveList')
+    put('tiktokShopPerformance', 'tiktokShopPerformance')
     with open(out_path, 'w', encoding='utf-8') as f:
         json.dump(aoa, f, ensure_ascii=False)
     print('OK ->', out_path, '| roles:', sorted(files.keys()))

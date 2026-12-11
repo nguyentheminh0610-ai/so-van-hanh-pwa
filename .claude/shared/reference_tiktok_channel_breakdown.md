@@ -1,68 +1,66 @@
-# Cách tính phân tích nguồn đơn TikTok Shop theo kênh
+# Kênh bán TikTok: KOC hay shop tự bán (video / LIVE / thẻ sản phẩm) + traffic
 
-**Chốt:** 2026-11-03 — từ phân tích file tháng 10/2026
+**Chốt 11/12/2026** (thay cho bản 03/11/2026: bản đó chỉ đề xuất 1 file "Shop Analytics
+Key Metrics" và dán tay 5 ô; nay đã có trên sổ, tự tải hằng tháng).
 
-## File cần tải (chỉ 1 file)
+Chủ shop yêu cầu: trên Sổ Vận Hành thấy **số đơn + doanh số** chia theo **KOC** (video /
+LIVE, tỷ trọng) và **shop tự bán** (LIVE / video / thẻ sản phẩm), kèm **traffic**.
+Hiển thị ở khu **"TT · Kênh bán TikTok"** trên Dashboard (`app.js` → `buildKenhTikTokHtml`).
 
-**Shop Analytics → Key Metrics**
-- Vào TikTok Shop Seller Center → Phân tích → Tổng quan shop → Export
-- Tên file mẫu: `Shop Analytics_Key metrics_YYYYMMDD.xlsx`
+## 2 nguồn số (dùng cả hai, vì mỗi file thiếu một nửa)
 
-## Cách đọc file
+### Nguồn 1 — file "Tất cả đơn hàng" (đã tự tải sẵn từ trước) → SỐ ĐƠN + GMV + doanh thu
+Sheet `OrderSKUList` có 2 cột đủ để chia kênh:
+- `Order Channel`: `Videos` / `LIVE` / `Product cards`
+- `Creator Handle`: `sometime.official` = **tài khoản của shop**; handle khác = **KOC**;
+  thẻ sản phẩm thì không có handle.
 
-File có 2 phần:
-1. **Tổng quan** (dòng "Tổng giá trị") — dùng để lấy số tháng
-2. **Dữ liệu theo ngày** — dùng để vẽ trend chart
+Quy tắc (`calc.js` → `computeKenhTikTok`):
+- Video/LIVE + handle shop → Shop LIVE / Shop video. Video/LIVE + handle khác → KOC.
+  Video/LIVE không có handle → "không rõ tài khoản" (khoảng 18 đơn/tháng).
+- **Đơn hợp lệ = (có Paid Time HOẶC thanh toán khi giao hàng) VÀ Order Amount > 0**.
+  GMV = tổng `Order Amount` theo đơn (chỉ lấy 1 lần dù đơn có nhiều dòng SKU).
+  → Khớp **tuyệt đối** "Đơn hàng"/"GMV" của dashboard TikTok: T10/2026 1.951 đơn /
+  351.690.573đ; T11/2026 6.538 đơn / 1.207.268.822đ.
+- Bỏ các đơn 0đ (hàng mẫu KOC, khoảng 75 đơn/tháng).
+- Thêm "Đơn hoàn thành" + "Doanh thu hàng" cho từng kênh (cùng định nghĩa P&L của sổ).
+- Thêm tài khoản shop mới thì thêm handle vào `TIKTOK_SHOP_HANDLES` trong `calc.js`.
+- File tháng cũ không có 2 cột này → khu hiện "chưa có dữ liệu kênh", không lỗi.
 
-### Dòng "Tổng giá trị" — mapping cột sang kênh:
+### Nguồn 2 — file "Shop Performance" (mới, tự tải từ 11/12/2026) → GMV kiểu dashboard + traffic
+- Lấy ở đâu: Seller Center → Số liệu phân tích → Phân tích cửa hàng
+  (`/compass/data-overview`) → khối "Số liệu chính" → chọn kỳ → icon tải
+  (`data-testid="export-button"`). Tên file: `Shop_Performance_<ngày XUẤT>.xlsx`
+  (đuôi tên là ngày xuất, KHÔNG phải kỳ). Kỳ thật nằm ở ô A1: "Ngày phân tích: 01/11/2026-30/11/2026".
+- Dòng 3 là tiêu đề, dòng "Tổng giá trị" là số cả kỳ, các dòng sau là từng ngày.
+- Cột theo kênh: "GMV nhờ video/buổi LIVE của **nhà sáng tạo**" = KOC; "… của **tài khoản
+  kết nối**" = shop; "GMV thẻ sản phẩm"; ngoài ra có "GMV video/LIVE của người bán/nhà
+  sáng tạo" (phần trực tiếp).
+- Traffic: Lượt xem trang, Khách truy cập, Tỷ lệ chuyển đổi (= khách mua / khách truy
+  cập), Lượt hiển thị/nhấp sản phẩm, AOV, Hoàn tiền.
+- **KHÔNG có số đơn theo kênh**, và thẻ SP chỉ có 1 cột gộp (của KOC + của shop).
 
-| Tên cột trong file | Kênh hiển thị | Index cột (0-based) |
-|---|---|---|
-| GMV | Tổng GMV | 1 |
-| GMV nhờ buổi LIVE của nhà sáng tạo | **KOC LIVE** | 16 |
-| GMV nhờ buổi LIVE của tài khoản kết nối | **Shop LIVE** | 19 |
-| GMV thẻ sản phẩm | **Thẻ sản phẩm** | 22 |
-| GMV đến từ video liên kết | **KOC Video** | 23 |
-| GMV nhờ video của tài khoản kết nối | **Shop Video** | 26 |
+### Vì sao 2 nguồn lệch nhau ở thẻ SP (đừng "sửa" cho khớp)
+"GMV nhờ …" của dashboard **cộng cả GMV gián tiếp** (khách xem video/LIVE rồi sau đó mua
+qua thẻ SP). File đơn hàng tính theo **nơi đặt đơn**. T11/2026: thẻ SP theo file đơn 287,7tr
+so với dashboard 101,7tr; phần chênh ≈ GMV gián tiếp. Các kênh video/LIVE trực tiếp lệch
+dưới 2,2% so với cột "trực tiếp" của dashboard — chấp nhận được. Sổ hiện 2 bảng riêng, có
+chú thích.
 
-> **Lưu ý:** "nhà sáng tạo" = KOC/affiliate bên ngoài. "tài khoản kết nối" = kênh của shop.
+Mốc T11/2026 (file đơn hàng): Video KOC 3.249 đơn/597,2tr · LIVE KOC 1.124/201,6tr ·
+LIVE shop 442/80,6tr · Video shop 197/37,0tr · Thẻ SP 1.508/287,7tr → KOC 66,2% · shop 33,6%.
+Traffic: 266.378 khách truy cập, chuyển đổi 2,23%.
 
-## Công thức tính nhóm
+## Nguồn khác TikTok có (đã xem, CHƯA dùng)
+- Trang **Liên kết** (affiliate-transaction-analysis): bật **CAPTCHA kéo ghép hình** khi
+  mở bằng script (11/12/2026) → KHÔNG tự động hoá được, không giải CAPTCHA.
+- Tab **Thẻ sản phẩm** (`/compass/product-card-analytics`): nguồn traffic thẻ SP (Đề xuất,
+  Tìm kiếm, Trang trưng bày, Cửa hàng…), có nút Xuất — làm sau nếu chủ shop cần.
 
-```
-Tổng KOC (Liên kết) = KOC Video + KOC LIVE
-Tổng Shop own       = Shop LIVE + Thẻ sản phẩm + Shop Video
-
-% mỗi kênh = GMV kênh / GMV tổng × 100
-```
-
-## Kết quả tháng 10/2026 (làm mốc so sánh)
-
-| Kênh | GMV | % |
-|---|---|---|
-| KOC Video | 219,9M ₫ | 62,5% |
-| KOC LIVE | 60,4M ₫ | 17,2% |
-| Shop LIVE | 31,6M ₫ | 9,0% |
-| Thẻ sản phẩm | 29,0M ₫ | 8,2% |
-| Shop Video | 10,8M ₫ | 3,1% |
-| **Tổng** | **351,7M ₫** | 100% |
-
-→ Liên kết: **79,7%** | Shop own: **20,3%**
-
-## Chỉ số bổ sung từ file khác
-
-Nếu muốn đi sâu hơn, cần thêm:
-
-| File | Thêm được gì |
-|---|---|
-| `Video performance Key metrics` | GPM, VV, CTOR video theo ngày |
-| `Live Performance Core Stats` | Số buổi LIVE, thời lượng xem TB, GPM LIVE |
-| `Product Card Traffic Stats` | CTR thẻ SP, tỷ lệ xem→mua |
-| `AI_Report_Data` | Breakdown theo từng KOC (creator_id, loại Video/LIVE) |
-
-## Ứng dụng vào Sổ Vận Hành
-
-Khu vực nên thêm: **Zone Kênh bán** (đặt cạnh Zone Chi phí)
-- Input: dán số từ dòng "Tổng giá trị" vào 5 ô
-- Output: donut chart + bar chart tự động tính %
-- Tần suất cập nhật: cuối tháng (khi có file tháng mới)
+## Code liên quan
+- `calc.js`: `parseTiktokShopPerformance`, `computeKenhTikTok`, `combineKenhTikTok` (gộp nhiều tháng).
+- Role `tiktokShopPerformance` (file tuỳ chọn): `calc.js` ROLE_META, `init.js`
+  classifyFileName, `check_month_files.py` ROLES + classify, `tools/xlsx_to_aoa.py`.
+- Tự tải: `tools/registry_tai_file.json` mục `tiktok_shop_performance_thang`,
+  `tools/tai_file_san.py` → `tt_shop_performance` (tự đọc A1 để chặn tải nhầm kỳ).
+- File sai kỳ → sổ bỏ file đó, cảnh báo, KHÔNG chặn lưu cả tháng (file tuỳ chọn).

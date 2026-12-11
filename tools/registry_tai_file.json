@@ -103,6 +103,17 @@
       }
     },
     {
+      "id": "tiktok_shop_performance_thang", "kieu": "tt_shop_performance",
+      "mo_ta": "TikTok — Shop Performance (kênh bán KOC/shop + traffic) — THÁNG (tuỳ chọn)",
+      "san": "tiktok", "role": "tiktokShopPerformance", "lich": "thang", "bat_buoc": false,
+      "export": {
+        "url": "https://seller-vn.tiktok.com/compass/data-overview",
+        "nut_text": ["(icon tải, data-testid=export-button)"],
+        "chon_ky": "Số liệu chính → bộ lịch chế độ Tùy chỉnh → 01 → hết tháng",
+        "ghi_chu": "Thêm 11/12/2026. Tải thẳng (không qua lịch sử xuất). Kỳ thật ở dòng 1 'Ngày phân tích: ...' — script đọc lại để chặn tải nhầm kỳ. Tuỳ chọn: thiếu thì sổ vẫn có số đơn theo kênh từ file Tất cả đơn hàng, chỉ thiếu GMV kiểu dashboard + traffic."
+      }
+    },
+    {
       "id": "tiktok_creator_list_thang",
       "mo_ta": "TikTok — Creator List — THÁNG (tuỳ chọn)",
       "san": "tiktok", "role": "tiktokCreatorList", "lich": "thang", "bat_buoc": false,

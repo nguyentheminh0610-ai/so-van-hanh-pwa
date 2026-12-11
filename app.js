@@ -235,6 +235,84 @@ function skuSizeColor(size){
   const i = SKU_SIZE_ORDER.indexOf(size);
   return SKU_SIZE_COLORS[i === -1 ? SKU_SIZE_COLORS.length - 1 : i];
 }
+// Kênh bán TikTok — KOC vs shop tự bán (11/12/2026). Xem ghi chú nguồn số ở
+// computeKenhTikTok()/parseTiktokShopPerformance() trong calc.js.
+function buildKenhTikTokHtml(res){
+  const kt = res.kenhTikTok;
+  const head = `<div class="zone"><span class="z-num">TT</span><span class="z-title">Kênh bán TikTok</span><span class="z-note">KOC (liên kết) vs shop tự bán · traffic</span></div>`;
+  if (!kt || (!kt.donHang && !kt.dashboard)){
+    return head + `<p style="font-size:12.5px;color:var(--ink-faint);margin:0 0 14px;">Chưa có dữ liệu kênh cho kỳ này — file đơn hàng TikTok của kỳ này chưa có cột "Order Channel"/"Creator Handle" (file cũ), và chưa tải file Shop Performance.</p>`;
+  }
+  const pct = (a, b) => b ? fmtPct(a / b) : '—';
+  const dn = kt.donHang, db = kt.dashboard;
+  let tilesHtml = '', donHtml = '', dbHtml = '', trafficHtml = '';
+
+  if (dn){
+    const s = dn.seg;
+    const add = (...ks) => ks.reduce((o, k) => { for (const f of Object.keys(o)) o[f] += s[k][f]; return o; }, { soDon: 0, gmv: 0, soDonHoanThanh: 0, doanhThu: 0 });
+    const koc = add('kocVideo', 'kocLive');
+    const shop = add('shopLive', 'shopVideo', 'theSanPham');
+    const tong = add('kocVideo', 'kocLive', 'shopLive', 'shopVideo', 'theSanPham', 'khongRo');
+    const row = (ten, v, nhom, cls) => `<tr${cls ? ' style="background:rgba(0,0,0,.04)"' : ''}><td>${ten}</td><td style="text-align:right">${fmtInt(v.soDon)}</td><td style="text-align:right">${fmtCompact(v.gmv)}</td><td style="text-align:right">${pct(v.gmv, tong.gmv)}</td><td style="text-align:right">${nhom ? pct(v.gmv, nhom.gmv) : ''}</td><td style="text-align:right">${fmtInt(v.soDonHoanThanh)}</td><td style="text-align:right">${fmtCompact(v.doanhThu)}</td></tr>`;
+    tilesHtml += `
+      <div class="kpi-tile"><div class="k-label">KOC (liên kết)</div><div class="k-value">${fmtCompact(koc.gmv)}</div><div class="k-sub">${pct(koc.gmv, tong.gmv)} GMV · ${fmtInt(koc.soDon)} đơn · Video ${pct(s.kocVideo.gmv, koc.gmv)} / LIVE ${pct(s.kocLive.gmv, koc.gmv)}</div></div>
+      <div class="kpi-tile"><div class="k-label">Shop tự bán</div><div class="k-value">${fmtCompact(shop.gmv)}</div><div class="k-sub">${pct(shop.gmv, tong.gmv)} GMV · ${fmtInt(shop.soDon)} đơn · LIVE ${pct(s.shopLive.gmv, shop.gmv)} / Video ${pct(s.shopVideo.gmv, shop.gmv)} / Thẻ SP ${pct(s.theSanPham.gmv, shop.gmv)}</div></div>`;
+    donHtml = `
+    <div class="sub-label">Số đơn &amp; doanh số theo kênh <span style="text-transform:none;font-weight:400;">— đơn đặt ở kênh nào tính cho kênh đó (file Tất cả đơn hàng)</span></div>
+    <table class="dtable"><thead><tr><th>Kênh</th><th style="text-align:right">Số đơn</th><th style="text-align:right">GMV</th><th style="text-align:right">% tổng</th><th style="text-align:right">% trong nhóm</th><th style="text-align:right">Đơn hoàn thành</th><th style="text-align:right">Doanh thu hàng</th></tr></thead><tbody>
+      ${row('<b>KOC (liên kết)</b>', koc, null, 'row-group')}
+      ${row('&nbsp;&nbsp;Video KOC', s.kocVideo, koc)}
+      ${row('&nbsp;&nbsp;LIVE KOC', s.kocLive, koc)}
+      ${row('<b>Shop tự bán</b>', shop, null, 'row-group')}
+      ${row('&nbsp;&nbsp;LIVE của shop', s.shopLive, shop)}
+      ${row('&nbsp;&nbsp;Video của shop', s.shopVideo, shop)}
+      ${row('&nbsp;&nbsp;Thẻ sản phẩm', s.theSanPham, shop)}
+      ${s.khongRo.soDon ? row('Video/LIVE không rõ tài khoản', s.khongRo, null) : ''}
+      ${row('<b>Tổng</b>', tong, null, 'row-group')}
+    </tbody></table>
+    <p style="font-size:11.5px;color:var(--ink-faint);margin:4px 0 12px;">Đơn hợp lệ = đã thanh toán hoặc COD, bỏ đơn 0đ (hàng mẫu KOC${dn.don0d ? ': ' + fmtInt(dn.don0d) + ' đơn' : ''}) — cùng cách đếm "Đơn hàng"/"GMV" của dashboard TikTok. GMV = tiền đơn khách đặt (kể cả đơn sau đó huỷ/hoàn). Doanh thu hàng = chỉ đơn hoàn thành, cùng định nghĩa P&amp;L của sổ.${dn.soKoc ? ' Có ' + fmtInt(dn.soKoc) + ' KOC ra đơn trong kỳ.' : ''}</p>`;
+  }
+
+  if (db){
+    const k = db.kenh;
+    const kocDb = (k.kocVideo || 0) + (k.kocLive || 0);
+    const shopDb = (k.shopLive || 0) + (k.shopVideo || 0) + (k.theSanPham || 0);
+    const r = (ten, v, nhom, cls) => `<tr${cls ? ' style="background:rgba(0,0,0,.04)"' : ''}><td>${ten}</td><td style="text-align:right">${fmtCompact(v)}</td><td style="text-align:right">${pct(v, db.gmv)}</td><td style="text-align:right">${nhom ? pct(v, nhom) : ''}</td></tr>`;
+    if (!dn){
+      tilesHtml += `
+      <div class="kpi-tile"><div class="k-label">KOC (liên kết)</div><div class="k-value">${fmtCompact(kocDb)}</div><div class="k-sub">${pct(kocDb, db.gmv)} GMV (dashboard)</div></div>
+      <div class="kpi-tile"><div class="k-label">Shop tự bán</div><div class="k-value">${fmtCompact(shopDb)}</div><div class="k-sub">${pct(shopDb, db.gmv)} GMV (dashboard)</div></div>`;
+    }
+    dbHtml = `
+    <div class="sub-label">GMV theo kênh như dashboard TikTok <span style="text-transform:none;font-weight:400;">— có cộng GMV gián tiếp (xem video/LIVE rồi mua qua thẻ sản phẩm)</span></div>
+    <table class="dtable"><thead><tr><th>Kênh</th><th style="text-align:right">GMV</th><th style="text-align:right">% tổng</th><th style="text-align:right">% trong nhóm</th></tr></thead><tbody>
+      ${r('<b>KOC (liên kết)</b>', kocDb, null, 'row-group')}
+      ${r('&nbsp;&nbsp;Video KOC', k.kocVideo || 0, kocDb)}
+      ${r('&nbsp;&nbsp;LIVE KOC', k.kocLive || 0, kocDb)}
+      ${r('<b>Shop tự bán</b>', shopDb, null, 'row-group')}
+      ${r('&nbsp;&nbsp;LIVE của shop', k.shopLive || 0, shopDb)}
+      ${r('&nbsp;&nbsp;Video của shop', k.shopVideo || 0, shopDb)}
+      ${r('&nbsp;&nbsp;Thẻ sản phẩm', k.theSanPham || 0, shopDb)}
+      ${r('<b>Tổng GMV</b>', db.gmv, null, 'row-group')}
+    </tbody></table>
+    <p style="font-size:11.5px;color:var(--ink-faint);margin:4px 0 12px;">Nguồn: file Shop Performance (Số liệu phân tích → Phân tích cửa hàng). Thẻ sản phẩm ở đây gồm cả thẻ trong giỏ hàng của KOC — file của TikTok không tách riêng.${dn ? ' Lệch với bảng trên là do cách quy kênh: bảng trên tính theo nơi đặt đơn, bảng này cộng cả phần gián tiếp vào video/LIVE.' : ''}</p>`;
+    const ctr = db.luotHienThiSP ? db.luotNhapSP / db.luotHienThiSP : null;
+    const t = (label, val, sub) => `<div class="kpi-tile"><div class="k-label">${label}</div><div class="k-value">${val}</div><div class="k-sub">${sub || ''}</div></div>`;
+    trafficHtml = `
+    <div class="sub-label">Traffic cửa hàng TikTok <span style="text-transform:none;font-weight:400;">— cả kỳ, nguồn Shop Performance</span></div>
+    <div class="kpi-row">
+      ${t('Khách truy cập', fmtInt(db.khachTruyCap || 0), fmtInt(db.luotXemTrang || 0) + ' lượt xem trang')}
+      ${t('Tỷ lệ chuyển đổi', db.tyLeChuyenDoi !== null && db.tyLeChuyenDoi !== undefined ? fmtPct(db.tyLeChuyenDoi, 2) : '—', fmtInt(db.khachHang || 0) + ' khách mua / khách truy cập')}
+      ${t('Hiển thị → nhấp SP', ctr !== null ? fmtPct(ctr, 2) : '—', fmtInt(db.luotHienThiSP || 0) + ' hiển thị · ' + fmtInt(db.luotNhapSP || 0) + ' nhấp')}
+      ${t('AOV (dashboard)', db.aov ? fmtVND(db.aov) : '—', fmtInt(db.donHang || 0) + ' đơn · hoàn tiền ' + fmtCompact(db.hoanTien || 0))}
+    </div>`;
+  }
+
+  return `${head}
+  <div class="kpi-row">${tilesHtml}</div>
+  ${donHtml}${dbHtml}${trafficHtml}`;
+}
+
 function buildSkuPerformanceHtml(res){
   const sp = res.skuPerformance;
   if (!sp || !sp.items || !sp.items.length){
@@ -1101,6 +1179,8 @@ function render(res, opts){
   </div>
   </details>
   ${buildDailyRevenueChartHtml(res)}
+
+  ${buildKenhTikTokHtml(res)}
 
   <!-- ZONE 5: Đơn huỷ hoàn trả — đẩy lên trước chi phí (chốt 30/10/2026) -->
   <div class="zone"><span class="z-num">5</span><span class="z-title">Đơn huỷ hoàn trả</span><span class="z-note">trả hàng · bom hàng · hoàn về kho · lý do</span></div>
