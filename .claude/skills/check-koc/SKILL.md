@@ -751,6 +751,41 @@ thêm cửa 2 (tuổi 18-24) cùng ngày, soát lại 2 KOC chạy thử ban đ�
 nhóm đông nhất là 25-34 (45,9%, 18-24 chỉ 21,6%). Đã xoá cả 2 dòng (A2:K3 +
 O2:U3) — sheet hiện trống, đúng tinh thần "chỉ ghi KOC đạt đủ điều kiện".
 
+### Mẹo quét nhanh hơn + các kiểu bị loại ở cửa 3 (chốt 11/12/2026)
+
+Lượt chạy thử 20 KOC đầu tiên (11/12/2026, theo yêu cầu chủ shop "lên danh
+sách thử 20 koc đi") rút ra mấy điều sau, áp dụng cho mọi lượt chạy sau:
+
+**Mẹo lọc nhanh cửa 2 ngay từ danh sách, chưa cần mở hồ sơ:** dòng rút gọn ở
+trang "Tìm nhà sáng tạo" (vd `109,5K, Nam 47%, 18-24`) đã hiện sẵn **nhóm tuổi
+đông nhất** của kênh đó ngay sau %giới tính — tin được, khớp với số liệu đầy
+đủ khi mở hồ sơ. Chỉ cần mở hồ sơ đầy đủ (tốn thời gian hơn) với KOC nào dòng
+rút gọn ghi đúng `18-24`; các dòng ghi `25-34`/`35-44`/... bỏ qua luôn, khỏi
+mất công mở — cửa 2 chắc chắn không đạt.
+
+**Các kiểu hay gặp ở cửa 3 (có mẫu mặc lên người) khiến KOC đạt cửa 1+2 vẫn bị
+loại** — xem kỹ cả 3 thumbnail bằng `zoom`, đừng chỉ nhìn 1 cái:
+- Hàng **treo trên móc/giá quần áo**, tay chỉ cầm hoặc chỉ vào, không ai mặc
+  (vd `trongtrung05062002`, `taothao2410`).
+- Phụ kiện/đồ vật chỉ **cầm trên tay để quay cận** (cà vạt, dây chuyền, đồ
+  chơi...), không phải mặc lên người (vd `tungtam.review`).
+- Sản phẩm đặt trên bàn/mannequin, không có người (vd `banhangcotam01` —
+  video ban đầu `get_page_text` đọc ra rỗng vì trang chưa load xong, phải
+  `wait` + chụp lại rồi đọc lại mới thấy đúng là có số liệu, không phải "chưa
+  có doanh số").
+
+**Kênh quá ít follower có thể thiếu hẳn khối "Người theo dõi"** (vd
+`jiet_riviu`, 3,4K follower) — không có %giới tính/tuổi để kiểm cửa 2 →
+**bỏ qua vì thiếu dữ liệu**, không đoán, giống quy tắc đã có ở trên.
+
+**+10 điểm "có live" chỉ cần ≥1 buổi, KHÔNG cần ≥10 buổi** — cột M công thức
+tự tính, đã đúng theo bảng rubric ở trên (`2b. Có live (G ≥ 1 buổi) → +10`,
+tách biệt hẳn với ngưỡng "35đ kênh" ở dòng 2 vốn mới cần ≥10 buổi). Lượt
+11/12/2026 có 2 KOC chỉ live 1–2 buổi vẫn được cộng +10 — đúng công thức, một
+số ghi chú thủ công (cột R) ở vài dòng từng nhầm là "buổi <10 nên không cộng",
+đã sửa lại cho khớp — khi tính tay nhớ chỉ nhìn cột G/H này, đừng áp nhầm
+ngưỡng ≥10 buổi của cửa "kênh bán hàng 35đ" sang đây.
+
 ### Gửi lời mời — ĐÃ DÒ XONG form (05/12/2026), VẪN CHƯA BẤM GỬI THẬT
 
 Bấm "Mời" trên một dòng ở "Tìm nhà sáng tạo" (hoặc nút "Mời" trên trang chi
