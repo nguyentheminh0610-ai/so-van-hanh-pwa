@@ -11,7 +11,7 @@ calc.js/detectFile() làm, nên đổi tên file thoải mái vẫn nhận đún
 Dùng:  python3 check_month_files.py <thư mục chứa file tháng>
 Thoát mã 0 = bộ file dùng được, 1 = còn vấn đề phải xử lý.
 """
-import sys, os, zipfile, re, collections, datetime
+import sys, os, zipfile, re, collections, datetime, unicodedata
 
 try:
     import openpyxl
@@ -31,6 +31,8 @@ ROLES = {
     'tiktokCreatorList':   ('TikTok — Creator List', False),
     'tiktokAffiliateOrders':('TikTok — Affiliate Orders', False),
     'tiktokVideoAnalysis': ('TikTok — Video Analysis', False),
+    # chốt 11/12/2026: GMV theo kênh KOC/shop như dashboard + traffic (xem calc.js parseTiktokShopPerformance)
+    'tiktokShopPerformance': ('TikTok — Shop Performance (kênh bán + traffic)', False),
 }
 
 
@@ -97,6 +99,8 @@ def classify(path):
         return 'shopStats', sheets[0], 1
     hdr, _ = header_and_rows(path, None, 1, 1)
     hs = ' | '.join(hdr).lower()
+    if hdr and unicodedata.normalize('NFC', hdr[0]).lower().startswith('ngày phân tích:'):
+        return 'tiktokShopPerformance', None, 1
     # THỨ TỰ QUAN TRỌNG: file Order.all của Shopee CŨNG có cột "Trạng thái Trả
     # hàng/Hoàn tiền" nên phải nhận file trả/hoàn bằng cột riêng của nó trước.
     if 'mã số khiếu nại' in hs:
@@ -179,6 +183,11 @@ def main():
             problems.append(f'TRÙNG vai trò "{ROLES[role][0]}": {found[role]["file"]} và {fn} — chỉ giữ 1 file')
             continue
         info = {'file': fn, 'sheet': sheet}
+        if role == 'tiktokShopPerformance':
+            hdr1, _ = header_and_rows(path, None, 1, 1)
+            m = re.search(r'(\d{2}/\d{2}/\d{4})\s*-\s*(\d{2}/\d{2}/\d{4})', hdr1[0] if hdr1 else '')
+            if m:
+                info['tu'], info['den'] = parse_date(m.group(1)), parse_date(m.group(2))
         # khoảng ngày + tỷ lệ đơn chưa hoàn thành (chỉ với 2 file đơn hàng)
         if role in DATE_COLS:
             skip = 2 if role == 'tiktokOrders' else 1   # TikTok có 1 dòng mô tả cột
@@ -244,6 +253,13 @@ def main():
                              f'Shopee, lãi cao giả tạo. Chỉ dùng để xem tạm.')
             elif required:
                 problems.append(f'Thiếu file BẮT BUỘC: {label}')
+
+    sp_perf = found.get('tiktokShopPerformance')
+    if sp_perf and 'tu' in sp_perf and 'tiktokOrders' in found and 'tu' in found['tiktokOrders']:
+        a, b = sp_perf, found['tiktokOrders']
+        if (a['tu'].month, a['tu'].year) != (b['tu'].month, b['tu'].year):
+            # file tuỳ chọn → chỉ in lưu ý, KHÔNG chặn cả tháng (sổ tự bỏ file sai kỳ)
+            print(f"  ⚠ Lưu ý: Shop Performance là kỳ {a['tu']:%d/%m/%Y}-{a['den']:%d/%m/%Y}, KHÁC tháng file đơn hàng TikTok — tải nhầm kỳ")
 
     # khoảng ngày 2 sàn có khớp nhau không
     if 'shopeeOrders' in found and 'tiktokOrders' in found:
