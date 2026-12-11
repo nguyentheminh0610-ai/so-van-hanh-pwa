@@ -28,6 +28,7 @@ import os
 import shutil
 import subprocess
 import sys
+import tempfile
 import zipfile
 
 # Task Scheduler không có console → Python mặc định cp1252 sẽ chết khi in tiếng Việt.
@@ -368,8 +369,17 @@ def main():
         print('Lần %s của kỳ %s đã tải xong trước đó → KHÔNG tải lại từ sàn, '
               'gom bộ file từ Drive:' % (lan, ky))
         if gom_bo_file_tu_drive(check, ky, downloads) == 0:
-            bao_telegram('⚠ Sổ Vận Hành %s: đã đánh dấu tải xong nhưng không gom được '
-                         'file nào từ Drive (%s). Chủ shop kiểm tra giúp.' % (ky, DRIVE_ROOT))
+            # Marker nói "đã tải" mà Drive rỗng = marker SAI (T11/2026 dính đúng cái
+            # này, kẹt từ 1/12 tới 11/12). XOÁ marker để lượt sau tải lại thật, thay
+            # vì báo lỗi rồi kẹt mãi.
+            try:
+                os.remove(_marker('thang', ky, lan, 'tai'))
+                print('Đã xoá marker "đã tải" sai của kỳ %s lần %s.' % (ky, lan))
+            except OSError:
+                pass
+            bao_telegram('⚠ Sổ Vận Hành %s: marker nói đã tải xong nhưng Drive không có '
+                         'file nào (%s) → đã xoá marker, lượt chạy sau máy tải lại từ sàn.'
+                         % (ky, DRIVE_ROOT))
             return 1
     else:
         # Kiểm phiên TRƯỚC khi tải: mất phiên thì 1 tin Telegram rõ ràng rồi dừng
@@ -395,6 +405,18 @@ def main():
             return 0
         # Lịch tháng: xep báo rc=1 khi thiếu Income Shopee là bình thường (chủ shop
         # tự tải file đó), nên vẫn coi là đã tải xong — khỏi tải lại ngày mai.
+        # NHƯNG chỉ đánh dấu khi THẬT SỰ xếp được file lên Drive. LỖI ĐÃ DÍNH
+        # (11/12/2026): T11 bị đánh dấu "đã tải xong" trong khi sàn không trả file
+        # nào (Chrome mất phiên), nên mỗi sáng chỉ gom Drive rỗng → kẹt vĩnh viễn,
+        # không bao giờ tải lại. Nay 0 file = KHÔNG đánh dấu, mai tải lại.
+        ktra = tempfile.mkdtemp(prefix='svh-ktra-')
+        n_drive = gom_bo_file_tu_drive(check, ky, ktra)
+        shutil.rmtree(ktra, ignore_errors=True)
+        if n_drive == 0:
+            bao_telegram('⚠ Sổ Vận Hành %s (lần %s): chạy xong bước tải nhưng trên Drive '
+                         'vẫn chưa có file nào của kỳ này. KHÔNG đánh dấu đã tải — mai '
+                         'máy tự tải lại.' % (ky, lan))
+            return 1
         danh_dau_hoan_tat('thang', ky, lan, 'tai')
 
     return len_so(check, t, ky, lan, downloads)

@@ -159,7 +159,17 @@ def main():
         page.on('dialog', on_dialog)
 
         page.goto(args.url, wait_until='domcontentloaded', timeout=60000)
+
+        # LỖI ĐÃ DÍNH (tìm ra 11/12/2026 nhờ log trên Drive): khung tải file nằm ở
+        # TAB 2 "Tải file & lịch sử", mặc định sổ mở tab Dashboard. Phần tử vẫn
+        # "attached" nên nạp file vào input chạy được, nhưng `#btn-compute` KHÔNG
+        # NHÌN THẤY → Playwright chờ 30s rồi TimeoutError. Vì vậy up_so_van_hanh
+        # CHƯA BAO GIỜ lưu thành công lần nào (sổ vẫn dừng ở T9 từ 30/10). Phải bấm
+        # sang tab 2 trước, y như người dùng thật.
+        page.wait_for_selector('.tab-btn[data-tab="library"]', timeout=60000)
+        page.click('.tab-btn[data-tab="library"]')
         page.wait_for_selector('#up-multi-input', state='attached', timeout=60000)
+        page.wait_for_selector('#btn-compute', state='visible', timeout=60000)
 
         # (a) nạp file vào input → trang tự nhận diện
         page.set_input_files('#up-multi-input', files)
@@ -193,7 +203,10 @@ def main():
                          % (args.ky, ', '.join(canh_bao_dinh), args.url))
             return 1
 
-        # (d) không có cảnh báo chặn → tự Lưu (ghi đè cùng nhãn kỳ)
+        # (d) không có cảnh báo chặn → tự Lưu (ghi đè cùng nhãn kỳ).
+        # `.history-bar` để display:none tới khi tính xong (init.js) nên phải chờ
+        # NHÌN THẤY, không chỉ chờ enabled — cùng loại bẫy với #btn-compute.
+        page.wait_for_selector('#btn-save-history', state='visible', timeout=60000)
         page.click('#btn-save-history')
         # chờ lưu xong (history-note báo "Đã lưu")
         try:

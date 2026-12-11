@@ -270,3 +270,27 @@ cập nhật 30/10), **cả T10 và T11 đều chưa lên**.
 phải bấm `scripts/dang-nhap-tai-file.bat` đăng nhập lại mới tải được file T11 từ sàn.
 T10 thì không cần: file đã đủ trên Drive (có cả Income chủ shop tải tay 30/11), chỉ
 chờ lượt chạy có bản vá này.
+
+## ⚠ Cập nhật 11/12/2026 — TÌM RA lý do sổ chưa bao giờ tự lưu được (2 lỗi)
+
+Nhờ log đã chép lên Drive (`_nhat-ky/tai-file-moi-nhat.log`) mới đọc được từ Mac. Hoá ra
+`up_so_van_hanh.py` **chưa thành công lần nào** từ khi dựng — sổ vẫn dừng ở T9 (lưu tay 30/10).
+
+**Lỗi 1 — bấm "Tính toán" ở tab chưa mở (lỗi chặn mọi thứ):** khung tải file nằm ở **tab 2
+"Tải file & lịch sử"**, sổ mặc định mở tab Dashboard. Phần tử vẫn `attached` nên
+`set_input_files('#up-multi-input')` chạy được, nhưng `#btn-compute` **không nhìn thấy** →
+`page.click` chờ 30s rồi `TimeoutError: element is not visible`, mỗi sáng y hệt.
+Đã kiểm thật bằng trình duyệt: trước khi bấm tab → `nhinThay: false`; sau khi bấm
+`.tab-btn[data-tab="library"]` → `nhinThay: true`.
+**Sửa:** bấm sang tab 2 trước khi nạp file, và chờ `state='visible'` cho cả `#btn-compute`
+lẫn `#btn-save-history` (`.history-bar` để `display:none` tới khi tính xong).
+**Bài học:** `wait_for_selector(state='attached')` KHÔNG đủ cho phần tử nằm trong tab/khối ẩn.
+
+**Lỗi 2 — marker "đã tải" sai làm T11 kẹt vĩnh viễn:** 1/12 sàn không trả file nào (Chrome
+mất phiên) nhưng vẫn `danh_dau_hoan_tat(...,'tai')` → từ đó mỗi sáng chỉ "gom bộ file từ
+Drive" trên thư mục rỗng rồi báo lỗi, **không bao giờ tải lại**. Kẹt từ 1/12 tới 11/12.
+**Sửa:** (a) chỉ đánh dấu đã tải khi Drive THẬT SỰ có file của kỳ đó; (b) nếu marker nói đã
+tải mà Drive rỗng thì **xoá marker** để lượt sau tải lại.
+
+Chrome riêng vẫn phải đăng nhập lại (`scripts/dang-nhap-tai-file.bat`) mới tải được T11.
+T10 thì không cần: 6/6 file đã đủ trên Drive, chỉ chờ lượt chạy có bản vá này.
