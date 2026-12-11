@@ -308,3 +308,10 @@ Registry `tiktok_shop_performance_thang` (tuỳ chọn, role `tiktokShopPerforma
 khớp dashboard. Chi tiết: [reference_tiktok_channel_breakdown.md](reference_tiktok_channel_breakdown.md).
 Thiếu file này thì sổ vẫn có số đơn theo kênh (từ file đơn hàng), chỉ thiếu GMV kiểu
 dashboard + traffic.
+
+**Lỗi 3 (tìm ra 11/12/2026 khi chạy thật sau 2 bản vá trên):** bấm Lưu xong `up_so_van_hanh.py`
+chỉ chờ 60s rồi đóng trình duyệt, trong khi Lưu phải tải ~7 file gốc lên Storage trước →
+bị cắt giữa chừng, bản ghi không được ghi ("không xác nhận được bản ghi"). Chạy tay cùng bộ file
+T10 thì lưu được → nay chờ tới 10 phút. T10/2026 đã lên sổ 11/12 (kèm số kênh TikTok).
+T11 vẫn chờ: Chrome riêng **mất phiên Shopee** (TikTok còn) → chủ shop bấm
+`scripts/dang-nhap-tai-file.bat` đăng nhập Shopee.

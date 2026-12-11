@@ -208,12 +208,16 @@ def main():
         # NHÌN THẤY, không chỉ chờ enabled — cùng loại bẫy với #btn-compute.
         page.wait_for_selector('#btn-save-history', state='visible', timeout=60000)
         page.click('#btn-save-history')
-        # chờ lưu xong (history-note báo "Đã lưu")
+        # chờ lưu xong (history-note báo "Đã lưu"). LỖI ĐÃ DÍNH 11/12/2026: trước chờ
+        # 60s — Lưu phải tải ~7 file gốc lên Storage trước ("Đang tải file gốc lên…")
+        # nên quá 60s là đóng trình duyệt giữa chừng → T10 không bao giờ được ghi.
+        # Chạy tay cùng bộ file thì lưu được → nâng lên 10 phút, và thoát sớm nếu "thất bại".
         try:
             page.wait_for_function(
                 "() => { const n=document.getElementById('history-note'); "
-                "return n && /đã lưu|Đã lưu/.test(n.textContent); }",
-                timeout=60000)
+                "return n && /đã lưu|Đã lưu|thất bại/.test(n.textContent); }",
+                timeout=600000)
+            print('  ' + page.inner_text('#history-note')[:200])
         except Exception:
             page.wait_for_timeout(5000)
         browser.close()
