@@ -102,9 +102,9 @@
       "runtimeExecutable": "bash",
       "runtimeArgs": [
         "-c",
-        "cd '/private/tmp/claude-502/-Users-apple-Documents-App-c-a-Minh-so-van-hanh-pwa/1c9ffc78-64cd-478b-b674-91d8066c729e/scratchpad/socuoi' && exec python3 -m http.server 8811"
+        "cd '/private/tmp/claude-502/-Users-apple-Documents-App-c-a-Minh-so-van-hanh-pwa/a9f6fbfd-0909-40b8-b7aa-ee2caa7ae9ec/scratchpad/socuoi' && exec python3 -m http.server 8999"
       ],
-      "port": 8811
+      "port": 8999
     }
   ]
 }
