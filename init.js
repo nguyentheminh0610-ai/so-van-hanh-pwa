@@ -176,6 +176,7 @@ function buildTabsHTML(){
     <button class="tab-btn" data-tab="cskhstats">Thống kê</button>
     <button class="tab-btn" data-tab="koc">Chấm điểm KOC</button>
     <button class="tab-btn" data-tab="skuperf">Hiệu suất SKU</button>
+    <button class="tab-btn" data-tab="flashsale">Xuất File Giá</button>
   </div>`;
 }
 
@@ -187,11 +188,13 @@ function switchToTab(tab){
   document.getElementById('screen-cskhstats').classList.toggle('active', tab === 'cskhstats');
   document.getElementById('screen-koc').classList.toggle('active', tab === 'koc');
   document.getElementById('screen-skuperf').classList.toggle('active', tab === 'skuperf');
+  document.getElementById('screen-flashsale').classList.toggle('active', tab === 'flashsale');
   if (tab === 'library') refreshLibrary();
   if (tab === 'cskh') refreshCskh(); // luôn tải lại khi mở tab (có nút duyệt, nhạy thời gian)
   if (tab === 'cskhstats') refreshCskhStats(); // dùng lại dữ liệu đã tải nếu có
   if (tab === 'koc') refreshKoc();
   if (tab === 'skuperf') refreshSkuPerf(); // tải lười: chỉ fetch JSON khi mở tab
+  if (tab === 'flashsale') refreshFlashSale();
 }
 
 function refreshDashboardEmptyState(){
@@ -1605,13 +1608,15 @@ function init(){
     `<div class="screen" id="screen-cskh">${buildCskhScreenHTML()}</div>` +
     `<div class="screen" id="screen-cskhstats">${buildCskhStatsScreenHTML()}</div>` +
     `<div class="screen" id="screen-koc">${buildKocScreenHTML()}</div>` +
-    `<div class="screen" id="screen-skuperf">${buildSkuPerfScreenHTML()}</div>`;
+    `<div class="screen" id="screen-skuperf">${buildSkuPerfScreenHTML()}</div>` +
+    `<div class="screen" id="screen-flashsale">${buildFlashSaleScreenHTML()}</div>`;
   wireInstallHint();
   wireUpload();
   wireTabs();
   wireSkuPerf();
   wireCskh();
   wireKoc();
+  wireFlashSale();
   document.getElementById('history-select').addEventListener('change', onHistorySelectChange);
   wireRcDropdown();
   document.getElementById('btn-save-history').addEventListener('click', onSaveHistory);
