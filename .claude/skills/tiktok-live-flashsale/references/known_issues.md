@@ -1,4 +1,32 @@
-# Known data-quality issues (as of the 2026-10-04 catalog export; updated 10/12/2026)
+# Known data-quality issues (as of the 2026-10-04 catalog export; updated 11/12/2026)
+
+## -1. (Chốt 11/12/2026) TikTok và Shopee MỖI SÀN có 2 khuôn file khác nhau --
+## Flash Sale vs Khuyến Mãi của Shop, KHÔNG dùng lẫn được
+
+Cả 2 sàn đều có 2 tính năng campaign riêng biệt, mỗi cái 1 khuôn file bulk-
+upload khác hẳn. Đưa nhầm file khuôn Flash Sale vào khung "Khuyến Mại" (hay
+ngược lại) báo lỗi chung chung không rõ nghĩa ("Tập tin tải chứa một số thông
+tin không thể định dạng" bên Shopee) -- dễ tưởng nhầm là lỗi dữ liệu/kiểu số,
+trong khi thực ra là **sai khuôn file hoàn toàn**.
+
+| Sàn | Campaign | Cột | File mẫu thật đã lưu |
+|---|---|---|---|
+| TikTok | Flash Sale | Product_id, SKU_id, Deal Price (giá tuyệt đối) | `assets/flash_deal_template.xlsx` |
+| TikTok | Khuyến Mãi (Product Discount) | Product_id, SKU_id, **Discount** (% dạng phân số, vd 0.22 = giảm 22%), Total/Buyer purchase limit | `assets/tiktok_discount_template.xlsx` |
+| Shopee | Flash Sale | 3 cột: Mã sản phẩm, Mã phân loại hàng, Giá đã giảm (giá tuyệt đối) | *(không có file mẫu riêng -- build_shopee_deal_file.py tự dựng)* |
+| Shopee | Khuyến Mãi của Shop | 9 cột: Mã SP, Tên SP, Số SKU SP, Mã phân loại, Tên phân loại, Số SKU phân loại, Giá gốc, Giá đã giảm, Giới hạn đặt hàng | `assets/shopee_discount_template.xlsx` |
+
+Script tương ứng: `build_deal_file.py` (TikTok FS), `build_tiktok_discount_file.py`
+(TikTok Khuyến Mãi), `build_shopee_deal_file.py` (Shopee FS),
+`build_shopee_discount_file.py` (Shopee Khuyến Mãi). Hỏi chủ shop rõ campaign
+nào trước khi build, đừng đoán theo tên "flash sale" nói miệng -- chủ shop
+cũng từng tự nhầm 2 cái này (11/12/2026).
+
+Cũng từ phiên này: trang "Xuất File Giá" trong Sổ Vận Hành
+(`flashsale.js` + `tools/build_price_export_data.py`) đã làm sẵn cả 4 khuôn
+trên, chọn sàn + loại campaign + mức giá + sản phẩm rồi xuất thẳng trên
+trình duyệt -- ưu tiên dùng cái đó thay vì chạy tay 4 script Python này,
+trừ khi cần tuỳ biến sâu hơn UI cho phép.
 
 ## 0. (Chốt 10/12/2026) Combo SKU prefix matching fixed -- two-size-token combos now included
 
