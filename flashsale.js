@@ -42,6 +42,79 @@ const FS_TIER_LABELS = {
 };
 const FS_SHOPEE_CAP = 10;
 
+/* Đọc thẳng sheet "Giá FS" mỗi lần mở trang (chốt với chủ shop 11/12/2026:
+   giá ít đổi, không cần đồng bộ định kỳ -- sheet đã để chế độ "Bất kỳ ai có
+   link - chỉ xem" nên trang tĩnh (Vercel) đọc được thẳng qua URL xuất CSV
+   công khai của Google Sheets, không cần giấu API key. Nếu đọc lỗi (sheet bị
+   đổi lại quyền riêng tư, mất mạng…) thì rơi về bản tiers tĩnh trong
+   price-export-data.json (cache từ lần tools/build_price_export_data.py chạy
+   gần nhất) để trang vẫn dùng được, chỉ là giá có thể cũ hơn. */
+const FS_SHEET_ID = '1EsaPLMfkAUpAcx-BMkR3ZP2fe34_NJYMxsOQF1MzpQw';
+const FS_SHEET_GID = '1119522949';
+const FS_SHEET_CSV_URL = `https://docs.google.com/spreadsheets/d/${FS_SHEET_ID}/gviz/tq?tqx=out:csv&gid=${FS_SHEET_GID}`;
+const FS_CODE_RE = /^\s*([A-Za-z0-9][A-Za-z0-9-]*)\s*-\s*(.+?)\s*$/;
+const FS_TIER_COLS = { listed: 2, norday: 3, normal: 4, mini: 5, spike: 6 };
+
+function fsParseCsv(text){
+  // Parser CSV đơn giản nhưng đúng chuẩn RFC4180 (xử lý "" trong ô có ngoặc kép) --
+  // đủ dùng cho cấu trúc đơn giản của sheet này (không có xuống dòng trong 1 ô).
+  const rows = [];
+  for (const line of text.split(/\r?\n/)){
+    if (line === '') { rows.push(['']); continue; }
+    const cells = [];
+    let cur = '', inQ = false;
+    for (let i = 0; i < line.length; i++){
+      const c = line[i];
+      if (inQ){
+        if (c === '"'){
+          if (line[i + 1] === '"'){ cur += '"'; i++; } else inQ = false;
+        } else cur += c;
+      } else if (c === '"') inQ = true;
+      else if (c === ','){ cells.push(cur); cur = ''; }
+      else cur += c;
+    }
+    cells.push(cur);
+    rows.push(cells);
+  }
+  return rows;
+}
+
+function fsParseTiersFromRows(rows){
+  const tiers = {};
+  let started = false;
+  for (const row of rows){
+    const m = row[1] ? FS_CODE_RE.exec(row[1]) : null;
+    if (!m){
+      if (started) continue; // đã qua khúc header, dòng này chỉ là trống/ghi chú giữa chừng
+      continue; // chưa tới khúc dữ liệu -- bỏ qua mọi dòng tiêu đề/ghi chú phía trên
+    }
+    started = true;
+    const prefix = m[1], name = m[2];
+    const entry = { name };
+    for (const [key, col] of Object.entries(FS_TIER_COLS)){
+      const raw = row[col];
+      entry[key] = raw ? fsToInt(raw) : null;
+    }
+    tiers[prefix] = entry;
+  }
+  return tiers;
+}
+
+function fsToInt(s){
+  const t = String(s).trim().replace(/\./g, '').replace(/,/g, '').replace(/đ/gi, '');
+  return /^-?\d+$/.test(t) ? parseInt(t, 10) : null;
+}
+
+async function fsFetchLiveTiers(){
+  const r = await fetch(FS_SHEET_CSV_URL, { cache: 'no-cache' });
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  const text = await r.text();
+  const rows = fsParseCsv(text);
+  const tiers = fsParseTiersFromRows(rows);
+  if (!Object.keys(tiers).length) throw new Error('không đọc được dòng dữ liệu nào');
+  return tiers;
+}
+
 function buildFlashSaleScreenHTML(){
   return `${fsStyle()}
   <div class="fs-top">
@@ -62,13 +135,25 @@ async function refreshFlashSale(){
     const r = await fetch('price-export-data.json', { cache: 'no-cache' });
     if (!r.ok) throw new Error('HTTP ' + r.status);
     fsData = await r.json();
-    fsRender();
   } catch (err){
     if (status) status.textContent = '';
     body.innerHTML = `<div class="card"><p class="fs-quiet">Chưa đọc được <code>price-export-data.json</code> (${esc(err.message)}).
-      File này do <code>tools/build_price_export_data.py</code> sinh ra từ sheet "Giá FS" + catalog 2 sàn —
+      File này do <code>tools/build_price_export_data.py</code> sinh ra, chứa catalog SKU 2 sàn —
       kiểm tra đã chạy và đã đẩy lên chưa.</p></div>`;
+    return;
   }
+  // Mức giá đọc THẲNG từ sheet "Giá FS" mỗi lần mở trang (luôn mới, không cần
+  // đồng bộ định kỳ) -- lỗi thì rơi về bản tiers tĩnh đã có sẵn trong
+  // price-export-data.json, chỉ báo rõ cho chủ shop biết đang xem giá cũ.
+  try {
+    fsData.tiers = await fsFetchLiveTiers();
+    fsData.tiersLive = true;
+  } catch (err){
+    fsData.tiersLive = false;
+    fsData.tiersLiveError = err.message;
+    console.warn('fsFetchLiveTiers:', err.message);
+  }
+  fsRender();
 }
 
 /* ---------- gộp catalog theo product_id (TikTok: product_id+sku_id, Shopee: product_id+model_id) ---------- */
@@ -111,7 +196,9 @@ function fsProductList(){
 function fsRender(){
   const body = document.getElementById('fs-body');
   const status = document.getElementById('fs-status');
-  if (status) status.textContent = 'Dữ liệu cập nhật ' + (fsData.generatedAt || '?');
+  if (status) status.textContent = fsData.tiersLive
+    ? 'Mức giá: đọc trực tiếp từ sheet "Giá FS" (luôn mới) · Catalog SKU: cập nhật ' + (fsData.generatedAt || '?')
+    : '⚠ Không đọc được sheet trực tiếp (' + (fsData.tiersLiveError || '?') + ') — đang dùng mức giá cũ từ ' + (fsData.generatedAt || '?');
 
   const products = fsProductList();
   const q = fsState.search.trim().toLowerCase();
