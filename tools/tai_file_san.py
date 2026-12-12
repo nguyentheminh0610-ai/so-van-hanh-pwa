@@ -142,6 +142,65 @@ def trang_chua_dang_nhap(page, san):
     return False
 
 
+class ChromeKhongMoDuoc(Exception):
+    """Không MỞ nổi Chrome riêng — KHÁC hẳn 'mất đăng nhập'.
+
+    LỖI ĐÃ DÍNH (tìm ra 12/12/2026 nhờ log trên Drive): sau khi chủ shop đăng nhập,
+    cửa sổ Chrome riêng còn mở (hoặc chrome.exe còn sót) giữ khoá thư mục profile
+    `koc-chrome-profile`. Lượt chạy sau mở headless cùng profile → Chrome thoát ngay
+    với exitCode=21 (PROFILE_IN_USE) → Playwright báo TargetClosedError. Code cũ coi
+    MỌI lỗi là "mất phiên" nên Telegram bảo chủ shop đi đăng nhập lại — sai hướng,
+    đăng nhập xong vẫn hỏng y hệt (T11/2026 kẹt mấy ngày vì vậy)."""
+
+
+def _mo_chrome_rieng(p, headless):
+    """Mở profile Chrome riêng, thử lại 1 lần sau 15s (Chrome đang tắt dở thì nhả
+    khoá sau vài giây). Vẫn hỏng → ChromeKhongMoDuoc, KHÔNG đổ cho mất đăng nhập."""
+    import time
+    loi_cuoi = None
+    for lan in (1, 2):
+        try:
+            return p.chromium.launch_persistent_context(
+                profile_dir(), channel='chrome', headless=headless,
+                args=['--disable-blink-features=AutomationControlled'])
+        except Exception as e:
+            loi_cuoi = e
+            if lan == 1:
+                print('  Không mở được Chrome riêng (%s) — chờ 15s thử lại…'
+                      % str(e).splitlines()[0][:80])
+                time.sleep(15)
+    raise ChromeKhongMoDuoc(str(loi_cuoi)[:300])
+
+
+def _mo_chrome_rieng_tai(p, san):
+    """Như _mo_chrome_rieng nhưng cho bước TẢI (profile theo sàn + nhận file tải)."""
+    import time
+    loi_cuoi = None
+    for lan in (1, 2):
+        try:
+            return p.chromium.launch_persistent_context(
+                profile_dir(san), channel='chrome',
+                headless=(os.environ.get('SVH_HIEN') != '1'), accept_downloads=True)
+        except Exception as e:
+            loi_cuoi = e
+            if lan == 1:
+                print('  Không mở được Chrome riêng (%s) — chờ 15s thử lại…'
+                      % str(e).splitlines()[0][:80])
+                time.sleep(15)
+    raise ChromeKhongMoDuoc(str(loi_cuoi)[:300])
+
+
+def tin_khong_mo_duoc_chrome(chi_tiet=''):
+    return ('⚠ KHÔNG MỞ ĐƯỢC Chrome riêng của script trên PC (profile '
+            'koc-chrome-profile đang bị chiếm).\n'
+            'KHÔNG phải mất đăng nhập — đăng nhập lại cũng không hết.\n'
+            'Cách sửa (30 giây): trên PC đóng HẾT cửa sổ Chrome riêng của script '
+            '(cửa sổ do dang-nhap-tai-file.bat mở ra, thường còn hỏi "Khôi phục '
+            'trang?"), rồi bấm đúp\n'
+            'C:\\sokho\\so-van-hanh-pwa\\scripts\\chay-tai-file-ngay.bat\n'
+            '(Chrome thường anh dùng hằng ngày KHÔNG liên quan, cứ để nguyên.)')
+
+
 def kiem_phien(gui_telegram=True):
     """Mở Chrome riêng (ẩn), vào lần lượt 3 trang, xem còn đăng nhập không.
     Trả danh sách sàn ĐÃ MẤT phiên (rỗng = tất cả còn tốt). Chạy mỗi sáng từ
@@ -149,10 +208,7 @@ def kiem_phien(gui_telegram=True):
     from playwright.sync_api import sync_playwright
     mat = []
     with sync_playwright() as p:
-        ctx = p.chromium.launch_persistent_context(
-            profile_dir(), channel='chrome',
-            headless=(os.environ.get('SVH_HIEN') != '1'),
-            args=['--disable-blink-features=AutomationControlled'])
+        ctx = _mo_chrome_rieng(p, headless=(os.environ.get('SVH_HIEN') != '1'))
         try:
             for san, url in TRANG_KIEM_PHIEN:
                 page = ctx.new_page()
@@ -821,7 +877,14 @@ def main():
 
     if args.kiem_phien:
         print('Kiểm phiên đăng nhập Chrome riêng (%s):' % profile_dir())
-        mat = kiem_phien(gui_telegram=not args.khong_telegram)
+        try:
+            mat = kiem_phien(gui_telegram=not args.khong_telegram)
+        except ChromeKhongMoDuoc as e:
+            # KHÔNG phải mất đăng nhập — báo đúng bệnh, mã thoát 2 để phân biệt.
+            print('✗ Không mở được Chrome riêng: %s' % e)
+            if not args.khong_telegram:
+                bao_telegram(tin_khong_mo_duoc_chrome(str(e)))
+            return 2
         if mat:
             print('MẤT PHIÊN: %s' % ', '.join(TEN_SAN[x] for x in mat))
             return 1
@@ -855,9 +918,11 @@ def main():
     loi, xong = [], []
     with sync_playwright() as p:
         for san in sorted({e['san'] for e in jobs}):
-            ctx = p.chromium.launch_persistent_context(
-                profile_dir(san), channel='chrome',
-                headless=(os.environ.get('SVH_HIEN') != '1'), accept_downloads=True)
+            try:
+                ctx = _mo_chrome_rieng_tai(p, san)
+            except ChromeKhongMoDuoc as e:
+                bao_telegram(tin_khong_mo_duoc_chrome(str(e)))
+                return 2
             try:
                 for entry in [e for e in jobs if e['san'] == san]:
                     print('• %s' % entry['mo_ta'])

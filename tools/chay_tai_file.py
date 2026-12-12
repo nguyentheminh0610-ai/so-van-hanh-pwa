@@ -91,7 +91,10 @@ def chon_lan_thang(ky):
 
 def kiem_phien(t):
     """Chrome riêng còn đăng nhập 3 trang (TikTok Seller, Shopee, TikTok Affiliate)?
-    tai_file_san.py tự gửi Telegram nếu mất. rc 0 = tốt."""
+    tai_file_san.py tự gửi Telegram. rc: 0 = tốt, 1 = mất đăng nhập thật,
+    2 = KHÔNG MỞ ĐƯỢC Chrome (profile đang bị cửa sổ khác chiếm — chốt 12/12/2026,
+    xem ChromeKhongMoDuoc trong tai_file_san.py). Phân biệt để khỏi bắt chủ shop đi
+    đăng nhập lại trong khi bệnh thật là cửa sổ Chrome còn mở."""
     return chay([PY, os.path.join(t, 'tai_file_san.py'), '--kiem-phien'])
 
 
@@ -384,7 +387,12 @@ def main():
     else:
         # Kiểm phiên TRƯỚC khi tải: mất phiên thì 1 tin Telegram rõ ràng rồi dừng
         # (không đánh dấu → mai tự thử lại), thay vì để bước tải lỗi giữa chừng.
-        if kiem_phien(t) != 0:
+        rc_phien = kiem_phien(t)
+        if rc_phien == 2:
+            print('⚠ KHÔNG mở được Chrome riêng (profile đang bị chiếm) — đã báo '
+                  'Telegram. Đóng hết cửa sổ Chrome của script rồi chạy lại.')
+            return 1
+        if rc_phien != 0:
             print('⚠ Chrome riêng mất phiên — đã báo Telegram. Dừng, mai tự thử lại.')
             return 1
         rc = chay([PY, os.path.join(t, 'tai_file_san.py'),

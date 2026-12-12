@@ -315,3 +315,27 @@ bị cắt giữa chừng, bản ghi không được ghi ("không xác nhận đ
 T10 thì lưu được → nay chờ tới 10 phút. T10/2026 đã lên sổ 11/12 (kèm số kênh TikTok).
 T11 vẫn chờ: Chrome riêng **mất phiên Shopee** (TikTok còn) → chủ shop bấm
 `scripts/dang-nhap-tai-file.bat` đăng nhập Shopee.
+
+## ⚠ Cập nhật 12/12/2026 — "mất phiên" giả: profile Chrome bị chiếm (exitCode 21)
+
+Bổ sung cho mục 11/12 ở trên (phiên Mac). Ngoài việc **mất phiên Shopee thật** mà phiên PC
+đã xác minh, log còn cho thấy một bệnh KHÁC bị gộp nhầm thành "mất phiên".
+
+Log (11/12 16:36 và 12/12 05:30) cho thấy `kiem_phien()` chết ngay khi mở Chrome:
+`TargetClosedError: ... has been closed`, browser log `process did exit: exitCode=21`.
+**21 = PROFILE_IN_USE** — thư mục `C:\Users\Admin\koc-chrome-profile` đang bị một cửa
+sổ Chrome khác giữ khoá (cửa sổ do `dang-nhap-tai-file.bat` mở ra mà chưa đóng hẳn,
+hoặc `chrome.exe` còn sót trong Task Manager).
+
+Code cũ coi **mọi** lỗi của bước kiểm phiên là "mất đăng nhập" → Telegram bảo chủ shop
+đi đăng nhập lại, đăng nhập xong vẫn hỏng y hệt. Mất mấy ngày đi sai hướng.
+
+**Sửa:**
+- `ChromeKhongMoDuoc` + `_mo_chrome_rieng()` / `_mo_chrome_rieng_tai()`: thử lại 1 lần
+  sau 15s (Chrome tắt dở sẽ nhả khoá), vẫn hỏng thì ném lỗi RIÊNG.
+- Telegram đổi lời: "KHÔNG MỞ ĐƯỢC Chrome riêng (profile đang bị chiếm) — không phải
+  mất đăng nhập; đóng hết cửa sổ Chrome của script rồi bấm `chay-tai-file-ngay.bat`".
+- Mã thoát 2 (khác 1 = mất đăng nhập thật) để `chay_tai_file.py` in đúng bệnh.
+
+**Quy tắc cho người dùng:** sau khi đăng nhập bằng `dang-nhap-tai-file.bat` phải ĐÓNG
+HẲN cửa sổ Chrome đó, nếu không mọi lượt chạy sau đều hỏng.
