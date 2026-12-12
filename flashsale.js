@@ -42,6 +42,18 @@ const FS_TIER_LABELS = {
 };
 const FS_SHOPEE_CAP = 10;
 
+/* Chốt với chủ shop 12/12/2026: cái giới hạn 10sp/lượt + phải tự tay chọn
+   sản phẩm CHỈ áp dụng cho Flash Sale -- Flash Sale là chương trình có giờ,
+   luôn chọn đúng vài sản phẩm nổi bật. "Khuyến Mãi của Shop" (giảm giá
+   thường trực của shop) thì sàn không giới hạn số lượng, và mặc định phải là
+   TOÀN BỘ sản phẩm đang có ở mức giá Nor day -- không phải chọn tay từng cái. */
+function fsCap(){
+  return (fsState.platform === 'shopee' && fsState.campaign === 'flashsale') ? FS_SHOPEE_CAP : null;
+}
+function fsSelectAllCurrent(){
+  fsState.selected = new Set(fsProductList().map(p => p.product_id));
+}
+
 /* Đọc thẳng sheet "Giá FS" mỗi lần mở trang (chốt với chủ shop 11/12/2026:
    giá ít đổi, không cần đồng bộ định kỳ -- sheet đã để chế độ "Bất kỳ ai có
    link - chỉ xem" nên trang tĩnh (Vercel) đọc được thẳng qua URL xuất CSV
@@ -209,7 +221,7 @@ function fsRender(){
   ).join('') + `<option value="custom" ${fsState.tier === 'custom' ? 'selected' : ''}>Tuỳ chọn % giảm</option>`;
 
   const selCount = fsState.selected.size;
-  const cap = fsState.platform === 'shopee' ? FS_SHOPEE_CAP : null;
+  const cap = fsCap();
   const capWarn = cap && selCount >= cap
     ? `<div class="fs-cap-warn">⚠ Shopee tối đa ${cap} sản phẩm/lượt xuất — đã chọn đủ ${cap}. Muốn thêm thì bỏ bớt, hoặc xuất đợt này rồi làm đợt sau (Shopee không tự chia — chủ shop upload làm 2 lần).</div>`
     : '';
@@ -272,12 +284,23 @@ function fsWireBody(){
   document.getElementById('fs-seg-platform').addEventListener('click', e => {
     const btn = e.target.closest('button[data-v]'); if (!btn) return;
     fsState.platform = btn.dataset.v;
-    fsState.selected.clear(); // catalog khác hẳn giữa 2 sàn — danh sách chọn cũ không còn nghĩa
+    // Catalog khác hẳn giữa 2 sàn — danh sách chọn cũ không còn nghĩa.
+    // Khuyến Mãi của Shop luôn là TOÀN BỘ sản phẩm (chốt 12/12/2026), nên
+    // chuyển sàn vẫn tự chọn lại hết cho sàn mới; Flash Sale thì chọn tay.
+    fsState.campaign === 'khuyenmai' ? fsSelectAllCurrent() : fsState.selected.clear();
     fsRender();
   });
   document.getElementById('fs-seg-campaign').addEventListener('click', e => {
     const btn = e.target.closest('button[data-v]'); if (!btn) return;
     fsState.campaign = btn.dataset.v;
+    if (fsState.campaign === 'khuyenmai'){
+      // Mặc định giá Nor day + chọn hết sản phẩm hiện có (chốt 12/12/2026:
+      // sàn không giới hạn số lượng cho Khuyến Mãi của Shop, không cần chọn tay).
+      fsState.tier = 'norday';
+      fsSelectAllCurrent();
+    } else {
+      fsState.selected.clear(); // Flash Sale: chọn tay vài sản phẩm nổi bật
+    }
     fsRender();
   });
   document.getElementById('fs-tier').addEventListener('change', e => {
@@ -299,7 +322,7 @@ function fsWireBody(){
   document.querySelectorAll('.fs-prow input[type="checkbox"]').forEach(cb => {
     cb.addEventListener('change', () => {
       const pid = cb.dataset.pid;
-      const cap = fsState.platform === 'shopee' ? FS_SHOPEE_CAP : null;
+      const cap = fsCap();
       if (cb.checked){
         if (cap && fsState.selected.size >= cap){
           cb.checked = false;
@@ -325,7 +348,7 @@ function fsWireBody(){
 function fsUpdateCountsAndCap(){
   const selCount = fsState.selected.size;
   const shownCount = document.querySelectorAll('#fs-list .fs-prow').length;
-  const cap = fsState.platform === 'shopee' ? FS_SHOPEE_CAP : null;
+  const cap = fsCap();
 
   const countEl = document.getElementById('fs-count');
   if (countEl) countEl.textContent = `${selCount} đã chọn / ${shownCount} hiện ra`;
