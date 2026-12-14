@@ -82,12 +82,31 @@ def main():
                     variants[combo_sku]['type'] = 'combo'
         page += 1
 
+    # 3) GIỮ LẠI mã đã bị xoá trên Sapo (15/12/2026). Sapo dọn combo mã cũ trùng
+    # (CBHH1-4, CBKRM, CBKT, CBLH, CBVX, CB-…-XLXXL) tháng 10/2026, nhưng file đơn
+    # các tháng trước vẫn ghi mã đó — mất khỏi danh mục là T1-T2/2026 báo "mã lạ"
+    # và không tách được combo ra giá vốn. Mã không còn trên Sapo đánh dấu
+    # retired=True, không bao giờ bỏ.
+    out_path = os.path.join(os.path.dirname(__file__), '..', 'sku-catalog.json')
+    kept = 0
+    try:
+        old = json.load(open(out_path, encoding='utf-8'))
+    except Exception:
+        old = {'variants': {}, 'combos': {}}
+    for sku, entry in (old.get('variants') or {}).items():
+        if sku not in variants:
+            variants[sku] = dict(entry, retired=True); kept += 1
+    for sku, items in (old.get('combos') or {}).items():
+        if sku not in combos:
+            combos[sku] = items
+    if kept:
+        print(f'Giữ lại {kept} mã đã xoá trên Sapo (retired) để đọc được file tháng cũ')
+
     out = {
         'generatedAt': datetime.datetime.now().strftime('%Y-%m-%d %H:%M'),
         'variants': variants,
         'combos': combos,
     }
-    out_path = os.path.join(os.path.dirname(__file__), '..', 'sku-catalog.json')
     with open(out_path, 'w', encoding='utf-8') as f:
         json.dump(out, f, ensure_ascii=False, indent=1)
     print(f'OK -> sku-catalog.json: {len(variants)} variants, {len(combos)} combos')

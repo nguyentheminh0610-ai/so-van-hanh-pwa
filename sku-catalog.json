@@ -1,6 +1,298 @@
 {
- "generatedAt": "2026-10-20 12:01",
+ "generatedAt": "2026-12-15 02:08",
  "variants": {
+  "DEP-CL-01-36-37": {
+   "name": "36-37",
+   "type": "normal"
+  },
+  "DEP-CL-01-38-39": {
+   "name": "38-39",
+   "type": "normal"
+  },
+  "DEP-CL-01-40-41": {
+   "name": "40-41",
+   "type": "normal"
+  },
+  "CB-CT10QS04-XL": {
+   "name": "Dài+Short-Shin 04 XL",
+   "type": "combo"
+  },
+  "CB-CT10QS04-L": {
+   "name": "Dài+Short-Shin 04 L",
+   "type": "combo"
+  },
+  "CB-CT10QS04-M": {
+   "name": "Dài+Short-Shin 04 M",
+   "type": "combo"
+  },
+  "CB-CT09QS02-XL": {
+   "name": "Dài+Short-Shin 02 XL",
+   "type": "combo"
+  },
+  "CB-CT09QS02-L": {
+   "name": "Dài+Short-Shin 02 L",
+   "type": "combo"
+  },
+  "CB-CT09QS02-M": {
+   "name": "Dài+Short-Shin 02 M",
+   "type": "combo"
+  },
+  "CB-CT08QS01-XL": {
+   "name": "Dài+Short-Shin 01 XL",
+   "type": "combo"
+  },
+  "CB-CT08QS01-L": {
+   "name": "Dài+Short-Shin 01 L",
+   "type": "combo"
+  },
+  "CB-CT08QS01-M": {
+   "name": "Dài+Short-Shin 01 M",
+   "type": "combo"
+  },
+  "CB-CL11CL12-XXL-XXL": {
+   "name": "Caro Hồng-2XL + Caro Xanh-2XL",
+   "type": "combo"
+  },
+  "CB-CL11CL12-XXL-XL": {
+   "name": "Caro Hồng-2XL + Caro Xanh-XL",
+   "type": "combo"
+  },
+  "CB-CL11CL12-XXL-L": {
+   "name": "Caro Hồng-2XL + Caro Xanh-L",
+   "type": "combo"
+  },
+  "CB-CL11CL12-XXL-M": {
+   "name": "Caro Hồng-2XL + Caro Xanh-M",
+   "type": "combo"
+  },
+  "CB-CL11CL12-XL-XXL": {
+   "name": "Caro Hồng-XL + Caro Xanh-2XL",
+   "type": "combo"
+  },
+  "CB-CL11CL12-L-XXL": {
+   "name": "Caro Hồng-L + Caro Xanh-2XL",
+   "type": "combo"
+  },
+  "CB-CL11CL12-M-XXL": {
+   "name": "Caro Hồng-M + Caro Xanh-2XL",
+   "type": "combo"
+  },
+  "CB-CL07CL08-XXXL-XL": {
+   "name": "Shin 03-3XL + Patrick-XL",
+   "type": "combo"
+  },
+  "CB-CL07CL08-XXXL-L": {
+   "name": "Shin 03-3XL + Patrick-L",
+   "type": "combo"
+  },
+  "CB-CL07CL08-XXXL-M": {
+   "name": "Shin 03-3XL + Patrick-M",
+   "type": "combo"
+  },
+  "CB-CL07CL08-S-XL": {
+   "name": "Shin 03-S + Patrick-XL",
+   "type": "combo"
+  },
+  "CB-CL07CL08-S-L": {
+   "name": "Shin 03-S + Patrick-L",
+   "type": "combo"
+  },
+  "CB-CL07CL08-S-M": {
+   "name": "Shin 03-S + Patrick-M",
+   "type": "combo"
+  },
+  "CB-CL06CL07-XXXL-XXXL": {
+   "name": "Shin 02-3XL + Shin 03-3XL",
+   "type": "combo"
+  },
+  "CB-CL06CL07-XXXL-XXL": {
+   "name": "Shin 02-3XL + Shin 03-2XL",
+   "type": "combo"
+  },
+  "CB-CL06CL07-XXXL-XL": {
+   "name": "Shin 02-3XL + Shin 03-XL",
+   "type": "combo"
+  },
+  "CB-CL06CL07-XXXL-L": {
+   "name": "Shin 02-3XL + Shin 03-L",
+   "type": "combo"
+  },
+  "CB-CL06CL07-XXXL-M": {
+   "name": "Shin 02-3XL + Shin 03-M",
+   "type": "combo"
+  },
+  "CB-CL06CL07-XXXL-S": {
+   "name": "Shin 02-3XL + Shin 03-S",
+   "type": "combo"
+  },
+  "CB-CL06CL07-XXL-XXXL": {
+   "name": "Shin 02-2XL + Shin 03-3XL",
+   "type": "combo"
+  },
+  "CB-CL06CL07-XXL-S": {
+   "name": "Shin 02-2XL + Shin 03-S",
+   "type": "combo"
+  },
+  "CB-CL06CL07-XL-XXXL": {
+   "name": "Shin 02-XL + Shin 03-3XL",
+   "type": "combo"
+  },
+  "CB-CL06CL07-XL-S": {
+   "name": "Shin 02-XL + Shin 03-S",
+   "type": "combo"
+  },
+  "CB-CL06CL07-L-XXXL": {
+   "name": "Shin 02-L + Shin 03-3XL",
+   "type": "combo"
+  },
+  "CB-CL06CL07-L-S": {
+   "name": "Shin 02-L + Shin 03-S",
+   "type": "combo"
+  },
+  "CB-CL06CL07-M-XXXL": {
+   "name": "Shin 02-M + Shin 03-3XL",
+   "type": "combo"
+  },
+  "CB-CL06CL07-M-S": {
+   "name": "Shin 02-M + Shin 03-S",
+   "type": "combo"
+  },
+  "CB-CL01CL06-XXL-XXXL": {
+   "name": "Shin-2XL + Shin 02-3XL",
+   "type": "combo"
+  },
+  "CB-CL01CL06-XL-XXXL": {
+   "name": "Shin-XL + Shin 02-3XL",
+   "type": "combo"
+  },
+  "CB-CL01CL06-L-XXXL": {
+   "name": "Shin-L + Shin 02-3XL",
+   "type": "combo"
+  },
+  "CB-CL01CL06-M-XXXL": {
+   "name": "Shin-M + Shin 02-3XL",
+   "type": "combo"
+  },
+  "CB-CL13CL13-XL-XL": {
+   "name": "Combo 2C: Kẻ Xanh XL+XL",
+   "type": "combo"
+  },
+  "CB-CL13CL13-L-XL": {
+   "name": "Combo 2C: Kẻ Xanh L+XL",
+   "type": "combo"
+  },
+  "CB-CL13CL13-L-L": {
+   "name": "Combo 2C: Kẻ Xanh L+L",
+   "type": "combo"
+  },
+  "CB-CL13CL13-M-XL": {
+   "name": "Combo 2C: Kẻ Xanh M+XL",
+   "type": "combo"
+  },
+  "CB-CL13CL13-M-L": {
+   "name": "Combo 2C: Kẻ Xanh M+L",
+   "type": "combo"
+  },
+  "CB-CL13CL13-M-M": {
+   "name": "Combo 2C: Kẻ Xanh M+M",
+   "type": "combo"
+  },
+  "CB-CL12CL12-XXL-XXL": {
+   "name": "Combo 2C: Caro Xanh 2XL+2XL",
+   "type": "combo"
+  },
+  "CB-CL12CL12-XL-XXL": {
+   "name": "Combo 2C: Caro Xanh XL+2XL",
+   "type": "combo"
+  },
+  "CB-CL12CL12-L-XXL": {
+   "name": "Combo 2C: Caro Xanh L+2XL",
+   "type": "combo"
+  },
+  "CB-CL12CL12-M-XXL": {
+   "name": "Combo 2C: Caro Xanh M+2XL",
+   "type": "combo"
+  },
+  "CB-CL11CL11-XXL-XXL": {
+   "name": "Combo 2C: Caro Hồng 2XL+2XL",
+   "type": "combo"
+  },
+  "CB-CL11CL11-XL-XXL": {
+   "name": "Combo 2C: Caro Hồng XL+2XL",
+   "type": "combo"
+  },
+  "CB-CL11CL11-L-XXL": {
+   "name": "Combo 2C: Caro Hồng L+2XL",
+   "type": "combo"
+  },
+  "CB-CL07CL07-XXXL-XXXL": {
+   "name": "Combo 2C: Shin 03 3XL+3XL",
+   "type": "combo"
+  },
+  "CB-CL07CL07-XXL-XXXL": {
+   "name": "Combo 2C: Shin 03 2XL+3XL",
+   "type": "combo"
+  },
+  "CB-CL07CL07-XL-XXXL": {
+   "name": "Combo 2C: Shin 03 XL+3XL",
+   "type": "combo"
+  },
+  "CB-CL07CL07-L-XXXL": {
+   "name": "Combo 2C: Shin 03 L+3XL",
+   "type": "combo"
+  },
+  "CB-CL07CL07-M-XXXL": {
+   "name": "Combo 2C: Shin 03 M+3XL",
+   "type": "combo"
+  },
+  "CB-CL07CL07-S-XXXL": {
+   "name": "Combo 2C: Shin 03 S+3XL",
+   "type": "combo"
+  },
+  "CB-CL07CL07-S-XXL": {
+   "name": "Combo 2C: Shin 03 S+2XL",
+   "type": "combo"
+  },
+  "CB-CL07CL07-S-XL": {
+   "name": "Combo 2C: Shin 03 S+XL",
+   "type": "combo"
+  },
+  "CB-CL07CL07-S-L": {
+   "name": "Combo 2C: Shin 03 S+L",
+   "type": "combo"
+  },
+  "CB-CL07CL07-S-M": {
+   "name": "Combo 2C: Shin 03 S+M",
+   "type": "combo"
+  },
+  "CB-CL07CL07-S-S": {
+   "name": "Combo 2C: Shin 03 S+S",
+   "type": "combo"
+  },
+  "CB-CL06CL06-XXXL-XXXL": {
+   "name": "Combo 2C: Shin 02 3XL+3XL",
+   "type": "combo"
+  },
+  "CB-CL06CL06-XXL-XXXL": {
+   "name": "Combo 2C: Shin 02 2XL+3XL",
+   "type": "combo"
+  },
+  "CB-CL06CL06-XL-XXXL": {
+   "name": "Combo 2C: Shin 02 XL+3XL",
+   "type": "combo"
+  },
+  "CB-CL06CL06-L-XXXL": {
+   "name": "Combo 2C: Shin 02 L+3XL",
+   "type": "combo"
+  },
+  "CB-CL06CL06-M-XXXL": {
+   "name": "Combo 2C: Shin 02 M+3XL",
+   "type": "combo"
+  },
+  "CB-CL11CL11-M-XXL": {
+   "name": "Combo 2C: Caro Hồng M+2XL",
+   "type": "combo"
+  },
   "CB-CL06CL08-XXL-XXL": {
    "name": "Combo: Shin 02 + Patrick 2XL/2XL",
    "type": "combo"
@@ -561,10 +853,6 @@
    "name": "Combo 2C: Shin M",
    "type": "combo"
   },
-  "CB-CL12CL11-XLXXL": {
-   "name": "Combo Caro Xanh-Caro Hồng XLXXL",
-   "type": "combo"
-  },
   "CB-CL11CL12-L-XL": {
    "name": "Caro Hồng-L + Caro Xanh-XL",
    "type": "combo"
@@ -988,230 +1276,6 @@
   },
   "CBHH5-M": {
    "name": "Combo HH 5 M",
-   "type": "combo"
-  },
-  "CBKT-XLXXL": {
-   "name": "Combo Kitty XLXXL",
-   "type": "combo"
-  },
-  "CBKT-LXXL": {
-   "name": "Combo Kitty LXXL",
-   "type": "combo"
-  },
-  "CBKT-LXL": {
-   "name": "Combo Kitty LXL",
-   "type": "combo"
-  },
-  "CBKT-MXXL": {
-   "name": "Combo Kitty MXXL",
-   "type": "combo"
-  },
-  "CBKT-MXL": {
-   "name": "Combo Kitty MXL",
-   "type": "combo"
-  },
-  "CBKT-ML": {
-   "name": "Combo Kitty ML",
-   "type": "combo"
-  },
-  "CBKRM-XLXXL": {
-   "name": "Combo Kuromi XLXXL",
-   "type": "combo"
-  },
-  "CBKRM-LXXL": {
-   "name": "Combo Kuromi LXXL",
-   "type": "combo"
-  },
-  "CBKRM-LXL": {
-   "name": "Combo Kuromi LXL",
-   "type": "combo"
-  },
-  "CBKRM-MXXL": {
-   "name": "Combo Kuromi MXXL",
-   "type": "combo"
-  },
-  "CBKRM-MXL": {
-   "name": "Combo Kuromi MXL",
-   "type": "combo"
-  },
-  "CBKRM-ML": {
-   "name": "Combo Kuromi ML",
-   "type": "combo"
-  },
-  "CBLH-LXXL": {
-   "name": "Combo Lợn Hồng LXXL",
-   "type": "combo"
-  },
-  "CBLH-LXL": {
-   "name": "Combo Lợn Hồng LXL",
-   "type": "combo"
-  },
-  "CBLH-MXXL": {
-   "name": "Combo Lợn Hồng MXXL",
-   "type": "combo"
-  },
-  "CBLH-MXL": {
-   "name": "Combo Lợn Hồng MXL",
-   "type": "combo"
-  },
-  "CBLH-ML": {
-   "name": "Combo Lợn Hồng ML",
-   "type": "combo"
-  },
-  "CBLH-XLXXL": {
-   "name": "Combo Lợn Hồng XLXXL",
-   "type": "combo"
-  },
-  "CBVX-XLXXL": {
-   "name": "Combo Vịt Xanh XLXXL",
-   "type": "combo"
-  },
-  "CBVX-LXXL": {
-   "name": "Combo Vịt Xanh LXXL",
-   "type": "combo"
-  },
-  "CBVX-LXL": {
-   "name": "Combo Vịt Xanh LXL",
-   "type": "combo"
-  },
-  "CBVX-MXXL": {
-   "name": "Combo Vịt Xanh MXL",
-   "type": "combo"
-  },
-  "CBVX-MXL": {
-   "name": "Combo Vịt Xanh MXL",
-   "type": "combo"
-  },
-  "CBVX-ML": {
-   "name": "Combo Vịt Xanh ML",
-   "type": "combo"
-  },
-  "CBKRM-M": {
-   "name": "Combo 2c Kuromi M",
-   "type": "combo"
-  },
-  "CBKRM-L": {
-   "name": "Combo 2c Kuromi L",
-   "type": "combo"
-  },
-  "CBKRM-XL": {
-   "name": "Combo 2c Kuromi XL",
-   "type": "combo"
-  },
-  "CBKRM-XXL": {
-   "name": "Combo 2c Kuromi XXL",
-   "type": "combo"
-  },
-  "CBVX-XXL": {
-   "name": "Combo 2c Vịt Xanh XXL",
-   "type": "combo"
-  },
-  "CBVX-XL": {
-   "name": "Combo 2c Vịt Xanh XL",
-   "type": "combo"
-  },
-  "CBVX-L": {
-   "name": "Combo 2c Vịt Xanh L",
-   "type": "combo"
-  },
-  "CBVX-M": {
-   "name": "Combo 2c Vịt Xanh M",
-   "type": "combo"
-  },
-  "CBLH-M": {
-   "name": "Combo 2c Lợn Hồng M",
-   "type": "combo"
-  },
-  "CBLH-L": {
-   "name": "Combo 2c Lợn Hồng L",
-   "type": "combo"
-  },
-  "CBLH-XL": {
-   "name": "Combo 2c Lợn Hồng XL",
-   "type": "combo"
-  },
-  "CBLH-XXL": {
-   "name": "Combo 2c Lợn Hồng XXL",
-   "type": "combo"
-  },
-  "CBKT-XXL": {
-   "name": "Combo 2c Kitty XXL",
-   "type": "combo"
-  },
-  "CBKT-XL": {
-   "name": "Combo 2c Kitty XL",
-   "type": "combo"
-  },
-  "CBKT-L": {
-   "name": "Combo 2c Kitty L",
-   "type": "combo"
-  },
-  "CBKT-M": {
-   "name": "Combo 2c Kitty M",
-   "type": "combo"
-  },
-  "CBHH4-XXL": {
-   "name": "Combo HH4 XXL",
-   "type": "combo"
-  },
-  "CBHH4-XL": {
-   "name": "Combo HH4 XL",
-   "type": "combo"
-  },
-  "CBHH4-L": {
-   "name": "Combo HH4 L",
-   "type": "combo"
-  },
-  "CBHH4-M": {
-   "name": "Combo HH4 M",
-   "type": "combo"
-  },
-  "CBHH3-XXL": {
-   "name": "Combo HH3 XXL",
-   "type": "combo"
-  },
-  "CBHH3-XL": {
-   "name": "Combo HH3 XL",
-   "type": "combo"
-  },
-  "CBHH3-L": {
-   "name": "Combo HH3 L",
-   "type": "combo"
-  },
-  "CBHH3-M": {
-   "name": "Combo HH3 M",
-   "type": "combo"
-  },
-  "CBHH2-XXL": {
-   "name": "Combo HH2 XXL",
-   "type": "combo"
-  },
-  "CBHH2-XL": {
-   "name": "Combo HH2 XL",
-   "type": "combo"
-  },
-  "CBHH2-L": {
-   "name": "Combo HH2 L",
-   "type": "combo"
-  },
-  "CBHH2-M": {
-   "name": "Combo HH2 M",
-   "type": "combo"
-  },
-  "CBHH1-XXL": {
-   "name": "Combo HH1 XXL",
-   "type": "combo"
-  },
-  "CBHH1-XL": {
-   "name": "Combo HH1 XL",
-   "type": "combo"
-  },
-  "CBHH1-L": {
-   "name": "Combo HH1 L",
-   "type": "combo"
-  },
-  "CBHH1-M": {
-   "name": "Combo HH1 M",
    "type": "combo"
   },
   "HopQuaTang": {
@@ -1643,6 +1707,16 @@
    "name": "Chất Lông-Đốm Hồng",
    "type": "normal",
    "size": "XXXL"
+  },
+  "CL12-XXL": {
+   "name": "Chất Lông-Caro Xanh",
+   "type": "normal",
+   "size": "XXL"
+  },
+  "CL11-XXL": {
+   "name": "Chất Lông-Caro Hồng",
+   "type": "normal",
+   "size": "XXL"
   },
   "SCR-DO-M": {
    "name": "Đỏ",
@@ -3030,505 +3104,294 @@
   "PK01": {
    "name": "Đen",
    "type": "normal"
+  },
+  "CB-CL12CL11-XLXXL": {
+   "name": "Combo Caro Xanh-Caro Hồng XLXXL",
+   "type": "combo",
+   "retired": true
+  },
+  "CBKT-XLXXL": {
+   "name": "Combo Kitty XLXXL",
+   "type": "combo",
+   "retired": true
+  },
+  "CBKT-LXXL": {
+   "name": "Combo Kitty LXXL",
+   "type": "combo",
+   "retired": true
+  },
+  "CBKT-LXL": {
+   "name": "Combo Kitty LXL",
+   "type": "combo",
+   "retired": true
+  },
+  "CBKT-MXXL": {
+   "name": "Combo Kitty MXXL",
+   "type": "combo",
+   "retired": true
+  },
+  "CBKT-MXL": {
+   "name": "Combo Kitty MXL",
+   "type": "combo",
+   "retired": true
+  },
+  "CBKT-ML": {
+   "name": "Combo Kitty ML",
+   "type": "combo",
+   "retired": true
+  },
+  "CBKRM-XLXXL": {
+   "name": "Combo Kuromi XLXXL",
+   "type": "combo",
+   "retired": true
+  },
+  "CBKRM-LXXL": {
+   "name": "Combo Kuromi LXXL",
+   "type": "combo",
+   "retired": true
+  },
+  "CBKRM-LXL": {
+   "name": "Combo Kuromi LXL",
+   "type": "combo",
+   "retired": true
+  },
+  "CBKRM-MXXL": {
+   "name": "Combo Kuromi MXXL",
+   "type": "combo",
+   "retired": true
+  },
+  "CBKRM-MXL": {
+   "name": "Combo Kuromi MXL",
+   "type": "combo",
+   "retired": true
+  },
+  "CBKRM-ML": {
+   "name": "Combo Kuromi ML",
+   "type": "combo",
+   "retired": true
+  },
+  "CBLH-LXXL": {
+   "name": "Combo Lợn Hồng LXXL",
+   "type": "combo",
+   "retired": true
+  },
+  "CBLH-LXL": {
+   "name": "Combo Lợn Hồng LXL",
+   "type": "combo",
+   "retired": true
+  },
+  "CBLH-MXXL": {
+   "name": "Combo Lợn Hồng MXXL",
+   "type": "combo",
+   "retired": true
+  },
+  "CBLH-MXL": {
+   "name": "Combo Lợn Hồng MXL",
+   "type": "combo",
+   "retired": true
+  },
+  "CBLH-ML": {
+   "name": "Combo Lợn Hồng ML",
+   "type": "combo",
+   "retired": true
+  },
+  "CBLH-XLXXL": {
+   "name": "Combo Lợn Hồng XLXXL",
+   "type": "combo",
+   "retired": true
+  },
+  "CBVX-XLXXL": {
+   "name": "Combo Vịt Xanh XLXXL",
+   "type": "combo",
+   "retired": true
+  },
+  "CBVX-LXXL": {
+   "name": "Combo Vịt Xanh LXXL",
+   "type": "combo",
+   "retired": true
+  },
+  "CBVX-LXL": {
+   "name": "Combo Vịt Xanh LXL",
+   "type": "combo",
+   "retired": true
+  },
+  "CBVX-MXXL": {
+   "name": "Combo Vịt Xanh MXL",
+   "type": "combo",
+   "retired": true
+  },
+  "CBVX-MXL": {
+   "name": "Combo Vịt Xanh MXL",
+   "type": "combo",
+   "retired": true
+  },
+  "CBVX-ML": {
+   "name": "Combo Vịt Xanh ML",
+   "type": "combo",
+   "retired": true
+  },
+  "CBKRM-M": {
+   "name": "Combo 2c Kuromi M",
+   "type": "combo",
+   "retired": true
+  },
+  "CBKRM-L": {
+   "name": "Combo 2c Kuromi L",
+   "type": "combo",
+   "retired": true
+  },
+  "CBKRM-XL": {
+   "name": "Combo 2c Kuromi XL",
+   "type": "combo",
+   "retired": true
+  },
+  "CBKRM-XXL": {
+   "name": "Combo 2c Kuromi XXL",
+   "type": "combo",
+   "retired": true
+  },
+  "CBVX-XXL": {
+   "name": "Combo 2c Vịt Xanh XXL",
+   "type": "combo",
+   "retired": true
+  },
+  "CBVX-XL": {
+   "name": "Combo 2c Vịt Xanh XL",
+   "type": "combo",
+   "retired": true
+  },
+  "CBVX-L": {
+   "name": "Combo 2c Vịt Xanh L",
+   "type": "combo",
+   "retired": true
+  },
+  "CBVX-M": {
+   "name": "Combo 2c Vịt Xanh M",
+   "type": "combo",
+   "retired": true
+  },
+  "CBLH-M": {
+   "name": "Combo 2c Lợn Hồng M",
+   "type": "combo",
+   "retired": true
+  },
+  "CBLH-L": {
+   "name": "Combo 2c Lợn Hồng L",
+   "type": "combo",
+   "retired": true
+  },
+  "CBLH-XL": {
+   "name": "Combo 2c Lợn Hồng XL",
+   "type": "combo",
+   "retired": true
+  },
+  "CBLH-XXL": {
+   "name": "Combo 2c Lợn Hồng XXL",
+   "type": "combo",
+   "retired": true
+  },
+  "CBKT-XXL": {
+   "name": "Combo 2c Kitty XXL",
+   "type": "combo",
+   "retired": true
+  },
+  "CBKT-XL": {
+   "name": "Combo 2c Kitty XL",
+   "type": "combo",
+   "retired": true
+  },
+  "CBKT-L": {
+   "name": "Combo 2c Kitty L",
+   "type": "combo",
+   "retired": true
+  },
+  "CBKT-M": {
+   "name": "Combo 2c Kitty M",
+   "type": "combo",
+   "retired": true
+  },
+  "CBHH4-XXL": {
+   "name": "Combo HH4 XXL",
+   "type": "combo",
+   "retired": true
+  },
+  "CBHH4-XL": {
+   "name": "Combo HH4 XL",
+   "type": "combo",
+   "retired": true
+  },
+  "CBHH4-L": {
+   "name": "Combo HH4 L",
+   "type": "combo",
+   "retired": true
+  },
+  "CBHH4-M": {
+   "name": "Combo HH4 M",
+   "type": "combo",
+   "retired": true
+  },
+  "CBHH3-XXL": {
+   "name": "Combo HH3 XXL",
+   "type": "combo",
+   "retired": true
+  },
+  "CBHH3-XL": {
+   "name": "Combo HH3 XL",
+   "type": "combo",
+   "retired": true
+  },
+  "CBHH3-L": {
+   "name": "Combo HH3 L",
+   "type": "combo",
+   "retired": true
+  },
+  "CBHH3-M": {
+   "name": "Combo HH3 M",
+   "type": "combo",
+   "retired": true
+  },
+  "CBHH2-XXL": {
+   "name": "Combo HH2 XXL",
+   "type": "combo",
+   "retired": true
+  },
+  "CBHH2-XL": {
+   "name": "Combo HH2 XL",
+   "type": "combo",
+   "retired": true
+  },
+  "CBHH2-L": {
+   "name": "Combo HH2 L",
+   "type": "combo",
+   "retired": true
+  },
+  "CBHH2-M": {
+   "name": "Combo HH2 M",
+   "type": "combo",
+   "retired": true
+  },
+  "CBHH1-XXL": {
+   "name": "Combo HH1 XXL",
+   "type": "combo",
+   "retired": true
+  },
+  "CBHH1-XL": {
+   "name": "Combo HH1 XL",
+   "type": "combo",
+   "retired": true
+  },
+  "CBHH1-L": {
+   "name": "Combo HH1 L",
+   "type": "combo",
+   "retired": true
+  },
+  "CBHH1-M": {
+   "name": "Combo HH1 M",
+   "type": "combo",
+   "retired": true
   }
  },
  "combos": {
-  "CBHH1-M": [
-   {
-    "sku": "CL02-M",
-    "qty": 1
-   },
-   {
-    "sku": "CL01-M",
-    "qty": 1
-   }
-  ],
-  "CBHH1-L": [
-   {
-    "sku": "CL02-L",
-    "qty": 1
-   },
-   {
-    "sku": "CL01-L",
-    "qty": 1
-   }
-  ],
-  "CBHH1-XL": [
-   {
-    "sku": "CL02-XL",
-    "qty": 1
-   },
-   {
-    "sku": "CL01-XL",
-    "qty": 1
-   }
-  ],
-  "CBHH1-XXL": [
-   {
-    "sku": "CL01-XXL",
-    "qty": 1
-   },
-   {
-    "sku": "CL02-XXL",
-    "qty": 1
-   }
-  ],
-  "CBHH2-M": [
-   {
-    "sku": "CL03-M",
-    "qty": 1
-   },
-   {
-    "sku": "CL01-M",
-    "qty": 1
-   }
-  ],
-  "CBHH2-L": [
-   {
-    "sku": "CL03-L",
-    "qty": 1
-   },
-   {
-    "sku": "CL01-L",
-    "qty": 1
-   }
-  ],
-  "CBHH2-XL": [
-   {
-    "sku": "CL03-XL",
-    "qty": 1
-   },
-   {
-    "sku": "CL01-XL",
-    "qty": 1
-   }
-  ],
-  "CBHH2-XXL": [
-   {
-    "sku": "CL03-XXL",
-    "qty": 1
-   },
-   {
-    "sku": "CL01-XXL",
-    "qty": 1
-   }
-  ],
-  "CBHH3-M": [
-   {
-    "sku": "CL04-M",
-    "qty": 1
-   },
-   {
-    "sku": "CL01-M",
-    "qty": 1
-   }
-  ],
-  "CBHH3-L": [
-   {
-    "sku": "CL04-L",
-    "qty": 1
-   },
-   {
-    "sku": "CL01-L",
-    "qty": 1
-   }
-  ],
-  "CBHH3-XL": [
-   {
-    "sku": "CL04-XL",
-    "qty": 1
-   },
-   {
-    "sku": "CL01-XL",
-    "qty": 1
-   }
-  ],
-  "CBHH3-XXL": [
-   {
-    "sku": "CL04-XXL",
-    "qty": 1
-   },
-   {
-    "sku": "CL01-XXL",
-    "qty": 1
-   }
-  ],
-  "CBHH4-M": [
-   {
-    "sku": "CL05-M",
-    "qty": 1
-   },
-   {
-    "sku": "CL01-M",
-    "qty": 1
-   }
-  ],
-  "CBHH4-L": [
-   {
-    "sku": "CL05-L",
-    "qty": 1
-   },
-   {
-    "sku": "CL01-L",
-    "qty": 1
-   }
-  ],
-  "CBHH4-XL": [
-   {
-    "sku": "CL05-XL",
-    "qty": 1
-   },
-   {
-    "sku": "CL01-XL",
-    "qty": 1
-   }
-  ],
-  "CBHH4-XXL": [
-   {
-    "sku": "CL05-XXL",
-    "qty": 1
-   },
-   {
-    "sku": "CL01-XXL",
-    "qty": 1
-   }
-  ],
-  "CBKT-M": [
-   {
-    "sku": "CL02-M",
-    "qty": 2
-   }
-  ],
-  "CBKT-L": [
-   {
-    "sku": "CL02-L",
-    "qty": 2
-   }
-  ],
-  "CBKT-XL": [
-   {
-    "sku": "CL02-XL",
-    "qty": 2
-   }
-  ],
-  "CBKT-XXL": [
-   {
-    "sku": "CL02-XXL",
-    "qty": 2
-   }
-  ],
-  "CBLH-XXL": [
-   {
-    "sku": "CL04-XXL",
-    "qty": 2
-   }
-  ],
-  "CBLH-XL": [
-   {
-    "sku": "CL04-XL",
-    "qty": 2
-   }
-  ],
-  "CBLH-L": [
-   {
-    "sku": "CL04-L",
-    "qty": 2
-   }
-  ],
-  "CBLH-M": [
-   {
-    "sku": "CL04-M",
-    "qty": 2
-   }
-  ],
-  "CBVX-M": [
-   {
-    "sku": "CL03-M",
-    "qty": 2
-   }
-  ],
-  "CBVX-L": [
-   {
-    "sku": "CL03-L",
-    "qty": 2
-   }
-  ],
-  "CBVX-XL": [
-   {
-    "sku": "CL03-XL",
-    "qty": 2
-   }
-  ],
-  "CBVX-XXL": [
-   {
-    "sku": "CL03-XXL",
-    "qty": 2
-   }
-  ],
-  "CBKRM-XXL": [
-   {
-    "sku": "CL05-XXL",
-    "qty": 2
-   }
-  ],
-  "CBKRM-XL": [
-   {
-    "sku": "CL05-XL",
-    "qty": 2
-   }
-  ],
-  "CBKRM-L": [
-   {
-    "sku": "CL05-L",
-    "qty": 2
-   }
-  ],
-  "CBKRM-M": [
-   {
-    "sku": "CL05-M",
-    "qty": 2
-   }
-  ],
-  "CBVX-ML": [
-   {
-    "sku": "CL03-L",
-    "qty": 1
-   },
-   {
-    "sku": "CL03-M",
-    "qty": 1
-   }
-  ],
-  "CBVX-MXL": [
-   {
-    "sku": "CL03-XL",
-    "qty": 1
-   },
-   {
-    "sku": "CL03-M",
-    "qty": 1
-   }
-  ],
-  "CBVX-MXXL": [
-   {
-    "sku": "CL03-XXL",
-    "qty": 1
-   },
-   {
-    "sku": "CL03-M",
-    "qty": 1
-   }
-  ],
-  "CBVX-LXL": [
-   {
-    "sku": "CL03-XL",
-    "qty": 1
-   },
-   {
-    "sku": "CL03-L",
-    "qty": 1
-   }
-  ],
-  "CBVX-LXXL": [
-   {
-    "sku": "CL03-XXL",
-    "qty": 1
-   },
-   {
-    "sku": "CL03-L",
-    "qty": 1
-   }
-  ],
-  "CBVX-XLXXL": [
-   {
-    "sku": "CL03-XL",
-    "qty": 1
-   },
-   {
-    "sku": "CL03-XXL",
-    "qty": 1
-   }
-  ],
-  "CBLH-XLXXL": [
-   {
-    "sku": "CL04-XXL",
-    "qty": 1
-   },
-   {
-    "sku": "CL04-XL",
-    "qty": 1
-   }
-  ],
-  "CBLH-ML": [
-   {
-    "sku": "CL04-L",
-    "qty": 1
-   },
-   {
-    "sku": "CL04-M",
-    "qty": 1
-   }
-  ],
-  "CBLH-MXL": [
-   {
-    "sku": "CL04-XL",
-    "qty": 1
-   },
-   {
-    "sku": "CL04-M",
-    "qty": 1
-   }
-  ],
-  "CBLH-MXXL": [
-   {
-    "sku": "CL04-XXL",
-    "qty": 1
-   },
-   {
-    "sku": "CL04-M",
-    "qty": 1
-   }
-  ],
-  "CBLH-LXL": [
-   {
-    "sku": "CL04-L",
-    "qty": 1
-   },
-   {
-    "sku": "CL04-XL",
-    "qty": 1
-   }
-  ],
-  "CBLH-LXXL": [
-   {
-    "sku": "CL04-XXL",
-    "qty": 1
-   },
-   {
-    "sku": "CL04-L",
-    "qty": 1
-   }
-  ],
-  "CBKRM-ML": [
-   {
-    "sku": "CL05-L",
-    "qty": 1
-   },
-   {
-    "sku": "CL05-M",
-    "qty": 1
-   }
-  ],
-  "CBKRM-MXL": [
-   {
-    "sku": "CL05-XL",
-    "qty": 1
-   },
-   {
-    "sku": "CL05-M",
-    "qty": 1
-   }
-  ],
-  "CBKRM-MXXL": [
-   {
-    "sku": "CL05-XXL",
-    "qty": 1
-   },
-   {
-    "sku": "CL05-M",
-    "qty": 1
-   }
-  ],
-  "CBKRM-LXL": [
-   {
-    "sku": "CL05-XL",
-    "qty": 1
-   },
-   {
-    "sku": "CL05-L",
-    "qty": 1
-   }
-  ],
-  "CBKRM-LXXL": [
-   {
-    "sku": "CL05-XXL",
-    "qty": 1
-   },
-   {
-    "sku": "CL05-L",
-    "qty": 1
-   }
-  ],
-  "CBKRM-XLXXL": [
-   {
-    "sku": "CL05-XL",
-    "qty": 1
-   },
-   {
-    "sku": "CL05-XXL",
-    "qty": 1
-   }
-  ],
-  "CBKT-ML": [
-   {
-    "sku": "CL02-L",
-    "qty": 1
-   },
-   {
-    "sku": "CL02-M",
-    "qty": 1
-   }
-  ],
-  "CBKT-MXL": [
-   {
-    "sku": "CL02-XL",
-    "qty": 1
-   },
-   {
-    "sku": "CL02-M",
-    "qty": 1
-   }
-  ],
-  "CBKT-MXXL": [
-   {
-    "sku": "CL02-XXL",
-    "qty": 1
-   },
-   {
-    "sku": "CL02-M",
-    "qty": 1
-   }
-  ],
-  "CBKT-LXL": [
-   {
-    "sku": "CL02-XL",
-    "qty": 1
-   },
-   {
-    "sku": "CL02-L",
-    "qty": 1
-   }
-  ],
-  "CBKT-LXXL": [
-   {
-    "sku": "CL02-XXL",
-    "qty": 1
-   },
-   {
-    "sku": "CL02-L",
-    "qty": 1
-   }
-  ],
-  "CBKT-XLXXL": [
-   {
-    "sku": "CL02-XL",
-    "qty": 1
-   },
-   {
-    "sku": "CL02-XXL",
-    "qty": 1
-   }
-  ],
   "CBHH5-M": [
    {
     "sku": "CL03-M",
@@ -3876,12 +3739,6 @@
    },
    {
     "sku": "CL12-XL",
-    "qty": 1
-   }
-  ],
-  "CB-CL12CL11-XLXXL": [
-   {
-    "sku": "CL11-XL",
     "qty": 1
    }
   ],
@@ -5158,6 +5015,1176 @@
    },
    {
     "sku": "CL08-XXL",
+    "qty": 1
+   }
+  ],
+  "CB-CL11CL11-M-XXL": [
+   {
+    "sku": "CL11-XXL",
+    "qty": 1
+   },
+   {
+    "sku": "CL11-M",
+    "qty": 1
+   }
+  ],
+  "CB-CL06CL06-M-XXXL": [
+   {
+    "sku": "CL06-M",
+    "qty": 1
+   },
+   {
+    "sku": "CL06-XXXL",
+    "qty": 1
+   }
+  ],
+  "CB-CL06CL06-L-XXXL": [
+   {
+    "sku": "CL06-L",
+    "qty": 1
+   },
+   {
+    "sku": "CL06-XXXL",
+    "qty": 1
+   }
+  ],
+  "CB-CL06CL06-XL-XXXL": [
+   {
+    "sku": "CL06-XL",
+    "qty": 1
+   },
+   {
+    "sku": "CL06-XXXL",
+    "qty": 1
+   }
+  ],
+  "CB-CL06CL06-XXL-XXXL": [
+   {
+    "sku": "CL06-XXL",
+    "qty": 1
+   },
+   {
+    "sku": "CL06-XXXL",
+    "qty": 1
+   }
+  ],
+  "CB-CL06CL06-XXXL-XXXL": [
+   {
+    "sku": "CL06-XXXL",
+    "qty": 2
+   }
+  ],
+  "CB-CL07CL07-S-S": [
+   {
+    "sku": "CL07-S",
+    "qty": 2
+   }
+  ],
+  "CB-CL07CL07-S-M": [
+   {
+    "sku": "CL07-S",
+    "qty": 1
+   },
+   {
+    "sku": "CL07-M",
+    "qty": 1
+   }
+  ],
+  "CB-CL07CL07-S-L": [
+   {
+    "sku": "CL07-S",
+    "qty": 1
+   },
+   {
+    "sku": "CL07-L",
+    "qty": 1
+   }
+  ],
+  "CB-CL07CL07-S-XL": [
+   {
+    "sku": "CL07-S",
+    "qty": 1
+   },
+   {
+    "sku": "CL07-XL",
+    "qty": 1
+   }
+  ],
+  "CB-CL07CL07-S-XXL": [
+   {
+    "sku": "CL07-S",
+    "qty": 1
+   },
+   {
+    "sku": "CL07-XXL",
+    "qty": 1
+   }
+  ],
+  "CB-CL07CL07-S-XXXL": [
+   {
+    "sku": "CL07-S",
+    "qty": 1
+   },
+   {
+    "sku": "CL07-XXXL",
+    "qty": 1
+   }
+  ],
+  "CB-CL07CL07-M-XXXL": [
+   {
+    "sku": "CL07-M",
+    "qty": 1
+   },
+   {
+    "sku": "CL07-XXXL",
+    "qty": 1
+   }
+  ],
+  "CB-CL07CL07-L-XXXL": [
+   {
+    "sku": "CL07-L",
+    "qty": 1
+   },
+   {
+    "sku": "CL07-XXXL",
+    "qty": 1
+   }
+  ],
+  "CB-CL07CL07-XL-XXXL": [
+   {
+    "sku": "CL07-XL",
+    "qty": 1
+   },
+   {
+    "sku": "CL07-XXXL",
+    "qty": 1
+   }
+  ],
+  "CB-CL07CL07-XXL-XXXL": [
+   {
+    "sku": "CL07-XXL",
+    "qty": 1
+   },
+   {
+    "sku": "CL07-XXXL",
+    "qty": 1
+   }
+  ],
+  "CB-CL07CL07-XXXL-XXXL": [
+   {
+    "sku": "CL07-XXXL",
+    "qty": 2
+   }
+  ],
+  "CB-CL11CL11-L-XXL": [
+   {
+    "sku": "CL11-L",
+    "qty": 1
+   },
+   {
+    "sku": "CL11-XXL",
+    "qty": 1
+   }
+  ],
+  "CB-CL11CL11-XL-XXL": [
+   {
+    "sku": "CL11-XL",
+    "qty": 1
+   },
+   {
+    "sku": "CL11-XXL",
+    "qty": 1
+   }
+  ],
+  "CB-CL11CL11-XXL-XXL": [
+   {
+    "sku": "CL11-XXL",
+    "qty": 2
+   }
+  ],
+  "CB-CL12CL12-M-XXL": [
+   {
+    "sku": "CL12-M",
+    "qty": 1
+   },
+   {
+    "sku": "CL12-XXL",
+    "qty": 1
+   }
+  ],
+  "CB-CL12CL12-L-XXL": [
+   {
+    "sku": "CL12-L",
+    "qty": 1
+   },
+   {
+    "sku": "CL12-XXL",
+    "qty": 1
+   }
+  ],
+  "CB-CL12CL12-XL-XXL": [
+   {
+    "sku": "CL12-XL",
+    "qty": 1
+   },
+   {
+    "sku": "CL12-XXL",
+    "qty": 1
+   }
+  ],
+  "CB-CL12CL12-XXL-XXL": [
+   {
+    "sku": "CL12-XXL",
+    "qty": 2
+   }
+  ],
+  "CB-CL13CL13-M-M": [
+   {
+    "sku": "CL13-M",
+    "qty": 2
+   }
+  ],
+  "CB-CL13CL13-M-L": [
+   {
+    "sku": "CL13-M",
+    "qty": 1
+   },
+   {
+    "sku": "CL13-L",
+    "qty": 1
+   }
+  ],
+  "CB-CL13CL13-M-XL": [
+   {
+    "sku": "CL13-M",
+    "qty": 1
+   },
+   {
+    "sku": "CL13-XL",
+    "qty": 1
+   }
+  ],
+  "CB-CL13CL13-L-L": [
+   {
+    "sku": "CL13-L",
+    "qty": 2
+   }
+  ],
+  "CB-CL13CL13-L-XL": [
+   {
+    "sku": "CL13-L",
+    "qty": 1
+   },
+   {
+    "sku": "CL13-XL",
+    "qty": 1
+   }
+  ],
+  "CB-CL13CL13-XL-XL": [
+   {
+    "sku": "CL13-XL",
+    "qty": 2
+   }
+  ],
+  "CB-CL01CL06-M-XXXL": [
+   {
+    "sku": "CL01-M",
+    "qty": 1
+   },
+   {
+    "sku": "CL06-XXXL",
+    "qty": 1
+   }
+  ],
+  "CB-CL01CL06-L-XXXL": [
+   {
+    "sku": "CL01-L",
+    "qty": 1
+   },
+   {
+    "sku": "CL06-XXXL",
+    "qty": 1
+   }
+  ],
+  "CB-CL01CL06-XL-XXXL": [
+   {
+    "sku": "CL01-XL",
+    "qty": 1
+   },
+   {
+    "sku": "CL06-XXXL",
+    "qty": 1
+   }
+  ],
+  "CB-CL01CL06-XXL-XXXL": [
+   {
+    "sku": "CL01-XXL",
+    "qty": 1
+   },
+   {
+    "sku": "CL06-XXXL",
+    "qty": 1
+   }
+  ],
+  "CB-CL06CL07-M-S": [
+   {
+    "sku": "CL06-M",
+    "qty": 1
+   },
+   {
+    "sku": "CL07-S",
+    "qty": 1
+   }
+  ],
+  "CB-CL06CL07-M-XXXL": [
+   {
+    "sku": "CL06-M",
+    "qty": 1
+   },
+   {
+    "sku": "CL07-XXXL",
+    "qty": 1
+   }
+  ],
+  "CB-CL06CL07-L-S": [
+   {
+    "sku": "CL06-L",
+    "qty": 1
+   },
+   {
+    "sku": "CL07-S",
+    "qty": 1
+   }
+  ],
+  "CB-CL06CL07-L-XXXL": [
+   {
+    "sku": "CL06-L",
+    "qty": 1
+   },
+   {
+    "sku": "CL07-XXXL",
+    "qty": 1
+   }
+  ],
+  "CB-CL06CL07-XL-S": [
+   {
+    "sku": "CL06-XL",
+    "qty": 1
+   },
+   {
+    "sku": "CL07-S",
+    "qty": 1
+   }
+  ],
+  "CB-CL06CL07-XL-XXXL": [
+   {
+    "sku": "CL06-XL",
+    "qty": 1
+   },
+   {
+    "sku": "CL07-XXXL",
+    "qty": 1
+   }
+  ],
+  "CB-CL06CL07-XXL-S": [
+   {
+    "sku": "CL06-XXL",
+    "qty": 1
+   },
+   {
+    "sku": "CL07-S",
+    "qty": 1
+   }
+  ],
+  "CB-CL06CL07-XXL-XXXL": [
+   {
+    "sku": "CL06-XXL",
+    "qty": 1
+   },
+   {
+    "sku": "CL07-XXXL",
+    "qty": 1
+   }
+  ],
+  "CB-CL06CL07-XXXL-S": [
+   {
+    "sku": "CL06-XXXL",
+    "qty": 1
+   },
+   {
+    "sku": "CL07-S",
+    "qty": 1
+   }
+  ],
+  "CB-CL06CL07-XXXL-M": [
+   {
+    "sku": "CL06-XXXL",
+    "qty": 1
+   },
+   {
+    "sku": "CL07-M",
+    "qty": 1
+   }
+  ],
+  "CB-CL06CL07-XXXL-L": [
+   {
+    "sku": "CL06-XXXL",
+    "qty": 1
+   },
+   {
+    "sku": "CL07-L",
+    "qty": 1
+   }
+  ],
+  "CB-CL06CL07-XXXL-XL": [
+   {
+    "sku": "CL06-XXXL",
+    "qty": 1
+   },
+   {
+    "sku": "CL07-XL",
+    "qty": 1
+   }
+  ],
+  "CB-CL06CL07-XXXL-XXL": [
+   {
+    "sku": "CL06-XXXL",
+    "qty": 1
+   },
+   {
+    "sku": "CL07-XXL",
+    "qty": 1
+   }
+  ],
+  "CB-CL06CL07-XXXL-XXXL": [
+   {
+    "sku": "CL06-XXXL",
+    "qty": 1
+   },
+   {
+    "sku": "CL07-XXXL",
+    "qty": 1
+   }
+  ],
+  "CB-CL07CL08-S-M": [
+   {
+    "sku": "CL07-S",
+    "qty": 1
+   },
+   {
+    "sku": "CL08-M",
+    "qty": 1
+   }
+  ],
+  "CB-CL07CL08-S-L": [
+   {
+    "sku": "CL07-S",
+    "qty": 1
+   },
+   {
+    "sku": "CL08-L",
+    "qty": 1
+   }
+  ],
+  "CB-CL07CL08-S-XL": [
+   {
+    "sku": "CL07-S",
+    "qty": 1
+   },
+   {
+    "sku": "CL08-XL",
+    "qty": 1
+   }
+  ],
+  "CB-CL07CL08-XXXL-M": [
+   {
+    "sku": "CL07-XXXL",
+    "qty": 1
+   },
+   {
+    "sku": "CL08-M",
+    "qty": 1
+   }
+  ],
+  "CB-CL07CL08-XXXL-L": [
+   {
+    "sku": "CL07-XXXL",
+    "qty": 1
+   },
+   {
+    "sku": "CL08-L",
+    "qty": 1
+   }
+  ],
+  "CB-CL07CL08-XXXL-XL": [
+   {
+    "sku": "CL07-XXXL",
+    "qty": 1
+   },
+   {
+    "sku": "CL08-XL",
+    "qty": 1
+   }
+  ],
+  "CB-CL11CL12-M-XXL": [
+   {
+    "sku": "CL11-M",
+    "qty": 1
+   },
+   {
+    "sku": "CL12-XXL",
+    "qty": 1
+   }
+  ],
+  "CB-CL11CL12-L-XXL": [
+   {
+    "sku": "CL11-L",
+    "qty": 1
+   },
+   {
+    "sku": "CL12-XXL",
+    "qty": 1
+   }
+  ],
+  "CB-CL11CL12-XL-XXL": [
+   {
+    "sku": "CL11-XL",
+    "qty": 1
+   },
+   {
+    "sku": "CL12-XXL",
+    "qty": 1
+   }
+  ],
+  "CB-CL11CL12-XXL-M": [
+   {
+    "sku": "CL11-XXL",
+    "qty": 1
+   },
+   {
+    "sku": "CL12-M",
+    "qty": 1
+   }
+  ],
+  "CB-CL11CL12-XXL-L": [
+   {
+    "sku": "CL11-XXL",
+    "qty": 1
+   },
+   {
+    "sku": "CL12-L",
+    "qty": 1
+   }
+  ],
+  "CB-CL11CL12-XXL-XL": [
+   {
+    "sku": "CL11-XXL",
+    "qty": 1
+   },
+   {
+    "sku": "CL12-XL",
+    "qty": 1
+   }
+  ],
+  "CB-CL11CL12-XXL-XXL": [
+   {
+    "sku": "CL11-XXL",
+    "qty": 1
+   },
+   {
+    "sku": "CL12-XXL",
+    "qty": 1
+   }
+  ],
+  "CB-CT08QS01-M": [
+   {
+    "sku": "CT08-M",
+    "qty": 1
+   },
+   {
+    "sku": "QS-CT-01-M",
+    "qty": 1
+   }
+  ],
+  "CB-CT08QS01-L": [
+   {
+    "sku": "CT08-L",
+    "qty": 1
+   },
+   {
+    "sku": "QS-CT-01-L",
+    "qty": 1
+   }
+  ],
+  "CB-CT08QS01-XL": [
+   {
+    "sku": "CT08-XL",
+    "qty": 1
+   },
+   {
+    "sku": "QS-CT-01-XL",
+    "qty": 1
+   }
+  ],
+  "CB-CT09QS02-M": [
+   {
+    "sku": "CT09-M",
+    "qty": 1
+   },
+   {
+    "sku": "QS-CT-02-M",
+    "qty": 1
+   }
+  ],
+  "CB-CT09QS02-L": [
+   {
+    "sku": "CT09-L",
+    "qty": 1
+   },
+   {
+    "sku": "QS-CT-02-L",
+    "qty": 1
+   }
+  ],
+  "CB-CT09QS02-XL": [
+   {
+    "sku": "CT09-XL",
+    "qty": 1
+   },
+   {
+    "sku": "QS-CT-02-XL",
+    "qty": 1
+   }
+  ],
+  "CB-CT10QS04-M": [
+   {
+    "sku": "CT10-M",
+    "qty": 1
+   },
+   {
+    "sku": "QS-CT-04-M",
+    "qty": 1
+   }
+  ],
+  "CB-CT10QS04-L": [
+   {
+    "sku": "CT10-L",
+    "qty": 1
+   },
+   {
+    "sku": "QS-CT-04-L",
+    "qty": 1
+   }
+  ],
+  "CB-CT10QS04-XL": [
+   {
+    "sku": "CT10-XL",
+    "qty": 1
+   },
+   {
+    "sku": "QS-CT-04-XL",
+    "qty": 1
+   }
+  ],
+  "CBHH1-M": [
+   {
+    "sku": "CL02-M",
+    "qty": 1
+   },
+   {
+    "sku": "CL01-M",
+    "qty": 1
+   }
+  ],
+  "CBHH1-L": [
+   {
+    "sku": "CL02-L",
+    "qty": 1
+   },
+   {
+    "sku": "CL01-L",
+    "qty": 1
+   }
+  ],
+  "CBHH1-XL": [
+   {
+    "sku": "CL02-XL",
+    "qty": 1
+   },
+   {
+    "sku": "CL01-XL",
+    "qty": 1
+   }
+  ],
+  "CBHH1-XXL": [
+   {
+    "sku": "CL01-XXL",
+    "qty": 1
+   },
+   {
+    "sku": "CL02-XXL",
+    "qty": 1
+   }
+  ],
+  "CBHH2-M": [
+   {
+    "sku": "CL03-M",
+    "qty": 1
+   },
+   {
+    "sku": "CL01-M",
+    "qty": 1
+   }
+  ],
+  "CBHH2-L": [
+   {
+    "sku": "CL03-L",
+    "qty": 1
+   },
+   {
+    "sku": "CL01-L",
+    "qty": 1
+   }
+  ],
+  "CBHH2-XL": [
+   {
+    "sku": "CL03-XL",
+    "qty": 1
+   },
+   {
+    "sku": "CL01-XL",
+    "qty": 1
+   }
+  ],
+  "CBHH2-XXL": [
+   {
+    "sku": "CL03-XXL",
+    "qty": 1
+   },
+   {
+    "sku": "CL01-XXL",
+    "qty": 1
+   }
+  ],
+  "CBHH3-M": [
+   {
+    "sku": "CL04-M",
+    "qty": 1
+   },
+   {
+    "sku": "CL01-M",
+    "qty": 1
+   }
+  ],
+  "CBHH3-L": [
+   {
+    "sku": "CL04-L",
+    "qty": 1
+   },
+   {
+    "sku": "CL01-L",
+    "qty": 1
+   }
+  ],
+  "CBHH3-XL": [
+   {
+    "sku": "CL04-XL",
+    "qty": 1
+   },
+   {
+    "sku": "CL01-XL",
+    "qty": 1
+   }
+  ],
+  "CBHH3-XXL": [
+   {
+    "sku": "CL04-XXL",
+    "qty": 1
+   },
+   {
+    "sku": "CL01-XXL",
+    "qty": 1
+   }
+  ],
+  "CBHH4-M": [
+   {
+    "sku": "CL05-M",
+    "qty": 1
+   },
+   {
+    "sku": "CL01-M",
+    "qty": 1
+   }
+  ],
+  "CBHH4-L": [
+   {
+    "sku": "CL05-L",
+    "qty": 1
+   },
+   {
+    "sku": "CL01-L",
+    "qty": 1
+   }
+  ],
+  "CBHH4-XL": [
+   {
+    "sku": "CL05-XL",
+    "qty": 1
+   },
+   {
+    "sku": "CL01-XL",
+    "qty": 1
+   }
+  ],
+  "CBHH4-XXL": [
+   {
+    "sku": "CL05-XXL",
+    "qty": 1
+   },
+   {
+    "sku": "CL01-XXL",
+    "qty": 1
+   }
+  ],
+  "CBKT-M": [
+   {
+    "sku": "CL02-M",
+    "qty": 2
+   }
+  ],
+  "CBKT-L": [
+   {
+    "sku": "CL02-L",
+    "qty": 2
+   }
+  ],
+  "CBKT-XL": [
+   {
+    "sku": "CL02-XL",
+    "qty": 2
+   }
+  ],
+  "CBKT-XXL": [
+   {
+    "sku": "CL02-XXL",
+    "qty": 2
+   }
+  ],
+  "CBLH-XXL": [
+   {
+    "sku": "CL04-XXL",
+    "qty": 2
+   }
+  ],
+  "CBLH-XL": [
+   {
+    "sku": "CL04-XL",
+    "qty": 2
+   }
+  ],
+  "CBLH-L": [
+   {
+    "sku": "CL04-L",
+    "qty": 2
+   }
+  ],
+  "CBLH-M": [
+   {
+    "sku": "CL04-M",
+    "qty": 2
+   }
+  ],
+  "CBVX-M": [
+   {
+    "sku": "CL03-M",
+    "qty": 2
+   }
+  ],
+  "CBVX-L": [
+   {
+    "sku": "CL03-L",
+    "qty": 2
+   }
+  ],
+  "CBVX-XL": [
+   {
+    "sku": "CL03-XL",
+    "qty": 2
+   }
+  ],
+  "CBVX-XXL": [
+   {
+    "sku": "CL03-XXL",
+    "qty": 2
+   }
+  ],
+  "CBKRM-XXL": [
+   {
+    "sku": "CL05-XXL",
+    "qty": 2
+   }
+  ],
+  "CBKRM-XL": [
+   {
+    "sku": "CL05-XL",
+    "qty": 2
+   }
+  ],
+  "CBKRM-L": [
+   {
+    "sku": "CL05-L",
+    "qty": 2
+   }
+  ],
+  "CBKRM-M": [
+   {
+    "sku": "CL05-M",
+    "qty": 2
+   }
+  ],
+  "CBVX-ML": [
+   {
+    "sku": "CL03-L",
+    "qty": 1
+   },
+   {
+    "sku": "CL03-M",
+    "qty": 1
+   }
+  ],
+  "CBVX-MXL": [
+   {
+    "sku": "CL03-XL",
+    "qty": 1
+   },
+   {
+    "sku": "CL03-M",
+    "qty": 1
+   }
+  ],
+  "CBVX-MXXL": [
+   {
+    "sku": "CL03-XXL",
+    "qty": 1
+   },
+   {
+    "sku": "CL03-M",
+    "qty": 1
+   }
+  ],
+  "CBVX-LXL": [
+   {
+    "sku": "CL03-XL",
+    "qty": 1
+   },
+   {
+    "sku": "CL03-L",
+    "qty": 1
+   }
+  ],
+  "CBVX-LXXL": [
+   {
+    "sku": "CL03-XXL",
+    "qty": 1
+   },
+   {
+    "sku": "CL03-L",
+    "qty": 1
+   }
+  ],
+  "CBVX-XLXXL": [
+   {
+    "sku": "CL03-XL",
+    "qty": 1
+   },
+   {
+    "sku": "CL03-XXL",
+    "qty": 1
+   }
+  ],
+  "CBLH-XLXXL": [
+   {
+    "sku": "CL04-XXL",
+    "qty": 1
+   },
+   {
+    "sku": "CL04-XL",
+    "qty": 1
+   }
+  ],
+  "CBLH-ML": [
+   {
+    "sku": "CL04-L",
+    "qty": 1
+   },
+   {
+    "sku": "CL04-M",
+    "qty": 1
+   }
+  ],
+  "CBLH-MXL": [
+   {
+    "sku": "CL04-XL",
+    "qty": 1
+   },
+   {
+    "sku": "CL04-M",
+    "qty": 1
+   }
+  ],
+  "CBLH-MXXL": [
+   {
+    "sku": "CL04-XXL",
+    "qty": 1
+   },
+   {
+    "sku": "CL04-M",
+    "qty": 1
+   }
+  ],
+  "CBLH-LXL": [
+   {
+    "sku": "CL04-L",
+    "qty": 1
+   },
+   {
+    "sku": "CL04-XL",
+    "qty": 1
+   }
+  ],
+  "CBLH-LXXL": [
+   {
+    "sku": "CL04-XXL",
+    "qty": 1
+   },
+   {
+    "sku": "CL04-L",
+    "qty": 1
+   }
+  ],
+  "CBKRM-ML": [
+   {
+    "sku": "CL05-L",
+    "qty": 1
+   },
+   {
+    "sku": "CL05-M",
+    "qty": 1
+   }
+  ],
+  "CBKRM-MXL": [
+   {
+    "sku": "CL05-XL",
+    "qty": 1
+   },
+   {
+    "sku": "CL05-M",
+    "qty": 1
+   }
+  ],
+  "CBKRM-MXXL": [
+   {
+    "sku": "CL05-XXL",
+    "qty": 1
+   },
+   {
+    "sku": "CL05-M",
+    "qty": 1
+   }
+  ],
+  "CBKRM-LXL": [
+   {
+    "sku": "CL05-XL",
+    "qty": 1
+   },
+   {
+    "sku": "CL05-L",
+    "qty": 1
+   }
+  ],
+  "CBKRM-LXXL": [
+   {
+    "sku": "CL05-XXL",
+    "qty": 1
+   },
+   {
+    "sku": "CL05-L",
+    "qty": 1
+   }
+  ],
+  "CBKRM-XLXXL": [
+   {
+    "sku": "CL05-XL",
+    "qty": 1
+   },
+   {
+    "sku": "CL05-XXL",
+    "qty": 1
+   }
+  ],
+  "CBKT-ML": [
+   {
+    "sku": "CL02-L",
+    "qty": 1
+   },
+   {
+    "sku": "CL02-M",
+    "qty": 1
+   }
+  ],
+  "CBKT-MXL": [
+   {
+    "sku": "CL02-XL",
+    "qty": 1
+   },
+   {
+    "sku": "CL02-M",
+    "qty": 1
+   }
+  ],
+  "CBKT-MXXL": [
+   {
+    "sku": "CL02-XXL",
+    "qty": 1
+   },
+   {
+    "sku": "CL02-M",
+    "qty": 1
+   }
+  ],
+  "CBKT-LXL": [
+   {
+    "sku": "CL02-XL",
+    "qty": 1
+   },
+   {
+    "sku": "CL02-L",
+    "qty": 1
+   }
+  ],
+  "CBKT-LXXL": [
+   {
+    "sku": "CL02-XXL",
+    "qty": 1
+   },
+   {
+    "sku": "CL02-L",
+    "qty": 1
+   }
+  ],
+  "CBKT-XLXXL": [
+   {
+    "sku": "CL02-XL",
+    "qty": 1
+   },
+   {
+    "sku": "CL02-XXL",
+    "qty": 1
+   }
+  ],
+  "CB-CL12CL11-XLXXL": [
+   {
+    "sku": "CL11-XL",
     "qty": 1
    }
   ]

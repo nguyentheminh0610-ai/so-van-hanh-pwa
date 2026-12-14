@@ -321,6 +321,77 @@ function computeKenhTikTok(ttRows, ttCompleted, ttOrderRevenue){
   return { seg, don0d, soKoc: kocHandles.size };
 }
 
+// Gộp Affiliate/KOC nhiều tháng (15/12/2026). Mỗi tháng lưu 4 bảng (table1,
+// table2, liveTable, ctorCtrTable) đã cắt top theo doanh thu/GMV, nên gộp theo
+// tên KOC: số tuyệt đối cộng thẳng; tỷ lệ tính lại theo trọng số khi có mẫu số
+// (CTOR theo doanh thu, CTOR/CTR bảng 4 theo GMV), còn lại trung bình các tháng
+// KOC đó có mặt. Trả null khi không tháng nào có dữ liệu KOC.
+function combineAffiliateKoc(items, soThang){
+  const have = items.filter(Boolean);
+  if (!have.length) return null;
+  const avg = (s, c) => (c ? s / c : 0);
+  const byKoc = (tables, fn) => {
+    const m = {};
+    for (const rows of tables) for (const r of (rows || [])){
+      if (!m[r.koc]) m[r.koc] = { koc: r.koc, _n: 0 };
+      m[r.koc]._n += 1; fn(m[r.koc], r);
+    }
+    return Object.values(m);
+  };
+  const t1Tables = have.map(a => a.table1).filter(Boolean);
+  const table1 = t1Tables.length ? byKoc(t1Tables, (m, r) => {
+    m.soDon = (m.soDon || 0) + (num(r.soDon) || 0);
+    m.doanhThu = (m.doanhThu || 0) + (num(r.doanhThu) || 0);
+    if (r.ctor !== null && r.ctor !== undefined){ m._ctorW = (m._ctorW || 0) + num(r.ctor) * (num(r.doanhThu) || 0); m._ctorBase = (m._ctorBase || 0) + (num(r.doanhThu) || 0); }
+  }).map(m => ({ koc: m.koc, soDon: m.soDon, doanhThu: m.doanhThu, ctor: m._ctorBase ? m._ctorW / m._ctorBase : null }))
+    .sort((a, b) => b.doanhThu - a.doanhThu) : null;
+
+  const t2Tables = have.map(a => a.table2).filter(Boolean);
+  const table2 = t2Tables.length ? byKoc(t2Tables, (m, r) => {
+    m._comp = (m._comp || 0) + (num(r.completionAvg) || 0);
+    m._ctr = (m._ctr || 0) + (num(r.ctrAvg) || 0);
+    m._gpm = (m._gpm || 0) + (num(r.gpm) || 0);
+    if (r.hasOrderThisMonth) m.hasOrderThisMonth = true;
+    for (const seg of (r.contentBreakdown || [])){
+      m._cb = m._cb || {}; m._cb[seg.loai] = (m._cb[seg.loai] || 0) + (num(seg.amt) || 0);
+    }
+  }).map(m => {
+    const tot = m._cb ? Object.values(m._cb).reduce((s, v) => s + v, 0) : 0;
+    return {
+      koc: m.koc, hasOrderThisMonth: !!m.hasOrderThisMonth,
+      contentBreakdown: tot ? Object.entries(m._cb).map(([loai, amt]) => ({ loai, amt, pct: amt / tot })).sort((a, b) => b.amt - a.amt) : null,
+      completionAvg: avg(m._comp, m._n), ctrAvg: avg(m._ctr, m._n), gpm: avg(m._gpm, m._n),
+    };
+  }).sort((a, b) => (b.gpm - a.gpm) || (b.completionAvg - a.completionAvg) || (b.ctrAvg - a.ctrAvg)) : null;
+
+  const liveTables = have.map(a => a.liveTable).filter(Boolean);
+  const liveTable = liveTables.length ? byKoc(liveTables, (m, r) => {
+    m.soBuoiLive = (m.soBuoiLive || 0) + (num(r.soBuoiLive) || 0);
+    m.gmvLive = (m.gmvLive || 0) + (num(r.gmvLive) || 0);
+    m._ctr = (m._ctr || 0) + (num(r.ctrAvg) || 0);
+    m._gpm = (m._gpm || 0) + (num(r.gpmHienThiAvg) || 0);
+  }).map(m => ({ koc: m.koc, soBuoiLive: m.soBuoiLive, gmvLive: m.gmvLive, ctrAvg: avg(m._ctr, m._n), gpmHienThiAvg: avg(m._gpm, m._n) }))
+    .sort((a, b) => b.gmvLive - a.gmvLive) : null;
+
+  const ctorTables = have.map(a => a.ctorCtrTable).filter(Boolean);
+  const ctorCtrTable = ctorTables.length ? byKoc(ctorTables, (m, r) => {
+    const gmv = num(r.gmv) || 0;
+    m.gmv = (m.gmv || 0) + gmv;
+    m.luotXem = (m.luotXem || 0) + (num(r.luotXem) || 0);
+    m._ctorW = (m._ctorW || 0) + (num(r.ctor) || 0) * gmv;
+    m._ctrW = (m._ctrW || 0) + (num(r.ctr) || 0) * gmv;
+    m._ctorS = (m._ctorS || 0) + (num(r.ctor) || 0);
+    m._ctrS = (m._ctrS || 0) + (num(r.ctr) || 0);
+  }).map(m => ({
+    koc: m.koc, gmv: m.gmv, luotXem: m.luotXem,
+    ctor: m.gmv ? m._ctorW / m.gmv : avg(m._ctorS, m._n),
+    ctr: m.gmv ? m._ctrW / m.gmv : avg(m._ctrS, m._n),
+    gmvTren1000View: m.luotXem ? (m.gmv / m.luotXem) * 1000 : null,
+  })).sort((a, b) => b.gmv - a.gmv) : null;
+
+  return { table1, table2, liveTable, ctorCtrTable, gopKy: true, thangCo: have.length, thangTong: soThang };
+}
+
 function combineKenhTikTok(items){
   const have = items.filter(Boolean);
   if (!have.length) return null;
@@ -967,8 +1038,11 @@ function computeAllFromAOA(aoa){
       }
     }
   }
+  // (15/12/2026) Đơn trả có nhiều dòng Completed (trả nhiều SKU / gửi lại yêu
+  // cầu) đã được gộp đúng theo Order ID ở trên — không còn là việc cần chủ shop
+  // xác nhận, chỉ giữ ở console để soi khi cần.
   if (trMultiOids.size){
-    warnings.push(`TikTok trả hàng: ${trMultiOids.size} đơn có nhiều dòng "Completed" (có thể do trả nhiều SKU trong cùng 1 đơn, hoặc gửi lại yêu cầu) — đã gộp về 1 đơn theo Order ID, ưu tiên "Return and refund". Mã đơn: ${[...trMultiOids].join(', ')}`);
+    console.log(`[TikTok trả hàng] ${trMultiOids.size} đơn có nhiều dòng Completed, đã gộp theo Order ID:`, [...trMultiOids]);
   }
   const ttDonTra = {}, ttDonHoan = {};
   for (const [oid, r] of Object.entries(trOrders)){
@@ -1064,7 +1138,10 @@ function computeAllFromAOA(aoa){
   const COL_PHI_GIAO_DICH = findColKey(finHeaderKeys, [/^phí\s*giao\s*dịch$/i, /^phí\s*giao\s*dịch\b/i]);
   const COL_HOA_HONG = findColKey(finHeaderKeys, [/phí.*hoa\s*hồng/i, /hoa\s*hồng.*tiktok/i]);
   const COL_GIAM_GIA_NEN_TANG = findColKey(finHeaderKeys, [/^giảm\s*giá\s*của\s*nền\s*tảng$/i, /giảm\s*giá.*nền\s*tảng/i]);
-  const COL_GIAM_PHI_VC = findColKey(finHeaderKeys, [/tiktok.*giảm.*phí.*vận\s*chuyển/i, /giảm.*phí.*vận\s*chuyển.*khách/i]);
+  // (15/12/2026) File tài chính TikTok từ T8/2026 đổi tên cột "TikTok Shop giảm
+  // phí vận chuyển cho khách hàng" → "Chiết khấu phí vận chuyển của nền tảng"
+  // (cùng ý: phần ship sàn trợ cho khách). Nhận cả 2 tên để khỏi báo thiếu cột.
+  const COL_GIAM_PHI_VC = findColKey(finHeaderKeys, [/tiktok.*giảm.*phí.*vận\s*chuyển/i, /giảm.*phí.*vận\s*chuyển.*khách/i, /^chiết\s*khấu\s*phí\s*vận\s*chuyển\s*của\s*nền\s*tảng$/i]);
 
   const missingFinCols = [];
   if (!COL_LOAI_GD) missingFinCols.push('"Loại giao dịch"');
@@ -1072,7 +1149,7 @@ function computeAllFromAOA(aoa){
   if (!COL_PHI_GIAO_DICH) missingFinCols.push('"Phí giao dịch"');
   if (!COL_HOA_HONG) missingFinCols.push('"Phí hoa hồng của TikTok Shop"');
   if (!COL_GIAM_GIA_NEN_TANG) missingFinCols.push('"Giảm giá của nền tảng"');
-  if (!COL_GIAM_PHI_VC) missingFinCols.push('"TikTok Shop giảm phí vận chuyển cho khách hàng"');
+  if (!COL_GIAM_PHI_VC) missingFinCols.push('"Chiết khấu phí vận chuyển của nền tảng" (tên cũ: "TikTok Shop giảm phí vận chuyển cho khách hàng")');
 
   const finOrderRows = COL_LOAI_GD ? finRows.filter(r => String(r[COL_LOAI_GD] || '').trim() === 'Đơn hàng') : [];
   let ttPhiSan = 0, ttTroGia = 0;
@@ -1688,9 +1765,48 @@ function computeAllFromAOA(aoa){
   }
   // Tách 1 dòng bán thành các SKU ĐƠN thật sự xuất kho (combo → các SKU con),
   // kèm giá vốn từng phần. Trả [] khi không tra được mã.
+  // (15/12/2026) Mã trên sàn lệch với Sapo nhưng là CÙNG sản phẩm — dò theo thứ tự:
+  // (1) bảng alias cứng (mã cũ đã đổi / gõ thiếu ký tự trên Shopee);
+  // (2) combo Shopee viết tắt vì giới hạn độ dài: "CB-CL12CL11-ML" thực ra là
+  //     "CB-CL11CL12-M-L" (đảo thứ tự 2 mã con, 2 size dính liền) — thử tách size
+  //     theo SIZE_TOKENS và đảo cặp mã con cho tới khi khớp 1 mã trong catalog.
+  const SKU_ALIAS = { DO03BANCAOCAP: 'DO03BANNANGCAP', 'SCR-XANH-X': 'SCR-XANH-XL' };
+  const SKU_ALIAS_NORM = {};
+  for (const [k, v] of Object.entries(SKU_ALIAS)) SKU_ALIAS_NORM[normSkuKey(k)] = v;
+  function resolveSkuAlias(rawCode){
+    if (!rawCode) return null;
+    const s = String(rawCode).trim();
+    const { baseSku, size } = splitSkuSize(s);
+    const aliasBase = SKU_ALIAS[baseSku] || SKU_ALIAS_NORM[normSkuKey(baseSku)];
+    if (aliasBase) return size ? aliasBase + '-' + size : aliasBase;
+    if (SKU_ALIAS_NORM[normSkuKey(s)]) return SKU_ALIAS_NORM[normSkuKey(s)];
+    if (!skuCatalog) return null;
+    const m = /^CB-([A-Z]{2}\d{2})([A-Z]{2}\d{2})-([A-Z0-9]+)$/i.exec(s.toUpperCase());
+    if (!m) return null;
+    const [, a, b, sizes] = m;
+    const sizeSplits = [];
+    for (const t1 of SIZE_TOKENS){
+      if (!sizes.startsWith(t1)) continue;
+      const rest = sizes.slice(t1.length);
+      if (!rest) sizeSplits.push([t1]);
+      else if (SIZE_TOKENS.includes(rest)) sizeSplits.push([t1, rest]);
+    }
+    for (const pair of [[a, b], [b, a]]){
+      for (const sp of sizeSplits){
+        const cand = `CB-${pair[0]}${pair[1]}-${sp.join('-')}`;
+        const k = normSkuKey(cand);
+        if (skuCatalog.combos[k] || skuCatalog.variants[k]) return cand;
+      }
+    }
+    return null;
+  }
   function expandSkuParts(rawCode, qty, depth){
     depth = depth || 0;
-    const key = normSkuKey(rawCode);
+    let key = normSkuKey(rawCode);
+    if (skuCatalog && depth < 3 && !skuCatalog.combos[key] && !skuCatalog.variants[key]){
+      const alias = resolveSkuAlias(rawCode);
+      if (alias){ rawCode = alias; key = normSkuKey(alias); }
+    }
     if (skuCatalog && depth < 3){ // depth chặn combo lồng combo vòng lặp
       const comboItems = skuCatalog.combos[key];
       if (comboItems && comboItems.length){
@@ -1711,8 +1827,22 @@ function computeAllFromAOA(aoa){
   function unitCostOf(rawCode){
     if (!costCatalog) return null;
     const { baseSku } = splitSkuSize(rawCode);
-    const v = costCatalog[normSkuKey(baseSku)];
+    let v = costCatalog[normSkuKey(baseSku)];
+    if (v === undefined || v === null){
+      const aliasBase = SKU_ALIAS[baseSku] || SKU_ALIAS_NORM[normSkuKey(baseSku)];
+      if (aliasBase) v = costCatalog[normSkuKey(aliasBase)];
+    }
     return (v === undefined || v === null) ? null : v;
+  }
+  // Gom cảnh báo theo MÃ GỐC (bỏ size) để 41 dòng "DEN03-L, DEN03-M, DEN03-XL…"
+  // chỉ còn 1 dòng/mã — chủ shop điền giá vốn theo mã gốc chứ không theo size.
+  function groupByBaseSku(map){
+    const g = {};
+    for (const [code, q] of Object.entries(map)){
+      const { baseSku } = splitSkuSize(code);
+      g[baseSku] = (g[baseSku] || 0) + q;
+    }
+    return Object.entries(g).sort((a, b) => b[1] - a[1]);
   }
   /** 1 dòng bán: tách combo, cộng SL + giá vốn, và CHIA doanh thu dòng cho các
    *  SKU con theo tỷ trọng giá vốn (combo bán 1 giá nhưng gồm nhiều SP). */
@@ -1761,15 +1891,17 @@ function computeAllFromAOA(aoa){
     warnings.push('Chưa tải được danh mục SKU từ Sapo (sku-catalog.json) — bảng Hiệu suất SKU/size đang dùng bảng dự phòng trong code: combo KHÔNG được tách thành SKU con. Kiểm tra file sku-catalog.json có được deploy cùng web không.');
   }
   if (Object.keys(skuUnknown).length){
-    warnings.push('Hiệu suất SKU/size: ' + Object.keys(skuUnknown).length + ' mã SKU không có trong danh mục Sapo (đang hiện nguyên mã, KHÔNG bỏ): '
-      + Object.entries(skuUnknown).map(([k, q]) => `${k} (${q} sp)`).join(', ')
+    const g = groupByBaseSku(skuUnknown);
+    warnings.push('Hiệu suất SKU/size: ' + g.length + ' mã SKU không có trong danh mục Sapo (đang hiện nguyên mã, KHÔNG bỏ): '
+      + g.map(([k, q]) => `${k} (${q} sp)`).join(', ')
       + ' — nếu là mã mới, chạy lại tools/build_sku_catalog.py để cập nhật danh mục.');
   }
   if (!costCatalog){
     warnings.push('Chưa tải được bảng giá vốn (cost-catalog.json) — tab Lãi lỗ sẽ không có Giá vốn hàng bán/Lãi gộp. Kiểm tra file cost-catalog.json có được deploy cùng web không.');
   } else if (Object.keys(costMissing).length){
-    warnings.push('Lãi lỗ: ' + Object.keys(costMissing).length + ' mã SKU CHƯA CÓ GIÁ VỐN (phần đó đang tính giá vốn = thiếu, lãi gộp sẽ CAO hơn thật): '
-      + Object.entries(costMissing).map(([k, q]) => `${k} (${q} sp)`).join(', ')
+    const g = groupByBaseSku(costMissing);
+    warnings.push('Lãi lỗ: ' + g.length + ' mã gốc CHƯA CÓ GIÁ VỐN (phần đó đang tính giá vốn = thiếu, lãi gộp sẽ CAO hơn thật): '
+      + g.map(([k, q]) => `${k} (${q} sp)`).join(', ')
       + ' — bổ sung vào sheet GiaCong rồi nhờ cập nhật lại cost-catalog.json.');
   }
   const periodDays = (minDate && maxDate) ? Math.round((maxDate - minDate) / 86400000) + 1 : null;
@@ -2280,10 +2412,9 @@ function combineMonthlyResults(entries){
     ten: m.ten, doanhSo: m.doanhSo,
     ctr: safeDiv(m.ctrWeighted, m.doanhSo), chuyenDoi: safeDiv(m.chuyenDoiWeighted, m.doanhSo),
   })).sort((a, b) => b.doanhSo - a.doanhSo);
+  // (15/12/2026) Không còn cảnh báo "CTR/chuyển đổi gộp là xấp xỉ": 2 chart đó
+  // đã bị bỏ khỏi dashboard từ 21/10/2026, số chỉ còn lưu trong dữ liệu.
   const sanPham = Object.keys(sanPhamMap).length ? sanPhamMerged : null;
-  if (sanPham){
-    warnings.push('Gộp kỳ: cột CTR/Tỷ lệ chuyển đổi của "Hiệu suất sản phẩm" là số xấp xỉ (trung bình có trọng số theo doanh số), không cộng đúng tử/mẫu gốc như Slove/Tlove.');
-  }
 
   // khuVuc — gộp theo tên tỉnh/thành đã có sẵn trong top6+Khác của từng tháng
   // (xấp xỉ: 1 tỉnh nằm trong "Khác" ở tháng này nhưng lên top6 ở tháng khác sẽ
@@ -2358,11 +2489,17 @@ function combineMonthlyResults(entries){
 
   // ssWarning — chỉ hiện nếu KHÔNG tháng nào có ShopStats (giống logic 1 tháng)
   const anyShopStats = list.some(d => d.kenh || d.sanPham);
+  const thangThieuSs = list.map((d, i) => (d.ssWarning ? entries[i].label : null)).filter(Boolean);
   const ssWarning = anyShopStats
-    ? (list.some(d => d.ssWarning) ? 'Một số tháng trong kỳ gộp chưa tải Shop Stats — Voucher extra/Doanh thu theo kênh/Hiệu suất sản phẩm chỉ tính trên các tháng đã có đủ dữ liệu.' : null)
+    ? (thangThieuSs.length ? `Chưa tải Shop Stats (Shopee) cho ${thangThieuSs.length} tháng: ${thangThieuSs.join('; ')} — Voucher extra/Doanh thu theo kênh chỉ tính trên các tháng đã có. Tải thêm file Shop Stats cho đúng tháng đó rồi "Cập nhật lại lịch sử" là hết.` : null)
     : 'Chưa tháng nào trong kỳ gộp có Shop Stats — bỏ qua Voucher extra, Doanh thu theo kênh, Hiệu suất sản phẩm.';
 
-  warnings.push('Gộp kỳ: bảng "Affiliate/KOC theo nhà sáng tạo" chưa hỗ trợ xem gộp nhiều tháng — mở lại từng tháng riêng lẻ nếu cần xem mục này.');
+  // (15/12/2026) Affiliate/KOC gộp nhiều tháng: cộng theo KOC các số tuyệt đối
+  // (đơn, doanh thu, GMV, lượt xem, số buổi live); tỷ lệ (CTOR/CTR/xem hết/GPM)
+  // tính lại theo trọng số khi có mẫu số, không thì trung bình các tháng. Lưu ý
+  // mỗi tháng chỉ lưu top 10 nên KOC đứng ngoài top ở tháng lẻ sẽ không có mặt
+  // — ghi chú này hiện ngay trên bảng (affiliateKoc.gopKy), không báo đỏ nữa.
+  const affiliateKoc = combineAffiliateKoc(list.map(d => d.affiliateKoc), list.length);
 
   return {
     warnings: [...warnings, ...list.flatMap((d, i) => (d.warnings || []).map(w => `[${entries[i].label}] ${w}`))],
@@ -2375,7 +2512,7 @@ function combineMonthlyResults(entries){
     dailyRevenue,
     kenh, sanPham,
     kenhTikTok,
-    affiliateKoc: null,
+    affiliateKoc,
     khuVuc,
     skuPerformance,
     raw: null,

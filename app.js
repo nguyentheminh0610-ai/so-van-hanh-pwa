@@ -352,7 +352,7 @@ function buildAffiliateKocSectionHtml(res){
   ${buildAffiliateCtorCtrTableHtml(aff.ctorCtrTable)}` : '';
   return `
   <!-- ZONE 7 -->
-  <div class="zone"><span class="z-num">8</span><span class="z-title">📣 Affiliate / KOL</span><span class="z-note">TikTok Shop Affiliate — 10 KOC hàng đầu mỗi bảng</span></div>
+  <div class="zone"><span class="z-num">8</span><span class="z-title">📣 Affiliate / KOL</span><span class="z-note">TikTok Shop Affiliate — 10 KOC hàng đầu mỗi bảng${aff.gopKy ? ` · gộp ${aff.thangCo}/${aff.thangTong} tháng có dữ liệu KOC, cộng từ top 10 mỗi tháng (tỷ lệ là trung bình/trọng số)` : ''}</span></div>
   <div class="sub-label">Tổng hợp KOC theo đơn &amp; doanh thu</div>
   ${buildAffiliateTable1Html(aff.table1)}
   <div class="sub-label">Chất lượng nội dung theo KOC <span style="text-transform:none;font-weight:400;">— GPM = doanh thu video liên kết / 1.000 lượt xem</span></div>
