@@ -105,6 +105,15 @@
         "cd '/private/tmp/claude-502/-Users-apple-Documents-App-c-a-Minh-so-van-hanh-pwa/a9f6fbfd-0909-40b8-b7aa-ee2caa7ae9ec/scratchpad/socuoi' && exec python3 -m http.server 8999"
       ],
       "port": 8999
+    },
+    {
+      "name": "svh-warn-preview",
+      "runtimeExecutable": "bash",
+      "runtimeArgs": [
+        "-c",
+        "cd '/private/tmp/claude-502/-Users-apple-Documents-App-c-a-Minh-so-van-hanh-pwa/be6c0440-7de4-4777-b655-9b2655595c8d/scratchpad/site' && exec python3 -m http.server 8891"
+      ],
+      "port": 8891
     }
   ]
 }
