@@ -19,7 +19,16 @@ Cột trái có các bộ đếm: **Chưa trả lời**, **Quá hạn**, **Sắp
 ## 3. Shopee webchat
 
 - Danh sách có bộ lọc **"Chưa phản hồi (N)"**. Chờ tải xong rồi đọc số N trong chữ trang. N > 0 → mở từng hội thoại có tin cuối là của khách.
-- Hội thoại có dòng "Cuộc trò chuyện đã kết thúc tự động" và tin cuối của shop/hệ thống → không cần xử lý.
+- Hội thoại có dòng "Cuộc trò chuyện đã kết thúc tự động" và tin cuối **của shop do người/task gõ** → không cần xử lý.
+  **Sửa 15/12/2026** (thay dòng cũ "tin cuối của shop/hệ thống → không cần xử lý"): "Đã đóng" KHÔNG có nghĩa là đã trả lời. Chat
+  Shopee của shop chạy "Chế độ Chăm sóc Khách hàng" nên **Shopee tự đóng mọi hội thoại** sau một lúc không ai nhắn, kể cả khách
+  chưa được ai trả lời (chỉ có "Phản hồi tự động" + dòng hệ thống "... đã tham gia cuộc trò chuyện"). Tin trả lời tự động và dòng
+  hệ thống **không tính là shop đã trả lời** → tin cuối thật sự là của khách thì vẫn phải xử lý (bấm "Khởi động lại cuộc hội
+  thoại" trước khi gõ).
+- **Task TUYỆT ĐỐI KHÔNG bấm kết thúc / đóng cuộc trò chuyện trên Shopee** (chủ shop chốt 15/12/2026: anh cần vào xem ai chưa
+  được trả lời để trả lời hộ, như bên TikTok). Hội thoại không trả lời được → để nguyên + ghi `cskh-log`. Việc Shopee tự đóng
+  là cài đặt của tài khoản, chủ shop quyết có đổi hay không. Chi tiết:
+  [cskh-train-15-12.md](../skills/size-consultation/references/cskh-train-15-12.md) mục F.
 - Click vào danh sách có thể không đổi khung chat ngay; kiểm tra tên trong header bằng `screenshot`/`zoom` trước khi trả lời. Nếu không mở được → ghi rõ "chưa mở được" vào báo cáo, không báo "đã xử lý".
 
 ## 4. Khi không đọc được

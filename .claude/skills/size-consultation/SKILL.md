@@ -206,6 +206,23 @@ tên khách, đọc lại cả đoạn chat **có chụp màn hình** (đọc ch
 gửi tin còn thiếu. Đủ 4 việc + lý do (case `_dt.54` 24/11: giao nhầm bị xử lý thành đổi size, xin ảnh 3 lần) ở
 [../../shared/cskh-nho-boi-canh.md](../../shared/cskh-nho-boi-canh.md).
 
+## Chốt 15/12/2026 — rà log tin bỏ qua 14–15/12 + lỗi trả lời sai ngữ cảnh
+
+Đầy đủ ở [references/cskh-train-15-12.md](references/cskh-train-15-12.md). Tóm tắt:
+
+- **HIỆU LỰC NGAY — "Việc 0" đọc lại ngữ cảnh:** trước khi phân loại tin khách, tìm **tin gần nhất của SHOP** đứng trước nó (kể
+  cả trên vạch "Tin nhắn trước đó", cách nhiều ngày). Shop đang hỏi (lý do trả hàng, lý do đánh giá, xin ảnh...) thì tin khách
+  là **câu trả lời**, không phải yêu cầu mới. Câu từ chối "quá 15 ngày / đã giặt" chỉ gửi khi khách đang XIN đổi / trả / gửi
+  bù. Lỗi thật `linh.thuy985` 14/12 (khách trả lời "ống quần nhỏ quá" cho câu hỏi lý do trả hàng, bị gửi câu "quá 15 ngày").
+  Chi tiết: [../../shared/cskh-nho-boi-canh.md](../../shared/cskh-nho-boi-canh.md).
+- **HIỆU LỰC NGAY — Shopee:** "Đã đóng / Cuộc trò chuyện đã kết thúc tự động" là Shopee tự đóng (Chế độ Chăm sóc Khách hàng),
+  không có nghĩa đã trả lời; task **không bao giờ bấm kết thúc cuộc trò chuyện**. Khu vực của khách Shopee hiện ngay dưới tên
+  khách ở đầu khung chat (kể cả khách chưa có đơn) → không cần hỏi khách ở đâu.
+- **Ý đã chốt, CÂU CHỮ CHỜ ANH DUYỆT (chưa gửi khách, vẫn ghi cskh-log):** khách hỏi "đặt giờ này có kịp ngày X không" (chưa
+  biết khu vực thì hỏi, báo theo giờ thực + ngày nhận cụ thể, hoả tốc mốc 3h chiều); khách nói không đặt mà có đơn gửi tới;
+  hỏi size theo số đo vòng / các size khác nhau thế nào / độ co giãn; không liên lạc được shipper (nhắn tin, tìm bưu cục trên
+  Google Maps, gọi lại vài lần, không được thì shop hỗ trợ khiếu nại sàn).
+
 ## Chốt 23/11/2026 — rà log tin bỏ qua 22–23/11 (chủ shop trả lời từng câu)
 
 Nguồn: 57 khách task bỏ qua trong 2 ngày (file `C:\sokho\cskh-log\`). Phần lớn là

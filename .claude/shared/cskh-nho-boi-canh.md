@@ -19,13 +19,46 @@ Chủ shop: "các lượt sau không nhớ bối cảnh của lượt trước v
 
 Áp dụng cho mọi hội thoại hậu mãi (giao thiếu, giao nhầm, hàng lỗi, đổi size, trả hàng, hoàn tiền) và mọi hội thoại mà khách
 đã từng có phiếu trên sổ. Tư vấn size trước khi mua thì chỉ cần việc 2 (đọc hết chat).
+**Từ 15/12/2026 có thêm "Việc 0" làm trước cả 4 việc, cho MỌI hội thoại** (xác định khách đang trả lời tin nào của shop).
+
+### Việc 0 — KHÁCH ĐANG TRẢ LỜI TIN NÀO CỦA SHOP? (chốt 15/12/2026 — làm TRƯỚC khi phân loại tin khách)
+
+**Sự cố thật — `linh.thuy985` (TikTok, 14/12/2026), chủ shop phát hiện 15/12:** 28/11 khách bấm trả hàng, shop nhắn hỏi "không
+biết mình gặp vấn đề gì với sản phẩm không ạ?". 14/12 khách mới trả lời "ống quần nhỏ quá" (đơn đã trả hàng + hoàn tiền xong).
+Lượt 17:04 chỉ nhìn tin cuối, coi là khách xin đổi size, thấy đơn giao quá 15 ngày → gửi "Dạ đơn của bạn đã quá 15 ngày ... không
+hỗ trợ đổi trả được nữa". Khách không hề xin đổi trả. Chủ shop: "sửa lại ngay, thiết kế cơ chế xem lại đoạn hội thoại, tránh trả
+lời sai ngữ cảnh do không xem tin nhắn trước".
+
+Áp dụng cho **MỌI hội thoại** (không riêng hậu mãi), trước khi quyết định tin khách thuộc loại gì:
+
+1. **Tìm tin gần nhất của SHOP đứng ngay trước (các) tin mới của khách** — cuộn lên tới khi thấy, kể cả khi nó nằm phía trên
+   vạch "Tin nhắn trước đó", dòng "Đã hết thời gian cho cuộc trò chuyện do khách hàng không hoạt động", hoặc cách nhiều ngày.
+   (Mốc dừng cuộn 30 ngày ở Việc 2 vẫn giữ; trong 30 ngày không có tin nào của shop thì coi như khách mở chuyện mới.)
+2. Tin đó là **một câu HỎI / lời đề nghị của shop** (hỏi lý do trả hàng, hỏi vì sao đánh giá thấp, hỏi "chọn size theo bảng hay
+   đặt nhầm", xin ảnh, xin chiều cao cân nặng, xin thông tin gửi bù...) → tin của khách **trước hết là CÂU TRẢ LỜI cho câu hỏi
+   đó**. Xử lý theo đúng luồng của câu hỏi đó; **không** coi là một yêu cầu / khiếu nại mới.
+3. **Tự hỏi: khách có đang XIN shop làm gì không?** Khách chỉ mô tả ("ống quần nhỏ quá", "hơi dài", "vải mỏng") mà không xin đổi
+   / trả / hoàn / gửi bù → **không phải yêu cầu đổi trả**. Các câu từ chối ("quá 15 ngày", "đã giặt / đã dùng") **chỉ gửi khi
+   khách đang xin đổi / trả / gửi bù bằng lời rõ ràng** VÀ đơn đó chưa trả hàng / hoàn tiền xong.
+4. Khách trả lời câu hỏi **lý do trả hàng / lý do đánh giá** → ghi vào `message_note` của đúng dòng `cskh_returns` /
+   `cskh_reviews`: `khách đã phản hồi DD/MM HH:MM: "<nguyên văn>"`. **Không mở phiếu hậu mãi mới.** Câu cảm ơn khách đang chờ chủ
+   shop duyệt (xem [cskh-train-15-12.md](../skills/size-consultation/references/cskh-train-15-12.md) mục E) — chưa duyệt thì
+   không gửi gì, ghi `cskh-log` category `doi_tra` kèm ghi chú "khách trả lời câu hỏi lý do trả hàng".
+5. Ghi nhật ký / dòng `▸` phải nêu rõ **khách đang trả lời tin nào**, vd `khách trả lời câu shop hỏi lý do trả hàng (28/11)` —
+   để lượt 15 phút sau đọc là hiểu, không phân loại lại từ đầu theo tin cuối.
 
 ### Việc 1 — TRA SỔ theo tên khách (1 lệnh curl, không tốn trình duyệt)
 
 ```
 cskh_chat_errors?select=id,dedup_key,order_code,case_type,has_photo,progress_note,needs_action,acked_at,created_at&platform=eq.<sàn>&customer=eq.<handle>&order=created_at.desc&limit=5
 resend_cases?select=id,status,orig_order_code,item_summary,owner_note&platform=eq.<sàn>&handle=eq.<handle>&status=neq.cancelled
+cskh_returns?select=id,order_code,request_date,reason,message_note,needs_action&platform=eq.<sàn>&customer=eq.<handle>&order=request_date.desc&limit=5
+cskh_reviews?select=id,order_code,review_date,message_note,needs_action&platform=eq.<sàn>&customer=eq.<handle>&order=review_date.desc&limit=5
 ```
+
+(2 dòng cuối thêm 15/12/2026: dấu vết "shop đã nhắn hỏi lý do trả hàng / đánh giá" nằm ở `message_note` của 2 bảng này, trước đó
+không ai tra nên lượt sau không biết khách đang trả lời câu hỏi của shop. Cũng đọc file `C:\sokho\cskh-log\` hôm nay: dòng cũ
+của cùng khách cho biết lượt trước đã hiểu case này thế nào.)
 
 Có phiếu trong 15 ngày gần đây → **đọc hết `progress_note`** (đó là lời kể của các lượt trước) rồi mới đọc chat. Từ phiếu phải
 trả lời được: case loại gì, đã gửi những tin nào, đang chờ ai, khách đã gửi ảnh chưa.
@@ -90,9 +123,11 @@ Vd: đơn tháng trước lỗi sản phẩm (đã xử lý xong), tháng này �
 
 ## Tự kiểm 5 giây trước khi bấm Gửi
 
+0. Tin gần nhất của SHOP trước tin khách là gì? Khách đang trả lời câu hỏi đó, hay đang xin shop việc mới? (15/12/2026)
 1. Mình đã tra sổ theo tên khách chưa? Phiếu ghi case gì?
 2. Mình đã CHỤP MÀN HÌNH đoạn chat chưa (có ảnh khách gửi không)?
 3. Tin sắp gửi có thuộc đúng luồng của phiếu không? Đã gửi tin này trước đó chưa?
 4. Tin này có đổ lỗi cho khách trong khi lỗi là của shop không?
+5. Nếu là câu TỪ CHỐI (quá 15 ngày / đã giặt): khách có thật sự đang xin đổi / trả / gửi bù không? Đơn đã hoàn tiền xong chưa?
 
-Sai 1 trong 4 → chưa gửi.
+Sai 1 trong các câu trên → chưa gửi.

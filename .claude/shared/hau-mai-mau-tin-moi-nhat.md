@@ -20,6 +20,10 @@ tự đặt nhầm size, không xin lỗi, không mã 10k.
 - **Bằng chứng:** khách gửi **ảnh HOẶC video** là đủ, KHÔNG tự thẩm định lỗi (chủ shop duyệt phía sau). Chỉ xin khi khách chưa gửi gì.
 - **Tin xin bằng chứng KHÔNG có lời xin lỗi** — lời xin lỗi nằm ở tin xác nhận lỗi (kèm lý do), tránh xin lỗi nhiều lần.
 - **Hạn 15 ngày** kể từ ngày "Đã giao" (cả giao thiếu). Không thấy ngày → coi như còn hạn.
+  **Câu "Quá 15 ngày" / "đã giặt" CHỈ gửi khi khách đang XIN đổi / trả / gửi bù bằng lời rõ ràng** (chốt 15/12/2026). Khách chỉ
+  đang trả lời câu shop hỏi (lý do trả hàng, lý do đánh giá...) hoặc chỉ mô tả sản phẩm mà không xin gì, hoặc đơn đã trả hàng /
+  hoàn tiền xong → KHÔNG gửi câu từ chối, KHÔNG mở phiếu hậu mãi. Lỗi thật `linh.thuy985` 14/12: khách trả lời "ống quần nhỏ quá"
+  cho câu shop hỏi lý do trả hàng từ 28/11, bị gửi nhầm câu "quá 15 ngày" — xem "Việc 0" trong [cskh-nho-boi-canh.md](cskh-nho-boi-canh.md).
 - **Mã 10k CHỈ cho lỗi shop** (giao nhầm, hàng lỗi). Giao thiếu dùng gửi bù, đổi size không có mã.
 - **Bực tức / doạ đánh giá** → xử lý như thường. Chỉ đẩy `[chờ anh]` khi khách đòi bồi thường thêm ngoài phần shop đã đưa.
 - **Hết hàng** → việc của kho, cứ hỗ trợ như thường, không kiểm tồn.
