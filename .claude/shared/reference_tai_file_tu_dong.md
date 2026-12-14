@@ -236,6 +236,13 @@ mới, kỳ cũ còn dở bị bỏ rơi (đã dính thật T10/2026).
     `undefined`). Sổ hiện "Shopee: Chưa có — cần file tài chính".
   - Thử với bộ T11 thật trên sổ chạy ở máy: Tính xong, không có chữ `THIẾU CỘT` hay `CHƯA KHỚP`
     nên Lưu không bị chặn.
+  - **Lỗi thứ 2 lộ ra khi chạy thật (cũng 14/12):** `up_so_van_hanh.py` chờ ô `#history-note`
+    có chữ "Đã lưu", nhưng ô này **sẵn có** câu "Đã lưu 13 tháng trên server." ngay từ lúc mở
+    sổ → script thoát ngay, đóng trình duyệt giữa lúc đang tải file gốc lên → bản ghi không bao
+    giờ được ghi. Đây mới là gốc của lỗi T10 ngày 11/12 (lúc đó tưởng do chờ 60s chưa đủ).
+    Giờ chờ đúng câu xác nhận của init.js: `Đã lưu "<nhãn kỳ>" lên server`. Chạy lại T11: đã lưu
+    thật (doanh thu 955,2tr, có kênh TikTok + traffic), marker `thang-2026-11-l1-sotam.done`,
+    rc=3 là mã "đã lưu số tạm, chờ Income".
 
 ## Cập nhật 1/12/2026 — kiểm phiên mỗi sáng + đăng nhập 1 cửa sổ + tự chạy bù
 

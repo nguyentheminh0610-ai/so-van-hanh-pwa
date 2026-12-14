@@ -217,10 +217,14 @@ def main():
         # 60s — Lưu phải tải ~7 file gốc lên Storage trước ("Đang tải file gốc lên…")
         # nên quá 60s là đóng trình duyệt giữa chừng → T10 không bao giờ được ghi.
         # Chạy tay cùng bộ file thì lưu được → nâng lên 10 phút, và thoát sớm nếu "thất bại".
+        # LỖI ĐÃ DÍNH 14/12/2026: chờ chữ "Đã lưu" là SAI — ô này sẵn có câu "Đã lưu 13
+        # tháng trên server." từ lúc mở sổ → thoát ngay, đóng trình duyệt giữa lúc tải
+        # file gốc → không bao giờ ghi (chính là gốc của lỗi T10 ngày 11/12 lẫn T11 ngày
+        # 14/12). Câu xác nhận thật của init.js là: Đã lưu "<nhãn kỳ>" lên server.
         try:
             page.wait_for_function(
                 "() => { const n=document.getElementById('history-note'); "
-                "return n && /đã lưu|Đã lưu|thất bại/.test(n.textContent); }",
+                "return n && /Đã lưu \"|thất bại/.test(n.textContent); }",
                 timeout=600000)
             print('  ' + page.inner_text('#history-note')[:200])
         except Exception:
