@@ -58,9 +58,22 @@ HỎI, phải báo ngày theo mục này. Lỗi 14/12: `melodybaexoxo` đã đư
   kháng nhưng hiếm ạ.
 - **A5 — đã có đơn, ĐÃ gửi đi:** Dạ đơn mình đã gửi đi rồi ạ, bạn ở {khu_vuc} thì dự kiến khoảng ngày {A} đến ngày {B} là nhận
   được ạ. Đây là thời gian dự kiến của bên vận chuyển thôi, thỉnh thoảng có trường hợp bất khả kháng nhưng hiếm ạ.
-- **A6 — hoả tốc, TRƯỚC 3h chiều:** Dạ bạn đặt hoả tốc trước 3h chiều hôm nay thì kịp nhận trong ngày ạ.
-- **A7 — hoả tốc, SAU 3h chiều:** Dạ giờ này đã qua 3h chiều nên đơn hoả tốc có kịp trong hôm nay hay không thì shop chưa chắc
-  được ạ, vì lúc này khó tìm shipper và kho cũng sắp nghỉ rồi ạ. Bạn đặt hoả tốc trước 3h chiều thì kịp nhận trong ngày ạ.
+**Hoả tốc — chủ shop sửa lại lần 2 ngày 15/12/2026 (thay bản A6/A7 Claude soạn lúc đầu):**
+- Hoả tốc chỉ cam kết **nhận TRONG NGÀY**. Đơn hoả tốc **thường được đóng đầu giờ chiều**, nên kể cả đơn đặt buổi sáng cũng
+  phải báo là **chiều nhận**. Khách hỏi "sáng nhận được không" mà trả lời "nhận trong ngày" là SAI.
+- Khách cần nhận **buổi sáng** hoặc **giờ cụ thể** → **phải báo chủ shop** (Telegram, kiểm cờ chống báo trùng), task không tự hứa.
+- Sau 3h chiều: **không** nói "shop chưa chắc được" nữa. Bảo khách **cứ đặt đơn**, tầm qua 5h chiều mà chưa có shipper lấy thì
+  nhắn lại shop để shop hỗ trợ. Khi khách nhắn lại như vậy → **task phải báo chủ shop ngay**, anh trực tiếp hỗ trợ khách.
+  *(Chủ shop gõ "qua 5h chiều mà có ship lấy thì nhắn lại" — Claude hiểu là "mà CHƯA có ship lấy"; anh sửa nếu hiểu sai.)*
+
+- **A6 — hoả tốc, hỏi lúc TRƯỚC 3h chiều:** Dạ bạn đặt hoả tốc trước 3h chiều hôm nay thì nhận được trong ngày ạ. Đơn hoả tốc
+  bên mình thường đóng hàng vào đầu giờ chiều nên bạn sẽ nhận vào buổi chiều ạ.
+- **A6b — khách cần nhận BUỔI SÁNG / GIỜ CỤ THỂ:** Dạ đơn hoả tốc bên mình thường đóng hàng vào đầu giờ chiều nên buổi chiều
+  bạn mới nhận được ạ. Bạn cần nhận sớm hơn thì để mình báo anh quản lý ạ. → báo chủ shop ngay (tên khách + giờ khách cần).
+- **A7 — hoả tốc, hỏi lúc đã QUA 3h chiều:** Dạ bạn cứ đặt đơn giúp shop nhé ạ, nếu tầm qua 5h chiều mà chưa có shipper nhận
+  đơn thì bạn nhắn lại để shop hỗ trợ cho bạn ạ.
+- **A7b — khách nhắn lại sau 5h chiều là chưa có shipper lấy:** Dạ để mình báo anh quản lý hỗ trợ cho bạn ngay ạ. → báo chủ
+  shop ngay (tên khách + mã đơn), anh xử lý tiếp.
 
 ## B. Khách nói KHÔNG đặt đơn nhưng có đơn/mã vận đơn gửi tới mình (ý chốt 15/12/2026)
 
@@ -70,9 +83,18 @@ nhầm/phá, nhờ shop tra mã vận đơn thuộc ID TikTok nào.
 **Ý chủ shop:** báo khách là shop chưa gặp trường hợp nào như vậy; hỏi khách — nếu **chưa thanh toán** thì báo shipper qua lấy
 lại hàng là được; khách nói muốn **hoàn tiền** (đã thanh toán) → báo chủ shop xử lý.
 
+**Chủ shop bổ sung lần 2 ngày 15/12/2026 — thêm bước ĐẦU TIÊN:** khách vừa nhắn câu đầu (kèm mã vận đơn) thì việc đầu tiên là
+**chụp phần đơn hàng ứng với mã khách gửi**; sau đó khách nói rõ vấn đề ra thì mới hỗ trợ xử lý theo B1/B2. Không vội trả lời
+B1 ngay từ tin đầu.
+- **B0 — cách làm** *(Claude đề xuất, chờ duyệt)*: tra mã vận đơn khách gửi trong Quản lý đơn hàng của sàn → chụp màn hình phần
+  thông tin đơn (sản phẩm, mã vận đơn, trạng thái đơn; SĐT/địa chỉ sàn đã che sẵn) → lưu ảnh ra đĩa rồi gửi vào chat bằng nút
+  ảnh của ô chat (cách gửi ảnh: như gửi ảnh phiếu giao trong [notice_naming.md](../../../shared/notice_naming.md)) → kèm 1 câu:
+  Dạ shop gửi bạn thông tin đơn hàng của mã vận đơn này ạ, bạn đang gặp vấn đề gì với đơn này ạ?
+  Tra không ra đơn nào của shop theo mã đó → không gửi ảnh, ghi `cskh-log` cho chủ shop.
+
 **Câu soạn (CHỜ DUYỆT):**
-- **B1:** Dạ shop chưa gặp trường hợp nào như vậy ạ. Đơn đó bạn đã thanh toán chưa ạ? Nếu chưa thanh toán thì bạn báo shipper
-  qua lấy lại hàng là được ạ.
+- **B1 (sau khi khách đã nói rõ vấn đề):** Dạ shop chưa gặp trường hợp nào như vậy ạ. Đơn đó bạn đã thanh toán chưa ạ? Nếu chưa
+  thanh toán thì bạn báo shipper qua lấy lại hàng là được ạ.
 - **B2 — khách nói đã thanh toán / muốn hoàn tiền:** Dạ để mình báo anh quản lý ạ. → báo chủ shop (kiểm cờ chống báo trùng),
   không tự hứa hoàn tiền.
 
@@ -147,6 +169,10 @@ không có bước nào bắt phải xác định **khách đang trả lời tin
    DUYỆT — chưa duyệt thì ghi `cskh-log` category `doi_tra`, không gửi gì)* "Dạ shop cảm ơn bạn đã chia sẻ ạ, shop xin ghi nhận
    để cải thiện sản phẩm tốt hơn ạ."
 
+**Xử lý riêng `linh.thuy985` (chủ shop chốt 15/12/2026):** KHÔNG nhắn đính chính cho khách ("thôi không cần nhắn lại, sau làm
+thêm bước check tin trước khi trả lời là ok"). Phiếu sai `cskh_chat_errors` #81 đã được ghi chú lại trên sổ; lý do khách nêu
+đã ghi vào `cskh_returns` #157.
+
 ## F. Shopee: cuộc trò chuyện "đã tắt" là do Shopee tự kết thúc — task KHÔNG được tự kết thúc (15/12/2026)
 
 Chủ shop hỏi 15/12/2026: "bên Shopee có những tin chưa trả lời mà cuộc trò chuyện đã tắt — anh cần không được tắt để thi thoảng
@@ -157,6 +183,20 @@ còn lại là "Chế độ Giám sát"). Ở chế độ này **Shopee tự đ�
 chuyện đã kết thúc tự động", nhãn "Đã đóng", nút "Khởi động lại cuộc hội thoại". Gần như cả danh sách đều "Đã đóng", kể cả
 khách chưa ai trả lời (vd `phuongnguyen904` hỏi 16:19 ngày 14/12, chỉ có tin trả lời tự động, hôm sau đã "Đã đóng"). Quy trình
 của task không có bước nào bấm kết thúc hội thoại Shopee.
+
+**Nguyên nhân gốc (tìm thêm 15/12/2026, chủ shop bảo "tìm cách khắc phục luôn"):** avatar góc phải → "Cài đặt Chat" → mục
+**"Phân bổ Chat"** (`banhang.shopee.vn/webchat/settings/chat_distribution`): công tắc "Bật Phân bổ Chat" đang **BẬT** cho cả 4
+shop của tài khoản (SOMETIME-VN và 3 shop SG / PH / MY). Phân bổ Chat chia hội thoại cho từng tài khoản chính/phụ theo phiên,
+hết phiên thì Shopee tự đóng. Dòng mô tả của Shopee: "Vui lòng bật tính năng Phân bổ Chat cho các Shop mà tài khoản chính/phụ
+cần nhận và trả lời tin nhắn mới từ Người mua. Để thiết lập Phân bổ Chat, vui lòng truy cập nền tảng tài khoản phụ".
+- **CHƯA khắc phục được, CHƯA đổi cài đặt nào.** Phần thiết lập chi tiết (thời gian tự đóng...) nằm ở nền tảng tài khoản phụ
+  `subaccount.shopee.com`; trang này Claude in Chrome đòi chủ shop bấm "Allow" từng thao tác, lượt 15/12 không ai bấm nên chưa
+  đọc được.
+- **KHÔNG tự gạt tắt công tắc "Bật Phân bổ Chat":** theo dòng mô tả trên, tắt đi có thể làm tài khoản này **không còn nhận tin
+  nhắn mới** của shop ở chế độ Chăm sóc Khách hàng → task CSKH và chủ shop cùng mất tin. Chỉ đổi khi chủ shop đồng ý và có
+  người ngồi xem kết quả ngay.
+- Cách dùng tạm không cần đổi gì: hội thoại "Đã đóng" mà chưa ai trả lời vẫn nằm trong bộ lọc **"Chưa phản hồi"** (có nhãn
+  "Sắp quá hạn" / "Quá hạn"); mở ra bấm "Khởi động lại cuộc hội thoại" là nhắn tiếp được.
 
 **Quy tắc:**
 - Task **TUYỆT ĐỐI KHÔNG bấm kết thúc / đóng cuộc trò chuyện** trên Shopee, kể cả hội thoại đã trả lời xong. Hội thoại không
