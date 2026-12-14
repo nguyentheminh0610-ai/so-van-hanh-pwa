@@ -29,6 +29,10 @@ Phiên bản: 13/10/2026. Người chốt nghiệp vụ: Nguyễn Thế Minh (ch
 
 Ghi chú:
 - `2XL` và `XXL` là **một size** (sàn/Sapo ghi lẫn hai cách). Chuẩn hoá nội bộ về `XXL`.
+- **Chất Lông-Caro Hồng có thêm size S** (chốt 15/12/2026, chủ shop báo "Caro Hồng giờ có size S rồi") → dải **S–XL**.
+- **Cách đọc bảng (chốt 15/12/2026):** cột **Đùi** là số đo **vòng đùi**; cột **Ống quần** là **phần bé nhất** của ống; **cạp
+  quần mặc ở ngang bụng**. Bảng A (quần lông) **không có cột Bụng/Eo** — khách hỏi eo quần lông thì chưa có số, không bịa.
+  Chi tiết: [cskh-train-15-12-phan-2.md](cskh-train-15-12-phan-2.md).
 - Dải size có hàng theo từng SKU lấy từ sheet **Sku / Sheet8** (cột *Size*) — nên đọc động từ sheet thay vì viết cứng, vì shop thêm mã mới thường xuyên.
 
 ---

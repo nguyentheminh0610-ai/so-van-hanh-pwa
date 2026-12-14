@@ -223,6 +223,27 @@ gửi tin còn thiếu. Đủ 4 việc + lý do (case `_dt.54` 24/11: giao nhầ
   hỏi size theo số đo vòng / các size khác nhau thế nào / độ co giãn; không liên lạc được shipper (nhắn tin, tìm bưu cục trên
   Google Maps, gọi lại vài lần, không được thì shop hỗ trợ khiếu nại sàn).
 
+### Phần 2 (cùng ngày 15/12/2026) — chat tồn 24/11–13/12
+
+Đầy đủ ở [references/cskh-train-15-12-phan-2.md](references/cskh-train-15-12-phan-2.md). Chủ shop trả lời cho 11 nhóm; **ý đã
+chốt, CÂU CHỮ CHỜ ANH DUYỆT** (chưa gửi khách, vẫn ghi cskh-log):
+
+- **Đọc bảng size:** đùi = vòng đùi; ống = phần bé nhất; cạp = ngang bụng. Bảng quần lông không có cột bụng/eo → chưa có số.
+- **May riêng:** shop không hỗ trợ may riêng từng size.
+- **Đặc điểm quần:** lông 2 mặt, có túi, cạp chun, mặc đi chơi thoải mái, dáng ống rộng, đùi làm to nên không lộ đùi to, kiểu
+  chạm gót đẹp nhất; khách nặng vượt bảng (vd 115kg) → xin số đo bụng + đùi, gửi bảng size, bé hơn thông số là vừa.
+- **So sánh mẫu:** quần lông form giống nhau, đều form rộng (tên khác do viết thiếu); nâng cấp = cao cấp về chất, đều cotton
+  mềm; Đỏ 03 thường chất không bằng bản nâng cấp, cùng hoạ tiết; Đỏ 02 cao cấp là hoạ tiết khác; dạ là chất vải riêng, dày và
+  co giãn nhiều nhất.
+- **Hàng shop không có:** dép size to nhất 41; Kuromi không về nữa. **HIỆU LỰC NGAY:** Caro Hồng có size S.
+- **Thanh toán:** đã trả trước thì nhận hàng không trả gì nữa; trả hàng không được hoàn voucher; VAT anh trả lời sau.
+- **Đơn đang hoàn về:** không cần huỷ; kiểm hành trình kiện, đã "đang hoàn về" thì không giao lại, nhờ khách đặt đơn mới.
+- **Kiện đứng im:** shop hỗ trợ khiếu nại (báo chủ shop). **"Sao đơn bị hoàn":** tìm dòng lý do trong hành trình rồi báo khách.
+- **Đổi địa chỉ / SĐT / người nhận:** đơn chưa đi được đổi 1 lần; đi rồi không đổi được.
+- **Tiền hoàn:** báo để shop kiểm tra; chưa thấy tiền thì xem ví của sàn, nhanh nhất là tới bước chọn phương thức thanh toán
+  của một đơn mới sẽ thấy số dư ví.
+- **Bấm nhầm yêu cầu hoàn:** đã đưa hàng cho shipper thì không huỷ được; chưa đưa thì bấm rút yêu cầu.
+
 ## Chốt 23/11/2026 — rà log tin bỏ qua 22–23/11 (chủ shop trả lời từng câu)
 
 Nguồn: 57 khách task bỏ qua trong 2 ngày (file `C:\sokho\cskh-log\`). Phần lớn là

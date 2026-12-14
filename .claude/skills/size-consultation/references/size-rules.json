@@ -57,8 +57,15 @@
           "L",
           "XL",
           "XXL"
+        ],
+        "Chất Lông-Caro Hồng": [
+          "S",
+          "M",
+          "L",
+          "XL"
         ]
-      }
+      },
+      "_caro_hong_note": "Chốt 15/12/2026: chủ shop báo Caro Hồng giờ có size S (trước chỉ M–XL)"
     },
     "CR": {
       "name": "Quần caro (Quần Kẻ Caro)",
