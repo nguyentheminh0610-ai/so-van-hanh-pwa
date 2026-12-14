@@ -421,9 +421,10 @@ function buildPnlHtml(res, opts){
   line('Doanh thu hàng', fmtVND(p.doanhThu), 'head');
   // Rà soát 22/10: nói thẳng THIẾU BAO NHIÊU TIỀN, không chỉ đếm số sp — vì
   // phần giá vốn thiếu làm lãi hiện ra CAO hơn thật (T9/2025 lệch tới 4,8tr).
+  const thieuConBan = Math.max(0, (p.thieuGiaVonSL || 0) - (p.thieuGiaVonNgungBanSL || 0));
   line('− Giá vốn hàng bán', vnd(p.giaVonHangBan), '',
-    p.thieuGiaVonSL
-      ? `(thiếu giá vốn ${fmtInt(p.thieuGiaVonSL)} sp${p.giaVonThieuUocTinh ? ' ≈ ' + fmtVND(p.giaVonThieuUocTinh) + ' → lãi dưới đây đang CAO hơn thật chừng đó' : ''})`
+    (thieuConBan || p.thieuGiaVonNgungBanSL)
+      ? `(${thieuConBan ? `thiếu giá vốn ${fmtInt(thieuConBan)} sp${p.giaVonThieuUocTinh ? ' ≈ ' + fmtVND(p.giaVonThieuUocTinh) + ' → lãi dưới đây đang CAO hơn thật chừng đó' : ''}` : ''}${thieuConBan && p.thieuGiaVonNgungBanSL ? '; ' : ''}${p.thieuGiaVonNgungBanSL ? `${fmtInt(p.thieuGiaVonNgungBanSL)} sp mã ngừng bán không tính giá vốn` : ''})`
       : '');
   line('= LÃI GỘP', vnd(p.laiGop) + pct(p.laiGop, p.doanhThu), 'total');
   line('− Phí sàn (đủ khoản, từ file tài chính)', fmtVND(p.phiSan));
@@ -437,6 +438,25 @@ function buildPnlHtml(res, opts){
     if (v !== undefined && v !== null && Number(v) !== 0) line('− ' + f.label + ' <span class="pnl-note">(cố định)</span>', fmtVND(Number(v)));
   }
   line('= <b>LÃI RÒNG</b>', (laiRong === null ? '— <span class="pnl-note">nhập chi phí bên dưới</span>' : '<b>' + fmtVND(laiRong) + '</b>' + pct(laiRong, p.doanhThu)), 'total grand');
+
+  // Thuế (chốt 15/12/2026): sàn khấu trừ GTGT 1% + TNCN 0,5% = 1,5% ngay trên
+  // quyết toán → "thuế đã nộp" lấy thẳng từ file tài chính 2 sàn, "doanh thu tính
+  // thuế" suy ngược = thuế ÷ 1,5%. Chỉ hiện để biết, KHÔNG trừ thêm vào lãi.
+  let thueHtml = '';
+  if (p.thueDaNop !== null && p.thueDaNop !== undefined){
+    const ts = p.thueTheoSan || {};
+    const tyLe = p.tyLeThue || 0.015;
+    const lech = (p.doanhThuTinhThue && p.doanhThu) ? (p.doanhThuTinhThue - p.doanhThu) / p.doanhThu : null;
+    thueHtml = `
+    <div class="card">
+      <div class="c-title">Thuế qua sàn <span style="font-weight:400;color:var(--ink-faint)">(sàn khấu trừ ${fmtPct(tyLe, 1)} = GTGT 1% + TNCN 0,5%${p.thangThieuThue ? ` · ${p.thangThieuThue} tháng thiếu file tài chính` : ''})</span></div>
+      <div class="c-row"><span><b>Thuế đã nộp</b> <span class="pnl-note">(sàn đã khấu trừ, không nằm trong phí sàn)</span></span><span class="val"><b>${fmtVND(p.thueDaNop)}</b></span></div>
+      <div class="c-row"><span style="padding-left:12px;">TikTok</span><span class="val">${ts.TikTok === null || ts.TikTok === undefined ? '—' : fmtVND(ts.TikTok)}</span></div>
+      <div class="c-row"><span style="padding-left:12px;">Shopee</span><span class="val">${ts.Shopee === null || ts.Shopee === undefined ? '—' : fmtVND(ts.Shopee)}</span></div>
+      <div class="divider"></div>
+      <div class="c-row"><span><b>Doanh thu tính thuế</b> <span class="pnl-note">(= thuế ÷ ${fmtPct(tyLe, 1)}, theo kỳ sàn quyết toán)</span></span><span class="val"><b>${fmtVND(p.doanhThuTinhThue)}</b>${lech !== null ? ` <span class="pnl-pct">${lech >= 0 ? '+' : ''}${fmtPct(lech, 1)} so doanh thu hàng</span>` : ''}</span></div>
+    </div>`;
+  }
 
   // Điểm hoà vốn theo đúng bảng 4.1: doanh thu hoà vốn = chi phí CỐ ĐỊNH tháng
   // ÷ biên đóng góp; chia AOV ra số đơn; chia số ngày kỳ ra đơn/ngày.
@@ -508,7 +528,7 @@ function buildPnlHtml(res, opts){
   <div class="zone"><span class="z-num">3</span><span class="z-title">💰 Lãi lỗ</span><span class="z-note">P&amp;L tháng · hoà vốn · lãi gộp theo SP</span></div>
   <div class="grid cols-2">
     <div class="card"><div class="c-title">P&amp;L tháng</div><div class="pnl-table">${rows.join('')}</div>${lechKyHtml}</div>
-    <div class="card"><div class="c-title">Điểm hoà vốn</div>${hoaVonHtml}</div>
+    <div><div class="card" style="margin-bottom:14px;"><div class="c-title">Điểm hoà vốn</div>${hoaVonHtml}</div>${thueHtml}</div>
   </div>
   ${formHtml}
   ${spTableHtml}`;

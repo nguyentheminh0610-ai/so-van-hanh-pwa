@@ -194,6 +194,18 @@ function getCostCatalog(){
   }
   return c.__norm;
 }
+// Mã gốc NGỪNG BÁN (chủ shop chốt 15/12/2026: "không bán nữa, không nhập nữa"
+// nên không cần giá vốn) — vẫn tính giá vốn = thiếu nhưng KHÔNG báo đỏ.
+function getRetiredSkuSet(){
+  const g = (typeof window !== 'undefined') ? window : globalThis;
+  const c = g.COST_CATALOG;
+  const set = new Set();
+  for (const k of ((c && c.ngungBan) || [])) set.add(normSkuKey(k));
+  return set;
+}
+// Thuế sàn khấu trừ (GTGT 1% + TNCN 0,5% = 1,5% doanh thu tính thuế) —
+// chủ shop chốt tỷ lệ 1,5% ngày 15/12/2026 để suy ngược "doanh thu tính thuế".
+const TY_LE_THUE_SAN = 0.015;
 
 // Dò cột theo TỪ KHOÁ (regex) trên header thật — dùng chung mọi nơi đọc cột
 // theo tên, không so cứng tuyệt đối (sàn hay đổi nhẹ tên cột).
@@ -1200,6 +1212,7 @@ function computeAllFromAOA(aoa){
   const C_FIN_TIEN_HANG = findColKey(finHeaderKeys, [/^tổng\s*phụ\s*sau\s*giảm\s*giá\s*của\s*người\s*bán$/i]);
   let ttThucNhan = null, ttPhiSanFull = null, ttPhiSanChiTiet = null, ttQuangCaoGmvMax = 0;
   let ttPhiSanMauSo = null;
+  let ttThueKhauTru = null, spThueKhauTru = null;
   // Ship hoàn/huỷ TikTok: chỉ cộng phần ship của ĐÚNG các đơn có hoàn tiền —
   // khoản "Phí vận chuyển shop chịu" tổng gồm cả đơn bán bình thường (freeship),
   // không phải chi phí do hoàn/bom nên không được đem so với gói hoàn phí VC.
@@ -1271,6 +1284,7 @@ function computeAllFromAOA(aoa){
     if (Math.abs(du) >= 1) bd[du > 0 ? 'Phí khác (chưa bóc tên)' : 'CHƯA KHỚP — các khoản đã biết vượt tổng'] = Math.abs(du);
     delete bd['Phí khác'];
     bd['Thuế khấu trừ (không tính vào phí sàn)'] = Math.abs(thueAbs);
+    ttThueKhauTru = Math.abs(thueAbs);
     if (ttQuangCaoGmvMax > 0) bd['Quảng cáo GMV Max (trừ vào quyết toán, không tính vào phí sàn)'] = ttQuangCaoGmvMax;
     ttPhiSanChiTiet = bd;
   } else {
@@ -1497,6 +1511,7 @@ function computeAllFromAOA(aoa){
     bd['Trong đó: Phí hạ tầng (không tính vào phí sàn — đã nằm trong Phí dịch vụ)'] = phiHaTangTotal;
     bd['Trong đó: Voucher Xtra / Freeship Xtra (không tính vào phí sàn — đã nằm trong Phí dịch vụ)'] = voucherXtraTotal;
     bd['Thuế khấu trừ (không tính vào phí sàn)'] = thueAbs;
+    spThueKhauTru = thueAbs;
     if (spDieuChinh !== 0) bd['Điều chỉnh (đã cộng vào thực nhận, không phải phí)'] = spDieuChinh;
     spPhiSanChiTiet = bd;
   } else {
@@ -1738,6 +1753,14 @@ function computeAllFromAOA(aoa){
   //   MÃ + cảnh báo (trước đây bỏ qua im lặng làm thiếu hẳn combo).
   const skuCatalog = getSkuCatalog();
   const costCatalog = getCostCatalog();
+  const retiredSku = getRetiredSkuSet();
+  let thieuGiaVonNgungBanSL = 0;
+  // Mã ngừng bán khớp theo TIỀN TỐ mã gốc (J01-T-31 → "J01-T", SCR-DENCC → "SCR-DEN").
+  function isRetiredSku(rawCode){
+    const k = normSkuKey(splitSkuSize(rawCode).baseSku);
+    for (const r of retiredSku) if (k === r || k.startsWith(r)) return true;
+    return false;
+  }
   const skuAgg = {}; // tên hiển thị -> { name, tongSL, sizes, doanhThu, giaVon }
   const skuUnknown = {}; // mã lạ -> SL (gom cảnh báo 1 lần)
   const costMissing = {}; // mã chưa có giá vốn -> SL (cảnh báo, KHÔNG coi giá vốn = 0 trong im lặng)
@@ -1819,7 +1842,7 @@ function computeAllFromAOA(aoa){
     }
     const { baseSku, size } = splitSkuSize(rawCode);
     const { name, matched } = resolveSkuName(baseSku);
-    if (!matched) skuUnknown[String(rawCode)] = (skuUnknown[String(rawCode)] || 0) + qty;
+    if (!matched && !isRetiredSku(rawCode)) skuUnknown[String(rawCode)] = (skuUnknown[String(rawCode)] || 0) + qty;
     return [{ rawCode, qty, name, size }];
   }
   // Giá vốn 1 cái theo MÃ GỐC (bỏ đuôi size) — nguồn cost-catalog.json, sinh
@@ -1852,7 +1875,10 @@ function computeAllFromAOA(aoa){
     if (!parts.length) return;
     const costs = parts.map(p => {
       const u = unitCostOf(p.rawCode);
-      if (u === null) costMissing[String(p.rawCode)] = (costMissing[String(p.rawCode)] || 0) + p.qty;
+      if (u === null){
+        if (isRetiredSku(p.rawCode)) thieuGiaVonNgungBanSL += p.qty;
+        else costMissing[String(p.rawCode)] = (costMissing[String(p.rawCode)] || 0) + p.qty;
+      }
       return (u === null) ? null : u * p.qty;
     });
     const knownTotal = costs.reduce((s, c) => s + (c || 0), 0);
@@ -2132,10 +2158,13 @@ function computeAllFromAOA(aoa){
   // bao nhiêu tiền. Đo thật: T9/2025 lãi báo 14,3tr nhưng ước tính thật ~9,5tr.
   const pnlSlCoGiaVon = Object.values(skuAgg).reduce((s, x) => s + (x.tongSL - (x.thieuGiaVon || 0)), 0);
   const pnlGiaVonTbCai = pnlSlCoGiaVon ? pnlCogs / pnlSlCoGiaVon : 0;
-  const pnlGiaVonThieuUocTinh = Math.round(pnlThieuGiaVonSL * pnlGiaVonTbCai);
+  // Chỉ ước tính/cảnh báo phần thiếu giá vốn của mã CÒN BÁN; mã ngừng bán
+  // (cost-catalog.json → ngungBan) chủ shop đã chốt không cần giá vốn.
+  const pnlThieuGiaVonConBanSL = Math.max(0, pnlThieuGiaVonSL - thieuGiaVonNgungBanSL);
+  const pnlGiaVonThieuUocTinh = Math.round(pnlThieuGiaVonConBanSL * pnlGiaVonTbCai);
   if (pnlGiaVonThieuUocTinh > 0){
     warnings.push('Lãi đang CAO hơn thật khoảng ' + pnlGiaVonThieuUocTinh.toLocaleString('vi-VN') + 'đ: '
-      + pnlThieuGiaVonSL + ' sp chưa có giá vốn nên không được trừ vào giá vốn hàng bán '
+      + pnlThieuGiaVonConBanSL + ' sp chưa có giá vốn nên không được trừ vào giá vốn hàng bán '
       + '(ước tính theo giá vốn trung bình ' + Math.round(pnlGiaVonTbCai).toLocaleString('vi-VN') + 'đ/cái). Bổ sung các mã thiếu vào sheet GiaCong để hết sai lệch này.');
   }
   const pnl = {
@@ -2143,7 +2172,14 @@ function computeAllFromAOA(aoa){
     doanhThu: pnlDoanhThu,
     giaVonHangBan: costCatalog ? pnlCogs : null,
     thieuGiaVonSL: pnlThieuGiaVonSL,
+    thieuGiaVonNgungBanSL,
     laiGop: costCatalog ? pnlDoanhThu - pnlCogs : null,
+    // Thuế sàn đã khấu trừ (= thuế shop đã nộp qua sàn) + doanh thu tính thuế
+    // suy ngược theo tỷ lệ 1,5% (chốt 15/12/2026). null khi thiếu file tài chính.
+    thueDaNop: (ttThueKhauTru === null && spThueKhauTru === null) ? null : (ttThueKhauTru || 0) + (spThueKhauTru || 0),
+    thueTheoSan: { TikTok: ttThueKhauTru, Shopee: spThueKhauTru },
+    doanhThuTinhThue: (ttThueKhauTru === null && spThueKhauTru === null) ? null : ((ttThueKhauTru || 0) + (spThueKhauTru || 0)) / TY_LE_THUE_SAN,
+    tyLeThue: TY_LE_THUE_SAN,
     phiSan: pnlPhiSan,
     quangCaoGmvMax: ttQuangCaoGmvMax || 0,
     quangCaoShopee: spAds ? spAds.chiPhi : null,
@@ -2480,6 +2516,13 @@ function combineMonthlyResults(entries){
     doanhThu: pnlList.reduce((s, p) => s + (num(p.doanhThu) || 0), 0),
     giaVonHangBan: pnlList.some(p => p.giaVonHangBan === null) ? null : pnlList.reduce((s, p) => s + (num(p.giaVonHangBan) || 0), 0),
     thieuGiaVonSL: pnlList.reduce((s, p) => s + (num(p.thieuGiaVonSL) || 0), 0),
+    thieuGiaVonNgungBanSL: pnlList.reduce((s, p) => s + (num(p.thieuGiaVonNgungBanSL) || 0), 0),
+    giaVonThieuUocTinh: pnlList.reduce((s, p) => s + (num(p.giaVonThieuUocTinh) || 0), 0),
+    thueDaNop: sumOptional(d => d.pnl && d.pnl.thueDaNop),
+    thueTheoSan: { TikTok: sumOptional(d => d.pnl && d.pnl.thueTheoSan && d.pnl.thueTheoSan.TikTok), Shopee: sumOptional(d => d.pnl && d.pnl.thueTheoSan && d.pnl.thueTheoSan.Shopee) },
+    doanhThuTinhThue: sumOptional(d => d.pnl && d.pnl.doanhThuTinhThue),
+    tyLeThue: TY_LE_THUE_SAN,
+    thangThieuThue: pnlList.filter(p => p.thueDaNop === null || p.thueDaNop === undefined).length,
     laiGop: pnlList.some(p => p.laiGop === null) ? null : pnlList.reduce((s, p) => s + (num(p.laiGop) || 0), 0),
     phiSan: pnlList.reduce((s, p) => s + (num(p.phiSan) || 0), 0),
     quangCaoGmvMax: pnlList.reduce((s, p) => s + (num(p.quangCaoGmvMax) || 0), 0),

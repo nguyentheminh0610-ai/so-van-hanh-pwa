@@ -2,7 +2,12 @@
  "generatedAt": "2026-10-21",
  "source": "Google Sheet 'TikTok & Shopee - Chi phí & Lợi nhuận theo SKU' (1UNp0gw-zOlhtuV2e48UXFV5dWkjlItW3CqmhjvJWX9k), sheet GiaCong cột H 'Giá sản phẩm hoàn thiện'",
  "note": "Giá vốn 1 CÁI theo mã SKU gốc (không có size). Combo tính bằng tổng giá vốn các SKU con, lấy thành phần thật từ sku-catalog.json. Chạy lại tools/build_cost_catalog.py (hoặc nhờ Claude đọc lại sheet) sau mỗi lần sửa giá vải/định lượng.",
- "missing": ["CL13", "PJC-CT-01", "PJC-CT-02", "PJC-CT-03"],
+ "missing": [
+  "CL13",
+  "PJC-CT-01",
+  "PJC-CT-02",
+  "PJC-CT-03"
+ ],
  "missingNote": "4 mã này chưa bán (chủ shop xác nhận 20/10/2026) nên chưa điền định lượng/giá gia công — khi nào bán thì bổ sung.",
  "aliasNote": "DO03BANCAOCAP là mã CŨ của DO03BANNANGCAP (cùng SP 'Đỏ 03 Cao Cấp (Noel)' — xuất hiện trong file đơn các tháng trước khi đổi mã) nên dùng chung giá 77.200. Nếu thật ra là 2 SP khác nhau thì chủ shop sửa lại.",
  "cost": {
@@ -47,5 +52,33 @@
   "QS-CT-01": 31000,
   "QS-CT-02": 31000,
   "QS-CT-04": 31000
- }
+ },
+ "ngungBan": [
+  "DO01",
+  "HONG",
+  "DEN03",
+  "DEN04",
+  "XANHTHAN",
+  "B02-T",
+  "B02-M",
+  "B03",
+  "J01-T",
+  "J01-M",
+  "V01-K",
+  "X01-T",
+  "X01-M",
+  "QN02",
+  "PK03",
+  "QD08-K",
+  "QD08-C",
+  "SCR-DEN",
+  "SCR-HONG",
+  "SCR-BE",
+  "SCR-XANH",
+  "SCR-DOCC",
+  "SCR-DENCC",
+  "SCR-HONGCC",
+  "SCR-DO"
+ ],
+ "ngungBanNote": "Chủ shop chốt 15/12/2026: các mã này đã NGỪNG BÁN và không nhập nữa nên KHÔNG cần điền giá vốn. Sổ vẫn tính giá vốn = thiếu cho phần này nhưng không báo đỏ (xem getRetiredSkuSet trong calc.js). Mã có đuôi chất liệu (B02-T, J01-M, V01-K...) ghi theo mã gốc sau khi bỏ size."
 }
