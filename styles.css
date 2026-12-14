@@ -606,6 +606,9 @@
   .koc-split{ display:flex; justify-content:space-between; gap:8px; margin-top:7px;
     font-size:11.5px; font-weight:600; color:var(--ink-soft); }
   .koc-split span{ display:inline-flex; align-items:center; gap:5px; white-space:nowrap; }
+  .koc-ten{ color:inherit; text-decoration:none; }
+  .koc-ten span{ font-size:11px; color:var(--ink-soft); opacity:.55; }
+  .koc-ten:hover b{ text-decoration:underline; color:var(--p1); } .koc-ten:hover span{ opacity:1; }
   .koc-doi{ font-size:12px; font-weight:700; color:var(--ink-soft); white-space:nowrap; }
   .koc-doi.len{ color:var(--good); } .koc-doi.xuong{ color:var(--warn); } .koc-doi.moi{ color:var(--p1); }
   .koc-sosanh{ font-size:11.5px; color:var(--ink-soft); margin:2px 0 6px; }

@@ -47,6 +47,7 @@ function kocDoiHtml(nay, truoc){
 }
 
 const KOC_MOI_DANG_NGAY = 2;
+const KOC_CU_NGAY = 3;   // số liệu kênh cũ từ ngần này ngày thì cảnh báo đỏ
 
 function kocToday(){
   const d = new Date();
@@ -186,7 +187,7 @@ function kocActionSamplesHtml(samples){
     html += `<div class="koc-scroll koc-scroll-ngan"><table class="dtable">
       <thead><tr><th>KOC</th><th>Mẫu nhận</th><th>Tình trạng</th><th></th></tr></thead>
       <tbody>${chuaDang.map(r => `<tr>
-        <td><b>${esc(r.koc_username)}</b></td>
+        <td>${kocTenHtml(r.koc_username, kocMaTheoTen()[r.koc_username])}</td>
         <td>${esc(r.sku_desc || '—')}</td>
         <td style="color:var(--warn);font-weight:700">Đã nhận mẫu · chưa đăng${ngayCho(r) !== null ? ' · xin mẫu ' + ngayCho(r) + ' ngày trước' : ''}</td>
         <td style="text-align:right"><a class="lnk" href="${KOC_LINK_HANGMAU}" target="_blank" rel="noopener">↗ Xử lý</a></td>
@@ -228,6 +229,25 @@ function kocActionHtml(scores, samples){
   return html;
 }
 
+/* ------------------- link trang KOC (chốt 23/11/2026) ---------------------
+   Chủ shop: "tích hợp link trang liên kết KOC để bấm vào là ra trang đó check luôn".
+   Tên KOC ở khu 1 và khu 2 là link mở TAB MỚI tới trang "Chi tiết về nhà sáng tạo"
+   của đúng KOC đó trong Trung tâm liên kết TikTok (cần đang đăng nhập Affiliate).
+   Mã KOC (creator_id = oec_id của TikTok) do tools/koc_auto_sync.py lưu vào
+   koc_channel_stats. KOC chưa có mã (bảng chưa thêm cột, hoặc KOC không có trong
+   số liệu kênh) thì lùi về trang TikTok công khai @tên. */
+const KOC_LINK_CHITIET = 'https://affiliate.tiktok.com/affiliate/creator/detail?shop_region=VN&shop_id=7494594978743617682&cid=';
+function kocMaTheoTen(){
+  const m = {};
+  if (kocRows) [...kocRows.channels, ...kocRows.truoc].forEach(c => { if (c.creator_id && !m[c.koc_username]) m[c.koc_username] = c.creator_id; });
+  return m;
+}
+function kocTenHtml(ten, ma){
+  const coMa = !!ma;
+  const href = coMa ? KOC_LINK_CHITIET + encodeURIComponent(ma) : 'https://www.tiktok.com/@' + encodeURIComponent(ten);
+  return `<a class="koc-ten" href="${href}" target="_blank" rel="noopener" title="${coMa ? 'Mở trang KOC này trong Trung tâm liên kết' : 'Chưa có mã KOC — mở trang TikTok công khai'}"><b>${esc(ten)}</b> <span>↗</span></a>`;
+}
+
 /* ------------------- 1. Top KOC Video / KOC LIVE --------------------------
    Chốt 23/11/2026 (chủ shop quy hoạch lại, thay 2 bảng 10 cột + mục "KOC cần
    đưa vào VIP"): khu 1 chỉ còn 2 vùng cạnh nhau, mỗi vùng 3 cột — KOC · số
@@ -238,6 +258,7 @@ const kocMoRong = { video: false, live: false };   // vùng nào đang bấm "Xe
 
 function kocTopKenhHtml(channels, kenh, truoc){
   const coTruoc = truoc && truoc.length > 0;
+  const ma = kocMaTheoTen();
   const gmvTruoc = {};
   (truoc || []).forEach(c => { if (c.kenh === kenh) gmvTruoc[c.koc_username] = c.gmv || 0; });
   const laLive = kenh === 'live';
@@ -249,7 +270,7 @@ function kocTopKenhHtml(channels, kenh, truoc){
   const hien = mo ? rows : rows.slice(0, KOC_TOP_KENH);
   const an = rows.length - KOC_TOP_KENH;
   const body = hien.map((c, i) => `<tr>
-      <td><span class="koc-hang">${i + 1}</span><b>${esc(c.koc_username)}</b></td>
+      <td><span class="koc-hang">${i + 1}</span>${kocTenHtml(c.koc_username, c.creator_id || ma[c.koc_username])}</td>
       <td class="num">${fmtInt(c.so_noi_dung || 0)}</td>
       <td class="num">${fmtVND(c.gmv || 0)}</td>
       ${coTruoc ? `<td class="num" title="Kỳ trước: ${esc(fmtVND(gmvTruoc[c.koc_username] || 0))}">${kocDoiHtml(c.gmv, gmvTruoc[c.koc_username])}</td>` : ''}</tr>`).join('');
@@ -327,10 +348,15 @@ function kocHienGioCapNhat(){
   if (!statusEl || !kocRows) return;
   const all = [...kocRows.channels, ...(kocRows.samples || []), ...kocRows.scores].map(r => r.synced_at).filter(Boolean).sort();
   const last = all.length ? new Date(all[all.length - 1]) : null;
-  statusEl.classList.remove('err');
-  statusEl.textContent = last
-    ? 'Cập nhật ' + last.toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' })
-    : 'Chưa có dữ liệu';
+  // Cảnh báo số cũ (thêm 23/11/2026): lịch là 2 ngày/lần, nên số liệu kênh quá 3 ngày
+  // chưa đổi nghĩa là PC không chạy được (tắt máy, chưa đăng nhập Windows, task hỏng).
+  // Lần trước task hỏng 6 ngày mà web vẫn hiện bình thường, không ai biết.
+  const kenh = kocRows.channels.map(r => r.synced_at).filter(Boolean).sort();
+  const cuNgay = kenh.length ? Math.floor((Date.now() - new Date(kenh[kenh.length - 1])) / 864e5) : 0;
+  statusEl.classList.toggle('err', cuNgay >= KOC_CU_NGAY);
+  statusEl.textContent = !last ? 'Chưa có dữ liệu'
+    : cuNgay >= KOC_CU_NGAY ? '⚠ Số từ sàn đã cũ ' + cuNgay + ' ngày — PC trực chưa kéo được, bấm Cập nhật ngay'
+    : 'Cập nhật ' + last.toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' });
 }
 
 async function refreshKoc(){

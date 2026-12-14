@@ -148,7 +148,7 @@ async ({type, key, signedUrl, bodyTemplate, kyNgay, optType, lui}) => {
       const c = p.creator_base || {};
       if (type === 3) { const m = p.video_metrics || {};
         const don = num(m.video_orders_cnt, 'value');
-        out.push({ koc: c.handle_name, kenh: 'video',
+        out.push({ koc: c.handle_name, cid: c.oec_id || null, kenh: 'video',
           gmv: m.video_gmv ? num(m.video_gmv, 'amount') : Math.round(num(m.video_average_order_value, 'amount') * don),
           don, view: num(m.video_views_cnt, 'value'),
           hh: num(m.video_estimated_commission, 'amount') }); }
@@ -161,7 +161,7 @@ async ({type, key, signedUrl, bodyTemplate, kyNgay, optType, lui}) => {
         // tỉ lệ vào phòng) chỉ có khi mượn body tab khác. Hai cách lẫn nhau làm card
         // "Lượt xem" nhảy 7,0tr -> 8,7tr cho cùng kỳ. Web giờ chỉ tính lượt xem VIDEO.
         const view = 0;
-        out.push({ koc: c.handle_name, kenh: 'live',
+        out.push({ koc: c.handle_name, cid: c.oec_id || null, kenh: 'live',
           gmv: m.live_gmv ? num(m.live_gmv, 'amount') : Math.round(num(m.live_average_order_value, 'amount') * don),
           don, view, hh: num(m.live_estimated_commission, 'amount') }); }
     });
@@ -183,6 +183,8 @@ def gop(rows):
         key = (r["koc"], r["kenh"])
         a = agg.setdefault(key, {"n": 0, "gmv": 0, "don": 0, "view": 0, "hh": 0})
         a["n"] += 1
+        if r.get("cid"):
+            a["cid"] = str(r["cid"])   # mã KOC của TikTok (oec_id) -> link trang chi tiết trên web
         a["gmv"] += int(r["gmv"] or 0)
         a["don"] += int(r["don"] or 0)
         a["view"] += int(r["view"] or 0)
@@ -211,20 +213,36 @@ def upsert_supabase(agg, ky_ngay, truoc=False):
             "ky_ngay": ky_ngay, "ky_den": ky_den,
             "so_noi_dung": a["n"], "gmv": a["gmv"], "so_don": a["don"],
             "luot_xem": a["view"], "hoa_hong": a["hh"],
+            # Mã KOC (thêm 23/11/2026): chủ shop muốn bấm tên KOC trên Sổ Vận Hành là mở
+            # trang chi tiết KOC đó trong Trung tâm liên kết TikTok:
+            #   affiliate.tiktok.com/affiliate/creator/detail?cid=<creator_id>&shop_region=VN&shop_id=...
+            "creator_id": a.get("cid"),
             "synced_at": bay_gio,  # ghi rõ, vì default now() chỉ áp cho dòng MỚI -> web hiện sai giờ "Cập nhật"
         })
     if not rows:
         print("  Không có dòng nào để ghi.")
         return 0
-    body = json.dumps(rows, ensure_ascii=False).encode("utf-8")
-    req = urllib.request.Request(
-        SB_URL + "/rest/v1/koc_channel_stats?on_conflict=dedup_key",
-        data=body, method="POST",
-        headers={"apikey": SB_KEY, "Authorization": "Bearer " + SB_KEY,
-                 "Content-Type": "application/json",
-                 "Prefer": "resolution=merge-duplicates,return=minimal"})
-    with urllib.request.urlopen(req, timeout=60) as r:
-        print("  koc_channel_stats kỳ %d ngày%s: HTTP %d, ghi %d dòng" % (ky_ngay, " (kỳ trước)" if truoc else "", r.status, len(rows)))
+    def gui(ds):
+        req = urllib.request.Request(
+            SB_URL + "/rest/v1/koc_channel_stats?on_conflict=dedup_key",
+            data=json.dumps(ds, ensure_ascii=False).encode("utf-8"), method="POST",
+            headers={"apikey": SB_KEY, "Authorization": "Bearer " + SB_KEY,
+                     "Content-Type": "application/json",
+                     "Prefer": "resolution=merge-duplicates,return=minimal"})
+        with urllib.request.urlopen(req, timeout=60) as r:
+            return r.status
+    try:
+        st = gui(rows)
+    except urllib.error.HTTPError as e:
+        # Cột creator_id chưa được thêm trên Supabase (scripts/koc-channel-stats.sql) ->
+        # vẫn ghi số liệu như cũ, chỉ thiếu link trang KOC. Không để 1 cột làm hỏng cả lượt.
+        if e.code != 400 or "creator_id" not in e.read().decode("utf-8", "replace"):
+            raise
+        print("  (bảng chưa có cột creator_id — ghi không kèm mã KOC; chạy scripts/koc-channel-stats.sql)")
+        for r in rows:
+            r.pop("creator_id", None)
+        st = gui(rows)
+    print("  koc_channel_stats kỳ %d ngày%s: HTTP %d, ghi %d dòng" % (ky_ngay, " (kỳ trước)" if truoc else "", st, len(rows)))
     return len(rows)
 
 
@@ -525,8 +543,23 @@ def theo_yeu_cau():
         raise
 
 
+def main(argv):
+    """Bọc ngoài cùng (thêm 23/11/2026): lượt chạy sập vì lý do KHÔNG lường trước
+    (Chrome không mở được do profile đang bị cửa sổ khác giữ, mất mạng, TikTok đổi
+    cấu trúc trả về...) thì báo Telegram rồi mới thoát. Trước đây các lỗi kiểu này
+    chết im lặng — task lỗi 6 ngày (17-23/11) không ai biết."""
+    try:
+        if "--theo-yeu-cau" in argv:
+            theo_yeu_cau()
+        else:
+            chay(login_only=("--login" in argv))
+    except SystemExit:
+        raise          # các lỗi đã lường trước: chay() tự báo Telegram rồi
+    except Exception as e:
+        bao_telegram("⚠️ KOC auto-sync sập giữa chừng: %s: %s. Số trên Sổ Vận Hành có thể đang cũ."
+                     % (type(e).__name__, str(e)[:200]))
+        raise
+
+
 if __name__ == "__main__":
-    if "--theo-yeu-cau" in sys.argv:
-        theo_yeu_cau()
-    else:
-        chay(login_only=("--login" in sys.argv))
+    main(sys.argv)

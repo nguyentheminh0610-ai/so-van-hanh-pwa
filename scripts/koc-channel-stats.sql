@@ -39,3 +39,7 @@ begin
     create policy "anon all" on public.koc_channel_stats for all using (true) with check (true);
   end if;
 end $$;
+
+-- 23/11/2026: mã KOC của TikTok (oec_id) để tab Chấm điểm KOC gắn link vào tên KOC —
+-- bấm là mở trang chi tiết KOC đó trong Trung tâm liên kết. Chạy lại vô hại.
+alter table public.koc_channel_stats add column if not exists creator_id text;
