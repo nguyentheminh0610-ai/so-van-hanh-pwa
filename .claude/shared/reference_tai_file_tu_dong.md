@@ -223,6 +223,19 @@ mới, kỳ cũ còn dở bị bỏ rơi (đã dính thật T10/2026).
   Telegram nói rõ câu đó mỗi lần lưu số tạm.
 - Lưu số tạm thì đánh dấu `…-l{n}-sotam.done`, **KHÔNG** đánh dấu hoàn tất → lượt sau có Income
   là tự tính lại ghi đè. Đã có `sotam` mà Income vẫn chưa về thì im lặng chờ, không nhắc lại.
+- **Sửa 14/12/2026 — số tạm trước đó CHƯA BAO GIỜ chạy được.** Hai tầng trên chỉ nới ở phía
+  script; còn chính trang sổ thì vẫn khoá nút Tính khi thiếu file bắt buộc (`init.js`
+  `updateValidityAndButton`), và `calc.js` `computeAll` gặp lỗi khi `files.income` không có
+  (`readWorkbook(undefined)`). Lượt T11/2026 ngày 12/12 vì thế hỏng: TimeoutError chờ `#btn-compute`.
+  Đã sửa:
+  - `up_so_van_hanh.py` (khi `SVH_CHO_PHEP_THIEU_INCOME=1`) chạy `page.add_init_script` đặt
+    `window.SVH_CHO_PHEP_THIEU_INCOME = true` trước khi mở sổ.
+  - `init.js` chỉ bỏ qua đúng việc thiếu **Income Shopee** khi có cờ đó. Người bấm tay trên sổ
+    vẫn bị chặn như cũ (đã thử: không cờ → "Còn thiếu file bắt buộc: Shopee — Tài chính").
+  - `calc.js`: không có Income thì các sheet income coi như rỗng (`rowsAsDicts` chịu được
+    `undefined`). Sổ hiện "Shopee: Chưa có — cần file tài chính".
+  - Thử với bộ T11 thật trên sổ chạy ở máy: Tính xong, không có chữ `THIẾU CỘT` hay `CHƯA KHỚP`
+    nên Lưu không bị chặn.
 
 ## Cập nhật 1/12/2026 — kiểm phiên mỗi sáng + đăng nhập 1 cửa sổ + tự chạy bù
 

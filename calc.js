@@ -77,6 +77,9 @@ function sheetToAOA(ws){
 
 /** Build array of row-objects keyed by header row (0-based header index). */
 function rowsAsDicts(aoa, headerRowIdx, startRowIdx){
+  // 14/12/2026: sheet không có (vd lên SỐ TẠM khi thiếu file Income Shopee) → coi như rỗng,
+  // trước đây ném TypeError làm hỏng cả lượt Tính.
+  aoa = aoa || [];
   startRowIdx = (startRowIdx === undefined) ? headerRowIdx + 1 : startRowIdx;
   const hdr = (aoa[headerRowIdx] || []).map(nfc);
   const out = [];
@@ -621,7 +624,8 @@ async function computeAll(files){
   const wbRr = await readWorkbook(files.shopeeReturnRefund);
   const wbTt = await readWorkbook(files.tiktokOrders);
   const wbTr = await readWorkbook(files.tiktokReturns);
-  const wbInc = await readWorkbook(files.income);
+  // Income Shopee có thể thiếu khi máy tự lên SỐ TẠM (cờ SVH_CHO_PHEP_THIEU_INCOME, 14/12/2026)
+  const wbInc = files.income ? await readWorkbook(files.income) : null;
   const wbFin = await readWorkbook(files.tiktokFinance);
   const wbSs = files.shopStats ? await readWorkbook(files.shopStats) : null;
   const wbFd = files.shopeeFailedDelivery ? await readWorkbook(files.shopeeFailedDelivery) : null;
@@ -643,11 +647,11 @@ async function computeAll(files){
     tiktokOrders: sheetToAOA(getSheet(wbTt, 'OrderSKUList')),
     tiktokReturns: sheetToAOA(getSheet(wbTr)),
     tiktokReturnsNext: wbTrNext ? sheetToAOA(getSheet(wbTrNext)) : null,
-    income_DoanhThu: sheetToAOA(getSheet(wbInc, 'Doanh thu')),
-    income_ServiceFee: sheetToAOA(getSheet(wbInc, 'Service Fee Details')),
+    income_DoanhThu: wbInc ? sheetToAOA(getSheet(wbInc, 'Doanh thu')) : [],
+    income_ServiceFee: wbInc ? sheetToAOA(getSheet(wbInc, 'Service Fee Details')) : [],
     // chỉ lấy khi sheet Adjustment thật sự tồn tại — getSheet() fallback về
     // sheet đầu (Summary) sẽ làm findLabeledValue vớ nhầm số ở sheet khác
-    income_Adjustment: wbInc.SheetNames.some(n => nfc(n) === 'Adjustment') ? sheetToAOA(getSheet(wbInc, 'Adjustment')) : null,
+    income_Adjustment: wbInc && wbInc.SheetNames.some(n => nfc(n) === 'Adjustment') ? sheetToAOA(getSheet(wbInc, 'Adjustment')) : null,
     tiktokFinance: sheetToAOA(getSheet(wbFin, 'Chi tiết đơn hàng')),
     ss_DonDaThanhToan: wbSs ? sheetToAOA(getSheet(wbSs, 'Đơn Đã Thanh Toán')) : null,
     ss_NguonTruyCap: wbSs ? sheetToAOA(getSheet(wbSs, 'Nguồn truy cập cho Đơn hàng...')) : null,

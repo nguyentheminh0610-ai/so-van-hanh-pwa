@@ -364,8 +364,13 @@ function renderDetectedList(){
 function updateValidityAndButton(){
   const roleCounts = {};
   detectedFiles.forEach(e => { if (e.role) roleCounts[e.role] = (roleCounts[e.role] || 0) + 1; });
+  // SVH_CHO_PHEP_THIEU_INCOME: CHỈ script tự động (tools/up_so_van_hanh.py) bật cờ này khi
+  // lên SỐ TẠM thiếu Income Shopee (chủ shop chốt 30/11/2026). Người bấm tay vẫn bị chặn.
+  // Thiếu cờ này thì sổ khoá nút Tính → lượt tự động T11/2026 hỏng ngày 12/12/2026.
+  const choThieuIncome = window.SVH_CHO_PHEP_THIEU_INCOME === true;
   const missing = Object.entries(ROLE_META)
-    .filter(([k, m]) => m.required && (roleCounts[k] || 0) !== 1)
+    .filter(([k, m]) => m.required && (roleCounts[k] || 0) !== 1
+      && !(k === 'income' && choThieuIncome && !roleCounts[k]))
     .map(([, m]) => m.platform + ' — ' + m.label);
   const hasRowErrors = detectedFiles.some(e => e.error);
   const ready = !hasRowErrors && missing.length === 0;

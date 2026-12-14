@@ -157,6 +157,11 @@ def main():
             except Exception:
                 pass
         page.on('dialog', on_dialog)
+        if THIEU_INCOME:
+            # Sổ khoá nút Tính khi thiếu file bắt buộc — cờ này (init.js) cho riêng Income
+            # Shopee được thiếu. Sửa 14/12/2026: trước đây chỉ check_month_files nới, sổ
+            # vẫn khoá → T11/2026 hỏng (TimeoutError chờ #btn-compute) ngày 12/12.
+            page.add_init_script('window.SVH_CHO_PHEP_THIEU_INCOME = true;')
 
         page.goto(args.url, wait_until='domcontentloaded', timeout=60000)
 
