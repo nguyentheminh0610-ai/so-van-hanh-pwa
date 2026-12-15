@@ -297,6 +297,11 @@ function classifyFileName(filename){
   if (n.includes('creator list')) return 'tiktokCreatorList';
   if (n.includes('live list')) return 'tiktokLiveList';
   if (n.includes('shop performance')) return 'tiktokShopPerformance';
+  // (15/12/2026) 3 file quảng cáo GMV Max TikTok + file quảng cáo Shopee (CSV "Dữ liệu Dịch vụ Hiển thị")
+  if (n.includes('creative data')) return 'tiktokAdsCreative';
+  if (n.includes('live campaign data')) return 'tiktokAdsLive';
+  if (n.includes('product campaign data')) return 'tiktokAdsProduct';
+  if (n.includes('dich vu hien thi')) return 'shopeeAds';
   if (hasTiktok && n.includes('tra hang')) return 'tiktokReturns';
   if (hasTiktok && (n.includes('tai chinh') || n.includes('finance'))) return 'tiktokFinance';
   if (n.includes('income')) return 'income';

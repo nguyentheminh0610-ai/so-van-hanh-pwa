@@ -129,7 +129,8 @@ def main():
             bat_buoc.add(e['role'])
 
     files = [f for f in sorted(os.listdir(downloads))
-             if f.lower().endswith(('.xlsx', '.xls')) and not f.startswith('~$')]
+             # .csv: báo cáo quảng cáo Shopee (Dịch vụ Hiển thị) — thêm 15/12/2026
+             if f.lower().endswith(('.xlsx', '.xls', '.csv')) and not f.startswith('~$')]
     if not files:
         print(f'{downloads} không có file .xlsx/.xls nào.')
         return 1

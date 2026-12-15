@@ -721,8 +721,111 @@ def sp_income(page, tu, den, downloads):
     return zip_path
 
 
+
+class _ChuaCoFile(Exception):
+    """Hàng lịch sử chưa xuất hiện — vòng lặp chờ tiếp (không phải lỗi thật)."""
+
+
+def tt_ads_gmvmax(page, tu, den, downloads, entry=None):
+    """TikTok — 3 file quảng cáo GMV Max (thêm 15/12/2026, xem .claude/shared/reference_ads_cost.md).
+    ĐÃ KIỂM THẬT 15/12/2026 trên PC bằng Claude in Chrome:
+      Quảng cáo → "Bảng thông tin quảng cáo" (/ads-creation/dashboard?mpa=1) → khối "Danh sách
+      chiến dịch" → chọn nút Product GMV Max hoặc LIVE GMV Max → tab Chiến dịch / Mẫu quảng cáo
+      → chọn kỳ bằng 2 ô ngày → "Xuất" → "Tổng hợp" → mở lại "Xuất" → mục "Lịch sử xuất" →
+      bấm icon tải ở hàng "<Product|Live|Creative> campaign data (tu - den)".
+    entry['ads_tab'] = product | live ; entry['ads_cap'] = chien_dich | mau_quang_cao."""
+    e = entry or {}
+    tab = e.get('ads_tab', 'product')
+    cap = e.get('ads_cap', 'chien_dich')
+    url = ('https://seller-vn.tiktok.com/ads-creation/dashboard?mpa=1&type=%s&shop_region=VN' % tab)
+    page.goto(url, wait_until='domcontentloaded', timeout=60000)
+    page.wait_for_timeout(9000)
+    dong_popup(page)
+    page.wait_for_timeout(1500)
+    dong_popup(page)
+
+    # --- chọn kỳ: 2 ô input placeholder "Ngày bắt đầu"/"Ngày kết thúc" (gõ YYYY-MM-DD) ---
+    o_tu = page.locator('input[placeholder="Ngày bắt đầu"]').first
+    o_tu.click(timeout=15000)
+    page.wait_for_timeout(800)
+    page.keyboard.press('Control+a')
+    page.keyboard.type(tu.strftime('%Y-%m-%d'))
+    page.keyboard.press('Tab')
+    page.wait_for_timeout(500)
+    page.keyboard.press('Control+a')
+    page.keyboard.type(den.strftime('%Y-%m-%d'))
+    page.keyboard.press('Enter')
+    page.wait_for_timeout(1200)
+    # Enter mới chốt ô bắt đầu; ô kết thúc phải bấm đúng ngày trong bộ lịch mới áp dụng
+    try:
+        page.locator('.arco-picker-cell-in-view .arco-picker-date-value',
+                     has_text=re.compile(r'^0?%d$' % den.day)).last.click(timeout=6000)
+    except Exception:
+        pass
+    page.wait_for_timeout(6000)
+    gia_tri = [o.input_value() for o in page.locator('input[placeholder="Ngày bắt đầu"], input[placeholder="Ngày kết thúc"]').all()[:2]]
+    if gia_tri[:2] != [tu.strftime('%Y-%m-%d'), den.strftime('%Y-%m-%d')]:
+        raise RuntimeError('Ô ngày QC GMV Max đang là %s, mong đợi %s → %s'
+                           % (gia_tri, tu.strftime('%Y-%m-%d'), den.strftime('%Y-%m-%d')))
+
+    # --- chọn đúng nút Product/LIVE GMV Max và tab cấp báo cáo ---
+    nhan_nut = 'LIVE GMV Max' if tab == 'live' else 'Product GMV Max'
+    page.evaluate("""(t) => { const all=[]; const walk=(r)=>{for(const el of r.querySelectorAll('*')){if(el.shadowRoot)walk(el.shadowRoot);all.push(el);}}; walk(document);
+        const own=(el)=>[...el.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent.trim()).join(' ').trim();
+        const b=all.find(e=>own(e)===t); if(b){b.scrollIntoView({block:'center'}); b.click();} }""", nhan_nut)
+    page.wait_for_timeout(4000)
+    if cap == 'mau_quang_cao':
+        page.evaluate("""() => { const all=[]; const walk=(r)=>{for(const el of r.querySelectorAll('*')){if(el.shadowRoot)walk(el.shadowRoot);all.push(el);}}; walk(document);
+            const own=(el)=>[...el.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent.trim()).join(' ').trim();
+            const b=all.find(e=>own(e)==='Mẫu quảng cáo' && /KsText/.test(e.className||'')); if(b){b.scrollIntoView({block:'center'}); b.dispatchEvent(new MouseEvent('click',{bubbles:true}));} }""")
+        page.wait_for_timeout(6000)
+
+    # --- Xuất → Tổng hợp ---
+    bat_dau = datetime.datetime.now()
+    mo_xuat = """() => { const all=[]; const walk=(r)=>{for(const el of r.querySelectorAll('*')){if(el.shadowRoot)walk(el.shadowRoot);all.push(el);}}; walk(document);
+        const x=all.find(e=>/exportTrigger/.test(e.className||'')); if(!x) return false; x.scrollIntoView({block:'center'}); x.click(); return true; }"""
+    if not page.evaluate(mo_xuat):
+        raise RuntimeError('Không thấy nút "Xuất" trên bảng thông tin quảng cáo')
+    page.wait_for_timeout(1800)
+    page.evaluate("""() => { const all=[]; const walk=(r)=>{for(const el of r.querySelectorAll('*')){if(el.shadowRoot)walk(el.shadowRoot);all.push(el);}}; walk(document);
+        const own=(el)=>[...el.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent.trim()).join(' ').trim();
+        const t=all.find(e=>own(e)==='Tổng hợp'); if(t) t.dispatchEvent(new MouseEvent('click',{bubbles:true})); }""")
+
+    # --- chờ hàng mới trong "Lịch sử xuất" rồi bấm icon tải đúng hàng ---
+    mong_ten = '(%s - %s)' % (tu.strftime('%Y-%m-%d'), den.strftime('%Y-%m-%d'))
+    loai_ten = {'chien_dich': ('Live campaign data' if tab == 'live' else 'Product campaign data'),
+                'mau_quang_cao': 'Creative data'}[cap]
+    han = time.time() + 300
+    while time.time() < han:
+        page.wait_for_timeout(6000)
+        page.evaluate(mo_xuat)          # mở lại popover (nó tự đóng sau khi bấm Tổng hợp)
+        page.wait_for_timeout(2000)
+        tim_va_bam = """([ten, ky]) => { const all=[]; const walk=(r)=>{for(const el of r.querySelectorAll('*')){if(el.shadowRoot)walk(el.shadowRoot);all.push(el);}}; walk(document);
+            const own=(el)=>[...el.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent.trim()).join(' ').trim();
+            const it=all.find(e=>own(e).startsWith(ten) && own(e).includes(ky));
+            if(!it) return false;
+            let p=it, icon=null;
+            for(let i=0;i<5&&p&&!icon;i++){ p=p.parentElement; const c=[...p.querySelectorAll('.KsIconDownload')]; if(c.length) icon=c[0]; }
+            if(!icon) return false;
+            icon.dispatchEvent(new MouseEvent('click',{bubbles:true}));
+            return true; }"""
+        try:
+            with page.expect_download(timeout=30000) as dl:
+                if not page.evaluate(tim_va_bam, [loai_ten, mong_ten]):
+                    raise _ChuaCoFile()
+        except _ChuaCoFile:
+            continue   # TikTok chưa sinh xong file — chờ vòng sau
+        d = dl.value
+        dest = os.path.join(downloads, d.suggested_filename)
+        d.save_as(dest)
+        if mong_ten.strip('()') not in d.suggested_filename:
+            os.remove(dest)
+            raise RuntimeError('File QC GMV Max sai kỳ: %s, mong đợi %s' % (d.suggested_filename, mong_ten))
+        return dest
+    raise RuntimeError('TikTok chưa sinh xong file %s sau 300 giây' % loai_ten)
+
 LUONG = {'tt_don_hang': tt_don_hang, 'tt_tra_hang': tt_tra_hang, 'tt_tai_chinh': tt_tai_chinh,
-         'tt_shop_performance': tt_shop_performance,
+         'tt_shop_performance': tt_shop_performance, 'tt_ads_gmvmax': tt_ads_gmvmax,
          'sp_don_hang': sp_don_hang, 'sp_tra_hang': sp_tra_hang, 'sp_income': sp_income}
 
 
@@ -771,7 +874,10 @@ def tai_mot_file(ctx, san, entry, downloads, tu, den, anh_loi_dir):
         last = None
         for lan in (1, 2):   # thử tối đa 2 lần: sàn đôi khi chậm/hiện hộp thoại bất chợt
             try:
-                dest = LUONG[kieu](page, tu, den, downloads)
+                if kieu == 'tt_ads_gmvmax':
+                    dest = LUONG[kieu](page, tu, den, downloads, entry)
+                else:
+                    dest = LUONG[kieu](page, tu, den, downloads)
                 if la_trang_dang_nhap(page.url, san):
                     return False, 'MẤT ĐĂNG NHẬP %s (bị đẩy về %s)' % (san, page.url)
                 return True, os.path.basename(dest)

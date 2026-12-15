@@ -114,6 +114,24 @@
         "cd '/private/tmp/claude-502/-Users-apple-Documents-App-c-a-Minh-so-van-hanh-pwa/be6c0440-7de4-4777-b655-9b2655595c8d/scratchpad/site' && exec python3 -m http.server 8891"
       ],
       "port": 8891
+    },
+    {
+      "name": "wp-preview",
+      "runtimeExecutable": "bash",
+      "runtimeArgs": [
+        "-c",
+        "cd '/private/tmp/claude-502/-Users-apple-Documents-App-c-a-Minh-so-van-hanh-pwa/e204059d-cf93-4469-86dd-7d9d94f696d2/scratchpad/wp' && exec python3 -m http.server 8906"
+      ],
+      "port": 8906
+    },
+    {
+      "name": "ads-preview",
+      "runtimeExecutable": "bash",
+      "runtimeArgs": [
+        "-c",
+        "cd '/private/tmp/claude-502/-Users-apple-Documents-App-c-a-Minh-so-van-hanh-pwa/3dd6e6c8-f6ca-452c-a128-074a3f461ee9/scratchpad/site' && exec python3 -m http.server 8912"
+      ],
+      "port": 8912
     }
   ]
 }

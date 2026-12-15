@@ -359,3 +359,17 @@ Code cũ coi **mọi** lỗi của bước kiểm phiên là "mất đăng nhậ
 
 **Quy tắc cho người dùng:** sau khi đăng nhập bằng `dang-nhap-tai-file.bat` phải ĐÓNG
 HẲN cửa sổ Chrome đó, nếu không mọi lượt chạy sau đều hỏng.
+
+## 15/12/2026 — thêm 4 file quảng cáo (ads)
+
+- 3 file TikTok GMV Max tự tải được: `kieu: tt_ads_gmvmax` trong
+  `tools/tai_file_san.py` (chọn kỳ bằng 2 ô ngày → Product/LIVE GMV Max → tab
+  Chiến dịch hoặc Mẫu quảng cáo → Xuất → Tổng hợp → chờ "Lịch sử xuất" → bấm icon
+  tải đúng hàng). File sinh chậm (Creative data vài nghìn dòng), đã để chờ 300 giây.
+- File quảng cáo Shopee là **CSV** — trước đây cả 3 script Python đều lọc bỏ
+  `.csv` nên robot không bao giờ đẩy được file này lên sổ. Đã cho `.csv` đi qua
+  `check_month_files.py`, `xep_file_vao_drive.py`, `up_so_van_hanh.py`.
+  File này vẫn `thu_cong: true` (chủ shop tự tải, robot lấy từ Drive).
+- Cả 4 đều tuỳ chọn: thiếu thì sổ vẫn lên số, chỉ mất phần tách video/LIVE/KOC.
+  Chi tiết cột + bẫy: [reference_ads_cost.md](reference_ads_cost.md).
+

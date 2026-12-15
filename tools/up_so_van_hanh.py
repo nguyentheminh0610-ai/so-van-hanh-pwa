@@ -128,7 +128,7 @@ def main():
         return 1
 
     files = [f for f in sorted(glob.glob(os.path.join(downloads, '*')))
-             if f.lower().endswith(('.xlsx', '.xls')) and not os.path.basename(f).startswith('~$')]
+             if f.lower().endswith(('.xlsx', '.xls', '.csv')) and not os.path.basename(f).startswith('~$')]
     if not files:
         print('Không có file .xlsx/.xls.')
         return 1

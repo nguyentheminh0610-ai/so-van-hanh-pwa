@@ -1,5 +1,5 @@
 {
-  "_doc": "REGISTRY khai báo mọi file sàn cần tải tự động cho Sổ Vận Hành. Chốt 31/10/2026. Xem .claude/shared/reference_tai_file_tu_dong.md. THÊM FILE MỚI = thêm 1 mục vào mảng 'files' + điền 'export' (cách bấm nút Xuất của file đó). KHÔNG cần sửa code.",
+  "_doc": "REGISTRY khai báo mọi file sàn cần tải tự động cho Sổ Vận Hành. Chốt 31/10/2026. Xem .claude/shared/reference_tai_file_tu_dong.md. THÊM FILE MỚI = thêm 1 mục vào mảng 'files' + điền 'export' (cách bấm nút Xuất của file đó). KHÔNG cần sửa code. | 15/12/2026: thêm 3 file QC GMV Max TikTok + file QC Shopee (CSV).",
   "_fields": {
     "id": "mã nội bộ, duy nhất",
     "mo_ta": "tên dễ đọc để báo cáo/log",
@@ -14,79 +14,123 @@
       "ghi_chu": "bẫy/lưu ý khi tải file này"
     }
   },
-
   "drive": {
     "goc": "Dashboard Vận Hành - Data",
     "thu_muc_thang": "Tháng {thang}-{nam}",
     "thu_muc_tuan_cha": "Theo tuần",
     "thu_muc_tuan": "Tuần {tuan}-{nam}",
-    "thu_muc_san": { "tiktok": "TikTok Shop", "shopee": "Shopee" },
+    "thu_muc_san": {
+      "tiktok": "TikTok Shop",
+      "shopee": "Shopee"
+    },
     "_ghi_chu": "Giữ NGUYÊN tên file gốc do sàn đặt. Tên thư mục tháng theo đúng cái Drive đang có (vd 'Tháng 9-2026', không zero-pad). Tuần dùng số tuần ISO."
   },
-
   "files": [
     {
-      "id": "shopee_don_hang_thang", "kieu": "sp_don_hang",
+      "id": "shopee_don_hang_thang",
+      "kieu": "sp_don_hang",
       "mo_ta": "Shopee — Đơn hàng (Order.all) — THÁNG",
-      "san": "shopee", "role": "shopeeOrders", "lich": "thang", "bat_buoc": true,
+      "san": "shopee",
+      "role": "shopeeOrders",
+      "lich": "thang",
+      "bat_buoc": true,
       "export": {
         "url": "https://banhang.shopee.vn/portal/sale/order",
-        "nut_text": ["Xuất", "Export"],
+        "nut_text": [
+          "Xuất",
+          "Export"
+        ],
         "chon_ky": "chọn 01 → hết tháng của kỳ đang chốt",
         "ghi_chu": "Order.all. File .xls của Shopee thực chất là xlsx đặt sai đuôi — bộ xếp file đã xử."
       }
     },
     {
-      "id": "shopee_tra_hoan_thang", "kieu": "sp_tra_hang",
+      "id": "shopee_tra_hoan_thang",
+      "kieu": "sp_tra_hang",
       "mo_ta": "Shopee — Trả/Hoàn (Order.return_refund) — THÁNG",
-      "san": "shopee", "role": "shopeeReturnRefund", "lich": "thang", "bat_buoc": true,
+      "san": "shopee",
+      "role": "shopeeReturnRefund",
+      "lich": "thang",
+      "bat_buoc": true,
       "export": {
         "url": "https://banhang.shopee.vn/portal/sale/returnlist",
-        "nut_text": ["Xuất", "Export"],
+        "nut_text": [
+          "Xuất",
+          "Export"
+        ],
         "chon_ky": "chọn 01 → hết tháng",
         "ghi_chu": "Nhận diện bằng cột 'Mã số khiếu nại' (Order.all cũng có cột trả hàng nên phải ưu tiên file này)."
       }
     },
     {
-      "id": "shopee_income_thang", "thu_cong": true,
+      "id": "shopee_income_thang",
+      "thu_cong": true,
       "mo_ta": "Shopee — Tài chính (Income) — THÁNG",
-      "san": "shopee", "role": "income", "lich": "thang", "bat_buoc": true,
+      "san": "shopee",
+      "role": "income",
+      "lich": "thang",
+      "bat_buoc": true,
       "export": {
         "url": "https://banhang.shopee.vn/portal/settings/finance/income",
-        "nut_text": ["Xuất", "Export", "Tải"],
+        "nut_text": [
+          "Xuất",
+          "Export",
+          "Tải"
+        ],
         "chon_ky": "Tài Chính → Doanh Thu → chọn kỳ 01 → hết tháng",
         "ghi_chu": "⚠ Shopee bật hộp NHẬP MẬT KHẨU ở mục Tài Chính. Script KHÔNG được nhập mật khẩu — nếu gặp màn này thì dừng + Telegram báo chủ shop tự mở khoá rồi chạy lại."
       }
     },
     {
-      "id": "tiktok_don_hang_thang", "kieu": "tt_don_hang",
+      "id": "tiktok_don_hang_thang",
+      "kieu": "tt_don_hang",
       "mo_ta": "TikTok — Tất cả đơn hàng — THÁNG",
-      "san": "tiktok", "role": "tiktokOrders", "lich": "thang", "bat_buoc": true,
+      "san": "tiktok",
+      "role": "tiktokOrders",
+      "lich": "thang",
+      "bat_buoc": true,
       "export": {
         "url": "https://seller-vn.tiktok.com/order",
-        "nut_text": ["Xuất", "Export"],
+        "nut_text": [
+          "Xuất",
+          "Export"
+        ],
         "chon_ky": "chọn kỳ theo ngày đặt đơn, 01 → hết tháng",
         "ghi_chu": "File có sheet 'OrderSKUList'."
       }
     },
     {
-      "id": "tiktok_tra_hang_thang", "kieu": "tt_tra_hang",
+      "id": "tiktok_tra_hang_thang",
+      "kieu": "tt_tra_hang",
       "mo_ta": "TikTok — Đơn trả hàng/hoàn tiền — THÁNG",
-      "san": "tiktok", "role": "tiktokReturns", "lich": "thang", "bat_buoc": true,
+      "san": "tiktok",
+      "role": "tiktokReturns",
+      "lich": "thang",
+      "bat_buoc": true,
       "export": {
         "url": "https://seller-vn.tiktok.com/order/return",
-        "nut_text": ["Xuất", "Export"],
+        "nut_text": [
+          "Xuất",
+          "Export"
+        ],
         "chon_ky": "chọn kỳ 01 → hết tháng",
         "ghi_chu": "Nhận diện bằng cột 'Return status'/'Return order id'."
       }
     },
     {
-      "id": "tiktok_tai_chinh_thang", "kieu": "tt_tai_chinh",
+      "id": "tiktok_tai_chinh_thang",
+      "kieu": "tt_tai_chinh",
       "mo_ta": "TikTok — Tài chính (income_...) — THÁNG",
-      "san": "tiktok", "role": "tiktokFinance", "lich": "thang", "bat_buoc": true,
+      "san": "tiktok",
+      "role": "tiktokFinance",
+      "lich": "thang",
+      "bat_buoc": true,
       "export": {
         "url": "https://seller-vn.tiktok.com/finance/statement",
-        "nut_text": ["Xuất", "Export"],
+        "nut_text": [
+          "Xuất",
+          "Export"
+        ],
         "chon_ky": "⚠ LỌC THEO NGÀY QUYẾT TOÁN, không phải ngày đặt đơn — chọn đúng kỳ, đừng để mặc định.",
         "ghi_chu": "File có sheet 'Chi tiết đơn hàng', cột 'Tổng số tiền quyết toán'."
       }
@@ -94,21 +138,34 @@
     {
       "id": "shopee_shop_stats_thang",
       "mo_ta": "Shopee — Shop Stats — THÁNG (tuỳ chọn)",
-      "san": "shopee", "role": "shopStats", "lich": "thang", "bat_buoc": false,
+      "san": "shopee",
+      "role": "shopStats",
+      "lich": "thang",
+      "bat_buoc": false,
       "export": {
         "url": "https://banhang.shopee.vn/datacenter/dashboard",
-        "nut_text": ["Xuất", "Export", "Tải"],
+        "nut_text": [
+          "Xuất",
+          "Export",
+          "Tải"
+        ],
         "chon_ky": "chọn kỳ 01 → hết tháng",
         "ghi_chu": "Nhận diện bằng sheet có chữ 'đơn đã thanh toán'."
       }
     },
     {
-      "id": "tiktok_shop_performance_thang", "kieu": "tt_shop_performance",
+      "id": "tiktok_shop_performance_thang",
+      "kieu": "tt_shop_performance",
       "mo_ta": "TikTok — Shop Performance (kênh bán KOC/shop + traffic) — THÁNG (tuỳ chọn)",
-      "san": "tiktok", "role": "tiktokShopPerformance", "lich": "thang", "bat_buoc": false,
+      "san": "tiktok",
+      "role": "tiktokShopPerformance",
+      "lich": "thang",
+      "bat_buoc": false,
       "export": {
         "url": "https://seller-vn.tiktok.com/compass/data-overview",
-        "nut_text": ["(icon tải, data-testid=export-button)"],
+        "nut_text": [
+          "(icon tải, data-testid=export-button)"
+        ],
         "chon_ky": "Số liệu chính → bộ lịch chế độ Tùy chỉnh → 01 → hết tháng",
         "ghi_chu": "Thêm 11/12/2026. Tải thẳng (không qua lịch sử xuất). Kỳ thật ở dòng 1 'Ngày phân tích: ...' — script đọc lại để chặn tải nhầm kỳ. Tuỳ chọn: thiếu thì sổ vẫn có số đơn theo kênh từ file Tất cả đơn hàng, chỉ thiếu GMV kiểu dashboard + traffic."
       }
@@ -116,22 +173,115 @@
     {
       "id": "tiktok_creator_list_thang",
       "mo_ta": "TikTok — Creator List — THÁNG (tuỳ chọn)",
-      "san": "tiktok", "role": "tiktokCreatorList", "lich": "thang", "bat_buoc": false,
+      "san": "tiktok",
+      "role": "tiktokCreatorList",
+      "lich": "thang",
+      "bat_buoc": false,
       "export": {
         "url": "https://seller-vn.tiktok.com/compass/creator-management",
-        "nut_text": ["Xuất", "Export"],
+        "nut_text": [
+          "Xuất",
+          "Export"
+        ],
         "chon_ky": "chọn kỳ 01 → hết tháng",
         "ghi_chu": "Transaction_Analysis_Creator_List."
       }
     },
-
+    {
+      "id": "tiktok_ads_product_thang",
+      "kieu": "tt_ads_gmvmax",
+      "mo_ta": "TikTok — QC GMV Max: Product campaign data (quảng cáo video/thẻ SP) — THÁNG",
+      "san": "tiktok",
+      "role": "tiktokAdsProduct",
+      "lich": "thang",
+      "bat_buoc": false,
+      "ads_tab": "product",
+      "ads_cap": "chien_dich",
+      "export": {
+        "url": "https://seller-vn.tiktok.com/ads-creation/dashboard?mpa=1&type=product&shop_region=VN",
+        "nut_text": [
+          "Xuất",
+          "Tổng hợp",
+          "Tải xuống"
+        ],
+        "chon_ky": "2 ô ngày ở khối SOME.TIME (placeholder 'Ngày bắt đầu'/'Ngày kết thúc'): gõ YYYY-MM-DD rồi bấm ngày cuối trong bộ lịch. URL cũng nhận list_start_date/list_end_date (ms).",
+        "ghi_chu": "Thêm 15/12/2026. Danh sách chiến dịch → nút 'Product GMV Max' → tab 'Chiến dịch' → Xuất → 'Tổng hợp' → mở lại Xuất → 'Lịch sử xuất' → bấm icon tải hàng 'Product campaign data (tu - den)'. Tiền thật = cột 'Chi phí ròng'; 'Chi phí (liên kết)' là hoa hồng KOC ước tính, KHÔNG phải tiền quảng cáo."
+      }
+    },
+    {
+      "id": "tiktok_ads_live_thang",
+      "kieu": "tt_ads_gmvmax",
+      "mo_ta": "TikTok — QC GMV Max: Live campaign data — THÁNG",
+      "san": "tiktok",
+      "role": "tiktokAdsLive",
+      "lich": "thang",
+      "bat_buoc": false,
+      "ads_tab": "live",
+      "ads_cap": "chien_dich",
+      "export": {
+        "url": "https://seller-vn.tiktok.com/ads-creation/dashboard?mpa=1&type=live&shop_region=VN",
+        "nut_text": [
+          "Xuất",
+          "Tổng hợp",
+          "Tải xuống"
+        ],
+        "chon_ky": "như file Product, nhưng bấm nút 'LIVE GMV Max' trước khi Xuất.",
+        "ghi_chu": "Thêm 15/12/2026. Hàng lịch sử tên 'Live campaign data (tu - den)'. Kỳ không chạy LIVE GMV Max thì file chỉ có 1 dòng 0đ — vẫn tải, sổ hiểu là 0."
+      }
+    },
+    {
+      "id": "tiktok_ads_creative_thang",
+      "kieu": "tt_ads_gmvmax",
+      "mo_ta": "TikTok — QC GMV Max: Creative data (tách video KOC / video shop) — THÁNG",
+      "san": "tiktok",
+      "role": "tiktokAdsCreative",
+      "lich": "thang",
+      "bat_buoc": false,
+      "ads_tab": "product",
+      "ads_cap": "mau_quang_cao",
+      "export": {
+        "url": "https://seller-vn.tiktok.com/ads-creation/dashboard?mpa=1&type=product&shop_region=VN",
+        "nut_text": [
+          "Xuất",
+          "Tổng hợp",
+          "Tải xuống"
+        ],
+        "chon_ky": "như file Product; sau khi chọn kỳ thì bấm tab 'Mẫu quảng cáo' (reporting_level=3) rồi mới Xuất.",
+        "ghi_chu": "Thêm 15/12/2026. Hàng lịch sử tên 'Creative data (tu - den)'. File này cho cột 'Loại ủy quyền' (Ủy quyền hàng loạt affiliate = video KOC; Tài khoản chính thức của TikTok Shop = video shop) + 'Loại nội dung sáng tạo' (Video / Thẻ sản phẩm). Vài nghìn dòng, TikTok sinh file lâu hơn 2 file kia."
+      }
+    },
+    {
+      "id": "shopee_ads_thang",
+      "thu_cong": true,
+      "mo_ta": "Shopee — Quảng cáo (Dữ liệu Dịch vụ Hiển thị, CSV) — THÁNG",
+      "san": "shopee",
+      "role": "shopeeAds",
+      "lich": "thang",
+      "bat_buoc": false,
+      "export": {
+        "url": "https://banhang.shopee.vn/portal/marketing/pas/",
+        "nut_text": [
+          "Tải dữ liệu",
+          "Số liệu thống kê chung",
+          "Xuất"
+        ],
+        "chon_ky": "Kênh Marketing → Quảng cáo Shopee → Tải dữ liệu → 'Số liệu thống kê chung' → kỳ 01 → hết tháng.",
+        "ghi_chu": "Thêm 15/12/2026 (trước đó phải tải tay). ⚠ PHẢI lấy bản 'Dịch vụ Hiển thị trả theo CPC' (đủ mọi chiến dịch). Bản 'Chiến dịch nhóm - Shopee' THIẾU chiến dịch lẻ — sổ vẫn đọc được nhưng sẽ cảnh báo thiếu tiền."
+      }
+    },
     {
       "id": "shopee_don_hang_tuan",
       "mo_ta": "Shopee — Đơn hàng (Order.all) — TUẦN",
-      "san": "shopee", "role": "shopeeOrders", "lich": "tuan", "bat_buoc": true,
+      "san": "shopee",
+      "role": "shopeeOrders",
+      "lich": "tuan",
+      "bat_buoc": true,
       "export": {
         "url": "https://banhang.shopee.vn/portal/sale/order",
-        "nut_text": ["Xuất", "Export"],
+        "nut_text": [
+          "Xuất",
+          "Export"
+        ],
         "chon_ky": "chọn 7 ngày của tuần đang chạy (Thứ 2 → Chủ nhật)",
         "ghi_chu": "Cùng loại file với bản tháng, chỉ khác khoảng ngày."
       }
@@ -139,10 +289,16 @@
     {
       "id": "tiktok_don_hang_tuan",
       "mo_ta": "TikTok — Tất cả đơn hàng — TUẦN",
-      "san": "tiktok", "role": "tiktokOrders", "lich": "tuan", "bat_buoc": true,
+      "san": "tiktok",
+      "role": "tiktokOrders",
+      "lich": "tuan",
+      "bat_buoc": true,
       "export": {
         "url": "https://seller-vn.tiktok.com/order",
-        "nut_text": ["Xuất", "Export"],
+        "nut_text": [
+          "Xuất",
+          "Export"
+        ],
         "chon_ky": "chọn 7 ngày của tuần",
         "ghi_chu": ""
       }
@@ -150,10 +306,16 @@
     {
       "id": "shopee_tra_hoan_tuan",
       "mo_ta": "Shopee — Trả/Hoàn — TUẦN",
-      "san": "shopee", "role": "shopeeReturnRefund", "lich": "tuan", "bat_buoc": true,
+      "san": "shopee",
+      "role": "shopeeReturnRefund",
+      "lich": "tuan",
+      "bat_buoc": true,
       "export": {
         "url": "https://banhang.shopee.vn/portal/sale/returnlist",
-        "nut_text": ["Xuất", "Export"],
+        "nut_text": [
+          "Xuất",
+          "Export"
+        ],
         "chon_ky": "chọn 7 ngày của tuần",
         "ghi_chu": ""
       }
@@ -161,10 +323,16 @@
     {
       "id": "tiktok_tra_hang_tuan",
       "mo_ta": "TikTok — Đơn trả hàng/hoàn tiền — TUẦN",
-      "san": "tiktok", "role": "tiktokReturns", "lich": "tuan", "bat_buoc": true,
+      "san": "tiktok",
+      "role": "tiktokReturns",
+      "lich": "tuan",
+      "bat_buoc": true,
       "export": {
         "url": "https://seller-vn.tiktok.com/order/return",
-        "nut_text": ["Xuất", "Export"],
+        "nut_text": [
+          "Xuất",
+          "Export"
+        ],
         "chon_ky": "chọn 7 ngày của tuần",
         "ghi_chu": ""
       }
@@ -172,10 +340,17 @@
     {
       "id": "shopee_shop_stats_tuan",
       "mo_ta": "Shopee — Shop Stats / số liệu bán — TUẦN",
-      "san": "shopee", "role": "shopStats", "lich": "tuan", "bat_buoc": false,
+      "san": "shopee",
+      "role": "shopStats",
+      "lich": "tuan",
+      "bat_buoc": false,
       "export": {
         "url": "https://banhang.shopee.vn/datacenter/dashboard",
-        "nut_text": ["Xuất", "Export", "Tải"],
+        "nut_text": [
+          "Xuất",
+          "Export",
+          "Tải"
+        ],
         "chon_ky": "chọn 7 ngày của tuần",
         "ghi_chu": ""
       }

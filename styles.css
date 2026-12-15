@@ -302,6 +302,11 @@
   .dtable td{ padding:9px 10px; border-bottom:1px solid var(--line); font-weight:500; }
   .dtable td.num{ text-align:right; font-weight:700; }
   .dtable tr:last-child td{ border-bottom:none; }
+  /* Bảng quảng cáo 2 sàn (15/12/2026): dòng tổng mỗi sàn đậm, dòng con lùi + nhạt */
+  .dtable tr.ads-sum td{ background:var(--bg-2); font-weight:700; }
+  .dtable tr.ads-sub td{ color:var(--ink-soft); font-weight:500; }
+  .dtable tr.ads-sub td.num{ font-weight:600; }
+  .dtable tr.ads-total td{ border-top:1.5px solid var(--line-strong); font-weight:800; }
   .dtable .prod-swatch{ display:inline-block; width:9px; height:9px; border-radius:3px; margin-right:8px; }
 
   footer{ margin-top:36px; padding-top:18px; border-top:1px solid var(--line-strong); }

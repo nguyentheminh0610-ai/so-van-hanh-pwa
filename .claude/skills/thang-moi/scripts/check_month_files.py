@@ -33,6 +33,11 @@ ROLES = {
     'tiktokVideoAnalysis': ('TikTok — Video Analysis', False),
     # chốt 11/12/2026: GMV theo kênh KOC/shop như dashboard + traffic (xem calc.js parseTiktokShopPerformance)
     'tiktokShopPerformance': ('TikTok — Shop Performance (kênh bán + traffic)', False),
+    # chốt 15/12/2026: 3 file quảng cáo GMV Max (xem .claude/shared/reference_ads_cost.md)
+    'tiktokAdsProduct':    ('TikTok — QC GMV Max: Product campaign data (video)', False),
+    'tiktokAdsLive':       ('TikTok — QC GMV Max: Live campaign data', False),
+    'tiktokAdsCreative':   ('TikTok — QC GMV Max: Creative data (tách KOC/shop)', False),
+    'shopeeAds':           ('Shopee — Quảng cáo (Dịch vụ Hiển thị, CSV)', False),
 }
 
 
@@ -87,6 +92,17 @@ def header_and_rows(path, sheet=None, header_row=1, max_rows=5000):
 
 def classify(path):
     """Đoán role từ nội dung file. Trả (role, sheet dùng, header)."""
+    # Quảng cáo Shopee là CSV (không phải xlsx) — nhận bằng dòng 1 như calc.js
+    if path.lower().endswith('.csv'):
+        try:
+            with open(path, encoding='utf-8-sig', errors='ignore') as f:
+                dong1 = f.readline()
+        except Exception:
+            dong1 = ''
+        d1 = unicodedata.normalize('NFC', dong1)
+        if 'Dịch vụ Hiển thị trả theo CPC' in d1 or d1.lstrip().startswith('Chiến dịch nhóm - Shopee'):
+            return 'shopeeAds', None, 1
+        return None, None, 1
     sheets = sheet_names(path)
     low = [s.lower() for s in sheets]
     if 'OrderSKUList' in sheets:
@@ -111,6 +127,13 @@ def classify(path):
         return 'shopeeOrders', None, 1
     if 'trạng thái đơn hàng' in hs and 'mã vận đơn' in hs:
         return 'shopeeFailedDelivery', None, 1
+    # Quảng cáo GMV Max TikTok (15/12/2026) — header ở dòng 1, sheet "Data"/"Sheet1"
+    if 'id bài đăng' in hs and 'loại ủy quyền' in hs:
+        return 'tiktokAdsCreative', None, 1
+    if 'id chiến dịch' in hs and 'số lượt xem phiên live' in hs:
+        return 'tiktokAdsLive', None, 1
+    if 'id chiến dịch' in hs and 'chi phí (liên kết)' in hs:
+        return 'tiktokAdsProduct', None, 1
     if 'tên nhà sáng tạo' in hs and 'ctor' in hs:
         return 'tiktokCreatorList', None, 1
     if 'tên nhà sáng tạo' in hs and ('lượt xem video' in hs or 'tỷ lệ xem hết' in hs):
@@ -163,9 +186,9 @@ def main():
 
     found, problems, notes = {}, [], []
     files = [f for f in sorted(os.listdir(folder))
-             if f.lower().endswith(('.xlsx', '.xls')) and not f.startswith('~$')]
+             if f.lower().endswith(('.xlsx', '.xls', '.csv')) and not f.startswith('~$')]
     if not files:
-        print(f'Thư mục {folder} không có file .xlsx/.xls nào.')
+        print(f'Thư mục {folder} không có file .xlsx/.xls/.csv nào.')
         return 1
 
     print(f'Quét {len(files)} file trong {folder}\n')

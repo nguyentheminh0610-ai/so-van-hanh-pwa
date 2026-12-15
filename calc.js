@@ -404,6 +404,204 @@ function combineAffiliateKoc(items, soThang){
   return { table1, table2, liveTable, ctorCtrTable, gopKy: true, thangCo: have.length, thangTong: soThang };
 }
 
+// ============================================================
+// Quảng cáo TikTok — GMV Max (chốt 15/12/2026, xem .claude/shared/reference_ads_cost.md)
+// 3 file xuất từ seller-vn.tiktok.com → Quảng cáo → "Bảng thông tin quảng cáo" → Xuất → Tổng hợp:
+//   - Product campaign data  : mỗi dòng 1 chiến dịch Product GMV Max (quảng cáo VIDEO + thẻ SP)
+//   - Live campaign data     : mỗi dòng 1 chiến dịch LIVE GMV Max
+//   - Creative data          : mỗi dòng 1 video/mẫu QC trong Product GMV Max, có "Loại ủy quyền"
+//       (Ủy quyền hàng loạt affiliate = video KOC; Tài khoản chính thức của TikTok Shop = video shop)
+//       và "Loại nội dung sáng tạo" (Video / Thẻ sản phẩm / Hình ảnh).
+// Tiền thật = "Chi phí ròng" (= Chi phí − phiếu giảm giá/ưu đãi). "Chi phí (liên kết)" KHÔNG phải
+// tiền quảng cáo: đó là hoa hồng affiliate ước tính của các đơn do quảng cáo mang về (tooltip TikTok),
+// đã nằm trong "Hoa hồng affiliate" của file tài chính — chỉ hiện để tham khảo, không cộng vào chi phí.
+// ============================================================
+function parseTiktokAdsCampaign(aoaIn, loai, warnings){
+  if (!aoaIn || !aoaIn.length) return null;
+  const rows = rowsAsDicts(aoaIn, 0);
+  const keys = rows.length ? Object.keys(rows[0]) : (aoaIn[0] || []).map(String);
+  const C_TEN = findColKey(keys, [/^tên\s*chiến\s*dịch$/i]);
+  const C_CP = findColKey(keys, [/^chi\s*phí$/i]);
+  const C_RONG = findColKey(keys, [/^chi\s*phí\s*ròng$/i]);
+  const C_PGG = findColKey(keys, [/^chi\s*phí\s*phiếu\s*giảm\s*giá$/i]);
+  const C_GMV = findColKey(keys, [/^doanh\s*thu\s*gộp$/i]);
+  const C_DON = findColKey(keys, [/^số\s*lượng\s*đơn\s*hàng\s*sku$/i]);
+  const C_LK = findColKey(keys, [/^chi\s*phí\s*\(liên\s*kết\)$/i]);
+  const thieuCot = [['Chi phí', C_CP], ['Chi phí ròng', C_RONG], ['Doanh thu gộp', C_GMV], ['Số lượng đơn hàng SKU', C_DON]]
+    .filter(([, c]) => !c).map(([n]) => n);
+  if (!C_CP){
+    warnings.push(`File quảng cáo GMV Max (${loai}): không thấy cột "Chi phí" — cột đọc được: ${keys.join(' | ')}. Bỏ qua file này.`);
+    return null;
+  }
+  if (thieuCot.length) warnings.push(`File quảng cáo GMV Max (${loai}): thiếu cột ${thieuCot.map(c => `"${c}"`).join(', ')} — số liên quan đang = 0/—, TikTok có thể đã đổi tên cột.`);
+  const dong = rows.filter(r => String(r[C_TEN] || r[keys[0]] || '').trim() !== '');
+  const sum = (c) => c ? dong.reduce((t, r) => t + (num(r[c]) || 0), 0) : null;
+  const chiPhi = sum(C_CP) || 0;
+  const chiPhiRong = C_RONG ? sum(C_RONG) : chiPhi;
+  const doanhThu = sum(C_GMV);
+  const donSKU = sum(C_DON);
+  return {
+    chiPhi, chiPhiRong, phieuGiamGia: C_PGG ? sum(C_PGG) : null,
+    doanhThu, donSKU,
+    roi: (doanhThu && chiPhiRong) ? doanhThu / chiPhiRong : null,
+    cpo: (donSKU && chiPhiRong) ? chiPhiRong / donSKU : null,
+    hoaHongLienKetUocTinh: C_LK ? sum(C_LK) : null,
+    soChienDich: dong.length,
+    soChienDichCoChi: dong.filter(r => (num(r[C_CP]) || 0) > 0).length,
+    chiTiet: dong.map(r => ({
+      ten: String(r[C_TEN] || ''), chiPhi: num(r[C_CP]) || 0,
+      chiPhiRong: C_RONG ? (num(r[C_RONG]) || 0) : (num(r[C_CP]) || 0),
+      doanhThu: C_GMV ? (num(r[C_GMV]) || 0) : null, donSKU: C_DON ? (num(r[C_DON]) || 0) : null,
+    })).filter(x => x.chiPhi > 0).sort((a, b) => b.chiPhi - a.chiPhi),
+  };
+}
+
+function parseTiktokAdsCreative(aoaIn, warnings){
+  if (!aoaIn || !aoaIn.length) return null;
+  const rows = rowsAsDicts(aoaIn, 0);
+  const keys = rows.length ? Object.keys(rows[0]) : (aoaIn[0] || []).map(String);
+  const C_CP = findColKey(keys, [/^chi\s*phí$/i]);
+  const C_GMV = findColKey(keys, [/^doanh\s*thu\s*gộp$/i]);
+  const C_DON = findColKey(keys, [/^số\s*lượng\s*đơn\s*hàng\s*sku$/i]);
+  const C_UQ = findColKey(keys, [/^loại\s*ủy\s*quyền$/i]);
+  const C_ND = findColKey(keys, [/^loại\s*nội\s*dung\s*sáng\s*tạo$/i]);
+  const C_TK = findColKey(keys, [/^tài\s*khoản\s*tiktok$/i]);
+  const C_TEN = findColKey(keys, [/^mẫu\s*quảng\s*cáo$/i]);
+  const C_CD = findColKey(keys, [/^tên\s*chiến\s*dịch$/i]);
+  if (!C_CP || !C_UQ){
+    warnings.push('File Creative data (GMV Max): thiếu cột "Chi phí" hoặc "Loại ủy quyền" — không tách được video KOC / video shop. Cột đọc được: ' + keys.join(' | '));
+    return null;
+  }
+  const mk = () => ({ chiPhi: 0, doanhThu: 0, donSKU: 0, soMau: 0, soMauCoChi: 0 });
+  const nhom = { videoAff: mk(), videoShop: mk(), theSP: mk(), khac: mk() };
+  const nhan = { videoAff: 'Video KOC/affiliate', videoShop: 'Video của shop', theSP: 'Thẻ sản phẩm', khac: 'Khác' };
+  const uqLa = {}; // thống kê giá trị lạ để cảnh báo
+  const tk = {};   // theo tài khoản (KOC) — top chi
+  for (const r of rows){
+    const uq = String(r[C_UQ] || '').trim();
+    const nd = String(r[C_ND] || '').trim();
+    let k;
+    if (/thẻ\s*sản\s*phẩm/i.test(nd)) k = 'theSP';
+    else if (/affiliate|liên\s*kết|nhà\s*sáng\s*tạo/i.test(uq)) k = 'videoAff';
+    else if (/tài\s*khoản\s*chính\s*thức|cửa\s*hàng|shop/i.test(uq)) k = 'videoShop';
+    else { k = 'khac'; uqLa[uq || '(trống)'] = (uqLa[uq || '(trống)'] || 0) + 1; }
+    const g = nhom[k];
+    const cp = num(r[C_CP]) || 0;
+    g.chiPhi += cp; g.doanhThu += C_GMV ? (num(r[C_GMV]) || 0) : 0; g.donSKU += C_DON ? (num(r[C_DON]) || 0) : 0;
+    g.soMau++; if (cp > 0) g.soMauCoChi++;
+    if (k === 'videoAff' && C_TK && cp > 0){
+      const t = String(r[C_TK] || '').trim() || '(không tên)';
+      tk[t] = tk[t] || { ten: t, chiPhi: 0, doanhThu: 0, donSKU: 0, soVideo: 0 };
+      tk[t].chiPhi += cp; tk[t].doanhThu += C_GMV ? (num(r[C_GMV]) || 0) : 0; tk[t].donSKU += C_DON ? (num(r[C_DON]) || 0) : 0; tk[t].soVideo++;
+    }
+  }
+  const khacCoTien = Object.entries(uqLa).filter(([, n]) => n);
+  if (nhom.khac.chiPhi > 0){
+    warnings.push('File Creative data (GMV Max): ' + fmtNumVi(nhom.khac.chiPhi) + 'đ thuộc "Loại ủy quyền" lạ ('
+      + khacCoTien.map(([k, n]) => `${k}: ${n} mẫu`).join('; ') + ') — đang xếp vào "Khác", chưa tách KOC/shop được.');
+  }
+  for (const g of Object.values(nhom)){ g.roi = (g.doanhThu && g.chiPhi) ? g.doanhThu / g.chiPhi : null; }
+  const tong = Object.values(nhom).reduce((t, g) => t + g.chiPhi, 0);
+  return {
+    tong, nhom, nhan, soMau: rows.length,
+    topKoc: Object.values(tk).sort((a, b) => b.chiPhi - a.chiPhi).slice(0, 15),
+  };
+}
+function fmtNumVi(v){ return Math.round(num(v) || 0).toLocaleString('vi-VN'); }
+
+/** Gộp 3 file GMV Max + dòng "GMV thanh toán cho Quảng cáo TikTok" của file tài chính
+ *  thành 1 khối tiktok.ads. Tiền quảng cáo kỳ = video (Product) + LIVE, lấy "Chi phí ròng". */
+function computeTiktokAds(aoa, ttQuangCaoTuVi, warnings){
+  const video = parseTiktokAdsCampaign(aoa.tiktokAdsProduct, 'Product/video', warnings);
+  const live = parseTiktokAdsCampaign(aoa.tiktokAdsLive, 'LIVE', warnings);
+  const noiDung = parseTiktokAdsCreative(aoa.tiktokAdsCreative, warnings);
+  const coFile = !!(video || live);
+  const chiPhi = coFile ? ((video ? video.chiPhiRong : 0) + (live ? live.chiPhiRong : 0)) : (ttQuangCaoTuVi || 0);
+  const chiPhiGop = coFile ? ((video ? video.chiPhi : 0) + (live ? live.chiPhi : 0)) : null;
+  const doanhThu = coFile ? ((video ? (video.doanhThu || 0) : 0) + (live ? (live.doanhThu || 0) : 0)) : null;
+  if (video && noiDung && video.chiPhi > 0){
+    const lech = video.chiPhi - noiDung.tong;
+    if (Math.abs(lech) > Math.max(2000000, video.chiPhi * 0.08)){
+      warnings.push('Quảng cáo GMV Max: tổng Creative data (' + fmtNumVi(noiDung.tong) + 'đ) lệch ' + fmtNumVi(lech)
+        + 'đ so với Product campaign data (' + fmtNumVi(video.chiPhi) + 'đ) — 2 file có thể xuất khác kỳ, hoặc danh sách mẫu QC chưa đủ. Phần tách KOC/shop chỉ đúng tương đối.');
+    }
+  }
+  if (coFile && !video) warnings.push('Quảng cáo TikTok: có file LIVE GMV Max nhưng THIẾU file "Product campaign data" — tiền quảng cáo video đang = 0.');
+  if (coFile && !live) warnings.push('Quảng cáo TikTok: có file Product GMV Max nhưng THIẾU file "Live campaign data" — tiền quảng cáo LIVE đang = 0 (nếu kỳ này không chạy LIVE GMV Max thì bỏ qua).');
+  if (video && !noiDung) warnings.push('Quảng cáo TikTok: chưa có file "Creative data" — chưa tách được tiền video KOC / video shop / thẻ sản phẩm.');
+  return {
+    chiPhi,                       // tiền quảng cáo kỳ này (dùng cho Chi phí + Lãi lỗ)
+    chiPhiGop,                    // trước phiếu giảm giá/ưu đãi
+    doanhThu, roi: (doanhThu && chiPhi) ? doanhThu / chiPhi : null, roas: (doanhThu && chiPhi) ? doanhThu / chiPhi : null,
+    donSKU: coFile ? ((video ? (video.donSKU || 0) : 0) + (live ? (live.donSKU || 0) : 0)) : null,
+    doanhSo: doanhThu,
+    nguon: coFile ? 'gmvmax' : (ttQuangCaoTuVi ? 'taichinh' : null),
+    video, live, noiDung,
+    // tiền ví đã bị cấn trong kỳ (file tài chính) — để đối chiếu, KHÔNG cộng thêm
+    tuVi: ttQuangCaoTuVi || 0,
+    chenhLechTuVi: coFile ? chiPhi - (ttQuangCaoTuVi || 0) : null,
+  };
+}
+
+function combineTiktokAds(items){
+  const list = items.filter(Boolean);
+  if (!list.length) return null;
+  const S = (get) => list.reduce((t, d) => t + (num(get(d)) || 0), 0);
+  const coFile = list.some(d => d.nguon === 'gmvmax');
+  const sumCamp = (key) => {
+    const ls = list.map(d => d[key]).filter(Boolean);
+    if (!ls.length) return null;
+    const o = { chiPhi: 0, chiPhiRong: 0, doanhThu: 0, donSKU: 0, hoaHongLienKetUocTinh: 0, soChienDich: 0, soChienDichCoChi: 0, chiTiet: [] };
+    for (const c of ls){ for (const k of ['chiPhi', 'chiPhiRong', 'doanhThu', 'donSKU', 'hoaHongLienKetUocTinh', 'soChienDich', 'soChienDichCoChi']) o[k] += num(c[k]) || 0; }
+    o.roi = (o.doanhThu && o.chiPhiRong) ? o.doanhThu / o.chiPhiRong : null;
+    o.cpo = (o.donSKU && o.chiPhiRong) ? o.chiPhiRong / o.donSKU : null;
+    o.phieuGiamGia = null;
+    return o;
+  };
+  let noiDung = null;
+  const nds = list.map(d => d.noiDung).filter(Boolean);
+  if (nds.length){
+    noiDung = { tong: 0, nhom: {}, nhan: nds[0].nhan, soMau: 0, topKoc: [] };
+    const tk = {};
+    for (const n of nds){
+      noiDung.tong += num(n.tong) || 0; noiDung.soMau += num(n.soMau) || 0;
+      for (const [k, g] of Object.entries(n.nhom || {})){
+        const o = noiDung.nhom[k] = noiDung.nhom[k] || { chiPhi: 0, doanhThu: 0, donSKU: 0, soMau: 0, soMauCoChi: 0 };
+        for (const f of ['chiPhi', 'doanhThu', 'donSKU', 'soMau', 'soMauCoChi']) o[f] += num(g[f]) || 0;
+      }
+      for (const t of (n.topKoc || [])){
+        tk[t.ten] = tk[t.ten] || { ten: t.ten, chiPhi: 0, doanhThu: 0, donSKU: 0, soVideo: 0 };
+        for (const f of ['chiPhi', 'doanhThu', 'donSKU', 'soVideo']) tk[t.ten][f] += num(t[f]) || 0;
+      }
+    }
+    for (const g of Object.values(noiDung.nhom)) g.roi = (g.doanhThu && g.chiPhi) ? g.doanhThu / g.chiPhi : null;
+    noiDung.topKoc = Object.values(tk).sort((a, b) => b.chiPhi - a.chiPhi).slice(0, 15);
+  }
+  const chiPhi = S(d => d.chiPhi), doanhThu = coFile ? S(d => d.doanhThu) : null;
+  return {
+    chiPhi, chiPhiGop: coFile ? S(d => d.chiPhiGop) : null, doanhThu, doanhSo: doanhThu,
+    roi: (doanhThu && chiPhi) ? doanhThu / chiPhi : null, roas: (doanhThu && chiPhi) ? doanhThu / chiPhi : null,
+    donSKU: coFile ? S(d => d.donSKU) : null,
+    nguon: coFile ? (list.every(d => d.nguon === 'gmvmax') ? 'gmvmax' : 'gmvmax-mot-phan') : (chiPhi ? 'taichinh' : null),
+    thangThieuFile: list.filter(d => d.nguon !== 'gmvmax').length,
+    video: sumCamp('video'), live: sumCamp('live'), noiDung,
+    tuVi: S(d => d.tuVi), chenhLechTuVi: coFile ? chiPhi - S(d => d.tuVi) : null,
+  };
+}
+
+function combineShopeeAds(items){
+  const list = items.filter(Boolean);
+  if (!list.length) return null;
+  const chiPhi = list.reduce((t, d) => t + (num(d.chiPhi) || 0), 0);
+  const doanhSo = list.some(d => d.doanhSo !== null && d.doanhSo !== undefined) ? list.reduce((t, d) => t + (num(d.doanhSo) || 0), 0) : null;
+  return {
+    chiPhi, doanhSo, roas: (doanhSo && chiPhi) ? doanhSo / chiPhi : null,
+    soChienDich: list.reduce((t, d) => t + (num(d.soChienDich) || 0), 0),
+    thieuChienDichLe: list.some(d => d.thieuChienDichLe),
+    chiTiet: [], thangCoFile: list.length,
+  };
+}
+
 function combineKenhTikTok(items){
   const have = items.filter(Boolean);
   if (!have.length) return null;
@@ -460,6 +658,11 @@ const ROLE_META = {
   tiktokCreatorList: { platform: 'TikTok', label: 'Creator List (Transaction Analysis)', required: false },
   tiktokLiveList: { platform: 'TikTok', label: 'Live List (Transaction Analysis)', required: false },
   tiktokShopPerformance: { platform: 'TikTok', label: 'Shop Performance (kênh bán + traffic)', required: false },
+  // (15/12/2026) Quảng cáo TikTok = GMV Max, 3 file xuất từ Trung tâm nhà bán hàng → Quảng cáo
+  // (Bảng thông tin quảng cáo). Xem .claude/shared/reference_ads_cost.md.
+  tiktokAdsProduct: { platform: 'TikTok', label: 'Quảng cáo GMV Max — Video/Sản phẩm (Product campaign data)', required: false },
+  tiktokAdsLive: { platform: 'TikTok', label: 'Quảng cáo GMV Max — LIVE (Live campaign data)', required: false },
+  tiktokAdsCreative: { platform: 'TikTok', label: 'Quảng cáo GMV Max — từng video/mẫu QC (Creative data)', required: false },
 };
 
 // TikTok: tên file KHÔNG có ngày thật (khác Shopee) — không được suy tháng
@@ -475,7 +678,9 @@ const ROLE_META = {
 // tiktokShopPerformance: đuôi tên file là NGÀY XUẤT (Shop_Performance_20261211), tháng
 // dữ liệu đọc từ dòng 1 "Ngày phân tích: 01/11/2026-30/11/2026".
 const NO_FILENAME_MONTH_ROLES = new Set(['tiktokOrders', 'tiktokReturns', 'tiktokFinance', 'tiktokAffiliateOrders', 'tiktokVideoAnalysis', 'tiktokShopPerformance']);
-const DATE_RANGE_FILENAME_ROLES = new Set(['tiktokCreatorList', 'tiktokLiveList']);
+// 3 file quảng cáo GMV Max: nội dung KHÔNG có ngày, chỉ tên file mang kỳ
+// ("Product campaign data 2026-11-01 - 2026-11-30.xlsx") → lấy tháng từ tên.
+const DATE_RANGE_FILENAME_ROLES = new Set(['tiktokCreatorList', 'tiktokLiveList', 'tiktokAdsProduct', 'tiktokAdsLive', 'tiktokAdsCreative']);
 
 function detectRoleFromContent(wb){
   const sheetNames = wb.SheetNames.map(nfc);
@@ -499,6 +704,12 @@ function detectRoleFromContent(wb){
   // (liệt kê TẤT CẢ đơn hàng, kể cả đơn đã huỷ) cũng có sẵn cột này nên bị loại
   // nhầm theo. Order.cancelled được loại theo TÊN FILE trong detectFile() bên dưới.
   if (header.has('Return Type') && header.has('Return Status')) return 'tiktokReturns';
+  // Quảng cáo GMV Max TikTok (15/12/2026) — sheet "Data"/"Sheet1", header ở dòng 1.
+  // Product và LIVE cùng có "ID chiến dịch"; LIVE có thêm "Số lượt xem phiên LIVE",
+  // Product có "Chi phí (liên kết)" + "Đầu tư tăng trưởng". Creative có "ID bài đăng".
+  if (header.has('ID bài đăng') && header.has('Loại ủy quyền')) return 'tiktokAdsCreative';
+  if (header.has('ID chiến dịch') && header.has('Số lượt xem phiên LIVE')) return 'tiktokAdsLive';
+  if (header.has('ID chiến dịch') && header.has('Chi phí (liên kết)')) return 'tiktokAdsProduct';
   if (header.has('Order Status') && header.has('Order ID')) return 'tiktokOrders';
 
   if (sheetNames.includes('orders')) return 'shopeeOrders';
@@ -634,7 +845,9 @@ function detectMonthFromFilename(filename){
 // vào mỗi tháng trong khoảng đó, chọn tháng có NHIỀU NGÀY HƠN (ví dụ trên:
 // tháng 8 có 11 ngày, tháng 9 có 19 ngày → chọn Tháng 9/2026).
 function detectMonthFromDateRangeInFilename(filename){
-  const m = String(filename).match(/(\d{4})(\d{2})(\d{2})-(\d{4})(\d{2})(\d{2})/);
+  const m = String(filename).match(/(\d{4})(\d{2})(\d{2})-(\d{4})(\d{2})(\d{2})/)
+    // file GMV Max: "Product campaign data 2026-11-01 - 2026-11-30.xlsx"
+    || String(filename).match(/(\d{4})-(\d{2})-(\d{2})\s*-\s*(\d{4})-(\d{2})-(\d{2})/);
   if (!m) return detectMonthFromFilename(filename); // dự phòng: chỉ có 1 mốc ngày trong tên
   const start = new Date(+m[1], +m[2] - 1, +m[3]);
   const end = new Date(+m[4], +m[5] - 1, +m[6]);
@@ -718,6 +931,9 @@ async function computeAll(files){
   const wbCreatorList = files.tiktokCreatorList ? await readWorkbook(files.tiktokCreatorList) : null;
   const wbLiveList = files.tiktokLiveList ? await readWorkbook(files.tiktokLiveList) : null;
   const wbShopPerf = files.tiktokShopPerformance ? await readWorkbook(files.tiktokShopPerformance) : null;
+  const wbAdsP = files.tiktokAdsProduct ? await readWorkbook(files.tiktokAdsProduct) : null;
+  const wbAdsL = files.tiktokAdsLive ? await readWorkbook(files.tiktokAdsLive) : null;
+  const wbAdsC = files.tiktokAdsCreative ? await readWorkbook(files.tiktokAdsCreative) : null;
   // "Chốt lại tháng" (lỗi #5): file trả/hoàn của THÁNG SAU — tuỳ chọn, chỉ có
   // khi bấm nút Chốt lại tháng (init.js tự tải từ bản ghi tháng N+1 đã lưu).
   const wbRrNext = files.nextShopeeReturnRefund ? await readWorkbook(files.nextShopeeReturnRefund) : null;
@@ -746,6 +962,9 @@ async function computeAll(files){
     tiktokCreatorList: wbCreatorList ? sheetToAOA(getSheet(wbCreatorList)) : null,
     tiktokLiveList: wbLiveList ? sheetToAOA(getSheet(wbLiveList)) : null,
     tiktokShopPerformance: wbShopPerf ? sheetToAOA(getSheet(wbShopPerf)) : null,
+    tiktokAdsProduct: wbAdsP ? sheetToAOA(getSheet(wbAdsP)) : null,
+    tiktokAdsLive: wbAdsL ? sheetToAOA(getSheet(wbAdsL)) : null,
+    tiktokAdsCreative: wbAdsC ? sheetToAOA(getSheet(wbAdsC)) : null,
   };
   return computeAllFromAOA(aoa);
 }
@@ -1369,6 +1588,12 @@ function computeAllFromAOA(aoa){
     }
   }
   const piShipRatio = piShipPhi ? piShipHoan / piShipPhi : 0;
+
+  // ---------- 6a) Quảng cáo TikTok — GMV Max (3 file tuỳ chọn, 15/12/2026) ----------
+  // Có file → tiền quảng cáo = Chi phí ròng (video + LIVE) đúng theo ngày chạy quảng cáo.
+  // Không có file → lùi về dòng "GMV thanh toán cho Quảng cáo TikTok" của file tài chính
+  // (tiền ví bị cấn trong kỳ — lệch kỳ vài triệu so với chi phí thật, chỉ là số tạm).
+  const ttAds = computeTiktokAds(aoa, ttQuangCaoGmvMax, warnings);
 
   // ---------- 6b) Quảng cáo Shopee (Dịch vụ Hiển thị) — file CSV tuỳ chọn ----------
   // Shopee KHÔNG đưa tiền quảng cáo vào file Income (đã kiểm: 0 đồng), nên đây
@@ -2181,14 +2406,18 @@ function computeAllFromAOA(aoa){
     doanhThuTinhThue: (ttThueKhauTru === null && spThueKhauTru === null) ? null : ((ttThueKhauTru || 0) + (spThueKhauTru || 0)) / TY_LE_THUE_SAN,
     tyLeThue: TY_LE_THUE_SAN,
     phiSan: pnlPhiSan,
-    quangCaoGmvMax: ttQuangCaoGmvMax || 0,
+    // (15/12/2026) = tiền quảng cáo TikTok kỳ này: GMV Max (video + LIVE) nếu có file,
+    // không thì dòng cấn ví của file tài chính. quangCaoTikTokTuVi giữ số cấn ví để đối chiếu.
+    quangCaoGmvMax: ttAds.chiPhi || 0,
+    quangCaoTikTokTuVi: ttQuangCaoGmvMax || 0,
     quangCaoShopee: spAds ? spAds.chiPhi : null,
+    quangCao2San: (ttAds.chiPhi || 0) + (spAds ? spAds.chiPhi : 0),
     // 2 trường chẩn đoán (rà soát 22/10) để app hiện cảnh báo ngay cạnh số lãi
     giaVonThieuUocTinh: pnlGiaVonThieuUocTinh,
     tyLeChuaHoanThanh,
     doanhThuChuaHoanThanh: (gmvDatTong !== null) ? gmvDatTong - pnlDoanhThu : null,
     // lãi sau phí sàn & quảng cáo — TRƯỚC chi phí vận hành nhập tay
-    laiSauPhiSan: costCatalog ? pnlDoanhThu - pnlCogs - pnlPhiSan - (ttQuangCaoGmvMax || 0) : null,
+    laiSauPhiSan: costCatalog ? pnlDoanhThu - pnlCogs - pnlPhiSan - (ttAds.chiPhi || 0) : null,
   };
 
   return {
@@ -2218,7 +2447,7 @@ function computeAllFromAOA(aoa){
       giaVon: costCatalog ? giaVonTheoSan.TikTok : null, thieuGiaVonSL: thieuGiaVonTheoSan.TikTok,
       phiSanMauSo: ttPhiSanMauSo ? Math.abs(ttPhiSanMauSo) : null,
       phiSanTyLeThat: (ttPhiSanMauSo && ttPhiSanFull !== null) ? ttPhiSanFull / Math.abs(ttPhiSanMauSo) : null,
-      shipHoan: ttShipHoan, ads: { chiPhi: ttQuangCaoGmvMax || 0, doanhSo: null, roas: null },
+      shipHoan: ttShipHoan, ads: ttAds,
       troGia: ttTroGia, doanhThuRong: ttRevenue - ttPhiSanHienThi,
       huy: Object.keys(ttCancelledNative).length, tra: Object.keys(ttDonTra).length, hoan: Object.keys(ttDonHoan).length,
       bomHang: ttHuyDaGui,
@@ -2237,6 +2466,8 @@ function computeAllFromAOA(aoa){
       huyHoanTra: spHuyHoanTra + ttHuyHoanTra, tyLeHuyHoanTra: tongDon ? (spHuyHoanTra + ttHuyHoanTra) / tongDon : 0,
       loiShop: spErrTotal + ttErrTotal, tyLeLoiShop: tongDon ? (spErrTotal + ttErrTotal) / tongDon : 0,
       hoanVeKho: spHoanVeKho + ttHoanVeKho,
+      // (15/12/2026) quảng cáo 2 sàn — Shopee từ file Dịch vụ Hiển thị, TikTok từ GMV Max (hoặc cấn ví)
+      quangCao: { chiPhi: (ttAds.chiPhi || 0) + (spAds ? spAds.chiPhi : 0), shopee: spAds ? spAds.chiPhi : null, tiktok: ttAds.chiPhi || 0 },
     },
     daChotLai: !!(aoa.shopeeReturnRefundNext || aoa.tiktokReturnsNext),
     pnl,
@@ -2319,6 +2550,7 @@ function combineMonthlyResults(entries){
     bomHang: sumField(d => d.shopee.bomHang || 0),
     huyHoanTra: sumField(d => d.shopee.huyHoanTra), loiShop: sumField(d => d.shopee.loiShop),
     hoanVeKho: sumField(d => d.shopee.hoanVeKho),
+    ads: combineShopeeAds(list.map(d => d.shopee.ads)),
   };
   shopee.doanhThuRong = shopee.doanhThu - shopee.phiSan;
   shopee.aov = safeDiv(shopee.doanhThu, shopee.hoanThanh);
@@ -2337,6 +2569,7 @@ function combineMonthlyResults(entries){
     bomHang: sumField(d => d.tiktok.bomHang || 0),
     huyHoanTra: sumField(d => d.tiktok.huyHoanTra), loiShop: sumField(d => d.tiktok.loiShop),
     hoanVeKho: sumField(d => d.tiktok.hoanVeKho),
+    ads: combineTiktokAds(list.map(d => d.tiktok.ads)),
   };
   tiktok.doanhThuRong = tiktok.doanhThu - tiktok.phiSan;
   tiktok.aov = safeDiv(tiktok.doanhThu, tiktok.hoanThanh);
@@ -2357,6 +2590,7 @@ function combineMonthlyResults(entries){
     huyHoanTra: tongHuyHoanTra, tyLeHuyHoanTra: safeDiv(tongHuyHoanTra, tongDon),
     loiShop: tongLoiShop, tyLeLoiShop: safeDiv(tongLoiShop, tongDon),
     hoanVeKho: shopee.hoanVeKho + tiktok.hoanVeKho,
+    quangCao: { chiPhi: ((tiktok.ads && tiktok.ads.chiPhi) || 0) + ((shopee.ads && shopee.ads.chiPhi) || 0), shopee: shopee.ads ? shopee.ads.chiPhi : null, tiktok: tiktok.ads ? tiktok.ads.chiPhi : 0 },
   };
 
   // Slove/Tlove/PiShip/Voucher extra — gộp đúng bằng tử/mẫu gốc CHỈ với các
@@ -2526,6 +2760,9 @@ function combineMonthlyResults(entries){
     laiGop: pnlList.some(p => p.laiGop === null) ? null : pnlList.reduce((s, p) => s + (num(p.laiGop) || 0), 0),
     phiSan: pnlList.reduce((s, p) => s + (num(p.phiSan) || 0), 0),
     quangCaoGmvMax: pnlList.reduce((s, p) => s + (num(p.quangCaoGmvMax) || 0), 0),
+    quangCaoTikTokTuVi: pnlList.reduce((s, p) => s + (num(p.quangCaoTikTokTuVi !== undefined ? p.quangCaoTikTokTuVi : p.quangCaoGmvMax) || 0), 0),
+    quangCaoShopee: sumOptional(d => d.pnl && d.pnl.quangCaoShopee),
+    quangCao2San: pnlList.reduce((s, p) => s + (num(p.quangCaoGmvMax) || 0) + (num(p.quangCaoShopee) || 0), 0),
     laiSauPhiSan: pnlList.some(p => p.laiSauPhiSan === null) ? null : pnlList.reduce((s, p) => s + (num(p.laiSauPhiSan) || 0), 0),
   } : null;
   const chiPhiVanHanh = mergeChiTiet(d => d.chiPhiVanHanh);

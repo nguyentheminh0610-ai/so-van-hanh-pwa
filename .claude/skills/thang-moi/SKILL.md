@@ -69,12 +69,25 @@ Tải vào một thư mục riêng cho tháng đó, ví dụ `~/Downloads/so-van
 | Tài chính | `income_20260914001237(UTC+7).xlsx` (sheet `Chi tiết đơn hàng`, có cột `Tổng số tiền quyết toán`) | ✅ |
 | Creator List | `Transaction_Analysis_Creator_List_20260901-20260930.xlsx` | — |
 | Shop Performance (kênh bán + traffic, thêm 11/12/2026) | `Shop_Performance_<ngày xuất>.xlsx` — Phân tích cửa hàng → Số liệu chính → icon tải; kỳ ở ô A1 | — |
+| QC GMV Max — video (thêm 15/12/2026) | `Product campaign data 2026-11-01 - 2026-11-30.xlsx` | — |
+| QC GMV Max — LIVE | `Live campaign data ....xlsx` | — |
+| QC GMV Max — từng video (tách KOC/shop) | `Creative data ....xlsx` | — |
 
 Khu "Kênh bán TikTok" (KOC/shop tự bán, video/LIVE/thẻ SP, traffic): xem [reference_tiktok_channel_breakdown.md](../../shared/reference_tiktok_channel_breakdown.md).
 
 **BẪY:** file tài chính TikTok lọc theo **ngày quyết toán**, không phải ngày đặt đơn — phải chọn đúng kỳ, đừng để mặc định.
 
-Nếu vào được trang quảng cáo Shopee thì tải thêm báo cáo chi phí quảng cáo tháng đó (ví quảng cáo Shopee KHÔNG nằm trong file Income — đã kiểm, không có đồng nào). Quảng cáo TikTok thì không cần tải: dòng "GMV thanh toán cho Quảng cáo TikTok" đã có sẵn trong file tài chính và sổ đã trừ đúng.
+**Quảng cáo (chốt 15/12/2026 — thay cho ghi chú cũ "QC TikTok không cần tải"):** tải cả 4 file
+quảng cáo, cách bấm nút + bẫy đọc ở [reference_ads_cost.md](../../shared/reference_ads_cost.md).
+
+- **TikTok**: Marketing → Quảng cáo cửa hàng → "Bảng thông tin quảng cáo" → chọn kỳ → Xuất →
+  **Tổng hợp** → mở lại Xuất → **Lịch sử xuất** → tải. Làm 3 lần: Product GMV Max (tab Chiến dịch),
+  LIVE GMV Max (tab Chiến dịch), Product GMV Max (tab **Mẫu quảng cáo** → Creative data).
+  Dòng "GMV thanh toán cho Quảng cáo TikTok" trong file tài chính **chỉ là tiền ví bị cấn theo
+  ngày quyết toán**, lệch vài triệu so với chi thật (T11/2026 lệch 5,56tr) — có 3 file GMV Max thì
+  sổ tự dùng số thật và bỏ số cấn ví.
+- **Shopee**: Kênh Marketing → Quảng cáo Shopee → Tải dữ liệu → "Số liệu thống kê chung"
+  (ví quảng cáo Shopee KHÔNG nằm trong file Income — đã kiểm, không có đồng nào).
 
 ## Bước 2 — Kiểm file TRƯỚC khi upload
 
@@ -125,7 +138,8 @@ phí sàn cho doanh thu của sổ là sai, đã khiến kết luận sai 2 lầ
 Ở zone "💰 Lãi lỗ", form "Chi phí vận hành tháng":
 
 - **Lương nhân viên kho** và **lương nhân viên live**: bấm nút ⟳, web tự lấy.
-- **Quảng cáo Shopee**: điền từ báo cáo quảng cáo hoặc ví quảng cáo Shopee (không tự lấy được).
+- **Quảng cáo Shopee**: có file "Dịch vụ Hiển thị" thì web tự điền; không thì gõ tay từ ví quảng cáo.
+  (Quảng cáo TikTok không cần gõ — sổ tự lấy từ 3 file GMV Max, xem khối "📣 Quảng cáo 2 sàn".)
 - **Vật tư đóng gói** và **chi phí khác**: hỏi chủ shop.
 
 Bấm "Lưu chi phí vào tháng này".

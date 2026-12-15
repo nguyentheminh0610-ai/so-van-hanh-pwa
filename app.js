@@ -394,7 +394,7 @@ const PNL_COST_FIELDS = [
   { key: 'luongKho', label: 'Lương nhân viên kho', hint: 'bấm ⟳ để web tự tính từ Sổ Kho', auto: true },
   { key: 'luongLive', label: 'Lương nhân viên live', hint: 'bấm ⟳ để web tự đọc sheet lương live', auto: true },
   { key: 'vatTu', label: 'Vật tư đóng gói', hint: 'túi + tem + hộp… cả tháng (chi phí biến đổi)' },
-  { key: 'adsKhac', label: 'Quảng cáo Shopee', hint: 'tự điền khi có file "Dịch vụ Hiển thị"; QC GMV Max của TikTok đã tự trừ ở trên' },
+  { key: 'adsKhac', label: 'Quảng cáo Shopee', hint: 'tự điền khi có file "Dịch vụ Hiển thị"; quảng cáo TikTok (GMV Max) đã tự trừ ở trên' },
   { key: 'khac', label: 'Chi phí khác', hint: 'Sapo, điện nước, thuê kho… nếu có' },
 ];
 function buildPnlHtml(res, opts){
@@ -428,7 +428,8 @@ function buildPnlHtml(res, opts){
       : '');
   line('= LÃI GỘP', vnd(p.laiGop) + pct(p.laiGop, p.doanhThu), 'total');
   line('− Phí sàn (đủ khoản, từ file tài chính)', fmtVND(p.phiSan));
-  if (p.quangCaoGmvMax) line('− Quảng cáo GMV Max (TikTok cấn vào ví)', fmtVND(p.quangCaoGmvMax));
+  if (p.quangCaoGmvMax) line('− Quảng cáo TikTok (GMV Max)', fmtVND(p.quangCaoGmvMax),
+    '', (res.tiktok && res.tiktok.ads && res.tiktok.ads.nguon === 'gmvmax') ? '(video + LIVE, từ file GMV Max)' : '(tạm lấy số cấn ví trong file tài chính — chưa có file GMV Max)');
   line('= Lãi sau phí sàn &amp; quảng cáo', vnd(p.laiSauPhiSan) + pct(p.laiSauPhiSan, p.doanhThu), 'total');
   if (cpVatTu) line('− Vật tư đóng gói <span class="pnl-note">(chi phí biến đổi)</span>', fmtVND(cpVatTu));
   line('= LÃI ĐÓNG GÓP', vnd(laiDongGop) + (bienDongGop !== null ? ' <span class="pnl-pct">biên ' + fmtPct(bienDongGop, 1) + '</span>' : ''), 'total');
@@ -731,6 +732,7 @@ function buildChiPhiHtml(res, opts){
   const nguonAds = (adsSpFile !== null)
     ? 'tự đọc từ file Dịch vụ Hiển thị'
     : (n(cp.adsKhac) ? 'nhập tay' : 'CHƯA CÓ');
+  const adsBlockHtml = buildQuangCaoHtml(res, adsSp, adsTt, nguonAds);
 
   return `
   <!-- ZONE 2: CHI PHÍ -->
@@ -740,6 +742,8 @@ function buildChiPhiHtml(res, opts){
     <div class="kpi-tile"><div class="k-label">Quảng cáo</div><div class="k-value">${fmtCompact(tongAds)}</div><div class="k-sub">Shopee ${fmtCompact(adsSp)} · TikTok ${fmtCompact(adsTt)}</div></div>
     <div class="kpi-tile"><div class="k-label">TỔNG CHI PHÍ</div><div class="k-value">${fmtCompact(tong)}</div><div class="k-sub">${pct(tong)} doanh thu hàng</div></div>
   </div>
+
+  ${adsBlockHtml}
 
   ${dtBarHtml}
 
@@ -758,7 +762,7 @@ function buildChiPhiHtml(res, opts){
     ${row('Phí sàn Shopee', phiSp, ghiChuPhi(s2, tlSp))}
     ${row('Phí sàn TikTok', phiTt, ghiChuPhi(t2, tlTt))}
     ${row('Quảng cáo Shopee', adsSp, '(' + nguonAds + ')')}
-    ${row('Quảng cáo TikTok (GMV Max)', adsTt, '(cấn thẳng vào tiền quyết toán)')}
+    ${row('Quảng cáo TikTok (GMV Max)', adsTt, (t2.ads && t2.ads.nguon === 'gmvmax') ? '(video + LIVE, từ file GMV Max)' : '(tạm: số cấn ví trong file tài chính)')}
     ${luong ? row('Lương nhân viên (kho + live)', luong, '') : ''}
     ${vatTu ? row('Vật tư đóng gói', vatTu, '(chi phí biến đổi)') : ''}
     ${khac ? row('Chi phí khác', khac, '') : ''}
@@ -766,9 +770,113 @@ function buildChiPhiHtml(res, opts){
   </tbody></table>
   ${(roasSp || adsTt) ? `<p style="font-size:12px;color:var(--ink-faint);margin:8px 0 0;">
     Hiệu quả quảng cáo: ${roasSp ? `<b>Shopee ROAS ${roasSp.toLocaleString('vi-VN', { maximumFractionDigits: 2 })}</b> — tiêu ${fmtVND(adsSp)} thu về ${fmtVND(dsAdsSp)} doanh số` : 'Shopee chưa có file QC nên chưa tính được ROAS'}.
-    TikTok GMV Max ${adsTt ? fmtVND(adsTt) : '0đ'}.</p>` : ''}
+    TikTok GMV Max ${adsTt ? fmtVND(adsTt) : '0đ'}${(t2.ads && t2.ads.roi) ? ` — ROI ${t2.ads.roi.toLocaleString('vi-VN', { maximumFractionDigits: 2 })}` : ''}.</p>` : ''}
   </div>
   </details>`;
+}
+
+
+// ---------- Quảng cáo 2 sàn (chủ shop yêu cầu 15/12/2026) ----------
+// TikTok tách: VIDEO (Product GMV Max) → video KOC/affiliate · video của shop · thẻ sản phẩm,
+// và LIVE (LIVE GMV Max). Shopee = Dịch vụ Hiển thị. Cộng tổng 2 sàn. Nguồn số: xem
+// .claude/shared/reference_ads_cost.md.
+function buildQuangCaoHtml(res, adsSp, adsTt, nguonAdsSp){
+  const s2 = res.shopee || {}, t2 = res.tiktok || {};
+  const n = (v) => Number(v) || 0;
+  const dtSp = n(s2.doanhThu), dtTt = n(t2.doanhThu), dt = dtSp + dtTt;
+  const ta = t2.ads || null;
+  const sa = s2.ads || null;
+  const tong = adsSp + adsTt;
+  const pctOf = (v, base) => base ? fmtPct(v / base, 1) : '—';
+  const roiTxt = (r) => (r === null || r === undefined || !r) ? '—' : r.toLocaleString('vi-VN', { maximumFractionDigits: 2 });
+  const vnd = (v) => (v === null || v === undefined) ? '—' : fmtVND(v);
+
+  const rows = [];
+  const row = (ten, chiPhi, base, doanhThu, roi, cls, ghiChu) => rows.push(`<tr class="${cls || ''}">
+    <td>${ten}${ghiChu ? ` <span class="pnl-note">${ghiChu}</span>` : ''}</td>
+    <td class="num">${vnd(chiPhi)}</td>
+    <td class="num">${(chiPhi === null || chiPhi === undefined) ? '—' : pctOf(chiPhi, base)}</td>
+    <td class="num">${(chiPhi === null || chiPhi === undefined) ? '—' : (tong ? fmtPct(chiPhi / tong, 0) : '—')}</td>
+    <td class="num">${vnd(doanhThu)}</td>
+    <td class="num">${roiTxt(roi)}</td></tr>`);
+
+  let tiktokNote = '';
+  if (ta && ta.nguon === 'gmvmax'){
+    const v = ta.video, l = ta.live, nd = ta.noiDung;
+    row('<b>TikTok — tổng quảng cáo</b>', ta.chiPhi, dtTt, ta.doanhThu, ta.roi, 'ads-sum', '(GMV Max, chi phí ròng)');
+    if (v){
+      row('&nbsp;&nbsp;Quảng cáo VIDEO <span class="pnl-note">(Product GMV Max)</span>', v.chiPhiRong, dtTt, v.doanhThu, v.roi, '',
+        v.soChienDichCoChi ? `${v.soChienDichCoChi} chiến dịch có chi` : '');
+      if (nd && nd.nhom){
+        const g = nd.nhom;
+        const tyLe = (x) => (v.chiPhi ? x / v.chiPhi : 0);
+        const sub = (ten, k) => g[k] && (g[k].chiPhi || g[k].soMau)
+          ? row(`&nbsp;&nbsp;&nbsp;&nbsp;↳ ${ten}`, g[k].chiPhi, dtTt, g[k].doanhThu, g[k].roi, 'ads-sub',
+              `${fmtInt(g[k].soMauCoChi)} mẫu có chi · ${fmtPct(tyLe(g[k].chiPhi), 0)} tiền video`)
+          : null;
+        sub('Video KOC / affiliate', 'videoAff');
+        sub('Video của shop', 'videoShop');
+        sub('Thẻ sản phẩm', 'theSP');
+        sub('Khác (chưa phân loại)', 'khac');
+      }
+    }
+    if (l) row('&nbsp;&nbsp;Quảng cáo LIVE <span class="pnl-note">(LIVE GMV Max)</span>', l.chiPhiRong, dtTt, l.doanhThu, l.roi, '',
+      l.soChienDichCoChi ? `${l.soChienDichCoChi} chiến dịch có chi` : '');
+    const lech = ta.chenhLechTuVi;
+    tiktokNote = `TikTok: số lấy từ 3 file GMV Max (chi phí <b>ròng</b> sau ưu đãi${ta.chiPhiGop && Math.round(ta.chiPhiGop) !== Math.round(ta.chiPhi) ? `; chi phí gộp ${fmtVND(ta.chiPhiGop)}` : ''}). `
+      + `File tài chính cùng kỳ cấn ví <b>${fmtVND(ta.tuVi)}</b>${(lech !== null && Math.abs(lech) > 1000) ? ` — lệch ${fmtVND(lech)} so với chi phí thật (ví bị trừ theo ngày quyết toán, không theo ngày chạy quảng cáo; bình thường vài triệu, lệch lớn thì soi)` : ' — khớp'}.`
+      + (v && v.hoaHongLienKetUocTinh ? ` Cột "Chi phí (liên kết)" ${fmtVND(v.hoaHongLienKetUocTinh)} là hoa hồng KOC ước tính của đơn do quảng cáo mang về — đã nằm trong phí sàn, KHÔNG cộng thêm.` : '');
+  } else {
+    row('<b>TikTok — quảng cáo GMV Max</b>', adsTt, dtTt, null, null, 'ads-sum',
+      adsTt ? '(tạm: tiền cấn ví trong file tài chính — tải 3 file GMV Max để tách video/LIVE/KOC)' : '(CHƯA CÓ — tải 3 file GMV Max)');
+    tiktokNote = 'TikTok: chưa có file GMV Max của kỳ này nên chỉ biết tổng tiền ví bị cấn, chưa tách video / LIVE / KOC / shop. Robot PC tải 3 file này từ Quảng cáo → Bảng thông tin quảng cáo → Xuất → Tổng hợp (Product campaign data, Live campaign data, Creative data).';
+  }
+  row('<b>Shopee — Dịch vụ Hiển thị</b>', adsSp, dtSp, sa ? sa.doanhSo : null, sa ? sa.roas : null, 'ads-sum', `(${nguonAdsSp}${sa && sa.thieuChienDichLe ? ' — file "Chiến dịch nhóm", THIẾU chiến dịch lẻ' : ''})`);
+  row('<b>TỔNG 2 SÀN</b>', tong, dt, (ta && ta.doanhThu !== null && sa && sa.doanhSo !== null) ? n(ta.doanhThu) + n(sa.doanhSo) : null, null, 'ads-total');
+
+  // thanh tỷ trọng tiền quảng cáo
+  const parts = [];
+  if (ta && ta.nguon === 'gmvmax' && ta.noiDung && ta.noiDung.nhom){
+    const g = ta.noiDung.nhom;
+    const khacVideo = Math.max(0, (ta.video ? ta.video.chiPhiRong : 0) - n(g.videoAff && g.videoAff.chiPhi) - n(g.videoShop && g.videoShop.chiPhi) - n(g.theSP && g.theSP.chiPhi) - n(g.khac && g.khac.chiPhi));
+    parts.push({ name: 'TikTok video KOC', v: n(g.videoAff && g.videoAff.chiPhi), c: '#1a1a2e' });
+    parts.push({ name: 'TikTok video shop', v: n(g.videoShop && g.videoShop.chiPhi), c: '#6366f1' });
+    parts.push({ name: 'TikTok thẻ SP', v: n(g.theSP && g.theSP.chiPhi) + n(g.khac && g.khac.chiPhi) + khacVideo, c: '#a78bfa' });
+    parts.push({ name: 'TikTok LIVE', v: ta.live ? n(ta.live.chiPhiRong) : 0, c: '#06b6d4' });
+  } else {
+    parts.push({ name: 'TikTok', v: adsTt, c: '#1a1a2e' });
+  }
+  parts.push({ name: 'Shopee', v: adsSp, c: '#f97316' });
+  let barHtml = '';
+  if (tong > 0){
+    const segs = parts.filter(x => x.v > 0).map(x => {
+      const p = x.v / tong * 100;
+      return `<div style="width:${p.toFixed(1)}%;background:${x.c};${p < 6 ? 'font-size:0;' : ''}" title="${esc(x.name)}: ${fmtPct(x.v / tong, 1)} = ${fmtCompact(x.v)}">${p >= 6 ? fmtPct(x.v / tong, 0) : ''}</div>`;
+    }).join('');
+    const leg = parts.filter(x => x.v > 0).map(x =>
+      `<span><i style="display:inline-block;width:10px;height:10px;border-radius:2px;background:${x.c};vertical-align:middle;margin-right:3px;"></i>${esc(x.name)} ${fmtCompact(x.v)} (${fmtPct(x.v / tong, 0)})</span>`).join('');
+    barHtml = `<div class="stacked-bar" style="margin-top:6px;">${segs}</div><div class="stacked-legend">${leg}</div>`;
+  }
+
+  // top KOC đang được bơm quảng cáo
+  let kocHtml = '';
+  if (ta && ta.noiDung && ta.noiDung.topKoc && ta.noiDung.topKoc.length){
+    const trs = ta.noiDung.topKoc.slice(0, 10).map(k => `<tr><td>${esc(k.ten)}</td><td class="num">${fmtInt(k.soVideo)}</td><td class="num">${fmtVND(k.chiPhi)}</td><td class="num">${fmtVND(k.doanhThu)}</td><td class="num">${roiTxt(k.doanhThu && k.chiPhi ? k.doanhThu / k.chiPhi : null)}</td></tr>`).join('');
+    kocHtml = `<details style="margin-top:8px;"><summary style="font-size:12px;color:var(--ink-faint);cursor:pointer;">🎬 Top KOC được bơm quảng cáo nhiều nhất (tiền GMV Max rót vào video của họ)</summary>
+    <table class="dtable" style="margin-top:6px;"><thead><tr><th>Tài khoản TikTok</th><th style="text-align:right">Video</th><th style="text-align:right">Tiền QC</th><th style="text-align:right">Doanh thu QC</th><th style="text-align:right">ROI</th></tr></thead><tbody>${trs}</tbody></table></details>`;
+  }
+  const gopNote = (ta && ta.thangThieuFile) ? `<p style="font-size:12px;color:var(--warn);margin:6px 0 0;">⚠ ${ta.thangThieuFile} tháng trong kỳ gộp chưa có file GMV Max — phần TikTok của các tháng đó chỉ là số cấn ví, chưa tách video/LIVE.</p>` : '';
+
+  return `
+  <div class="card" style="margin-top:12px;">
+    <div class="c-title">📣 Quảng cáo 2 sàn <span class="pnl-note">— tiền thật đã chi · TikTok tách video KOC / video shop / thẻ SP / LIVE</span></div>
+    ${barHtml}
+    <table class="dtable" style="margin-top:10px;"><thead><tr><th>Khoản quảng cáo</th><th style="text-align:right">Chi phí</th><th style="text-align:right">% DT sàn</th><th style="text-align:right">% tổng QC</th><th style="text-align:right">Doanh thu QC mang về</th><th style="text-align:right">ROI</th></tr></thead>
+    <tbody>${rows.join('')}</tbody></table>
+    <p style="font-size:12px;color:var(--ink-faint);margin:8px 0 0;">${tiktokNote} Shopee: "Doanh thu QC" = Doanh số trong báo cáo Dịch vụ Hiển thị; ROI = ROAS.</p>
+    ${gopNote}
+    ${kocHtml}
+  </div>`;
 }
 
 // ---------- ZONE Tồn kho & cần nhập (mục tuần 4 doc Chuẩn hoá, 21/10/2026) ----------
