@@ -25,6 +25,12 @@
 >   Tài chính = Giao dịch → Đã quyết toán → Xuất → chọn khoảng ngày → OK → Xuất → "Lịch sử xuất dữ liệu".
 >   Có hộp giới thiệu tính năng hiện trễ chặn click → `dong_popup()` tắt. Bộ lịch lúc `p-picker-*`,
 >   lúc `core-picker-*` tuỳ trang → dùng selector `[class*="-picker-…"]`.
+> - **Thêm 15/12/2026 — Shop Stats Shopee đã có luồng** (`sp_shop_stats`): trước đó mục này
+>   khai trong registry nhưng KHÔNG có `kieu` nên script bỏ qua im lặng, 5 tháng (T4, T5, T7,
+>   T10, T11/2026) mất hẳn Voucher extra + Doanh thu theo kênh, phải tải tay bù. Luồng:
+>   `/datacenter/dashboard` → Loại Đơn Hàng = "Đơn Đã Thanh Toán" → Khung Thời Gian → rê vào
+>   "Theo tháng" → bấm tháng → "Tải dữ liệu" (tải thẳng, không qua lịch sử xuất).
+>   Shopee **chặn 1 lần xuất/phút** → luồng tự chờ 65s và thử lại tối đa 3 lượt.
 > - Giữ NGUYÊN tên file gốc nên Drive có cả file lần 1 và lần 2 (khác giờ xuất) — cố ý, để đối chiếu.
 > - Phần "lịch tuần" bên dưới là bản 31/10, **chưa cài task** (chưa có luồng chọn kỳ vắt tháng).
 

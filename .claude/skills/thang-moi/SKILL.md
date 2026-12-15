@@ -60,6 +60,15 @@ Tải vào một thư mục riêng cho tháng đó, ví dụ `~/Downloads/so-van
 | Giao thất bại | `Order.failed_delivery.20260901_20261001_part_1_of_1.xlsx` | — |
 | Shop Stats | `sometime_official.shopee-shop-stats.20260901-20260930.xlsx` | — |
 
+**Shop Stats tải thế nào** (chốt 15/12/2026 — trước đó không có luồng nên bị bỏ
+quên, T4/T5/T7/T10/T11/2026 mất hẳn mục Voucher extra + Doanh thu theo kênh):
+Phân Tích Bán Hàng → Tổng quan (`/datacenter/dashboard`) → đổi **"Loại Đơn Hàng"
+sang "Đơn Đã Thanh Toán"** (mặc định là "Đơn hàng đã đặt") → "Khung Thời Gian" →
+rê chuột vào **"Theo tháng"** → bấm đúng tháng → **"Tải dữ liệu"**. File tải
+THẲNG về máy, không qua lịch sử xuất. Shopee **chặn 1 lần xuất/phút** — bấm sớm
+hơn chỉ hiện toast, không ra file. Đã viết luồng tự động `sp_shop_stats` trong
+`tools/tai_file_san.py` nên từ kỳ sau PC tự tải.
+
 **TikTok** (`seller-vn.tiktok.com`):
 
 | Vai trò | Tên file mẫu | Bắt buộc |
@@ -125,6 +134,42 @@ Sau khi tính, đọc hết khối "⚠ Cần chủ shop xác nhận thêm". Ba 
 - **"Lãi đang CAO hơn thật khoảng X đồng"** → có mã chưa có giá vốn. Ghi lại danh sách mã để báo chủ shop bổ sung vào sheet GiaCong.
 - **"THIẾU CỘT ..."** → sàn đã đổi tên cột, số liên quan đang bị tính bằng 0. Phải báo ngay và sửa `calc.js`, đừng lưu đè số sai.
 - **"CHƯA KHỚP — các khoản đã biết vượt tổng"** (bảng phí sàn TikTok) → có khoản đang bị cộng 2 lần hoặc sàn đổi cột. Phải soi, đừng bỏ qua.
+
+### Dọn cảnh báo đỏ — chốt 15/12/2026 (55 dòng → 15)
+
+Chủ shop yêu cầu "giảm tối thiểu nhất có thể phần báo đỏ". Đã sửa engine + tính
+lại cả 14 tháng đã lưu (doanh thu KHÔNG đổi tháng nào). Những gì đã thành quy tắc:
+
+- **Cột ship TikTok đổi tên:** từ file T8/2026 trở đi, "TikTok Shop giảm phí vận
+  chuyển cho khách hàng" → **"Chiết khấu phí vận chuyển của nền tảng"**. `calc.js`
+  nhận cả 2 tên. Hậu quả hồi chưa vá: Tlove T8–T11 chỉ còn 0,04–0,10 (thật là
+  0,57–0,63) vì thiếu hẳn phần sàn trợ ship.
+- **Mã NGỪNG BÁN không cần giá vốn:** danh sách ở `cost-catalog.json` → `ngungBan`
+  (25 mã gốc: DO01, HONG, DEN03/04, XANHTHAN, SCR-*, B02, B03, J01, V01, X01,
+  QN02, PK03, QD08 — chủ shop chốt 15/12/2026 "không bán nữa, không nhập nữa").
+  Sổ vẫn để giá vốn = thiếu nhưng không báo đỏ, chỉ ghi "N sp mã ngừng bán không
+  tính giá vốn" ở dòng giá vốn. Mã MỚI thiếu giá vốn vẫn báo đỏ như cũ.
+- **Mã combo Sapo đã xoá vẫn phải giữ:** Sapo dọn CBHH1-4, CBKRM, CBKT, CBLH,
+  CBVX… tháng 10/2026 nhưng file đơn tháng cũ vẫn ghi mã đó. `build_sku_catalog.py`
+  nay **giữ lại mã cũ** (đánh dấu `retired`) thay vì bỏ. Nếu lỡ bỏ: T1/2026 nhảy
+  từ 238 lên 754 sp "thiếu giá vốn" và lãi gộp sai hẳn.
+- **Mã sàn lệch mã Sapo** (alias trong `calc.js`): `DO03BANCAOCAP`→`DO03BANNANGCAP`,
+  `SCR-XANH-X`→`SCR-XANH-XL`; combo Shopee viết tắt kiểu `CB-CL12CL11-ML` tự dò ra
+  `CB-CL11CL12-M-L` (đảo cặp mã con + tách 2 size dính liền).
+- Cảnh báo "trả hàng nhiều dòng Completed" đã bỏ (engine gộp đúng theo Order ID,
+  chỉ còn log ở Console).
+
+### 2 chỉ số thuế (chốt 15/12/2026)
+
+Thẻ "Thuế qua sàn" dưới Điểm hoà vốn, **chỉ để biết, không trừ thêm vào lãi**
+(thuế đã nằm ngoài phí sàn từ trước):
+
+- **Thuế đã nộp** = Σ "Thuế GTGT" + "Thuế TNCN" sàn khấu trừ, lấy thẳng từ file
+  tài chính TikTok + file Income Shopee, tách theo từng sàn.
+- **Doanh thu tính thuế** = thuế đã nộp ÷ **1,5%** (GTGT 1% + TNCN 0,5% — chủ shop
+  chốt tỷ lệ này 15/12/2026). Đo thật trên file: 1,48–1,60% nên khớp.
+  Số này theo **kỳ sàn quyết toán** nên lệch nhẹ doanh thu hàng của sổ (T10/2026
+  +6,4%) — lệch đó là bình thường, không phải lỗi.
 
 **TRƯỚC KHI SỬA BẤT KỲ CÔNG THỨC PHÍ SÀN NÀO**, đọc
 [references/bay-phi-san.md](references/bay-phi-san.md). Trong đó có 8 bẫy đã làm

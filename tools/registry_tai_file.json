@@ -149,9 +149,10 @@
           "Export",
           "Tải"
         ],
-        "chon_ky": "chọn kỳ 01 → hết tháng",
-        "ghi_chu": "Nhận diện bằng sheet có chữ 'đơn đã thanh toán'."
-      }
+        "chon_ky": "Loại Đơn Hàng = \"Đơn Đã Thanh Toán\" → Khung Thời Gian → Theo tháng → bấm đúng tháng",
+        "ghi_chu": "Tải thẳng về máy (không qua lịch sử xuất). Shopee CHẶN 1 lần xuất/phút. Nhận diện bằng sheet \"Đơn Đã Thanh Toán\"."
+      },
+      "kieu": "sp_shop_stats"
     },
     {
       "id": "tiktok_shop_performance_thang",

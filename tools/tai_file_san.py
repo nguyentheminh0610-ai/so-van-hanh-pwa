@@ -673,6 +673,66 @@ def sp_tra_hang(page, tu, den, downloads):
                          downloads)
 
 
+def sp_shop_stats(page, tu, den, downloads):
+    """Shopee — Shop Stats (Phân Tích Bán Hàng → Tổng quan). Viết 15/12/2026 sau khi làm tay
+    5 tháng thiếu (T4, T5, T7, T10, T11/2026): trước đó file này KHÔNG có luồng nên bị bỏ
+    qua im lặng, sổ mất hẳn mục Voucher extra + Doanh thu theo kênh của tháng đó.
+
+    Luồng thật đã kiểm: "Loại Đơn Hàng" phải để **Đơn Đã Thanh Toán** (mặc định là "Đơn hàng
+    đã đặt" → file vẫn có đủ sheet nhưng khác bộ đang dùng) → "Khung Thời Gian" → di chuột
+    vào "Theo tháng" → bấm đúng tháng → "Tải dữ liệu" tải thẳng về máy (không qua lịch sử
+    xuất). Shopee CHẶN 1 lần xuất/phút: gọi lại sớm hơn chỉ hiện toast, không ra file.
+    Chỉ chạy cho kỳ TRỌN 1 THÁNG (lịch tháng) — kỳ lẻ ngày thì bỏ qua."""
+    if tu.day != 1 or (den + datetime.timedelta(days=1)).day != 1 or tu.month != den.month:
+        raise RuntimeError('Shop Stats chỉ xuất được theo trọn tháng (%s → %s)'
+                           % (tu.strftime('%d/%m/%Y'), den.strftime('%d/%m/%Y')))
+    page.set_viewport_size({'width': 1400, 'height': 1000})
+    page.goto('https://banhang.shopee.vn/datacenter/dashboard', wait_until='domcontentloaded',
+              timeout=60000)
+    page.wait_for_timeout(12000)
+
+    # 1) Loại Đơn Hàng → Đơn Đã Thanh Toán
+    page.get_by_text('Loại Đơn Hàng', exact=True).first.click(timeout=10000)
+    page.wait_for_timeout(1200)
+    page.get_by_text('Đơn Đã Thanh Toán', exact=True).last.click(timeout=8000)
+    page.wait_for_timeout(4000)
+
+    # 2) Khung Thời Gian → Theo tháng → <tháng của kỳ> (đổi năm bằng mũi tên « nếu cần)
+    page.get_by_text('Khung Thời Gian', exact=True).first.click(timeout=10000)
+    page.wait_for_timeout(1200)
+    page.get_by_text('Theo tháng', exact=True).first.hover(timeout=8000)
+    page.wait_for_timeout(1500)
+    for _ in range(6):
+        nam = page.locator('text=/^20\\d\\d$/').first.inner_text(timeout=5000).strip()
+        if int(nam) == tu.year:
+            break
+        page.get_by_text('«', exact=True).first.click(timeout=5000)
+        page.wait_for_timeout(800)
+    else:
+        raise RuntimeError('không lùi được bộ chọn về năm %d' % tu.year)
+    page.get_by_text('Tháng %d' % tu.month, exact=True).first.click(timeout=8000)
+    page.wait_for_timeout(9000)   # số liệu tải lại theo kỳ mới
+
+    # 3) Tải dữ liệu — tải thẳng, Shopee chặn 1 lần/phút nên thử lại tối đa 3 lượt
+    loi = None
+    for lan in range(3):
+        try:
+            with page.expect_download(timeout=60000) as dl:
+                page.get_by_text('Tải dữ liệu', exact=True).first.click(timeout=10000)
+            d = dl.value
+            dest = os.path.join(downloads, d.suggested_filename)
+            d.save_as(dest)
+            mong = '%s-%s' % (tu.strftime('%Y%m%d'), den.strftime('%Y%m%d'))
+            if mong not in os.path.basename(dest):
+                raise RuntimeError('file Shop Stats tải về không đúng kỳ %s: %s'
+                                   % (mong, os.path.basename(dest)))
+            return dest
+        except Exception as e:                      # thường là dính chặn 1 lần/phút
+            loi = e
+            print('    (Shop Stats lượt %d chưa ra file — chờ 65s rồi thử lại)' % (lan + 1))
+            page.wait_for_timeout(65000)
+    raise RuntimeError('Shopee không trả file Shop Stats sau 3 lượt: %s' % loi)
+
 
 def sp_income(page, tu, den, downloads):
     """Shopee — Tài chính/Doanh thu: tab Đã thanh toán → ô ngày → "Chọn ngày" → chọn khoảng →
@@ -826,7 +886,8 @@ def tt_ads_gmvmax(page, tu, den, downloads, entry=None):
 
 LUONG = {'tt_don_hang': tt_don_hang, 'tt_tra_hang': tt_tra_hang, 'tt_tai_chinh': tt_tai_chinh,
          'tt_shop_performance': tt_shop_performance, 'tt_ads_gmvmax': tt_ads_gmvmax,
-         'sp_don_hang': sp_don_hang, 'sp_tra_hang': sp_tra_hang, 'sp_income': sp_income}
+         'sp_don_hang': sp_don_hang, 'sp_tra_hang': sp_tra_hang, 'sp_income': sp_income,
+         'sp_shop_stats': sp_shop_stats}
 
 
 def chon_ky(page, san, entry, tu, den):
