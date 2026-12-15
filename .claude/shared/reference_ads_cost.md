@@ -107,3 +107,64 @@ Từ 15/12/2026 file CSV này đi được cả đường ống tự động (tr
 (`thu_cong: true` — chủ shop tự tải, robot lấy từ Drive).
 Luồng Playwright: `tools/tai_file_san.py` → `tt_ads_gmvmax()`.
 Cả 4 file đều **tuỳ chọn**: thiếu thì sổ vẫn lên số, chỉ mất phần tách.
+
+---
+
+## 5. Đã nạp lịch sử T1–T11/2026 (làm ngày 15/12/2026)
+
+33 file GMV Max (11 tháng × Product/Live/Creative) đã tải từ seller center và đẩy thẳng
+vào **kho file của sổ** (Supabase Storage, bucket `monthly-files`, path
+`<slug-thang>/<role>__<ten-file>.xlsx`), khai báo vào cột `files` của `monthly_reports`,
+rồi tính lại từng tháng bằng `computeAll()` chạy trong trình duyệt. Kết quả:
+
+| Tháng | QC TikTok thật | video KOC | video shop | thẻ SP | LIVE | QC Shopee | ROI TikTok |
+|---|---|---|---|---|---|---|---|
+| T1 | 21.745.303 | 16.653.105 | 1.501.103 | 1.158.833 | 0 | — | 23,58 |
+| T2 | 7.494.479 | 5.561.245 | 415.235 | 431.045 | 0 | — | 18,95 |
+| T3 | 0 | 0 | 0 | 0 | 0 | — | — |
+| T4 | 2.432.976 | 1.594.163 | 25 | 432.872 | 0 | — | 18,19 |
+| T5 | 2.738.491 | 2.196.259 | 92 | 251.605 | 0 | 4.520.808 | 14,10 |
+| T6 | 4.345.060 | 3.585.860 | 0 | 333.586 | 0 | 4.526.104 | 11,40 |
+| T7 | 5.252.623 | 4.662.832 | 1 | 317.143 | 0 | 5.650.826 | 12,06 |
+| T8 | 5.505.883 | 4.968.030 | 81 | 315.170 | 0 | 5.146.310 | 9,60 |
+| T9 | 9.699.150 | 8.818.187 | 315 | 569.002 | 0 | 5.476.047 | 13,68 |
+| T10 | 26.032.591 | 15.452.335 | 167.236 | 1.239.637 | 5.789.238 | — | 10,32 |
+| T11 | 44.211.867 | 31.311.405 | 476.655 | 1.380.583 | 9.834.235 | — | 14,95 |
+| **Tổng** | **129.458.423** | **94.803.421** | **2.560.743** | **6.429.476** | **15.623.473** | **25.320.095** | — |
+
+Nhận xét đáng chú ý: **94,8tr/129,5tr (73%) tiền quảng cáo TikTok đổ vào video của KOC**,
+video của shop chỉ 2,56tr (2%). LIVE GMV Max mới bật từ T10.
+
+Số QC TikTok sau khi tính lại **thấp hơn** số cũ (lấy từ ví) ở hầu hết các tháng → lãi của
+11 tháng cộng lại tăng khoảng 14,6tr. Riêng T9 ngược lại: số cũ 6,81tr, số thật 9,70tr
+(lãi T9 giảm 2,89tr) vì tháng đó ví bị cấn chậm.
+
+### Cách lấy nhanh nhiều tháng bằng trình duyệt (đã chạy thật 15/12/2026)
+
+Trang có thể đặt kỳ **thẳng trong URL**:
+`?mpa=1&type=product|live&list_start_date=<ms>&list_end_date=<ms>`
+(`reporting_level=3` KHÔNG tự chọn tab Mẫu quảng cáo — vẫn phải click tab đó).
+Lịch sử xuất **lọc theo tab đang xem** (ở tab LIVE chỉ thấy "Live campaign data"), giữ
+nhiều mục, nên cách nhanh nhất là: xuất hết 11 tháng của MỘT loại → mở lịch sử một lần →
+bấm tải lần lượt. Tên hàng Creative **không có ngoặc đơn** (`Creative data 2026-11-01 - 2026-11-30`),
+khác 2 loại kia (`Product campaign data (2026-11-01 - 2026-11-30)`) — dò bằng regex chung sẽ trượt.
+Link tải nằm ở domain `ads.tiktok.com` nên phải fetch từ chính domain đó (CORS).
+
+### Shopee còn thiếu T1–T4, T10, T11
+
+Trang Dịch vụ Hiển thị chỉ giữ **báo cáo đã tạo trong 6 tháng gần nhất** và panel
+"Báo cáo mới nhất" chỉ hiện báo cáo **chưa tải**. Các nút "Tải dữ liệu" trong panel đó
+không phản hồi khi click bằng script (thử cả click chuột thật lẫn dispatchEvent, có hook
+`URL.createObjectURL` vẫn không bắt được) → **phần này chủ shop bấm tay nhanh hơn**:
+Kênh Marketing → Dịch Vụ Hiển Thị Shopee → khối "Hiệu quả" → đặt kỳ = tháng cần →
+"Tải dữ liệu" → "Số liệu thống kê chung" → đợi rồi bấm tải trong "Báo cáo mới nhất".
+T5–T9 đã có số (T5–T7 nhập tay từ trước, T8–T9 có file).
+
+### Bản lưu trên Drive
+
+- Bảng tổng hợp 11 tháng: Google Sheet **"Chi phí quảng cáo 2 sàn 2026 (T1-T11)"** trong
+  thư mục `Dashboard Vận Hành - Data`.
+- 33 file gốc: chạy `scripts/chep-file-quang-cao-len-drive.bat` trên PC (gọi
+  `tools/dong_bo_ads_drive.py`) để chép từ kho của sổ về `Tháng {M}-2026/TikTok Shop`.
+  File Creative ~420KB/tháng nên không đẩy qua connector Drive được, phải để PC chép.
+
