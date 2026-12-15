@@ -832,7 +832,12 @@ function buildQuangCaoHtml(res, adsSp, adsTt, nguonAdsSp){
     tiktokNote = 'TikTok: chưa có file GMV Max của kỳ này nên chỉ biết tổng tiền ví bị cấn, chưa tách video / LIVE / KOC / shop. Robot PC tải 3 file này từ Quảng cáo → Bảng thông tin quảng cáo → Xuất → Tổng hợp (Product campaign data, Live campaign data, Creative data).';
   }
   row('<b>Shopee — Dịch vụ Hiển thị</b>', adsSp, dtSp, sa ? sa.doanhSo : null, sa ? sa.roas : null, 'ads-sum', `(${nguonAdsSp}${sa && sa.thieuChienDichLe ? ' — file "Chiến dịch nhóm", THIẾU chiến dịch lẻ' : ''})`);
-  row('<b>TỔNG 2 SÀN</b>', tong, dt, (ta && ta.doanhThu !== null && sa && sa.doanhSo !== null) ? n(ta.doanhThu) + n(sa.doanhSo) : null, null, 'ads-total');
+  // Doanh thu QC tổng chỉ hiện khi CẢ HAI sàn đều có số — tháng cũ (chưa có file GMV Max)
+  // thì TikTok không có doanh thu QC, cộng một nửa rồi gọi là "tổng" là đánh lừa người đọc.
+  const dtQcTt = (ta && Number.isFinite(ta.doanhThu)) ? ta.doanhThu : null;
+  const dtQcSp = (sa && Number.isFinite(sa.doanhSo)) ? sa.doanhSo : null;
+  const dtQcTong = (dtQcTt !== null && dtQcSp !== null) ? dtQcTt + dtQcSp : null;
+  row('<b>TỔNG 2 SÀN</b>', tong, dt, dtQcTong, (dtQcTong && tong) ? dtQcTong / tong : null, 'ads-total');
 
   // thanh tỷ trọng tiền quảng cáo
   const parts = [];
