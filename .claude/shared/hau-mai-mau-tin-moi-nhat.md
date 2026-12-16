@@ -19,7 +19,7 @@ tự đặt nhầm size, không xin lỗi, không mã 10k.
 
 - **Bằng chứng:** khách gửi **ảnh HOẶC video** là đủ, KHÔNG tự thẩm định lỗi (chủ shop duyệt phía sau). Chỉ xin khi khách chưa gửi gì.
 - **Tin xin bằng chứng KHÔNG có lời xin lỗi** — lời xin lỗi nằm ở tin xác nhận lỗi (kèm lý do), tránh xin lỗi nhiều lần.
-- **KHÔNG nói tên sàn đối thủ trong tin nhắn khách (chốt 16/12/2026):** đang chat TikTok thì gọi bên kia là "sàn cam", đang chat Shopee
+- **KHÔNG gõ tên TikTok / Shopee trong tin nhắn khách (chốt 16/12/2026, đủ bảng ở [cach-goi-ten-san.md](cach-goi-ten-san.md)):** sàn đang chat gọi là "sàn"; đang chat TikTok thì gọi bên kia là "sàn cam", đang chat Shopee
   thì gọi bên kia là "sàn đen". Xin mã đơn khi khách mua ở sàn kia: "Dạ bạn gửi giúp shop mã đơn hàng bên sàn cam (sàn đen) để shop kiểm tra nhé ạ."
 - **Hạn 15 ngày** kể từ ngày "Đã giao" (cả giao thiếu). Không thấy ngày → coi như còn hạn.
   **Câu "Quá 15 ngày" / "đã giặt" CHỈ gửi khi khách đang XIN đổi / trả / gửi bù bằng lời rõ ràng** (chốt 15/12/2026). Khách chỉ

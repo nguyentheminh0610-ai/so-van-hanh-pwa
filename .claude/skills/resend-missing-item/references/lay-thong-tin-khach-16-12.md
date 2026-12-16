@@ -91,7 +91,8 @@ Thay cho quy tắc 21/11/2026 "đọc không ra ảnh thì KHÔNG hỏi lại kh
 
 ## 6. Khách chat sàn này nhưng mua ở sàn kia
 
-**KHÔNG nói tên sàn đối thủ trong tin nhắn khách (chủ shop chốt 16/12/2026).** Gọi theo màu:
+**KHÔNG nói tên sàn đối thủ trong tin nhắn khách (chủ shop chốt 16/12/2026).** Gọi theo màu
+(bảng đầy đủ + cách hiểu khách nói lái: [cach-goi-ten-san.md](../../../shared/cach-goi-ten-san.md)):
 
 | Khách đang chat ở | Đơn nằm ở | Gọi là |
 |---|---|---|

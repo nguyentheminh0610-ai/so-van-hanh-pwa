@@ -131,7 +131,7 @@ SĐT/địa chỉ đã gửi). Chọn mẫu theo dòng `☑ sdt= diachi= anh=` c
 
 | Còn thiếu | Tin gửi khách |
 |---|---|
-| Chỉ SĐT (**TikTok**) | `Dạ bạn cho shop xin thêm số điện thoại nhận hàng để shop tạo đơn gửi bù cho bạn nhé ạ. TikTok hay chặn gõ số, bạn chụp màn hình ghi chú có số gửi shop, hoặc gõ cách bằng dấu chấm (vd 09.12.345.678), hoặc ghi ra tờ giấy rồi chụp ảnh gửi shop giúp shop ạ.` |
+| Chỉ SĐT (**TikTok**) | `Dạ bạn cho shop xin thêm số điện thoại nhận hàng để shop tạo đơn gửi bù cho bạn nhé ạ. Sàn hay chặn gõ số, bạn chụp màn hình ghi chú có số gửi shop, hoặc gõ cách bằng dấu chấm (vd 09.12.345.678), hoặc ghi ra tờ giấy rồi chụp ảnh gửi shop giúp shop ạ.` |
 | Chỉ SĐT (**Shopee**, 16/12/2026) | `Dạ bạn cho shop xin số điện thoại nhận hàng nhé ạ. Sàn hay xoá tin có số điện thoại, bạn viết bằng chữ giúp shop, ví dụ "không chín tám bảy..." ạ.` |
 | Chỉ địa chỉ | `Dạ bạn cho shop xin địa chỉ nhận hàng đầy đủ gồm số nhà, phường/xã, tỉnh/thành để shop gửi bù đúng chỗ cho bạn nhé ạ.` |
 | Địa chỉ thiếu phường/xã hoặc tỉnh | `Dạ địa chỉ bạn gửi shop còn thiếu <phường/xã | tỉnh/thành>, bạn bổ sung giúp shop để shop tạo đơn gửi bù nhé ạ.` |
