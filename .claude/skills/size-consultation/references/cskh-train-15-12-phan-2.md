@@ -4,10 +4,8 @@ Nguồn: 252 dòng nhật ký `C:\sokho\cskh-log\` từ 24/11 đến 13/12/2026 
 nhóm, chủ shop trả lời qua chat ngày 15/12/2026 cho **nhóm 1, 2, 3, 4, 6, 7, 8, 9, 10, 13, 14**. Phần 1 (chat 14–15/12) ở
 [cskh-train-15-12.md](cskh-train-15-12.md).
 
-> ⛔ **TRẠNG THÁI CÂU CHỮ: CHỜ ANH DUYỆT (15/12/2026).** "Ý chủ shop" bên dưới là nguyên ý anh gõ. "Câu soạn" là Claude viết
-> lại thành câu nhắn khách — lượt CSKH tự động **CHƯA được gửi**, gặp đúng tình huống vẫn ghi `cskh-log` như cũ. Khi anh
-> duyệt: đổi dòng này thành "ĐÃ DUYỆT ngày ...", rồi thêm các nhóm vào phần "ĐƯỢC TRẢ LỜI" trong prompt
-> `C:\Users\Admin\.claude\scheduled-tasks\cskh-inbox-day\SKILL.md`.
+> ✅ **TRẠNG THÁI CÂU CHỮ: ĐÃ DUYỆT ngày 16/12/2026** (chủ shop: "ok e bật đi"). Task CSKH được gửi đúng nguyên văn các "Câu đã
+> duyệt" bên dưới. Phần ghi *Chưa có ý* thì KHÔNG tự trả lời, vẫn ghi `cskh-log`.
 >
 > **Riêng dữ liệu size ở nhóm 6 (Caro Hồng có size S) là dữ liệu, HIỆU LỰC NGAY** — đã sửa `size-rules.json` + `size-spec.md`.
 
@@ -20,7 +18,7 @@ Case thật: `mr.bean89dn` (hỏi 3 lần "đùi là vòng hay đo ngang"), `umb
 
 **Ý chủ shop:** đùi trong bảng là **số đo vòng đùi**. Ống là **phần bé nhất**. Eo size S **lấy trong bảng**. Cạp là **bụng**.
 
-**Câu soạn (CHỜ DUYỆT):**
+**Câu đã duyệt (16/12/2026):**
 - **N1.1 — đùi:** Dạ số đo đùi trong bảng size là số đo vòng đùi ạ.
 - **N1.2 — ống:** Dạ đúng rồi ạ, số đo ống quần trong bảng là phần bé nhất của ống quần ạ.
 - **N1.3 — eo/bụng (quần caro, bảng có cột Bụng):** Dạ theo bảng size thì size {size} số đo bụng là {bung}cm ạ. Quần cạp chun
@@ -31,7 +29,7 @@ Case thật: `mr.bean89dn` (hỏi 3 lần "đùi là vòng hay đo ngang"), `umb
 - **"Eo" chính là phần BỤNG.** Khách hỏi eo → đọc cột **Bụng**.
 - **Ống quần CARO (23–26cm) là NỬA VÒNG** (đo ngang). Ống quần lông (44–54cm) là cả vòng *(Claude suy ra từ số đo)*. Anh dặn "lưu
   lại chỗ này, sau anh sửa thì báo sau": anh có thể sửa bảng size, khi đó cập nhật lại mục này.
-- **N1.5 — ống quần caro (CHỜ DUYỆT):** Dạ số đo ống quần caro trong bảng là nửa vòng ạ, cả vòng ống size {size} là {gap_doi}cm
+- **N1.5 — ống quần caro:** Dạ số đo ống quần caro trong bảng là nửa vòng ạ, cả vòng ống size {size} là {gap_doi}cm
   ạ. *(Cả vòng: M 46 · L 48 · XL 48 · XXL 52.)*
 
 **Số đo bụng quần lông (tìm ra 16/12/2026, chủ shop nhắc "có phần bụng trong bảng size rồi mà"):** shop đang có **2 ảnh bảng size
@@ -48,7 +46,7 @@ Case thật: `bin.070367` (xin may riêng quần dài 65cm).
 
 **Ý chủ shop:** hiện shop **không hỗ trợ may riêng từng size**, mong bạn thông cảm.
 
-**Câu soạn (CHỜ DUYỆT):**
+**Câu đã duyệt (16/12/2026):**
 - **N2.1:** Dạ hiện shop không hỗ trợ may riêng từng size ạ, mong bạn thông cảm giúp shop nhé ạ.
 
 *Chưa có ý:* khách tự đo chân rồi hỏi size (`namquan0308` "hông đến chân 94", `lgkhlinh.12` "chân dài 104", `shun.lai2910` "eo
@@ -65,7 +63,7 @@ Case thật: `sutichconcubtbay` (bên trong có lông không), `khoad_26` (có t
 đùi quần shop làm to nên **không lộ đùi to**; khách 115kg → **hỏi số đo bụng và đùi**, đồng thời **gửi bảng size** cho khách
 tự check, **bé hơn thông số là vừa**; kiểu **chạm gót** đẹp nhất.
 
-**Câu soạn (CHỜ DUYỆT):**
+**Câu đã duyệt (16/12/2026):**
 - **N3.1 — bên trong có lông không (quần lông):** Dạ quần lông bên mình là lông 2 mặt, bên trong cũng có lông ạ.
 - **N3.2 — có túi không:** Dạ quần có túi ạ. *(Quần lông: tên sản phẩm trên sàn ghi rõ "Có Túi". Nhóm khác thì đọc tên/mô tả
   sản phẩm trên sàn trước khi trả lời, không thấy ghi thì ghi log.)*
@@ -93,7 +91,7 @@ và Đen 04 cùng vải không, hỏi 3 lần), `zzuha0929` (quần nào form c�
 - **Dạ là chất vải riêng**, dày và co giãn nhiều nhất.
 - **Các quần form giống nhau.**
 
-**Câu soạn (CHỜ DUYỆT):**
+**Câu đã duyệt (16/12/2026):**
 - **N4.1 — 2 link quần lông tên khác nhau:** Dạ các quần chất lông bên mình form giống nhau, đều là form rộng ạ. Tên sản phẩm
   khác nhau là do cách ghi tên thôi ạ.
 - **N4.2 — nâng cấp và cao cấp:** Dạ bản nâng cấp và bản cao cấp giống nhau về chất liệu, đều là cotton mềm ạ.
@@ -110,7 +108,7 @@ Case thật: `trandinhthiennecmm` (shop báo size S dài 92cm nhưng sàn ghi 90
 
 **Ý chủ shop (16/12/2026):** báo là bảng size bên mình ghi **ngắn hơn 1-2cm**.
 
-**Câu soạn (CHỜ DUYỆT):**
+**Câu đã duyệt (16/12/2026):**
 - **N5.1:** Dạ bảng size bên mình ghi ngắn hơn 1-2cm ạ.
 
 *Chưa có ý:* màu nhận khác ảnh (`snlinhh`).
@@ -122,7 +120,7 @@ Case thật: `ceyt37nr79`, `minhngocccc_2711` (dép lông Shin có size 45–46 
 
 **Ý chủ shop:** dép **size to nhất là 41**. **Kuromi không về nữa.** **Caro Hồng giờ có size S rồi.**
 
-**Câu soạn (CHỜ DUYỆT):**
+**Câu đã duyệt (16/12/2026):**
 - **N6.1 — dép:** Dạ dép bên shop size to nhất là 41 ạ. *(Tên sản phẩm trên sàn: "Size 36-41".)*
 - **N6.2 — Kuromi, khách hỏi size shop không còn:** Dạ mẫu Kuromi size {size} bên shop không về nữa ạ. *(Chốt 16/12/2026: anh xác nhận Kuromi không về nữa. Size nào còn tồn vẫn bán bình thường; hết là hết,
   không hẹn khách "sắp về".)*
@@ -143,7 +141,7 @@ Case thật: `kyjunmin` (mua số lượng lớn + VAT, giục 4 ngày), `....54
 **Ý chủ shop:** VAT **anh trả lời sau**. Trả trước rồi thì **nhận không cần trả gì nữa**. Trả hàng thì **không được hoàn
 voucher**.
 
-**Câu soạn (CHỜ DUYỆT):**
+**Câu đã duyệt (16/12/2026):**
 - **N7.1 — đã thanh toán trước:** Dạ đơn mình đã thanh toán trước rồi thì khi nhận hàng bạn không cần trả thêm gì nữa ạ.
 - **N7.2 — trả hàng có hoàn voucher không:** Dạ trả hàng thì voucher không được hoàn lại ạ.
 - **VAT / mua số lượng lớn:** chưa có đáp án → vẫn ghi log + báo chủ shop như cũ.
@@ -158,7 +156,7 @@ trạng kho vận có trạng thái **đang hoàn về** thì **sẽ không giao
 **Cách làm:** mở đơn của khách → xem lịch sử vận chuyển (hành trình kiện). Có dòng "đang hoàn về / đang trả lại cho người
 bán" thì mới gửi câu dưới; không có thì không phải case này.
 
-**Câu soạn (CHỜ DUYỆT):**
+**Câu đã duyệt (16/12/2026):**
 - **N8.1 — khách xin huỷ đơn đang hoàn:** Dạ đơn này đang được hoàn về shop rồi nên bạn không cần huỷ nữa ạ.
 - **N8.2 — khách hỏi còn giao không / vẫn cần hàng:** Dạ shop kiểm tra thì đơn này đang trên đường hoàn về shop rồi nên bên
   vận chuyển sẽ không giao lại nữa ạ. Bạn vẫn muốn nhận hàng thì đặt giúp shop đơn mới nhé ạ.
@@ -170,7 +168,7 @@ Case thật: `babboobearlly`, `ph_lam193` (kiện đứng im ở kho), `bo.thin.
 **Ý chủ shop:** kiện đứng im → báo khách **shop hỗ trợ khiếu nại** cho. Đơn bị hoàn → **kiểm trạng thái đơn hàng, tìm dòng có
 lý do trả hàng** rồi thông báo cho khách.
 
-**Câu soạn (CHỜ DUYỆT):**
+**Câu đã duyệt (16/12/2026):**
 - **N9.1 — kiện đứng im:** Dạ shop sẽ hỗ trợ khiếu nại lên sàn cho bạn ạ. → **báo chủ shop** (Telegram, kiểm cờ
   chống báo trùng: tên khách + mã đơn) để anh khiếu nại. *(Chốt 16/12/2026: KHÔNG đặt
   mốc giờ. Khách nói là báo anh luôn, và báo khách shop sẽ hỗ trợ khiếu nại lên sàn.)*
@@ -187,7 +185,7 @@ Case thật: `concacbamay693`, `phng.chi070809`, `beocuong916`, `29.chuminhtin`.
 **Ý chủ shop:** đơn **chưa đi** thì được đổi địa chỉ, SĐT, người nhận **1 lần**. Đơn **đi rồi thì không đổi được**, mong khách
 thông cảm.
 
-**Câu soạn (CHỜ DUYỆT):**
+**Câu đã duyệt (16/12/2026):**
 - **N10.1 — đơn chưa gửi đi:** Dạ đơn chưa gửi đi thì bạn được đổi địa chỉ, số điện thoại, người nhận 1 lần ạ. Bạn vào đơn
   hàng trên sàn sửa lại thông tin nhận hàng giúp shop nhé ạ. *(Anh xác nhận 16/12/2026: khách tự sửa trên sàn.)*
 - **N10.2 — đơn đã gửi đi:** Dạ đơn đã gửi đi rồi nên không đổi được địa chỉ, số điện thoại hay người nhận nữa ạ, mong bạn
@@ -212,7 +210,7 @@ Case thật: `phamnhung208` (hỏi từ 24/11 đến 11/12 không ai trả lời
 **Ý chủ shop:** báo **để shop kiểm tra**. Chưa thấy tiền hoàn → bảo khách **vào phần ví của sàn**, hoặc **cách nhanh nhất: khi
 thanh toán 1 đơn hàng mới, ở phần chọn phương thức thanh toán sẽ thấy số dư ví**.
 
-**Câu soạn (CHỜ DUYỆT):**
+**Câu đã duyệt (16/12/2026):**
 - **N13.1 — hỏi shop nhận hàng hoàn chưa:** Dạ để shop kiểm tra rồi báo lại bạn ạ. → đẩy case lên Sổ Vận Hành `[chờ anh]`
   theo [tien-do-xu-ly.md](../../../shared/tien-do-xu-ly.md) (hậu mãi lên sổ, không Telegram).
 - **N13.2 — chưa thấy tiền hoàn:** Dạ bạn kiểm tra giúp shop trong phần ví của sàn nhé ạ. Cách nhanh nhất là bạn thử đặt một
@@ -225,17 +223,15 @@ Case thật: `lihal0211`.
 
 **Ý chủ shop:** nếu **đã đưa hàng cho shipper thì không huỷ được yêu cầu**; nếu **chưa** thì **bấm rút yêu cầu** là ok.
 
-**Câu soạn (CHỜ DUYỆT):**
+**Câu đã duyệt (16/12/2026):**
 - **N14.1:** Dạ nếu bạn đã đưa hàng cho shipper rồi thì không huỷ được yêu cầu nữa ạ. Còn nếu chưa đưa hàng thì bạn bấm rút
   yêu cầu là được ạ.
 
-## Nhóm 15 — Size muốn đổi đã hết hàng
+## Nhóm 15 — Size muốn đổi đã hết hàng → CHỦ SHOP XỬ LÝ
 
-Case thật: `huongg_bui`. **Ý chủ shop (16/12/2026):** size muốn đổi hết thì **hỗ trợ hoàn tiền**.
-
-**Câu soạn (CHỜ DUYỆT):**
-- **N15.1 — đã kiểm tồn thật, size đó hết:** Dạ size {size} mẫu này hiện shop hết hàng rồi ạ, shop hỗ trợ hoàn tiền cho bạn
-  nhé ạ. → gửi tiếp hướng dẫn trả hàng trên sàn theo [hau-mai-mau-tin-moi-nhat.md](../../../shared/hau-mai-mau-tin-moi-nhat.md).
+Case thật: `huongg_bui`. **Chốt 16/12/2026 (thay ý "hỗ trợ hoàn tiền" cùng ngày):** "này bỏ đi, gửi anh xử lý, tránh trường hợp
+hàng đó còn về tiếp". → Khách báo size/mẫu muốn đổi **đã hết hàng** thì KHÔNG tự nói hết hàng, KHÔNG hứa hoàn tiền; đẩy case lên
+Sổ Vận Hành `[chờ anh]` (ghi rõ mẫu + size khách muốn). Luồng đổi size bình thường vẫn không kiểm tồn như cũ.
 
 *Chưa có ý:* đơn mới đắt hơn đơn cũ mua sale; sợ sửa quần cắt vào túi; mất mã đơn và túi đựng; trả riêng 1 quần trong combo;
 đổi size trong combo trước khi gửi; khách bực.
@@ -249,7 +245,7 @@ ngoại lệ do anh tự quyết, quy tắc 23/11 "không hoàn tiền giữ hà
 
 Case thật: `ngoctungdayne`. **Ý chủ shop (16/12/2026):** khách đã yêu cầu hoàn tiền thì **không gửi bù nữa**.
 
-**Câu soạn (CHỜ DUYỆT):**
+**Câu đã duyệt (16/12/2026):**
 - **N17.1:** Dạ đơn này bạn đã yêu cầu hoàn tiền rồi nên shop không gửi bù nữa ạ.
 
 *Chưa có ý:* giao nhầm lần 2 đòi hoàn cả 2 đơn (`4c4t9svf3g`); đơn bị sàn huỷ vì shop gửi trễ (`nga.kim2811`).
@@ -258,7 +254,7 @@ Case thật: `ngoctungdayne`. **Ý chủ shop (16/12/2026):** khách đã yêu c
 
 Case thật: `dtrongj_io`. **Ý chủ shop (16/12/2026):** vào chỗ đơn hàng, chọn phần đánh giá sản phẩm và sửa lại.
 
-**Câu soạn (CHỜ DUYỆT):**
+**Câu đã duyệt (16/12/2026):**
 - **N18.1:** Dạ bạn vào phần đơn hàng, chọn đánh giá sản phẩm rồi sửa lại là được ạ.
 
 ## Nhóm 19, 20 — CHƯA CÓ Ý CHỦ SHOP

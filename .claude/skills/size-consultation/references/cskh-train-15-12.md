@@ -4,10 +4,8 @@ Nguồn: nhật ký `C:\sokho\cskh-log\2026-12-14.jsonl` + `2026-12-15.jsonl` (1
 đọc từng nhóm và trả lời qua chat ngày 15/12/2026. File này ghi **ý chủ shop đã chốt**; phần **câu chữ nhắn khách do Claude
 soạn** thì chủ shop dặn "soạn tin gửi anh duyệt trước".
 
-> ⛔ **TRẠNG THÁI CÂU CHỮ: CHỜ ANH DUYỆT (15/12/2026).** Mục A–D bên dưới: lượt CSKH tự động **CHƯA được gửi** các câu này cho
-> khách. Gặp đúng tình huống thì vẫn ghi `cskh-log` như cũ. Khi chủ shop duyệt, phiên duyệt phải: (1) sửa câu theo bản anh
-> duyệt, (2) đổi dòng trạng thái này thành "ĐÃ DUYỆT ngày ...", (3) thêm các nhóm này vào phần "ĐƯỢC TRẢ LỜI" trong prompt
-> `C:\Users\Admin\.claude\scheduled-tasks\cskh-inbox-day\SKILL.md`.
+> ✅ **TRẠNG THÁI CÂU CHỮ: ĐÃ DUYỆT ngày 16/12/2026** (chủ shop: "ok e bật đi"). Task CSKH được gửi đúng nguyên văn câu ở mục A, C,
+> D, E. **Mục B không nhắn khách**, chỉ báo chủ shop.
 >
 > **Mục E (đọc lại ngữ cảnh, không gửi nhầm câu "quá 15 ngày") và mục F (Shopee) là quy tắc, CÓ HIỆU LỰC NGAY.**
 
@@ -37,15 +35,14 @@ có đơn, "bao giờ mình nhận được, cần trước 18"), `vitbch410` (S
 - Giờ thực = giờ máy PC lúc gõ tin. Trước 15:00 → ngày gửi = hôm nay. Từ 15:00 trở đi → ngày gửi = ngày mai.
 - Ngày nhận dự kiến = ngày gửi + số ngày theo bảng (TikTok → J&T, Shopee → SPX, theo khu vực khách). Bảng là dải thì nói
   "khoảng ngày A đến ngày B".
-- Khách cần trước ngày X *(cách so do Claude đề xuất, chờ duyệt)*: ngày B ≤ X → báo kịp; ngày A > X → báo khó kịp; X nằm giữa
-  → báo có thể kịp nhưng shop không chắc chắn.
+- Khách cần trước ngày X: chỉ báo khoảng ngày dự kiến theo câu A2–A5, KHÔNG tự khẳng định "kịp" hay "không kịp".
 
 **Quan hệ với quy tắc 23/11/2026** (cskh-ship-faq mục 1 "giục giao chỉ gửi 1 câu note cho kho"): khách **chỉ giục** (không hỏi
 ngày) → vẫn đúng 1 câu note. Khách **hỏi kịp không / bao giờ nhận / cần trước ngày X** (kể cả sau khi đã được note) → là câu
 HỎI, phải báo ngày theo mục này. Lỗi 14/12: `melodybaexoxo` đã được note hôm trước, hôm sau hỏi "bao giờ nhận được" thì lượt
 đó xếp thành "giục giao, đã note rồi" và để trống.
 
-**Câu soạn (CHỜ DUYỆT):**
+**Câu đã duyệt (16/12/2026):**
 - **A1 — chưa biết khu vực:** Dạ bạn ở khu vực nào ạ, để shop báo thời gian nhận hàng dự kiến cho bạn nhé ạ.
 - **A2 — chưa đặt, đang TRƯỚC 3h chiều:** Dạ bạn ở {khu_vuc} thì đặt trước 3h chiều hôm nay là shop gửi đi luôn trong hôm nay,
   dự kiến khoảng ngày {A} đến ngày {B} bạn nhận được ạ. Đây là thời gian dự kiến của bên vận chuyển thôi, thỉnh thoảng có
@@ -104,7 +101,7 @@ chứ không khác chiều rộng đúng không"; `1a0qfb_6q3` (Shopee): "sản 
 2. **Các size có khác nhau cả về đùi, bụng, rộng ống**, nhưng **khác nhau nhiều nhất là chiều dài**.
 3. **Quần có độ co giãn**, mặc thoải mái. Gợi ý khách **vào kênh của shop xem review thực tế**.
 
-**Câu soạn (CHỜ DUYỆT):**
+**Câu đã duyệt (16/12/2026):**
 - **C1 — hỏi theo số đo vòng:** gửi ảnh bảng size (cách chọn bảng như mục "xin bảng size" trong SKILL.md), rồi:
   Dạ shop gửi bạn bảng size ạ. Bạn cho shop xin thêm chiều cao, cân nặng để shop tư vấn size kĩ hơn cho bạn nhé ạ.
 - **C2 — các size khác nhau thế nào:** Dạ các size có khác nhau cả về đùi, bụng và độ rộng ống ạ, nhưng khác nhau nhiều nhất là
@@ -125,7 +122,7 @@ trống vì khách nhắn lại "không gọi được":
 - Khách nhắn/gọi shipper không trả lời → bảo khách **nhắn hoặc gọi lại vài lần nữa**; không được thì báo lại, **shop hỗ trợ
   khiếu nại lên sàn**.
 
-**Câu soạn (CHỜ DUYỆT):**
+**Câu đã duyệt (16/12/2026):**
 - **D1 — không gọi được shipper:** Dạ bạn thử nhắn tin cho shipper, hoặc lên Google Maps tìm bưu cục khu vực mình rồi liên hệ
   hỏi giúp shop nhé ạ. Nếu vẫn không được thì bạn báo lại, shop hỗ trợ khiếu nại lên sàn cho bạn ạ.
 - **D2 — nhắn/gọi shipper không trả lời:** Dạ bạn nhắn hoặc gọi lại cho shipper thêm vài lần nữa giúp shop nhé ạ. Nếu vẫn
@@ -161,8 +158,7 @@ không có bước nào bắt phải xác định **khách đang trả lời tin
    tả sản phẩm ("ống quần nhỏ quá", "hơi dài") mà không xin gì → không phải yêu cầu đổi trả. Đơn đã trả hàng / hoàn tiền xong →
    không còn gì để từ chối.
 4. Khách trả lời câu hỏi lý do trả hàng / đánh giá → ghi lý do vào `message_note` của đúng dòng `cskh_returns` /
-   `cskh_reviews` ("khách đã phản hồi DD/MM HH:MM: ..."), **không mở phiếu hậu mãi mới**. Câu cảm ơn khách: *(Claude soạn, CHỜ
-   DUYỆT — chưa duyệt thì ghi `cskh-log` category `doi_tra`, không gửi gì)* "Dạ shop cảm ơn bạn đã chia sẻ ạ, shop xin ghi nhận
+   `cskh_reviews` ("khách đã phản hồi DD/MM HH:MM: ..."), **không mở phiếu hậu mãi mới**. Câu cảm ơn khách: *(đã duyệt 16/12/2026)* "Dạ shop cảm ơn bạn đã chia sẻ ạ, shop xin ghi nhận
    để cải thiện sản phẩm tốt hơn ạ."
 
 **Xử lý riêng `linh.thuy985` (chủ shop chốt 15/12/2026):** KHÔNG nhắn đính chính cho khách ("thôi không cần nhắn lại, sau làm

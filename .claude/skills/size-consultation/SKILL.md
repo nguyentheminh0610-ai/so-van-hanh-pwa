@@ -218,22 +218,21 @@ gửi tin còn thiếu. Đủ 4 việc + lý do (case `_dt.54` 24/11: giao nhầ
 - **HIỆU LỰC NGAY — Shopee:** "Đã đóng / Cuộc trò chuyện đã kết thúc tự động" là Shopee tự đóng (Chế độ Chăm sóc Khách hàng),
   không có nghĩa đã trả lời; task **không bao giờ bấm kết thúc cuộc trò chuyện**. Khu vực của khách Shopee hiện ngay dưới tên
   khách ở đầu khung chat (kể cả khách chưa có đơn) → không cần hỏi khách ở đâu.
-- **Ý đã chốt, CÂU CHỮ CHỜ ANH DUYỆT (chưa gửi khách, vẫn ghi cskh-log):** khách hỏi "đặt giờ này có kịp ngày X không" (chưa
-  biết khu vực thì hỏi, báo theo giờ thực + ngày nhận cụ thể, hoả tốc mốc 3h chiều); khách nói không đặt mà có đơn gửi tới;
-  hỏi size theo số đo vòng / các size khác nhau thế nào / độ co giãn; không liên lạc được shipper (nhắn tin, tìm bưu cục trên
+- **ĐÃ DUYỆT 16/12/2026, được gửi khách (nguyên văn trong file trên):** khách hỏi "đặt giờ này có kịp ngày X không" (chưa
+  biết khu vực thì hỏi, báo theo giờ thực + ngày nhận cụ thể, hoả tốc mốc 3h chiều); hỏi size theo số đo vòng / các size khác nhau thế nào / độ co giãn; không liên lạc được shipper (nhắn tin, tìm bưu cục trên
   Google Maps, gọi lại vài lần, không được thì shop hỗ trợ khiếu nại sàn).
 
 ### Phần 2 (cùng ngày 15/12/2026) — chat tồn 24/11–13/12
 
-Đầy đủ ở [references/cskh-train-15-12-phan-2.md](references/cskh-train-15-12-phan-2.md). Chủ shop trả lời cho 11 nhóm; **ý đã
-chốt, CÂU CHỮ CHỜ ANH DUYỆT** (chưa gửi khách, vẫn ghi cskh-log):
+Đầy đủ ở [references/cskh-train-15-12-phan-2.md](references/cskh-train-15-12-phan-2.md). Chủ shop trả lời cho 11 nhóm; **câu chữ ĐÃ DUYỆT
+16/12/2026, được gửi khách** (nguyên văn trong file trên):
 
 - **Đọc bảng size:** đùi = vòng đùi; ống = phần bé nhất; cạp = ngang bụng. Eo = bụng; ống quần **caro là nửa vòng** (chốt 16/12).
   Bụng quần lông: M 96 · L 98 · XL 103 (S, XXL, 3XL chưa có số).
 - **HIỆU LỰC NGAY (chốt 16/12):** (a) khách nói không đặt mà có đơn → KHÔNG nhắn khách, chụp đơn gửi chủ shop qua Telegram;
   (b) khách nhắn tiếng Anh / đặt 4 giao 2 → báo chủ shop, không tự trả lời; (c) Shopee chặn tin lặp → thêm dấu câu hoặc đổi
   cách viết giữ nguyên ý rồi gửi, không để trống.
-- **Ý chốt 16/12, câu chờ duyệt:** khách thắc mắc số đo lệch → bảng size ghi ngắn hơn 1-2cm; size muốn đổi đã hết → hoàn tiền;
+- **Chốt + duyệt 16/12:** khách thắc mắc số đo lệch → bảng size ghi ngắn hơn 1-2cm; size muốn đổi đã hết → Sổ Vận Hành `[chờ anh]`, không tự trả lời;
   đã yêu cầu hoàn tiền thì không gửi bù; sửa đánh giá ở phần đơn hàng → đánh giá sản phẩm; kiện đứng im không đặt mốc giờ,
   khách nói là báo anh luôn.
 - **May riêng:** shop không hỗ trợ may riêng từng size.

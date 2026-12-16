@@ -28,7 +28,8 @@ tự đặt nhầm size, không xin lỗi, không mã 10k.
   cho câu shop hỏi lý do trả hàng từ 28/11, bị gửi nhầm câu "quá 15 ngày" — xem "Việc 0" trong [cskh-nho-boi-canh.md](cskh-nho-boi-canh.md).
 - **Mã 10k CHỈ cho lỗi shop** (giao nhầm, hàng lỗi). Giao thiếu dùng gửi bù, đổi size không có mã.
 - **Bực tức / doạ đánh giá** → xử lý như thường. Chỉ đẩy `[chờ anh]` khi khách đòi bồi thường thêm ngoài phần shop đã đưa.
-- **Hết hàng** → việc của kho, cứ hỗ trợ như thường, không kiểm tồn.
+- **Hết hàng** → việc của kho, cứ hỗ trợ như thường, không kiểm tồn. **Ngoại lệ (chốt 16/12/2026):** khách tự báo size/mẫu muốn
+  đổi đã hết hàng → không tự trả lời, không hứa hoàn tiền, đẩy Sổ Vận Hành `[chờ anh]` (hàng có thể còn về).
 - **100% case lên Sổ Vận Hành** (tab Hậu mãi), dòng `▸` mỗi bước, KHÔNG Telegram — [tien-do-xu-ly.md](tien-do-xu-ly.md).
 - Mỗi câu dưới đây = **1 tin riêng**, gửi đúng thứ tự.
 
