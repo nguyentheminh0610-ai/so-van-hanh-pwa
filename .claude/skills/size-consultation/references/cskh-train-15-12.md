@@ -194,6 +194,8 @@ cần nhận và trả lời tin nhắn mới từ Người mua. Để thiết l
   đọc được. **16/12/2026:** anh bấm Allow thì vào được, nhưng trang bắt **đăng nhập riêng** (link trong Cài đặt Chat cũng ra
   trang đăng nhập) → cần anh tự đăng nhập. Kênh Người Bán ("Thiết Lập Shop → Cài đặt Chat", "Quản lý Chat") **không có** mục
   tự đóng hội thoại; tìm trên mạng không ra tài liệu Shopee nào nói về mục này.
+- **Chủ shop chốt 16/12/2026: BỎ QUA việc này** ("bỏ qua cái này đi"). Phiên sau không tự mở lại việc tìm cách tắt tự đóng, trừ
+  khi anh nhắc; cứ dùng cách tạm ở gạch đầu dòng cuối.
 - **KHÔNG tự gạt tắt công tắc "Bật Phân bổ Chat":** theo dòng mô tả trên, tắt đi có thể làm tài khoản này **không còn nhận tin
   nhắn mới** của shop ở chế độ Chăm sóc Khách hàng → task CSKH và chủ shop cùng mất tin. Chỉ đổi khi chủ shop đồng ý và có
   người ngồi xem kết quả ngay.
