@@ -102,6 +102,27 @@ Từ 15/12/2026 file CSV này đi được cả đường ống tự động (tr
 
 ## 4. Robot PC tự tải
 
+> **⚠️ Cập nhật 17/12/2026 — 3 file GMV Max TikTok phải TẢI TAY (thay cho "robot tự tải" bên dưới).**
+> Chạy thật ngày 16–17/12: trang Seller mở được, chọn kỳ được, bấm Xuất → Tổng hợp được, nhưng file
+> nằm ở `ads.tiktok.com` và máy chủ này trả **403** cho Chrome của robot (cả file tĩnh), không ghi
+> lý do. Đây là phía TikTok chặn → **không tìm cách lách** (không giả trình duyệt, không gọi thẳng
+> link). Registry đã đặt `thu_cong: true` cho 3 mục.
+>
+> **Hằng tháng:** tải bằng Chrome thường (các bước ở mục 1), bỏ 3 file vào
+> `Tháng M-YYYY/TikTok Shop` trên Drive. Thiếu file thì sau khi lên sổ máy nhắc qua Telegram.
+>
+> **Lên sổ không còn làm mất phần tách KOC/shop:** lên sổ là ghi đè cả kỳ, trước đây chỉ dùng file
+> vừa tải nên thiếu file ads là mất luôn số đã có. `bo_sung_file_tuy_chon()` trong
+> `tools/chay_tai_file.py` giờ bù mọi file tuỳ chọn còn thiếu: lấy từ Drive, không có thì lấy từ
+> kho file của sổ.
+>
+> **Kiểm số 17/12/2026:** trong Creative data, tài khoản SOME.TIME nằm gọn ở nhóm "Tài khoản chính
+> thức", không lẫn sang KOC. Tiền LIVE GMV Max là của **shop**: doanh thu QC LIVE T11 86,9tr sát
+> doanh số LIVE của shop trên dashboard (89,1tr), còn LIVE của KOC là 224,9tr.
+> Khoảng 10% tiền (13,8tr/133,3tr chi phí gộp T1–T11) TikTok không gắn với mẫu QC nào → không
+> biết thuộc KOC hay shop, đừng tự chia.
+
+
 `tools/registry_tai_file.json`: 3 mục `tiktok_ads_*_thang` (`kieu: tt_ads_gmvmax`, có thêm
 `ads_tab` = product|live và `ads_cap` = chien_dich|mau_quang_cao) + `shopee_ads_thang`
 (`thu_cong: true` — chủ shop tự tải, robot lấy từ Drive).

@@ -379,3 +379,12 @@ HẲN cửa sổ Chrome đó, nếu không mọi lượt chạy sau đều hỏn
 - Cả 4 đều tuỳ chọn: thiếu thì sổ vẫn lên số, chỉ mất phần tách video/LIVE/KOC.
   Chi tiết cột + bẫy: [reference_ads_cost.md](reference_ads_cost.md).
 
+## Cập nhật 17/12/2026 — file tài chính TikTok hỏng 2 sáng liền + không ghi đè mất số
+
+- **`tt_tai_chinh` lỗi `element is not enabled` (15 + 16/12):** hàng file mới hiện ngay lúc còn "Đang
+  xuất", nút "Tải xuống" mờ, robot bấm luôn → TimeoutError → dừng cả chuỗi. `tt_bam_tai_hang` giờ
+  thấy nút mờ thì chờ vòng sau.
+- **3 file quảng cáo GMV Max chuyển sang tải tay** vì `ads.tiktok.com` trả 403 cho robot — xem
+  [reference_ads_cost.md](reference_ads_cost.md).
+- **Trước khi lên sổ luôn bù file tuỳ chọn còn thiếu** (`bo_sung_file_tuy_chon`): Drive trước, kho
+  của sổ sau. Lý do: lên sổ ghi đè cả kỳ, thiếu file nào là mất phần đó.
