@@ -191,7 +191,9 @@ hết phiên thì Shopee tự đóng. Dòng mô tả của Shopee: "Vui lòng b�
 cần nhận và trả lời tin nhắn mới từ Người mua. Để thiết lập Phân bổ Chat, vui lòng truy cập nền tảng tài khoản phụ".
 - **CHƯA khắc phục được, CHƯA đổi cài đặt nào.** Phần thiết lập chi tiết (thời gian tự đóng...) nằm ở nền tảng tài khoản phụ
   `subaccount.shopee.com`; trang này Claude in Chrome đòi chủ shop bấm "Allow" từng thao tác, lượt 15/12 không ai bấm nên chưa
-  đọc được.
+  đọc được. **16/12/2026:** anh bấm Allow thì vào được, nhưng trang bắt **đăng nhập riêng** (link trong Cài đặt Chat cũng ra
+  trang đăng nhập) → cần anh tự đăng nhập. Kênh Người Bán ("Thiết Lập Shop → Cài đặt Chat", "Quản lý Chat") **không có** mục
+  tự đóng hội thoại; tìm trên mạng không ra tài liệu Shopee nào nói về mục này.
 - **KHÔNG tự gạt tắt công tắc "Bật Phân bổ Chat":** theo dòng mô tả trên, tắt đi có thể làm tài khoản này **không còn nhận tin
   nhắn mới** của shop ở chế độ Chăm sóc Khách hàng → task CSKH và chủ shop cùng mất tin. Chỉ đổi khi chủ shop đồng ý và có
   người ngồi xem kết quả ngay.

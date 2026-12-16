@@ -27,13 +27,15 @@ Case thật: `mr.bean89dn` (hỏi 3 lần "đùi là vòng hay đo ngang"), `umb
   nên co giãn thoải mái ạ. *(Bụng theo bảng caro: M 96 · L 98 · XL 103 · XXL 110.)*
 - **N1.4 — cạp:** Dạ cạp quần mặc ở ngang bụng ạ.
 
-**⚠️ Chưa trả lời được "eo size S":** size S chỉ có ở quần lông, mà **bảng size Quần Hoạt Hình (quần lông) KHÔNG có cột
-Bụng/Eo** (chỉ có Dài quần · Đùi · Mông · Ống quần; hình vẽ có mũi tên "Bụng" nhưng không có số). Bảng caro có cột Bụng nhưng
-không có size S. → Cần anh cho số đo bụng quần lông từng size (S–3XL). Chưa có số thì khách hỏi eo quần lông: dùng câu cạp chun
-đã có trong SKILL.md, không bịa số.
+**Chốt thêm 16/12/2026 — chủ shop trả lời:**
+- **"Eo" chính là phần BỤNG.** Khách hỏi eo → đọc cột **Bụng**.
+- **Ống quần CARO (23–26cm) là NỬA VÒNG** (đo ngang). Ống quần lông (44–54cm) là cả vòng *(Claude suy ra từ số đo)*. Anh dặn "lưu
+  lại chỗ này, sau anh sửa thì báo sau": anh có thể sửa bảng size, khi đó cập nhật lại mục này.
+- **N1.5 — ống quần caro (CHỜ DUYỆT):** Dạ số đo ống quần caro trong bảng là nửa vòng ạ, cả vòng ống size {size} là {gap_doi}cm
+  ạ. *(Cả vòng: M 46 · L 48 · XL 48 · XXL 52.)*
 
-**⚠️ Hai bảng đang lệch đơn vị ở cột Ống quần (Claude thấy, chờ anh xác nhận):** quần lông ống 44–54cm (giống số đo **vòng**),
-quần caro ống 23–26cm (giống **đo ngang**, tức nửa vòng). Khách hỏi "ống 23 là vòng hay ngang" thì chưa có đáp án chắc → ghi log.
+**⚠️ Vẫn thiếu số:** bảng Quần Hoạt Hình (quần lông) **không có cột Bụng**, nên "eo size S" chưa có số để báo. Khách hỏi eo
+quần lông: dùng câu cạp chun đã có trong SKILL.md, không bịa số, không lấy số bụng của bảng caro.
 
 ## Nhóm 2 — Xin may riêng
 
@@ -111,9 +113,8 @@ Case thật: `ceyt37nr79`, `minhngocccc_2711` (dép lông Shin có size 45–46 
 
 **Câu soạn (CHỜ DUYỆT):**
 - **N6.1 — dép:** Dạ dép bên shop size to nhất là 41 ạ. *(Tên sản phẩm trên sàn: "Size 36-41".)*
-- **N6.2 — Kuromi, khách hỏi size shop không còn:** Dạ mẫu Kuromi size {size} bên shop không về nữa ạ. *(Anh gõ "kuromi k về
-  nữa" khi trả lời case xin Kuromi XXXL — Claude chưa rõ là cả mẫu Kuromi hay chỉ size XXXL không về; câu soạn chỉ dùng khi size
-  khách hỏi đang hết hàng nên đúng với cả hai cách hiểu.)*
+- **N6.2 — Kuromi, khách hỏi size shop không còn:** Dạ mẫu Kuromi size {size} bên shop không về nữa ạ. *(Chốt 16/12/2026: anh xác nhận Kuromi không về nữa. Size nào còn tồn vẫn bán bình thường; hết là hết,
+  không hẹn khách "sắp về".)*
 - **N6.3 — Caro Hồng size S:** tư vấn size bình thường, Caro Hồng có size S (dài 92cm). Khách hỏi "có size S không":
   Dạ mẫu Caro Hồng hiện có size S rồi ạ.
 
@@ -177,8 +178,7 @@ thông cảm.
 
 **Câu soạn (CHỜ DUYỆT):**
 - **N10.1 — đơn chưa gửi đi:** Dạ đơn chưa gửi đi thì bạn được đổi địa chỉ, số điện thoại, người nhận 1 lần ạ. Bạn vào đơn
-  hàng trên sàn sửa lại thông tin nhận hàng giúp shop nhé ạ. *(Câu thứ hai là Claude thêm: shop không sửa được địa chỉ đơn trên
-  sàn, khách phải tự sửa — chờ anh xác nhận.)*
+  hàng trên sàn sửa lại thông tin nhận hàng giúp shop nhé ạ. *(Anh xác nhận 16/12/2026: khách tự sửa trên sàn.)*
 - **N10.2 — đơn đã gửi đi:** Dạ đơn đã gửi đi rồi nên không đổi được địa chỉ, số điện thoại hay người nhận nữa ạ, mong bạn
   thông cảm giúp shop nhé ạ.
 

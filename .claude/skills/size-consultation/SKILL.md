@@ -228,7 +228,8 @@ gửi tin còn thiếu. Đủ 4 việc + lý do (case `_dt.54` 24/11: giao nhầ
 Đầy đủ ở [references/cskh-train-15-12-phan-2.md](references/cskh-train-15-12-phan-2.md). Chủ shop trả lời cho 11 nhóm; **ý đã
 chốt, CÂU CHỮ CHỜ ANH DUYỆT** (chưa gửi khách, vẫn ghi cskh-log):
 
-- **Đọc bảng size:** đùi = vòng đùi; ống = phần bé nhất; cạp = ngang bụng. Bảng quần lông không có cột bụng/eo → chưa có số.
+- **Đọc bảng size:** đùi = vòng đùi; ống = phần bé nhất; cạp = ngang bụng. Eo = bụng; ống quần **caro là nửa vòng** (chốt 16/12).
+  Bảng quần lông không có cột bụng → chưa có số.
 - **May riêng:** shop không hỗ trợ may riêng từng size.
 - **Đặc điểm quần:** lông 2 mặt, có túi, cạp chun, mặc đi chơi thoải mái, dáng ống rộng, đùi làm to nên không lộ đùi to, kiểu
   chạm gót đẹp nhất; khách nặng vượt bảng (vd 115kg) → xin số đo bụng + đùi, gửi bảng size, bé hơn thông số là vừa.
