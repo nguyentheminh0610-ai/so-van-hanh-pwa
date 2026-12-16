@@ -16,6 +16,9 @@
    - Trang chỉ ghi đúng: acked_at / errlog_status (+ 1 dòng warehouse_error_log khi
      anh bấm Ghi Sổ Kho) / status của resend_cases. Không đổi schema.
    - Cách CSKH đánh giá mức lỗi, nhắn khách... KHÔNG thuộc trang này.
+   SỬA 16/12/2026 (chủ shop duyệt): đánh giá xấu theo dõi đủ 2 BƯỚC CHĂM SÓC, Ghi Sổ Kho không làm mất thẻ khi
+   chăm chưa xong; Trả hàng chỉ hiện lỗi kho / lỗi sản phẩm; trùng đơn xếp Chat → Đánh giá → Trả hàng; khu riêng
+   "Em chưa xử lý được" ở đầu trang. Bảng luật: .claude/shared/hau-mai-so-van-hanh.md mục "CHỐT 16/12/2026".
 ============================================================================ */
 
 const CSKH_LOOKBACK_DAYS = 45; // đủ cho kỳ "tháng này", tải 1 lần rồi lọc tại chỗ
@@ -146,8 +149,65 @@ const CSKH_DAY_MS = 86400000;
 const CSKH_STUCK_H = { 'đang làm': 1, 'chờ khách': 24 };       // quá mốc này thì thẻ nhảy lên nhóm "cần anh"
 const CSKH_OWNER_ONLY = new Set(['tranh_chap', 'lien_he_khach']); // action_type chỉ anh đóng được
 
+// ---- 2 BƯỚC CHĂM SÓC ĐÁNH GIÁ XẤU (chốt 16/12/2026) ------------------------------------------------
+// Bước 1: nhắn hỏi lý do trong chat của sàn. Bước 2 (chỉ TikTok): khách im > 24h thì nhắn TikTok cá nhân
+// (skill review-followup-tiktok-dm, lượt 08h/20h). Shopee không có bước 2. Tính theo ĐƠN vì 1 đơn nhiều sản phẩm
+// có nhiều dòng đánh giá mà task chỉ ghi tiến độ ở 1 dòng. Web tự suy từ message_note/messaged_at, không cần cột mới.
+const CSKH_CARE_WAIT_H = 24;      // khách im quá mốc này sau bước cuối → coi như chăm xong phần của shop
+const CSKH_STEP2_LATE_H = 40;     // 24h + tối đa 12h tới lượt 08h/20h + 4h dư; quá mốc mà chưa nhắn = sót
+function cskhIsBadReview(r){
+  if (r.action_type === 'danh_gia_van_de') return false;             // 4–5★ có nhắc vấn đề: không nhắn khách
+  return (r.stars != null && r.stars <= 3) || ['danh_gia_xau', 'khieu_nai_cho_bang_chung'].includes(r.action_type);
+}
+function cskhCare(rows){
+  const bad = rows.filter(cskhIsBadReview);
+  if (!bad.length) return null;
+  const note = bad.map(r => r.message_note || '').join('\n');
+  const ev = bad.reduce((a, r) => a.concat(cskhProgressParse(r.message_note)), []).sort((a, b) => a.at - b.at);
+  const last = ev.length ? ev[ev.length - 1] : null;
+  const now = Date.now(), H = 3600000;
+  const replied = /khách\s+đã\s+(phản hồi|trả lời)/i.test(note);
+  // bước 1
+  const sent = bad.map(r => r.messaged_at).filter(Boolean).map(t => new Date(t).getTime()).sort((a, b) => a - b)[0] || 0;
+  const s1 = sent ? { st: 'ok', at: sent }
+    : /đã nhắn (mẫu|tin 3)/i.test(note) && !/không nhắn mẫu/i.test(note) ? { st: 'ok', at: ev.length ? ev[0].at.getTime() : 0 }
+    : /không nhắn|trong chat|thread đã/i.test(note) ? { st: 'skip', at: 0, why: 'shop đã trao đổi với khách từ trước' }
+    : { st: 'miss', at: 0 };
+  // bước 2
+  let s2 = null;
+  if (bad[0].platform === 'tiktok'){
+    const dm = ev.filter(e => /TikTok cá nhân/i.test(e.text));
+    const ok = dm.find(e => /^đã nhắn TikTok cá nhân/i.test(e.text));
+    if (ok) s2 = { st: 'ok', at: ok.at.getTime(), id: (/@(\S+)/.exec(ok.text) || [])[1] || '' };
+    else if (dm.length) s2 = { st: 'fail', at: dm[dm.length - 1].at.getTime(), why: dm[dm.length - 1].text };
+    else if (replied || s1.st === 'skip') s2 = { st: 'skip', at: 0, why: replied ? 'khách đã trả lời ở bước 1' : s1.why };
+    else s2 = { st: 'wait', at: 0, due: s1.at ? s1.at + CSKH_CARE_WAIT_H * H : 0, late: !!s1.at && now - s1.at > CSKH_STEP2_LATE_H * H };
+  }
+  const stepsOk = s1.st !== 'miss' && !(s2 && s2.st === 'wait');
+  const lastAt = Math.max(s1.at, s2 ? s2.at : 0, last ? last.at.getTime() : 0);
+  const fixed = !!last && last.state === 'xong';
+  const silent = stepsOk && !replied && !fixed && now - lastAt >= CSKH_CARE_WAIT_H * H;
+  const talking = replied && !fixed;                                  // khách đã trả lời, việc chưa khép
+  const done = fixed || silent;
+  return { ev, last, s1, s2, stepsOk, replied, fixed, silent, talking, done, lastAt, doneAt: silent ? lastAt + CSKH_CARE_WAIT_H * H : lastAt };
+}
+
+// TRẢ HÀNG chỉ hiện case liên quan lỗi kho / lỗi sản phẩm (chốt 16/12/2026). Đổi ý, đặt sai size, đổi địa chỉ, chưa nhận
+// được hàng... không lên khu này (kể cả đang tranh chấp); số liệu tab Thống kê vẫn đếm đủ. Lý do khách CHỌN hay sai
+// (chọn "Đổi ý" mà ghi "quần bị rách") nên soi cả lời khách ghi và nhãn task đã gắn.
+const CSKH_RET_FAULT_RE = /gửi sai|sai sản phẩm|sai hàng|thiếu|rách|có lỗ|bẩn|vết ố|hư hỏng|bị lỗi|hàng lỗi|không hoạt động|trầy|xước|nứt|chất lượng kém|khác với mô tả|không khớp với mô tả/i;
+const CSKH_RET_NOTE_RE = /(giao|gửi|ship|đóng)( cho)?( em| e| mình| m| tôi)? (nhầm|sai|lộn|thiếu)|bị thiếu|thiếu hàng|không đúng mẫu|không đúng màu|rách|thủng|lủng|(bung|tuột|sứt|đứt|bục) chỉ|bong chỉ|hàng lỗi|bị lỗi|lỗi (may|vải|đường may)|bẩn|vết ố|bị ố|phai màu|ra màu|hỏng/i;
+function cskhReturnIsFault(r){
+  if (r.shop_error_kind || ['suggest', 'written', 'dup', 'owned_resend'].includes(r.errlog_status)) return true;
+  if (r.action_type === 'tra_hang_noi_dung_sp_kho') return true;
+  return CSKH_RET_FAULT_RE.test(r.reason || '') || CSKH_RET_NOTE_RE.test(r.customer_note || '');
+}
+
 // Biến 1 dòng (đánh giá/trả hàng/chat) thành bản ghi trạng thái chung
-function cskhRowInfo(tbl, row, resendOrders){
+// ctx = { resendOrders, care: Map(đơn → cskhCare), written: Set(đơn đã ghi Sổ Kho) }
+function cskhRowInfo(tbl, row, ctx){
+  const resendOrders = ctx.resendOrders;
+  const oKey = cskhCaseKey(row.platform, row.order_code, tbl, row.id);
   const kind = tbl === 'cskh_reviews' ? 'review' : tbl === 'cskh_returns' ? 'return' : 'chat';
   const date = kind === 'review' ? row.review_date : kind === 'return' ? row.request_date : row.chat_date;
   const now = Date.now();
@@ -179,8 +239,13 @@ function cskhRowInfo(tbl, row, resendOrders){
   const track = !!last && !xongLine && last.state !== 'xong' && !acked && !resendOwns;
   // đánh giá task đã báo [xong] nhưng anh chưa bấm → vẫn là thẻ mở (chỉ xem)
   const reviewKeep = kind === 'review' && !!last && last.state === 'xong' && !acked && !resendOwns;
+  // đánh giá xấu: chưa chăm xong 2 bước thì vẫn là thẻ mở, kể cả khi đã Ghi Sổ Kho; đã ghi rồi VÀ chăm xong → rời (16/12/2026)
+  const care = kind === 'review' && cskhIsBadReview(row) ? ctx.care.get(oKey) || null : null;
+  const careOpen = !!care && !care.done && !acked && !resendOwns;
+  const ledgerDone = kind === 'review' && ctx.written.has(oKey) && (!care || care.done);
   const hrs = last ? (now - last.at.getTime()) / 3600000 : 0;
-  const stuck = track && !!CSKH_STUCK_H[last.state] && hrs >= CSKH_STUCK_H[last.state];
+  const stuck = care ? !acked && ((!!care.s2 && !!care.s2.late) || care.s1.st === 'miss' || (care.talking && hrs >= 24))
+    : track && !!CSKH_STUCK_H[last.state] && hrs >= CSKH_STUCK_H[last.state];
   // Chủ shop chốt 22/11/2026 (tối): (1) ĐÁNH GIÁ chỉ ẩn khi anh bấm Xong — không tự ẩn, kể cả task ghi [xong];
   // (2) TRẢ HÀNG cần xử lý với khách thì phải NHẮN KHÁCH XONG mới bắt đầu tính 3 ngày.
   const messaged = !!row.messaged_at || /^\s*đã nhắn/i.test(row.message_note || '');
@@ -192,18 +257,24 @@ function cskhRowInfo(tbl, row, resendOrders){
   const dayEnd = date ? Math.min(now, new Date(date + 'T23:59:59').getTime()) : 0;
   const lastAct = Math.max(dayEnd, row.messaged_at ? new Date(row.messaged_at).getTime() : 0,
     row.created_at ? new Date(row.created_at).getTime() : 0, last ? last.at.getTime() : 0, reopened ? 0 : ackedAt);
-  const live = pendErr || pendAck || pendOrphan || track || reviewKeep;
+  const isFault = kind !== 'return' || cskhReturnIsFault(row);      // trả hàng không do lỗi kho/SP → không thành thẻ
+  const live = isFault && !ledgerDone && (pendErr || pendAck || pendOrphan || track || reviewKeep || careOpen);
   const autoHide = live && !waitsOwner && (now - lastAct) >= CSKH_HIDE_DAYS * CSKH_DAY_MS; // (c)
   const open = live && !autoHide;
-  const final = CSKH_ERR_FINAL.has(st) || acked || xongLine || autoHide;
+  const final = isFault && (CSKH_ERR_FINAL.has(st) || acked || xongLine || autoHide || ledgerDone);
+  // việc task KHÔNG tự xử lý được (bước cuối [chờ anh], tranh chấp, anh phải tự nhắn) → khu riêng đầu trang (16/12/2026).
+  // Riêng "không nhắn được TikTok cá nhân" không tính: khách chưa hỏi gì, thẻ ở lại khu Đánh giá.
+  const blocked = open && ((track && last.state === 'chờ anh' && !(care && care.s2 && care.s2.st === 'fail' && !care.replied))
+    || (pendAck && CSKH_OWNER_ONLY.has(row.action_type)));
   let doneAt = 0, doneWhy = '';
   if (!open && final){
     if (acked){ doneAt = ackedAt; doneWhy = 'anh bấm Xong'; }
+    else if (ledgerDone){ doneAt = care ? care.doneAt : lastAct; doneWhy = 'đã ghi Sổ Kho + chăm khách xong'; }
     else if (autoHide){ doneAt = lastAct; doneWhy = 'tự ẩn: ' + CSKH_HIDE_DAYS + ' ngày không có gì mới'; }
     else if (xongLine){ doneAt = last.at.getTime(); doneWhy = 'task báo xong'; }
     else { doneAt = lastAct; doneWhy = ''; }
   }
-  return { tbl, row, kind, date, st, acked, ackedRaw, resendOwns, ev, last, hasAckCol,
+  return { tbl, row, kind, date, st, acked, ackedRaw, resendOwns, ev, last, hasAckCol, care, isFault, blocked,
     pendErr, pendErrOk, pendAck, pendOrphan, track, stuck, waitsOwner, needMsg, ownerOnly, lastAct, open, final, doneAt, doneWhy };
 }
 
@@ -212,10 +283,20 @@ function cskhBuildCases(){
   // Đơn giao thiếu ĐÃ CÓ phiếu gửi bù ở bất kỳ trạng thái nào (đang mở / đã gửi xong / đã huỷ vì sàn hoàn
   // tiền) → việc nằm ở phiếu, không dựng thêm thẻ "chưa có phiếu gửi bù" (sửa 04/12/2026, xem cskhLoadRows).
   const resendOrders = new Set([...rs, ...(cskhRows.resendAll || [])].map(r => r.platform + '|' + r.orig_order_code));
+  const ctx = { resendOrders, care: new Map(), written: new Set() };
+  const byOrder = new Map();
+  cskhRows.reviews.forEach(r => { const k = cskhCaseKey(r.platform, r.order_code, 'cskh_reviews', r.id); if (!byOrder.has(k)) byOrder.set(k, []); byOrder.get(k).push(r); });
+  byOrder.forEach((rows, k) => ctx.care.set(k, cskhCare(rows)));
+  Object.entries(CSKH_TBL_LIST).forEach(([tbl, list]) => cskhRows[list].forEach(r => {
+    if (['written', 'dup'].includes(r.errlog_status)) ctx.written.add(cskhCaseKey(r.platform, r.order_code, tbl, r.id));
+  }));
   const infos = [];
-  cskhRows.reviews.forEach(r => infos.push(cskhRowInfo('cskh_reviews', r, resendOrders)));
-  cskhRows.returns.forEach(r => infos.push(cskhRowInfo('cskh_returns', r, resendOrders)));
-  cskhRows.chats.forEach(r => infos.push(cskhRowInfo('cskh_chat_errors', r, resendOrders)));
+  cskhRows.reviews.forEach(r => infos.push(cskhRowInfo('cskh_reviews', r, ctx)));
+  cskhRows.returns.forEach(r => infos.push(cskhRowInfo('cskh_returns', r, ctx)));
+  cskhRows.chats.forEach(r => infos.push(cskhRowInfo('cskh_chat_errors', r, ctx)));
+  // đơn đang có phiếu gửi bù mở → thẻ của đơn gộp vào phiếu đó, không ra thẻ thứ 2 (16/12/2026)
+  const rg = resendGroups(rs);
+  const tickets = new Set([...rg.need, ...rg.running].map(r => r.platform + '|' + r.orig_order_code));
   const map = new Map();
   infos.forEach(i => {
     if (i.resendOwns) return; // giao thiếu đã có phiếu gửi bù → chỉ hiện ở nhóm "Duyệt gửi bù"
@@ -234,14 +315,17 @@ function cskhBuildCases(){
     const open = c.infos.filter(i => i.open);
     c.open = open.length > 0;
     const ghi = open.some(i => i.pendErrOk);
-    const needClient = open.some(i => (i.pendAck && !CSKH_VIEW_ONLY.has(i.row.action_type)) || i.pendOrphan
+    const needClient = open.some(i => i.blocked || (i.care ? i.stuck || i.care.done : i.pendAck && !CSKH_VIEW_ONLY.has(i.row.action_type)) || i.pendOrphan
       || (i.pendErr && !i.pendErrOk) || (i.track && (i.last.state === 'chờ anh' || i.stuck)));
-    const tracking = open.some(i => i.track);
+    const tracking = open.some(i => i.track || (i.care && !i.care.done));
     c.section = !c.open ? 'done' : ghi ? 'ghi' : needClient ? 'xu_ly' : tracking ? 'theo_doi' : 'xem';
-    // KHU VỰC theo nguồn (chốt 22/11/2026): 1 đơn chỉ nằm ở 1 khu. Có chat đang mở → Chat (việc diễn ra trong
-    // hội thoại); không thì Trả hàng; không thì Đánh giá. Thẻ vẫn ghi đủ "1 trả hàng + 1 chat".
+    // KHU VỰC theo nguồn: 1 đơn chỉ nằm ở 1 khu, ưu tiên Chat → Đánh giá → Trả hàng (chốt 16/12/2026, thay cho thứ tự
+    // Chat → Trả hàng → Đánh giá ngày 22/11). Thẻ vẫn ghi đủ "1 trả hàng + 1 chat". Việc task không tự xử lý được → khu 'need'.
     const src = open.length ? open : c.infos;
-    c.area = src.some(i => i.kind === 'chat') ? 'chat' : src.some(i => i.kind === 'return') ? 'return' : 'review';
+    c.area = open.some(i => i.blocked) ? 'need'
+      : src.some(i => i.kind === 'chat') ? 'chat' : src.some(i => i.kind === 'review') ? 'review' : 'return';
+    c.inTicket = c.open && tickets.has(c.key);
+    c.care = (open.find(i => i.care) || {}).care || null;
     c.needMsg = open.some(i => i.needMsg);
     c.ownerOnly = open.length > 0 && open.every(i => i.ownerOnly && !i.pendErr && !(i.track && i.last.state === 'chờ anh'));
     c.suggest = open.find(i => i.pendErr && CSKH_ERRKIND[i.row.shop_error_kind]) || null;
@@ -309,6 +393,7 @@ function cskhAgeHtml(c){
 function cskhHideHintHtml(c){
   if (!c.open) return '';
   if (c.needMsg) return '<span class="hm-hint stay" title="Trả hàng ảnh hưởng shop: nhắn khách xong mới tính 3 ngày">chưa nhắn khách · không tự ẩn</span>';
+  if (c.care && !c.care.done && cskhIsDecided(c)) return '<span class="hm-hint stay" title="Đã ghi lỗi vào Sổ Kho, nhưng chưa chăm khách xong nên thẻ ở lại">ở lại tới khi chăm khách xong</span>';
   if (c.ownerOnly) return '<span class="hm-hint stay" title="Đánh giá chỉ ẩn khi anh bấm Xong">chỉ ẩn khi anh bấm Xong</span>';
   if (c.waitsOwner) return '<span class="hm-hint stay" title="Việc này chỉ anh quyết được nên không tự ẩn">chờ anh · không tự ẩn</span>';
   const left = Math.max(1, Math.ceil(CSKH_HIDE_DAYS - (Date.now() - c.lastAct) / CSKH_DAY_MS));
@@ -339,6 +424,40 @@ function cskhProgressParse(text){
 function cskhProgressStripped(text){
   return String(text || '').split('\n').filter(l => !/^\s*[▸☑⚑]/.test(l)).join(' ').trim();
 }
+function cskhHistoryHtml(ev){
+  const seen = new Set();
+  const l = ev.filter(e => { const k = e.label + e.state + e.text; return !seen.has(k) && seen.add(k); });
+  return l.length > 1 ? '<details class="hm-fold"><summary>Lịch sử ' + l.length + ' bước</summary><div class="rs-sub">'
+    + l.reverse().map(e => esc(e.label) + ' · [' + esc(e.state) + '] ' + esc(e.text)).join('<br>') + '</div></details>' : '';
+}
+
+// 2 bước chăm sóc đánh giá xấu: nhìn là biết bước nào đã nhắn, bước nào chưa, vì sao (16/12/2026)
+function cskhStamp(t){
+  const d = new Date(t), p = n => String(n).padStart(2, '0');
+  return p(d.getDate()) + '/' + p(d.getMonth() + 1) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+}
+function cskhCareHtml(care, plat){
+  const step = (n, name, cls, txt) => '<div class="hm-step ' + cls + '"><b>Bước ' + n + ' · ' + name + '</b> ' + txt + '</div>';
+  const a = care.s1, b = care.s2;
+  let h = a.st === 'ok' ? step(1, plat === 'shopee' ? 'Chat Shopee' : 'TikTok Shop', 'ok', '✓ đã nhắn' + (a.at ? ' ' + cskhStamp(a.at) : ''))
+    : a.st === 'skip' ? step(1, plat === 'shopee' ? 'Chat Shopee' : 'TikTok Shop', 'skip', '– ' + esc(a.why))
+    : step(1, plat === 'shopee' ? 'Chat Shopee' : 'TikTok Shop', 'bad', '⚠ chưa nhắn khách');
+  if (b) h += b.st === 'ok' ? step(2, 'TikTok cá nhân', 'ok', '✓ đã nhắn ' + cskhStamp(b.at) + (b.id ? ' @' + esc(b.id) : ''))
+    : b.st === 'fail' ? step(2, 'TikTok cá nhân', 'bad', '✗ ' + esc(b.why))
+    : b.st === 'skip' ? step(2, 'TikTok cá nhân', 'skip', '– không cần, ' + esc(b.why))
+    : b.late ? step(2, 'TikTok cá nhân', 'bad', '⚠ chưa nhắn, quá hạn — lượt 08h/20h kế tiếp sẽ nhắn')
+    : step(2, 'TikTok cá nhân', 'wait', '⏳ chưa nhắn' + (b.due ? ' — khách im tới ' + cskhStamp(b.due) + ' thì nhắn ở lượt 08h/20h kế tiếp' : ''));
+  const days = Math.floor((Date.now() - care.lastAt) / CSKH_DAY_MS);
+  const ago = days >= 1 ? days + ' ngày' : Math.max(0, Math.floor((Date.now() - care.lastAt) / 3600000)) + ' giờ';
+  let now = '';
+  if (care.fixed) now = '<div class="rs-sub"><b>✓ ' + esc(care.last.text) + '</b></div>';
+  else if (care.talking) now = '<div class="rs-sub' + (days >= 1 ? ' rs-bad' : '') + '"><b>💬 Khách đã trả lời:</b> ' + esc(care.last ? care.last.text : '')
+    + ' <span class="rs-faint">(' + cskhStamp(care.lastAt) + ')</span>' + (days >= 1 ? ' · <b>⚠ đứng ' + ago + '</b>' : '') + '</div>';
+  else if (care.silent) now = '<div class="rs-sub"><b>👉 Đã làm đủ bước, khách im ' + ago + '</b> — chờ anh: ghi lỗi Sổ Kho hoặc bấm Xong.</div>';
+  else if (care.stepsOk) now = '<div class="rs-sub">⏳ Vừa nhắn ' + ago + ' trước, đang chờ khách trả lời.</div>';
+  return '<div class="hm-steps">' + h + '</div>' + now + cskhHistoryHtml(care.ev);
+}
+
 function cskhProgressHtml(text, closed){
   const ev = cskhProgressParse(text);
   if (!ev.length) return '<div class="rs-sub rs-faint">Tiến độ: chưa có cập nhật (task chưa ghi bước nào).</div>';
@@ -350,16 +469,18 @@ function cskhProgressHtml(text, closed){
   const head = '<div class="rs-sub' + (stuck ? ' rs-bad' : '') + '"><b>Tiến độ:</b> ' + icon + ' ' + esc(last.text)
     + ' <span class="rs-faint">(' + esc(last.label) + ', ' + esc(last.state) + ')</span>'
     + (stuck ? ' · <b>⚠ đứng ở bước này ' + Math.floor(hrs) + ' giờ — anh vào xử lý</b>' : '') + '</div>';
-  const hist = ev.length > 1
-    ? '<details class="hm-fold"><summary>Lịch sử ' + ev.length + ' bước</summary><div class="rs-sub">'
-      + ev.slice().reverse().map(e => esc(e.label) + ' · [' + esc(e.state) + '] ' + esc(e.text)).join('<br>') + '</div></details>' : '';
-  return head + hist;
+  return head + cskhHistoryHtml(ev);
 }
 
 // Đánh giá xấu (1–3★) đã nhắn khách: hiện tình trạng "khách chưa phản hồi sau Nh" (chốt 21/11/2026,
 // mốc 4h). Task CSKH inbox thêm chữ "khách đã phản hồi" vào message_note khi khách trả lời.
 const CSKH_REPLY_WAIT_H = 4;
 function cskhReplyHtml(c){
+  if (c.care){
+    // chat / trả hàng cùng đơn còn việc đang chạy thì hiện thêm bước của nó phía trên
+    const other = c.infos.filter(i => i.open && i.kind !== 'review' && i.ev.length).sort((a, b) => b.last.at - a.last.at)[0];
+    return (other ? cskhProgressHtml(other.kind === 'chat' ? other.row.progress_note : other.row.message_note, false) : '') + cskhCareHtml(c.care, c.platform);
+  }
   // dòng nào có nhật ký ▸ thì hiện bước hiện tại + lịch sử (ưu tiên dòng đang mở, mới nhất)
   const pg = c.infos.filter(i => i.ev.length).sort((a, b) => (b.open - a.open) || (b.last.at - a.last.at))[0];
   if (pg) return cskhProgressHtml(pg.kind === 'chat' ? pg.row.progress_note : pg.row.message_note, !pg.open);
@@ -376,7 +497,10 @@ function cskhReplyHtml(c){
     : '<div class="rs-sub">Đã nhắn khách ' + hh + ' · đang chờ khách phản hồi (mốc ' + CSKH_REPLY_WAIT_H + ' giờ).</div>';
 }
 
-function cskhCaseCardHtml(c){
+function cskhIsDecided(c){ return c.infos.some(i => CSKH_ERR_FINAL.has(i.st) && i.st !== 'dismissed'); }
+
+// asExtra=true: đơn này đang có phiếu gửi bù mở → chỉ trả phần ruột + nút để nhét vào thẻ phiếu (1 đơn 1 thẻ)
+function cskhCaseCardHtml(c, asExtra){
   const plat = cskhPlatName(c.platform);
   const types = cskhCaseTypes(c).map(t => '<span class="tag why">' + esc(t) + '</span>').join('');
   const snip = cskhCaseSnippet(c);
@@ -389,12 +513,13 @@ function cskhCaseCardHtml(c){
   const sugKind = c.suggest ? c.suggest.row.shop_error_kind : '';
   const sugLine = c.suggest
     ? '<div class="rs-sub"><b>Task đề xuất:</b> ' + esc(CSKH_ERRKIND[sugKind].label) + (c.suggest.row.errlog_reason ? ' — ' + esc(c.suggest.row.errlog_reason) : '') + '</div>' : '';
-  const decided = c.infos.some(i => CSKH_ERR_FINAL.has(i.st) && i.st !== 'dismissed');
+  const decided = cskhIsDecided(c);
   const wbtn = (kind, label) => `<button class="${sugKind === kind ? 'btn-errlog' : 'btn-errskip'}" data-hm="write" data-kind="${kind}" data-case="${k}">${label}</button>`;
   const btns = (decided ? '<span class="rs-faint">✓ đã ghi Sổ Kho</span>' : wbtn('giao_nham', 'Ghi Sổ Kho: lỗi kho') + wbtn('san_pham_loi', 'Ghi Sổ Kho: lỗi sản phẩm'))
     + `<button class="btn-ack" data-hm="ack" data-case="${k}">Xong</button>`;
   const noCode = '';
   const code = (c.infos.find(i => i.row.errlog_code) || { row: {} }).row.errlog_code;
+  if (asExtra) return `<div class="hm-extra"><div class="rs-sub"><b>Cùng đơn này còn ${esc(cskhCaseSources(c))}:</b> ${esc(snip)}</div>${sugLine}${cskhReplyHtml(c)}<div class="err-foot">${btns}</div></div>`;
   return `<div class="fi compact${c.suggest ? ' err' : ''}">
     <div class="fi-line1"><span class="tag ${c.platform === 'shopee' ? 'shopee' : 'tiktok'}">${plat}</span>${types}
       ${c.customer ? '<span class="cust">Khách <b>' + esc(c.customer) + '</b></span>' : ''}
@@ -429,10 +554,13 @@ function cskhDoneRowHtml(c){
 // ------------------------------------------------------------- nhóm việc -----
 // 3 KHU VỰC theo nguồn (chốt 22/11/2026 tối, thay cho 4 nhóm "ghi / gửi bù / xử lý / xem"): chủ shop không muốn
 // 2 khu trùng mục đích, nên KHÔNG còn khu "Ghi lỗi Sổ Kho" riêng — nút ghi lỗi nằm ngay trên từng thẻ.
+// Khu 'need' thêm 16/12/2026 (chủ shop: "cần tách 1 số case em chưa xử lý được ra", vd Shopee 2611246P4UX9N2 — khách báo ví
+// chưa có tiền hoàn, chưa có mẫu trả lời): mọi thẻ có bước cuối [chờ anh]. Đứng đầu trang, không lẫn vào 3 khu kia.
 const CSKH_AREAS = [
+  { id: 'need',   title: 'Em chưa xử lý được, cần anh', note: 'khách đang chờ mà em chưa có cách trả lời / không đủ quyền — xử lý xong bấm Xong' },
   { id: 'chat',   title: 'Chat', note: 'giao thiếu (gửi bù) · giao nhầm · hàng lỗi · đổi size · trả hàng hoàn tiền — task CSKH inbox' },
-  { id: 'review', title: 'Đánh giá', note: 'đánh giá xấu và đánh giá có nhắc vấn đề — chỉ ẩn khi anh bấm Xong' },
-  { id: 'return', title: 'Trả hàng', note: 'yêu cầu trả hàng / hoàn tiền trên sàn — nhắn khách xong, 3 ngày không có gì mới thì tự ẩn' },
+  { id: 'review', title: 'Đánh giá', note: 'nhắn TikTok Shop → khách im 24h thì nhắn TikTok cá nhân — ghi Sổ Kho rồi vẫn ở lại tới khi chăm khách xong' },
+  { id: 'return', title: 'Trả hàng', note: 'chỉ case liên quan lỗi kho / lỗi sản phẩm — nhắn khách xong, 3 ngày không có gì mới thì tự ẩn' },
 ];
 // thứ tự trong 1 khu: việc của anh → task đang theo dõi → chỉ xem; cùng loại thì cũ nhất lên trên
 const CSKH_ORDER = { ghi: 0, xu_ly: 1, theo_doi: 2, xem: 3 };
@@ -448,13 +576,22 @@ function cskhRenderMain(){
   const bodyEl = document.getElementById('cskh-body');
   if (!bodyEl || !cskhRows) return;
   const cases = cskhBuildCases();
-  const byArea = (id) => cases.filter(c => c.open && c.area === id)
+  const byArea = (id) => cases.filter(c => c.open && !c.inTicket && c.area === id)
     .sort((a, b) => (CSKH_ORDER[a.section] - CSKH_ORDER[b.section]) || (a.firstDate || '').localeCompare(b.firstDate || ''));
   const rg = resendGroups(cskhRows.resend || []);
   rg.need.sort((a, b) => ({ wait_approve_2: 0, wait_approve_1: 1 }[a.status] ?? 2) - ({ wait_approve_2: 0, wait_approve_1: 1 }[b.status] ?? 2));
-  const open = cases.filter(c => c.open);
+  // phiếu gửi bù task không tự đi tiếp được (bước cuối [chờ anh] / báo lỗi) cũng vào khu 'need'; phiếu chờ duyệt lần 1/2 ở lại Chat
+  const rsBlocked = (r) => {
+    if (['wait_approve_1', 'wait_approve_2'].includes(r.status)) return false;
+    const ev = cskhProgressParse(r.owner_note);
+    return !!r.last_error || (!!ev.length && ev[ev.length - 1].state === 'chờ anh');
+  };
+  const rsNeed = rg.need.filter(rsBlocked), rsChat = rg.need.filter(r => !rsBlocked(r));
+  const ticketCard = (r) => { const c = cases.find(x => x.inTicket && x.key === r.platform + '|' + r.orig_order_code); const ev = cskhProgressParse(r.owner_note);
+    return resendCardHtml(r, c ? cskhCaseCardHtml(c, true) : '', rsBlocked(r) ? (r.last_error || ev[ev.length - 1].text) : ''); };
+  const open = cases.filter(c => c.open && !c.inTicket);
   const mine = open.filter(c => c.section !== 'theo_doi');           // việc CỦA ANH (task đang theo dõi không tính)
-  const nArea = (id) => mine.filter(c => c.area === id).length + (id === 'chat' ? rg.need.length : 0);
+  const nArea = (id) => mine.filter(c => c.area === id).length + (id === 'chat' ? rsChat.length : id === 'need' ? rsNeed.length : 0);
   const total = mine.length + rg.need.length;
   const nWatch = open.length - mine.length + rg.running.length;
   const nSuggest = open.filter(c => c.suggest).length;
@@ -476,10 +613,11 @@ function cskhRenderMain(){
   const areaHtml = (a) => {
     const l = byArea(a.id);
     // phiếu gửi bù (giao thiếu từ mọi nguồn) nằm trong khu Chat: cần anh duyệt lên đầu, đang chạy tự động xuống cuối
-    const pre = a.id === 'chat' ? rg.need.map(resendCardHtml).join('') : '';
-    const post = a.id === 'chat' ? rg.running.map(resendCardHtml).join('') : '';
-    const n = l.length + (a.id === 'chat' ? rg.need.length + rg.running.length : 0);
-    return cskhGroupHtml(a.title, a.note, n, '<div class="feed">' + pre + l.map(cskhCaseCardHtml).join('') + post + '</div>', 'Không có case nào đang mở.');
+    const top = a.id === 'chat' ? rsChat : a.id === 'need' ? rsNeed : [];
+    const post = a.id === 'chat' ? rg.running : [];
+    const n = l.length + top.length + post.length;
+    if (a.id === 'need' && !n) return '';
+    return cskhGroupHtml(a.title, a.note, n, '<div class="feed">' + top.map(ticketCard).join('') + l.map(c => cskhCaseCardHtml(c)).join('') + post.map(ticketCard).join('') + '</div>', 'Không có case nào đang mở.');
   };
 
   // XONG: 3 ngày đầu nằm ở "Vừa xong" (còn thấy, còn Mở lại được), sau đó xuống "Đã ẩn" (30 ngày, để tra lại)
@@ -513,7 +651,8 @@ async function cskhActAck(c, keepTrack){
   const now = new Date().toISOString();
   for (const i of c.infos){
     if (!i.open) continue;
-    if (keepTrack && i.track) continue;
+    // sau khi Ghi Sổ Kho: đánh giá xấu chỉ đóng khi đã chăm xong 2 bước; nguồn khác thì chờ task làm xong với khách
+    if (keepTrack && (i.care ? !i.care.done : i.track)) continue;
     const body = {};
     if (i.hasAckCol) body.acked_at = now;
     if (i.pendErr || !i.hasAckCol) body.errlog_status = 'dismissed'; // bảng chat chưa có cột acked_at thì chỉ có cách này
@@ -561,7 +700,9 @@ async function cskhActWrite(c, kindKey){
     if (i !== src && !(i.open && i.pendErr)) continue;
     const body = { errlog_status: status, errlog_id: errId || null, errlog_code: code, shop_error_kind: kindKey };
     if (reason.trim()) body.errlog_reason = reason.trim();
-    if (i.hasAckCol && !i.track) body.acked_at = now; // quyết xong = xử lý xong (trừ khi task còn đang làm với khách)
+    // quyết lỗi xong = xử lý xong, TRỪ KHI còn đang làm với khách (đánh giá xấu: chưa đủ 2 bước chăm sóc — sửa 16/12/2026,
+    // đơn 587252901909529851 ghi lỗi xong là mất thẻ dù mới nhắn bước 1)
+    if (i.hasAckCol && (i.care ? i.care.done : !i.track)) body.acked_at = now;
     await cskhPatchRow(i, body);
   }
   // các dòng còn lại của đơn (vd đánh giá 3★ cùng đơn) cũng coi là xong
@@ -602,7 +743,7 @@ function buildCskhScreenHTML(){
   </div>
   <div id="cskh-body"></div>
   <footer>
-    <p><b>Cách dùng:</b> mỗi đơn là 1 thẻ, nằm ở 1 trong 3 khu Chat / Đánh giá / Trả hàng. Bấm <b>Xong</b> là thẻ rời danh sách ngay (không ghi lỗi). Xác minh thấy lỗi của shop thì bấm <b>Ghi Sổ Kho: lỗi kho</b> hoặc <b>lỗi sản phẩm</b>. Thẻ Chat và Trả hàng tự ẩn sau 3 ngày không có gì mới (trả hàng: tính từ lúc đã nhắn khách); thẻ Đánh giá chỉ ẩn khi anh bấm. Khách nhắn lại thì thẻ tự quay lại. Bấm nhầm thì mở "Vừa xong" → <b>Mở lại</b>.</p>
+    <p><b>Cách dùng:</b> mỗi đơn là 1 thẻ, nằm ở đúng 1 khu (trùng nhiều nguồn thì xếp Chat → Đánh giá → Trả hàng); việc em chưa xử lý được nằm riêng ở đầu trang. Bấm <b>Xong</b> là thẻ rời danh sách ngay (không ghi lỗi). Xác minh thấy lỗi của shop thì bấm <b>Ghi Sổ Kho: lỗi kho</b> hoặc <b>lỗi sản phẩm</b>. Thẻ Chat và Trả hàng tự ẩn sau 3 ngày không có gì mới (trả hàng: tính từ lúc đã nhắn khách); thẻ Đánh giá chỉ ẩn khi anh bấm Xong, hoặc đã ghi Sổ Kho và chăm khách đủ bước. Trả hàng chỉ hiện case liên quan lỗi kho / lỗi sản phẩm. Khách nhắn lại thì thẻ tự quay lại. Bấm nhầm thì mở "Vừa xong" → <b>Mở lại</b>.</p>
     <p><b>Nguồn:</b> skill <code>review-return-check</code> (08:00 &amp; 20:00: đánh giá + trả hàng), task CSKH inbox (chat: lỗi kho / lỗi SP / giao thiếu → gửi bù) chạy trên PC trực. Trang không tự vào sàn; nút "Ghi Sổ Kho" ghi 1 dòng vào <code>warehouse_error_log</code>, chống trùng theo mã vận đơn.</p>
     <p><b>Giao thiếu</b> từ chat / đánh giá / trả hàng đều quy về 1 phiếu gửi bù (2 lần duyệt). Bảng gửi bù không lưu SĐT/địa chỉ đầy đủ — bản đầy đủ ở tin Telegram.</p>
   </footer>`;

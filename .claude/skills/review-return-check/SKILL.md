@@ -459,6 +459,8 @@ hợp tuần/tháng cần đủ số. Lưu ý từng cột:
 - `dedup_key`: `platform|order_code|ngày|40 ký tự đầu nội dung` (trả hàng:
   `platform|order_code|ngày`). Chạy lại 20:00 gặp đúng case của 08:00 thì ghi
   đè chính dòng đó, không nhân đôi.
+- `stars`: **bắt buộc có số** (chốt 16/12/2026). Trang không hiện sao trong văn bản thì lấy từ bộ lọc sao đang mở; không rõ chính
+  xác thì lọc lại từng mức sao. Để trống → đơn `587778180563043346` từng bị sót bước nhắn TikTok cá nhân.
 - `needs_action` + `action_type` + `action_note` (chốt lại 17/11/2026, thay cho
   quy tắc 29/10). Bật `true` cho các loại sau — **luôn kèm `order_code`**:
   - `danh_gia_xau` — đánh giá 1–3★ (báo ngay, xem mục B).

@@ -72,6 +72,12 @@ Mỗi case **chỉ gửi câu mở đầu 1 lần**. Khách không trả lời �
 - `message_note` **chưa** có "khách đã phản hồi" và **chưa** có dòng `▸ … TikTok cá nhân`;
 - review_date ≥ 04/12/2026 (hoặc chủ shop chỉ định).
 
+**Sửa 16/12/2026** (`scripts/review_dm_due.py` đã làm sẵn, cứ dùng danh sách nó in ra):
+- Dòng không ghi số sao nhưng là đánh giá xấu cũng vào `to_send`, kèm `"check_stars": true` → **mở trang đánh giá xem sao thật
+  trước**: 1–3★ thì PATCH `stars` rồi nhắn; 4–5★ thì PATCH `stars` + `action_type='danh_gia_van_de'`, không nhắn.
+- Anh bấm **Ghi Sổ Kho** KHÔNG phải là xong: vẫn nhắn bước 2. Anh bấm **Xong** (`acked_at`) mới là không nhắn nữa.
+- Đơn `587252901909529851` (dòng 197, bung chỉ ống quần, trước 04/12) được chủ shop chỉ định nhắn bước 2 → Luồng LỖI.
+
 ### 2. Đọc lại chat sàn — xác nhận khách thật sự im
 
 Làm đúng [cskh-nho-boi-canh](../../shared/cskh-nho-boi-canh.md) việc 1–2. Mở chat bằng trang chi tiết đơn:

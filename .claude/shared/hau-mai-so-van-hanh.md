@@ -5,6 +5,29 @@ Code web: `cskh.js` (tab Hậu mãi + tab Thống kê), `resend.js` (thẻ + nú
 Mục này chỉ nói **web đọc gì** để các skill CSKH ghi đúng. Cách CSKH nhắn khách, đánh
 giá mức lỗi Nhẹ/Vừa/Nặng, đề xuất % hoàn... là việc riêng của CSKH, web không đụng.
 
+## CHỐT 16/12/2026 — đọc mục này trước, mâu thuẫn với phần dưới thì theo mục này
+
+Chủ shop xem lại tab và duyệt 4 điểm (code ở `cskh.js`, hàm `cskhCare`, `cskhReturnIsFault`, `cskhBuildCases`):
+
+1. **Đánh giá xấu phải đủ 2 bước chăm sóc mới được rời sổ.** Bước 1 = nhắn chat TikTok Shop / Shopee; bước 2 = nhắn TikTok
+   cá nhân khi khách im > 24h (Shopee không có bước 2). Thẻ hiện rõ từng bước đã nhắn lúc nào / chưa nhắn / vì sao không nhắn được.
+   - Bấm **Ghi Sổ Kho** chỉ là ghi lỗi. Chưa đủ 2 bước, hoặc khách đã trả lời mà việc chưa `[xong]` → thẻ **ở lại**, có dấu
+     "✓ đã ghi Sổ Kho". Ghi lỗi rồi VÀ đã đủ bước mà khách im thêm 24h (hoặc `[xong]`) → tự rời. Bấm **Xong** → rời ngay.
+   - Khách trả lời ngay ở bước 1 → không cần bước 2. Đánh giá 4–5★ không nhắn khách nên ghi lỗi xong là rời.
+   - Thay cho quy tắc 22/11 "anh bấm Xong **hoặc Ghi Sổ Kho** là xong". Vì sao đổi: đơn `587252901909529851` ghi lỗi xong là mất
+     thẻ dù mới nhắn bước 1.
+2. **Khu Trả hàng chỉ hiện case liên quan lỗi kho / lỗi sản phẩm:** gửi sai, thiếu, rách, bẩn, hỏng, chất lượng kém, khác mô tả;
+   hoặc task đã gắn `shop_error_kind` / `tra_hang_noi_dung_sp_kho`; hoặc khách chọn "đổi ý" nhưng lời ghi là hàng lỗi/giao nhầm.
+   Đổi ý, đặt sai size, đổi địa chỉ, chưa nhận được hàng → không hiện, **kể cả đang tranh chấp** (thay quy tắc 22/11 "tranh chấp
+   không tự ẩn" đối với các lý do này). Task vẫn ghi đủ mọi dòng vào `cskh_returns` cho tab Thống kê.
+3. **1 mã đơn = 1 thẻ, xếp Chat → Đánh giá → Trả hàng** (thay thứ tự Chat → Trả hàng → Đánh giá ngày 22/11). Đơn có phiếu gửi bù
+   đang mở thì phần đánh giá / trả hàng / chat của đơn đó gộp vào thẻ phiếu. Chat xong mà đánh giá chưa chăm xong → thẻ sang khu Đánh giá.
+4. **Khu riêng đầu trang "Em chưa xử lý được, cần anh"** (chủ shop: "cần tách 1 số case em chưa xử lý được ra", ví dụ Shopee
+   `2611246P4UX9N2`: khách báo ví chưa có tiền hoàn, chưa có mẫu trả lời). Vào khu này khi **dòng `▸` cuối là `[chờ anh]`**,
+   `action_type` = `tranh_chap` / `lien_he_khach`, hoặc phiếu gửi bù có `last_error` / bước cuối `[chờ anh]`. Phiếu chờ duyệt lần 1/2
+   vẫn ở khu Chat. Riêng "không nhắn được TikTok cá nhân" thì ở lại khu Đánh giá (khách chưa hỏi gì).
+   → **Task gặp câu không có mẫu / không đủ quyền thì BẮT BUỘC ghi `▸ … · [chờ anh] <khách cần gì + em vướng gì>`**, không để `[chờ khách]`.
+
 ## Nguyên tắc hiển thị
 
 - **1 đơn = 1 thẻ** (gộp theo `platform + order_code`): đơn nhiều sản phẩm có 4 đánh
@@ -68,7 +91,7 @@ Chủ shop: "không muốn bị trùng mục đích ở 2 khu khác nhau, kết 
 | Trả hàng | đơn có dòng `cskh_returns` đang mở (không có chat đang mở) | như trên |
 | Vừa xong / Đã ẩn (gập) | case xong ≤ 3 ngày / quá 3 ngày (giữ 30 ngày) | Mở lại |
 
-1 đơn chỉ nằm ở 1 khu: có chat đang mở → Chat; không thì Trả hàng; không thì Đánh giá. Thẻ vẫn ghi "1 trả hàng + 1 chat".
+*(Thứ tự này đã đổi 16/12/2026: Chat → Đánh giá → Trả hàng, xem mục CHỐT 16/12 đầu file.)* 1 đơn chỉ nằm ở 1 khu: có chat đang mở → Chat; không thì Trả hàng; không thì Đánh giá. Thẻ vẫn ghi "1 trả hàng + 1 chat".
 
 **Nút trên MỌI thẻ:** `Ghi Sổ Kho: lỗi kho` · `Ghi Sổ Kho: lỗi sản phẩm` · `Xong`.
 - **Chủ shop tự chọn loại lỗi sau khi tự xác minh** (chốt 22/11/2026 tối). Lý do: khách chọn "Chất lượng kém" mà không ảnh,
@@ -100,7 +123,7 @@ rời danh sách NGAY, nằm ở "Vừa xong" 3 ngày; khách nhắn lại → t
 
 | Loại case | Web coi là XONG khi | Sau đó |
 |---|---|---|
-| Mọi đánh giá lên sổ (1–3★, 4–5★ có nhắc vấn đề) | anh bấm **Xong**, hoặc anh bấm Ghi Sổ Kho | 3 ngày ở "Vừa xong" rồi ẩn |
+| Mọi đánh giá lên sổ (1–3★, 4–5★ có nhắc vấn đề) | anh bấm **Xong**; hoặc đã Ghi Sổ Kho VÀ chăm khách đủ 2 bước (đổi 16/12/2026) | 3 ngày ở "Vừa xong" rồi ẩn |
 
 **Khu vực 3 — TRẢ HÀNG** (bảng `cskh_returns`; skill review-return-check 08:00 & 20:00)
 

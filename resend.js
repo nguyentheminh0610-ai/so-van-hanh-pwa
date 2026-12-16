@@ -249,7 +249,9 @@ function resendProgressHtml(r){
   return resendStepperHtml(r) + head + hist;
 }
 
-function resendCardHtml(row){
+// extraHtml: phần đánh giá / trả hàng / chat CÙNG ĐƠN, gộp vào phiếu để 1 đơn chỉ 1 thẻ (16/12/2026)
+// why: lý do task không tự đi tiếp được (khu "Em chưa xử lý được")
+function resendCardHtml(row, extraHtml, why){
   const plat = cskhPlatName(row.platform);
   const dl = resendDeadline(row);
   const conf = RESEND_CONF[row.item_confidence];
@@ -298,9 +300,9 @@ function resendCardHtml(row){
     + (row.last_error && row.status !== 'done' ? ' · <span class="rs-bad">lỗi gần nhất: ' + esc(row.last_error) + '</span>' : '');
   return '<div class="fi compact rs-card' + (dl.late ? ' rs-late' : '') + '" data-id="' + esc(String(row.id)) + '">'
     + '<div class="fi-line1">' + line1 + '<span class="when">' + esc(fmtDMY(cskhDateKey(new Date(row.created_at))) || '') + '</span></div>'
-    + '<div class="rs-body">' + body + extra + resendProgressHtml(row) + resendSilentHtml(row) + '</div>'
+    + '<div class="rs-body">' + (why ? '<div class="rs-sub"><b>👉 Em vướng:</b> ' + esc(why) + '</div>' : '') + body + extra + resendProgressHtml(row) + resendSilentHtml(row) + '</div>'
     + '<div class="rs-state-line">' + stateLine + (dl.text ? ' · <span class="rs-dl' + (dl.late ? ' late' : '') + '">' + esc(dl.text) + '</span>' : '') + '</div>'
-    + '<div class="err-foot">' + btns + orderLink + '</div></div>';
+    + '<div class="err-foot">' + btns + orderLink + '</div>' + (extraHtml || '') + '</div>';
 }
 
 function resendDoneRowHtml(row){

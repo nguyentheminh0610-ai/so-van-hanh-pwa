@@ -550,6 +550,12 @@
   .hm-hint.stay{ color:var(--warn); border-color:var(--warn); }
   .hm-src{ flex:none; font-size:11.5px; color:var(--ink-faint); font-weight:600; }
   .when.hm-old{ color:var(--warn); font-weight:700; }
+  .hm-steps{ display:flex; flex-wrap:wrap; gap:6px; margin-top:6px; }
+  .hm-step{ font-size:12px; line-height:1.45; color:var(--ink-soft); border:1px solid var(--line); border-radius:8px; padding:3px 9px; }
+  .hm-step.ok b{ color:var(--good); }
+  .hm-step.bad{ border-color:var(--warn); color:var(--warn); }
+  .hm-step.skip{ color:var(--ink-faint); }
+  .hm-extra{ margin-top:10px; padding-top:8px; border-top:1px dashed var(--line); }
   .hm-fold{ margin-top:14px; }
   .hm-fold > summary{ cursor:pointer; font-size:13px; font-weight:700; color:var(--ink-soft); padding:6px 0; }
   .hm-fold[open] > summary{ margin-bottom:8px; }

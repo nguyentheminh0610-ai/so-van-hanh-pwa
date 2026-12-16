@@ -69,6 +69,10 @@ việc `[chờ anh]` tạm báo Telegram 1 dòng. Thế nào là xong + khi nào
 9. `[xong]` Đã nhắn khách mã vận đơn <mã>
 
 **Đánh giá xấu (1–3★)** (ghi vào `cskh_reviews.message_note`):
+*(Chốt 16/12/2026: web theo dõi 2 bước — bước 1 chat sàn, bước 2 `Đã nhắn TikTok cá nhân @ID`, xem
+[hau-mai-so-van-hanh.md](hau-mai-so-van-hanh.md) mục CHỐT 16/12. Mọi tin bước 1, KỂ CẢ Tin 3a/3b xin bằng chứng, phải có
+`messaged_at` + 1 dòng `▸`; khách trả lời thì ghi đúng chữ "khách đã phản hồi". Khách im sau bước 2 thì giữ `[chờ khách]`, web tự
+báo "đã đủ bước, chờ anh" và lượt 08h/20h vẫn kiểm được khách trả lời muộn.)*
 1. `[chờ khách]` Đã nhắn tin 1 hỏi lý do lúc HH:MM
 2. `[chờ khách]` 4 giờ khách chưa trả lời — đã nhắn tin 2 lúc HH:MM (tin 2 gửi bởi lượt CSKH inbox, đúng 1 lần)
 3. `[chờ anh]` Khách vẫn chưa phản hồi sau tin 2 — anh vào xử lý  /  `[chờ anh]` Khách đã phản hồi — anh mở chat xem
