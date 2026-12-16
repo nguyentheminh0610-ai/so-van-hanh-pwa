@@ -342,6 +342,10 @@ def tt_bam_tai_hang(page, ten, downloads):
     btn = row.query_selector('button:has-text("Tải xuống")')
     if btn is None or not btn.is_visible():
         return None
+    # 17/12/2026: hàng hiện ngay lúc "Đang xuất" với nút Tải xuống còn MỜ → bấm là
+    # TimeoutError 30s, hỏng cả lượt (T11/2026 ngày 15 + 16/12). Chưa bật thì chờ vòng sau.
+    if not btn.is_enabled():
+        return None
     with page.expect_download(timeout=90000) as dl:
         btn.click()
     d = dl.value
@@ -786,6 +790,51 @@ class _ChuaCoFile(Exception):
     """Hàng lịch sử chưa xuất hiện — vòng lặp chờ tiếp (không phải lỗi thật)."""
 
 
+def tt_ads_chon_ky(page, tu, den):
+    """Chọn kỳ ở trang Quảng cáo bằng cách BẤM NGÀY trong bộ lịch. Sửa 17/12/2026: gõ ngày
+    thì ô kết thúc không nhận (vẫn là hôm nay), và class ở trang này là `theme-arco-picker-*`
+    chứ không phải `arco-picker-*` nên lần bấm ngày dự phòng cũng trượt."""
+    page.locator('input[placeholder="Ngày bắt đầu"]').first.click(timeout=15000)
+    page.wait_for_timeout(1000)
+    tim = r"""([nam, thang, ngay]) => {
+        const hien = e => e.getBoundingClientRect().width > 0;
+        const heads = [...document.querySelectorAll('[class*="arco-picker-header"]')]
+            .filter(h => hien(h) && /(^|\s)\S*arco-picker-header(\s|$)/.test(h.className));
+        let dau = null;
+        for (const h of heads) {
+            const so = (h.textContent.match(/\d+/g) || []).map(Number);
+            const y = so.find(x => x > 1900), m = so.find(x => x <= 12);
+            if (dau === null) dau = y * 12 + m;
+            if (y !== nam || m !== thang) continue;
+            let k = h;
+            while (k && !k.querySelector('[class*="arco-picker-body"]')) k = k.parentElement;
+            if (!k) continue;
+            const o = [...k.querySelectorAll('[class*="arco-picker-cell-in-view"]')].find(
+                c => !/cell-disabled/.test(c.className) && Number(c.textContent.trim()) === ngay);
+            if (o) { (o.querySelector('[class*="arco-picker-date-value"]') || o).click(); return 'ok'; }
+        }
+        if (dau === null) return 'khong-thay-lich';
+        const lui = dau > nam * 12 + thang;
+        const h = lui ? heads[0] : heads[heads.length - 1];
+        const ic = [...h.querySelectorAll('[class*="arco-picker-header-icon"]')]
+            .filter(i => hien(i) && !/hidden/.test(i.className));
+        // thứ tự nút: « ‹ … › » → lùi/tiến 1 THÁNG là nút trong
+        const nut = lui ? ic[1] : ic[ic.length - 2];
+        if (!nut) return 'khong-thay-nut';
+        nut.click();
+        return 'doi-thang';
+    }"""
+    for d in (tu, den):
+        kq = None
+        for _ in range(30):
+            kq = page.evaluate(tim, [d.year, d.month, d.day])
+            page.wait_for_timeout(700)
+            if kq != 'doi-thang':
+                break
+        if kq != 'ok':
+            raise RuntimeError('Không chọn được ngày %s trên bộ lịch quảng cáo (%s)' % (d, kq))
+
+
 def tt_ads_gmvmax(page, tu, den, downloads, entry=None):
     """TikTok — 3 file quảng cáo GMV Max (thêm 15/12/2026, xem .claude/shared/reference_ads_cost.md).
     ĐÃ KIỂM THẬT 15/12/2026 trên PC bằng Claude in Chrome:
@@ -804,24 +853,8 @@ def tt_ads_gmvmax(page, tu, den, downloads, entry=None):
     page.wait_for_timeout(1500)
     dong_popup(page)
 
-    # --- chọn kỳ: 2 ô input placeholder "Ngày bắt đầu"/"Ngày kết thúc" (gõ YYYY-MM-DD) ---
-    o_tu = page.locator('input[placeholder="Ngày bắt đầu"]').first
-    o_tu.click(timeout=15000)
-    page.wait_for_timeout(800)
-    page.keyboard.press('Control+a')
-    page.keyboard.type(tu.strftime('%Y-%m-%d'))
-    page.keyboard.press('Tab')
-    page.wait_for_timeout(500)
-    page.keyboard.press('Control+a')
-    page.keyboard.type(den.strftime('%Y-%m-%d'))
-    page.keyboard.press('Enter')
-    page.wait_for_timeout(1200)
-    # Enter mới chốt ô bắt đầu; ô kết thúc phải bấm đúng ngày trong bộ lịch mới áp dụng
-    try:
-        page.locator('.arco-picker-cell-in-view .arco-picker-date-value',
-                     has_text=re.compile(r'^0?%d$' % den.day)).last.click(timeout=6000)
-    except Exception:
-        pass
+    # --- chọn kỳ: bấm ngày trong bộ lịch ---
+    tt_ads_chon_ky(page, tu, den)
     page.wait_for_timeout(6000)
     gia_tri = [o.input_value() for o in page.locator('input[placeholder="Ngày bắt đầu"], input[placeholder="Ngày kết thúc"]').all()[:2]]
     if gia_tri[:2] != [tu.strftime('%Y-%m-%d'), den.strftime('%Y-%m-%d')]:
@@ -852,12 +885,16 @@ def tt_ads_gmvmax(page, tu, den, downloads, entry=None):
         const t=all.find(e=>own(e)==='Tổng hợp'); if(t) t.dispatchEvent(new MouseEvent('click',{bubbles:true})); }""")
 
     # --- chờ hàng mới trong "Lịch sử xuất" rồi bấm icon tải đúng hàng ---
-    mong_ten = '(%s - %s)' % (tu.strftime('%Y-%m-%d'), den.strftime('%Y-%m-%d'))
+    # Creative data KHÔNG có ngoặc đơn quanh kỳ, 2 loại kia có → so phần kỳ, bỏ ngoặc (17/12/2026)
+    mong_ten = '%s - %s' % (tu.strftime('%Y-%m-%d'), den.strftime('%Y-%m-%d'))
     loai_ten = {'chien_dich': ('Live campaign data' if tab == 'live' else 'Product campaign data'),
                 'mau_quang_cao': 'Creative data'}[cap]
     han = time.time() + 300
     while time.time() < han:
         page.wait_for_timeout(6000)
+        if page.url.startswith('chrome-error:'):
+            raise RuntimeError('ads.tiktok.com từ chối truy cập (403) — robot không tải được file '
+                               'quảng cáo, phải tải tay (xem reference_ads_cost.md)')
         page.evaluate(mo_xuat)          # mở lại popover (nó tự đóng sau khi bấm Tổng hợp)
         page.wait_for_timeout(2000)
         tim_va_bam = """([ten, ky]) => { const all=[]; const walk=(r)=>{for(const el of r.querySelectorAll('*')){if(el.shadowRoot)walk(el.shadowRoot);all.push(el);}}; walk(document);
@@ -878,7 +915,7 @@ def tt_ads_gmvmax(page, tu, den, downloads, entry=None):
         d = dl.value
         dest = os.path.join(downloads, d.suggested_filename)
         d.save_as(dest)
-        if mong_ten.strip('()') not in d.suggested_filename:
+        if mong_ten not in d.suggested_filename:
             os.remove(dest)
             raise RuntimeError('File QC GMV Max sai kỳ: %s, mong đợi %s' % (d.suggested_filename, mong_ten))
         return dest

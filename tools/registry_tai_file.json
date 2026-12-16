@@ -190,6 +190,8 @@
     },
     {
       "id": "tiktok_ads_product_thang",
+      "thu_cong": true,
+      "thu_cong_ly_do": "17/12/2026: ads.tiktok.com tra 403 cho Chrome cua robot - tai tay roi bo vao Drive",
       "kieu": "tt_ads_gmvmax",
       "mo_ta": "TikTok — QC GMV Max: Product campaign data (quảng cáo video/thẻ SP) — THÁNG",
       "san": "tiktok",
@@ -211,6 +213,8 @@
     },
     {
       "id": "tiktok_ads_live_thang",
+      "thu_cong": true,
+      "thu_cong_ly_do": "17/12/2026: ads.tiktok.com tra 403 cho Chrome cua robot - tai tay roi bo vao Drive",
       "kieu": "tt_ads_gmvmax",
       "mo_ta": "TikTok — QC GMV Max: Live campaign data — THÁNG",
       "san": "tiktok",
@@ -232,6 +236,8 @@
     },
     {
       "id": "tiktok_ads_creative_thang",
+      "thu_cong": true,
+      "thu_cong_ly_do": "17/12/2026: ads.tiktok.com tra 403 cho Chrome cua robot - tai tay roi bo vao Drive",
       "kieu": "tt_ads_gmvmax",
       "mo_ta": "TikTok — QC GMV Max: Creative data (tách video KOC / video shop) — THÁNG",
       "san": "tiktok",

@@ -430,6 +430,61 @@ def main():
     return len_so(check, t, ky, lan, downloads)
 
 
+ROLE_QC_TIKTOK = ('tiktokAdsProduct', 'tiktokAdsLive', 'tiktokAdsCreative')
+
+
+def bo_sung_file_tuy_chon(check, ky, downloads):
+    """Bù file TUỲ CHỌN còn thiếu (quảng cáo GMV Max, Shop Stats, QC Shopee…) trước khi lên sổ.
+    Thêm 17/12/2026: lên sổ là GHI ĐÈ cả kỳ, mà `downloads` chỉ có file vừa tải → thiếu file
+    nào là sổ MẤT luôn phần đó dù trước đấy đã có (T11/2026 suýt mất phần tách tiền QC
+    KOC/shop). Thứ tự: file mới nhất trên Drive → file gốc sổ đang giữ của chính kỳ này.
+    Trả tập role đã có trong `downloads`."""
+    import json
+    import re
+    import urllib.parse
+    import urllib.request
+
+    def ds(d):
+        return [os.path.join(d, f) for f in sorted(os.listdir(d))
+                if f.lower().endswith(('.xlsx', '.xls', '.csv')) and not f.startswith('~$')]
+    with open(os.path.join(REPO, 'tools', 'registry_tai_file.json'), encoding='utf-8') as f:
+        tuy_chon = {e['role'] for e in json.load(f)['files']
+                    if e['lich'] == 'thang' and not e.get('bat_buoc') and e.get('role')}
+    co = {role_cua(check, p) for p in ds(downloads)}
+    moi = {}
+    for san in ('TikTok Shop', 'Shopee'):
+        d = thu_muc_san_cua_ky(ky, san)
+        for p in (ds(d) if os.path.isdir(d) else []):
+            r = role_cua(check, p)
+            if r in tuy_chon - co and (r not in moi or os.path.getmtime(p) > os.path.getmtime(moi[r])):
+                moi[r] = p
+    for r, p in sorted(moi.items()):
+        shutil.copy2(p, downloads)
+        co.add(r)
+        print('  + %-22s %s (từ Drive)' % (r, os.path.basename(p)))
+    if tuy_chon - co:
+        try:
+            src = open(os.path.join(REPO, 'init.js'), encoding='utf-8').read()
+            url = re.search(r"SUPABASE_URL = '([^']+)'", src).group(1)
+            anon = re.search(r"SUPABASE_ANON_KEY = '([^']+)'", src).group(1)
+            req = urllib.request.Request(
+                '%s/rest/v1/monthly_reports?select=files&label=eq.%s' % (url, urllib.parse.quote(nhan_ky(ky))),
+                headers={'apikey': anon, 'Authorization': 'Bearer ' + anon})
+            rows = json.load(urllib.request.urlopen(req, timeout=30))
+            for f in ((rows[0].get('files') or []) if rows else []):
+                if f.get('key') not in tuy_chon - co:
+                    continue
+                dich = os.path.join(downloads, os.path.basename(f['name']))
+                with urllib.request.urlopen('%s/storage/v1/object/public/monthly-files/%s' % (
+                        url, urllib.parse.quote(f['path'])), timeout=120) as r, open(dich, 'wb') as o:
+                    shutil.copyfileobj(r, o)
+                co.add(f['key'])
+                print('  + %-22s %s (từ kho của sổ)' % (f['key'], os.path.basename(dich)))
+        except Exception as e:
+            print('  (không lấy được file cũ từ kho của sổ: %s)' % str(e)[:150])
+    return co
+
+
 def len_so(check, t, ky, lan, downloads):
     """Đẩy bộ file trong `downloads` lên Sổ Vận Hành. Thiếu Income Shopee thì vẫn
     lên SỐ TẠM (chủ shop chốt 30/11/2026) nhưng KHÔNG đánh dấu hoàn tất, để lượt
@@ -442,12 +497,18 @@ def len_so(check, t, ky, lan, downloads):
                   'không làm lại (khỏi nhắc Telegram mỗi ngày).' % (ky, lan))
             return 3
         print('⚠ Thiếu Income Shopee → vẫn lên SỐ TẠM để chủ shop xem trước.')
+    co = bo_sung_file_tuy_chon(check, ky, downloads)
 
     rc = chay([PY, os.path.join(t, 'up_so_van_hanh.py'),
                '--ky', ky, '--lan', str(lan), '--downloads', downloads],
               them_env=None if co_income else {'SVH_CHO_PHEP_THIEU_INCOME': '1'})
     if rc != 0:
         return rc
+    if not all(r in co for r in ROLE_QC_TIKTOK):
+        bao_telegram('📣 Sổ Vận Hành %s: chưa có đủ 3 file quảng cáo TikTok nên chưa tách được '
+                     'tiền ads KOC / shop. Trên Seller Center: Marketing → Quảng cáo cửa hàng → '
+                     'chọn đúng tháng → Xuất → Tổng hợp, lấy 3 file (Product, LIVE, Mẫu quảng '
+                     'cáo) bỏ vào %s.' % (ky, thu_muc_san_cua_ky(ky, 'TikTok Shop')))
     if not co_income:
         danh_dau_hoan_tat('thang', ky, lan, 'sotam')
         bao_telegram('📥 Sổ Vận Hành %s: anh bỏ file Income Shopee vào %s giúp em — '
