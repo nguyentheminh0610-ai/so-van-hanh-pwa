@@ -229,7 +229,13 @@ gửi tin còn thiếu. Đủ 4 việc + lý do (case `_dt.54` 24/11: giao nhầ
 chốt, CÂU CHỮ CHỜ ANH DUYỆT** (chưa gửi khách, vẫn ghi cskh-log):
 
 - **Đọc bảng size:** đùi = vòng đùi; ống = phần bé nhất; cạp = ngang bụng. Eo = bụng; ống quần **caro là nửa vòng** (chốt 16/12).
-  Bảng quần lông không có cột bụng → chưa có số.
+  Bụng quần lông: M 96 · L 98 · XL 103 (S, XXL, 3XL chưa có số).
+- **HIỆU LỰC NGAY (chốt 16/12):** (a) khách nói không đặt mà có đơn → KHÔNG nhắn khách, chụp đơn gửi chủ shop qua Telegram;
+  (b) khách nhắn tiếng Anh / đặt 4 giao 2 → báo chủ shop, không tự trả lời; (c) Shopee chặn tin lặp → thêm dấu câu hoặc đổi
+  cách viết giữ nguyên ý rồi gửi, không để trống.
+- **Ý chốt 16/12, câu chờ duyệt:** khách thắc mắc số đo lệch → bảng size ghi ngắn hơn 1-2cm; size muốn đổi đã hết → hoàn tiền;
+  đã yêu cầu hoàn tiền thì không gửi bù; sửa đánh giá ở phần đơn hàng → đánh giá sản phẩm; kiện đứng im không đặt mốc giờ,
+  khách nói là báo anh luôn.
 - **May riêng:** shop không hỗ trợ may riêng từng size.
 - **Đặc điểm quần:** lông 2 mặt, có túi, cạp chun, mặc đi chơi thoải mái, dáng ống rộng, đùi làm to nên không lộ đùi to, kiểu
   chạm gót đẹp nhất; khách nặng vượt bảng (vd 115kg) → xin số đo bụng + đùi, gửi bảng size, bé hơn thông số là vừa.

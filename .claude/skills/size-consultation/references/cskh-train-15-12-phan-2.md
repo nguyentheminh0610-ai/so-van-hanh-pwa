@@ -34,8 +34,13 @@ Case thật: `mr.bean89dn` (hỏi 3 lần "đùi là vòng hay đo ngang"), `umb
 - **N1.5 — ống quần caro (CHỜ DUYỆT):** Dạ số đo ống quần caro trong bảng là nửa vòng ạ, cả vòng ống size {size} là {gap_doi}cm
   ạ. *(Cả vòng: M 46 · L 48 · XL 48 · XXL 52.)*
 
-**⚠️ Vẫn thiếu số:** bảng Quần Hoạt Hình (quần lông) **không có cột Bụng**, nên "eo size S" chưa có số để báo. Khách hỏi eo
-quần lông: dùng câu cạp chun đã có trong SKILL.md, không bịa số, không lấy số bụng của bảng caro.
+**Số đo bụng quần lông (tìm ra 16/12/2026, chủ shop nhắc "có phần bụng trong bảng size rồi mà"):** shop đang có **2 ảnh bảng size
+Quần Hoạt Hình khác nhau**. Ảnh đang đăng trên Shopee (sản phẩm Chất Lông-Shin 55703535619, lưu ở
+`assets/bang-size-hoat-hinh-shopee.jpg`) **có cột Bụng: M 96 · L 98 · XL 103**, nhưng chỉ có size M–XL.
+Ảnh `assets/bang-size-hoat-hinh.jpg` (S–3XL, từ Drive 14/9) không có cột Bụng.
+- Khách hỏi eo/bụng quần lông size M, L, XL → dùng N1.3 với số trên. **Size S, XXL, 3XL chưa có số** → câu cạp chun trong
+  SKILL.md, không bịa số.
+- Dài quần 2 ảnh cũng lệch: ảnh Shopee M 92 · L 95 · XL 97, ảnh Drive M 95 · L 97 · XL 99. Tư vấn size vẫn theo `size-spec.md`.
 
 ## Nhóm 2 — Xin may riêng
 
@@ -99,10 +104,16 @@ và Đen 04 cùng vải không, hỏi 3 lần), `zzuha0929` (quần nào form c�
   giãn nhiều nhất, còn {mau_kia} là chất cotton mềm ạ. *(Đen 04: tên sản phẩm trên sàn ghi "Chất Cotton Mềm, Co giãn Vừa".)*
 - **N4.6 — các quần form có giống nhau không:** Dạ các quần bên mình form giống nhau ạ.
 
-## Nhóm 5 — Số liệu lệch — CHƯA CÓ Ý CHỦ SHOP
+## Nhóm 5 — Khách thắc mắc số đo lệch
 
-`trandinhthiennecmm` (shop báo size S dài 92cm nhưng sàn ghi 90cm), `ltkhanh.ngoc` ("size đặt không khớp bảng size"),
-`snlinhh` (màu nhận khác ảnh). Vẫn ghi log.
+Case thật: `trandinhthiennecmm` (shop báo size S dài 92cm nhưng sàn ghi 90cm), `ltkhanh.ngoc` ("size đặt không khớp bảng size").
+
+**Ý chủ shop (16/12/2026):** báo là bảng size bên mình ghi **ngắn hơn 1-2cm**.
+
+**Câu soạn (CHỜ DUYỆT):**
+- **N5.1:** Dạ bảng size bên mình ghi ngắn hơn 1-2cm ạ.
+
+*Chưa có ý:* màu nhận khác ảnh (`snlinhh`).
 
 ## Nhóm 6 — Sản phẩm / size shop không có
 
@@ -160,9 +171,9 @@ Case thật: `babboobearlly`, `ph_lam193` (kiện đứng im ở kho), `bo.thin.
 lý do trả hàng** rồi thông báo cho khách.
 
 **Câu soạn (CHỜ DUYỆT):**
-- **N9.1 — kiện đứng im:** Dạ để shop hỗ trợ khiếu nại với bên vận chuyển cho bạn ạ. → **báo chủ shop** (Telegram, kiểm cờ
-  chống báo trùng: tên khách + mã đơn) để anh khiếu nại. *(Claude đề xuất mốc "đứng im": hành trình kiện không có cập nhật mới
-  từ 48 giờ trở lên — chờ anh chốt.)*
+- **N9.1 — kiện đứng im:** Dạ shop sẽ hỗ trợ khiếu nại lên sàn cho bạn ạ. → **báo chủ shop** (Telegram, kiểm cờ
+  chống báo trùng: tên khách + mã đơn) để anh khiếu nại. *(Chốt 16/12/2026: KHÔNG đặt
+  mốc giờ. Khách nói là báo anh luôn, và báo khách shop sẽ hỗ trợ khiếu nại lên sàn.)*
 - **N9.2 — "sao đơn bị hoàn":** mở đơn → hành trình kiện → chép đúng dòng ghi lý do hoàn, rồi gửi: Dạ shop kiểm tra thì đơn
   của bạn bị hoàn về, bên vận chuyển ghi lý do là: {ly_do}. Bạn vẫn muốn nhận hàng thì đặt giúp shop đơn mới nhé ạ.
   Không tìm thấy dòng lý do → ghi log, không đoán.
@@ -182,9 +193,17 @@ thông cảm.
 - **N10.2 — đơn đã gửi đi:** Dạ đơn đã gửi đi rồi nên không đổi được địa chỉ, số điện thoại hay người nhận nữa ạ, mong bạn
   thông cảm giúp shop nhé ạ.
 
-## Nhóm 11, 12 — CHƯA CÓ Ý CHỦ SHOP
+## Nhóm 11 — Shopee chặn tin lặp (HIỆU LỰC NGAY, chốt 16/12/2026)
 
-11: khách hỏi lại đúng câu cũ, Shopee chặn tin lặp nên task im. 12: đặt 4 giao 2 (`meo10222`); khách nhắn tiếng Anh. Vẫn ghi log.
+Khách hỏi lại câu cũ, Shopee hiện hộp "Phát hiện tin nhắn lặp lại" → **thêm dấu chấm / dấu phẩy, hoặc đổi cách viết mà giữ
+nguyên ý**, rồi gửi. Không để trống. Chỉ áp dụng cho câu đã được duyệt; trước khi gửi vẫn kiểm đáy khung chat để chắc tin trước
+chưa được gửi cho lần hỏi này.
+
+## Nhóm 12 — Đặt 4 giao 2 / khách nhắn tiếng Anh (HIỆU LỰC NGAY, chốt 16/12/2026)
+
+Case thật: `meo10222`, `jyancheng`, `pangenchyi`. **Ý chủ shop:** "gửi cho anh khách đó". → Không tự trả lời khách; ghi
+`cskh-log` + **Telegram báo anh** (tên khách, sàn, mã đơn, nguyên văn tin; kiểm cờ chống báo trùng).
+Khách báo giao thiếu rõ ràng 1 món thì vẫn theo luồng giao thiếu sẵn có.
 
 ## Nhóm 13 — Hỏi shop nhận hàng hoàn chưa / chưa thấy tiền hoàn
 
@@ -210,12 +229,39 @@ Case thật: `lihal0211`.
 - **N14.1:** Dạ nếu bạn đã đưa hàng cho shipper rồi thì không huỷ được yêu cầu nữa ạ. Còn nếu chưa đưa hàng thì bạn bấm rút
   yêu cầu là được ạ.
 
-## Nhóm 15–20 — CHƯA CÓ Ý CHỦ SHOP
+## Nhóm 15 — Size muốn đổi đã hết hàng
 
-15: câu hỏi nối tiếp trong luồng đổi size (đơn mới đắt hơn đơn cũ mua sale, sợ sửa quần cắt vào túi, mất mã đơn và túi đựng,
-trả riêng 1 quần trong combo, đổi size trong combo trước khi gửi, size muốn đổi hết hàng, khách bực).
-16: nhân viên hứa hoàn 20k giữ hàng (`phuongduong6927`, `snlinhh`) — lệch với quy tắc 23/11 "không hoàn tiền giữ hàng".
-17: giao nhầm lần 2 đòi hoàn cả 2 đơn; đơn bị sàn huỷ vì shop gửi trễ; giao thiếu đã hoàn tiền mà khách vẫn chờ gửi bù.
-18: khách không tìm thấy chỗ sửa đánh giá.
+Case thật: `huongg_bui`. **Ý chủ shop (16/12/2026):** size muốn đổi hết thì **hỗ trợ hoàn tiền**.
+
+**Câu soạn (CHỜ DUYỆT):**
+- **N15.1 — đã kiểm tồn thật, size đó hết:** Dạ size {size} mẫu này hiện shop hết hàng rồi ạ, shop hỗ trợ hoàn tiền cho bạn
+  nhé ạ. → gửi tiếp hướng dẫn trả hàng trên sàn theo [hau-mai-mau-tin-moi-nhat.md](../../../shared/hau-mai-mau-tin-moi-nhat.md).
+
+*Chưa có ý:* đơn mới đắt hơn đơn cũ mua sale; sợ sửa quần cắt vào túi; mất mã đơn và túi đựng; trả riêng 1 quần trong combo;
+đổi size trong combo trước khi gửi; khách bực.
+
+## Nhóm 16 — Hoàn tiền giữ hàng (`phuongduong6927`, `snlinhh`)
+
+**Chủ shop 16/12/2026:** "cái đó anh làm, vì sản phẩm bị lỗi, anh bank hoàn tiền cho khách rồi". → 2 case này **đã xong**. Đây là
+ngoại lệ do anh tự quyết, quy tắc 23/11 "không hoàn tiền giữ hàng" với task **vẫn giữ nguyên**; task không tự hứa hoàn tiền.
+
+## Nhóm 17 — Giao thiếu, khách đã yêu cầu hoàn tiền mà vẫn chờ gửi bù
+
+Case thật: `ngoctungdayne`. **Ý chủ shop (16/12/2026):** khách đã yêu cầu hoàn tiền thì **không gửi bù nữa**.
+
+**Câu soạn (CHỜ DUYỆT):**
+- **N17.1:** Dạ đơn này bạn đã yêu cầu hoàn tiền rồi nên shop không gửi bù nữa ạ.
+
+*Chưa có ý:* giao nhầm lần 2 đòi hoàn cả 2 đơn (`4c4t9svf3g`); đơn bị sàn huỷ vì shop gửi trễ (`nga.kim2811`).
+
+## Nhóm 18 — Khách không thấy chỗ sửa đánh giá
+
+Case thật: `dtrongj_io`. **Ý chủ shop (16/12/2026):** vào chỗ đơn hàng, chọn phần đánh giá sản phẩm và sửa lại.
+
+**Câu soạn (CHỜ DUYỆT):**
+- **N18.1:** Dạ bạn vào phần đơn hàng, chọn đánh giá sản phẩm rồi sửa lại là được ạ.
+
+## Nhóm 19, 20 — CHƯA CÓ Ý CHỦ SHOP
+
 19: KOC hỏi bao lâu shop duyệt mẫu, kênh đủ yêu cầu không.
 20: KOC xin hợp tác / booking, set giá live, xin shop chạy ads, xin kết bạn Zalo.

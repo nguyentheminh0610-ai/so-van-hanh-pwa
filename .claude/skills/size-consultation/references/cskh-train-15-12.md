@@ -64,7 +64,7 @@ HỎI, phải báo ngày theo mục này. Lỗi 14/12: `melodybaexoxo` đã đư
 - Khách cần nhận **buổi sáng** hoặc **giờ cụ thể** → **phải báo chủ shop** (Telegram, kiểm cờ chống báo trùng), task không tự hứa.
 - Sau 3h chiều: **không** nói "shop chưa chắc được" nữa. Bảo khách **cứ đặt đơn**, tầm qua 5h chiều mà chưa có shipper lấy thì
   nhắn lại shop để shop hỗ trợ. Khi khách nhắn lại như vậy → **task phải báo chủ shop ngay**, anh trực tiếp hỗ trợ khách.
-  *(Chủ shop gõ "qua 5h chiều mà có ship lấy thì nhắn lại" — Claude hiểu là "mà CHƯA có ship lấy"; anh sửa nếu hiểu sai.)*
+  *(16/12/2026 anh xác nhận đúng là "mà CHƯA có ship lấy", nhắc câu gửi khách phải có chữ "ạ".)*
 
 - **A6 — hoả tốc, hỏi lúc TRƯỚC 3h chiều:** Dạ bạn đặt hoả tốc trước 3h chiều hôm nay thì nhận được trong ngày ạ. Đơn hoả tốc
   bên mình thường đóng hàng vào đầu giờ chiều nên bạn sẽ nhận vào buổi chiều ạ.
@@ -86,17 +86,13 @@ lại hàng là được; khách nói muốn **hoàn tiền** (đã thanh toán)
 **Chủ shop bổ sung lần 2 ngày 15/12/2026 — thêm bước ĐẦU TIÊN:** khách vừa nhắn câu đầu (kèm mã vận đơn) thì việc đầu tiên là
 **chụp phần đơn hàng ứng với mã khách gửi**; sau đó khách nói rõ vấn đề ra thì mới hỗ trợ xử lý theo B1/B2. Không vội trả lời
 B1 ngay từ tin đầu.
-- **B0 — cách làm** *(Claude đề xuất, chờ duyệt)*: tra mã vận đơn khách gửi trong Quản lý đơn hàng của sàn → chụp màn hình phần
-  thông tin đơn (sản phẩm, mã vận đơn, trạng thái đơn; SĐT/địa chỉ sàn đã che sẵn) → lưu ảnh ra đĩa rồi gửi vào chat bằng nút
-  ảnh của ô chat (cách gửi ảnh: như gửi ảnh phiếu giao trong [notice_naming.md](../../../shared/notice_naming.md)) → kèm 1 câu:
-  Dạ shop gửi bạn thông tin đơn hàng của mã vận đơn này ạ, bạn đang gặp vấn đề gì với đơn này ạ?
-  Tra không ra đơn nào của shop theo mã đó → không gửi ảnh, ghi `cskh-log` cho chủ shop.
+> **CHỐT 16/12/2026 — thay toàn bộ phần tự trả lời khách ở trên (HIỆU LỰC NGAY):** "khách nói không đặt, gửi cho anh, em không
+> tự xử lý". Task **KHÔNG nhắn gì cho khách** ở case này.
 
-**Câu soạn (CHỜ DUYỆT):**
-- **B1 (sau khi khách đã nói rõ vấn đề):** Dạ shop chưa gặp trường hợp nào như vậy ạ. Đơn đó bạn đã thanh toán chưa ạ? Nếu chưa
-  thanh toán thì bạn báo shipper qua lấy lại hàng là được ạ.
-- **B2 — khách nói đã thanh toán / muốn hoàn tiền:** Dạ để mình báo anh quản lý ạ. → báo chủ shop (kiểm cờ chống báo trùng),
-  không tự hứa hoàn tiền.
+- **Cách làm:** tra mã vận đơn khách gửi trong Quản lý đơn hàng của sàn → chụp phần thông tin đơn (sản phẩm, mã vận đơn, trạng
+  thái; SĐT/địa chỉ sàn đã che sẵn) → **gửi ảnh + tên khách + nguyên văn tin của khách cho chủ shop qua Telegram** (kiểm cờ
+  chống báo trùng) → ghi `cskh-log`. Không tra ra đơn thì vẫn báo anh, ghi rõ "không thấy đơn theo mã này".
+- Câu B1/B2 Claude soạn ngày 15/12 (hỏi đã thanh toán chưa, báo shipper lấy lại hàng) **đã bỏ**, không gửi.
 
 ## C. Câu hỏi về size / chất liệu chưa có mẫu (ý chốt 15/12/2026)
 
@@ -134,8 +130,8 @@ trống vì khách nhắn lại "không gọi được":
   hỏi giúp shop nhé ạ. Nếu vẫn không được thì bạn báo lại, shop hỗ trợ khiếu nại lên sàn cho bạn ạ.
 - **D2 — nhắn/gọi shipper không trả lời:** Dạ bạn nhắn hoặc gọi lại cho shipper thêm vài lần nữa giúp shop nhé ạ. Nếu vẫn
   không được thì bạn báo lại, shop hỗ trợ khiếu nại lên sàn cho bạn ạ.
-- **D3 — khách báo lại vẫn không được** *(bước này Claude đề xuất, chờ duyệt — task không tự khiếu nại sàn được)*: Dạ để shop
-  hỗ trợ khiếu nại lên sàn cho bạn ạ. → báo chủ shop (kiểm cờ chống báo trùng) để anh khiếu nại.
+- **D3 — khách báo lại vẫn không được:** Dạ shop sẽ hỗ trợ khiếu nại lên sàn cho bạn ạ. → **báo chủ shop luôn** (Telegram, kiểm
+  cờ chống báo trùng) để anh khiếu nại. *(Chốt 16/12/2026: khách nói là báo anh luôn, cứ báo khách shop sẽ hỗ trợ khiếu nại.)*
 - Trước khi gửi D1/D2 vẫn phải tra trạng thái vận đơn: kiện **đã hoàn về shop** (như `wibu33099` 14/12) thì bảo khách đi tìm
   shipper là vô nghĩa → ghi `cskh-log` cho chủ shop, chưa có câu.
 
