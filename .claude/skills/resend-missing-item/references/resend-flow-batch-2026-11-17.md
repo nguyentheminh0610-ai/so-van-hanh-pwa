@@ -108,6 +108,9 @@ Giao sai hàng: nhờ khách chụp thêm sản phẩm nhận được (không c
 
 **Hỏi thông tin nhận hàng** (thay Tin 1 cũ; vì sàn chặn SĐT/địa chỉ dạng chữ):
 
+> ⚠️ **Từ 16/12/2026 các mẫu dưới đây CHỈ dùng cho TikTok.** Shopee xoá cả ảnh có SĐT → dùng câu ở
+> [lay-thong-tin-khach-16-12.md](lay-thong-tin-khach-16-12.md) mục 2 (có ảnh tem thì chỉ xin SĐT viết bằng chữ).
+
 **Chốt 23/11/2026 (thay bản 22/11 liệt kê 3 cách):** báo ngắn lý do sàn chặn, chỉ đưa 2 cách ảnh; GỘP luôn câu hỏi sản
 phẩm thiếu (tên mẫu, size, số lượng) — thường khách đã nói, thiếu phần nào thì hỏi đúng phần đó trong ngoặc:
 ```
@@ -128,14 +131,16 @@ SĐT/địa chỉ đã gửi). Chọn mẫu theo dòng `☑ sdt= diachi= anh=` c
 
 | Còn thiếu | Tin gửi khách |
 |---|---|
-| Chỉ SĐT | `Dạ bạn cho shop xin thêm số điện thoại nhận hàng để shop tạo đơn gửi bù cho bạn nhé ạ. TikTok hay chặn gõ số, bạn chụp màn hình ghi chú có số gửi shop, hoặc gõ cách bằng dấu chấm (vd 09.12.345.678), hoặc ghi ra tờ giấy rồi chụp ảnh gửi shop giúp shop ạ.` |
+| Chỉ SĐT (**TikTok**) | `Dạ bạn cho shop xin thêm số điện thoại nhận hàng để shop tạo đơn gửi bù cho bạn nhé ạ. TikTok hay chặn gõ số, bạn chụp màn hình ghi chú có số gửi shop, hoặc gõ cách bằng dấu chấm (vd 09.12.345.678), hoặc ghi ra tờ giấy rồi chụp ảnh gửi shop giúp shop ạ.` |
+| Chỉ SĐT (**Shopee**, 16/12/2026) | `Dạ bạn cho shop xin số điện thoại nhận hàng nhé ạ. Sàn hay xoá tin có số điện thoại, bạn viết bằng chữ giúp shop, ví dụ "không chín tám bảy..." ạ.` |
 | Chỉ địa chỉ | `Dạ bạn cho shop xin địa chỉ nhận hàng đầy đủ gồm số nhà, phường/xã, tỉnh/thành để shop gửi bù đúng chỗ cho bạn nhé ạ.` |
 | Địa chỉ thiếu phường/xã hoặc tỉnh | `Dạ địa chỉ bạn gửi shop còn thiếu <phường/xã | tỉnh/thành>, bạn bổ sung giúp shop để shop tạo đơn gửi bù nhé ạ.` |
-| SĐT + địa chỉ | mẫu gộp ở trên, bỏ "họ tên": `Dạ bạn cho shop xin SĐT và địa chỉ nhận hàng để shop gửi bù nhé ạ. ...` |
+| SĐT + địa chỉ (**TikTok**; Shopee: câu xin 2 tin riêng ở file 16-12) | mẫu gộp ở trên, bỏ "họ tên": `Dạ bạn cho shop xin SĐT và địa chỉ nhận hàng để shop gửi bù nhé ạ. ...` |
 | Chỉ ảnh | tin "Xin ảnh vỏ đơn" ở trên — KHÔNG kèm câu xin SĐT/địa chỉ |
 
 Trong tin **không nhắc tới** mục khách đã gửi (không viết "shop đã nhận địa chỉ, giờ xin thêm SĐT" — ngắn gọn là
-đủ). Trên Shopee bỏ phần hướng dẫn chụp màn hình/gõ cách (Shopee không chặn số).
+đủ). ~~Trên Shopee... (Shopee không chặn số)~~ — SAI từ 12/2026: Shopee xoá mọi tin/ảnh có SĐT dạng số, theo
+[lay-thong-tin-khach-16-12.md](lay-thong-tin-khach-16-12.md).
 
 **Tin xác minh:** mẫu duy nhất nằm ở `SKILL.md` Step 2b (chốt 22/11/2026 — không
 chép lại ở đây nữa để khỏi lệch). Gửi thành 1 tin, xuống dòng bằng Shift+Enter.

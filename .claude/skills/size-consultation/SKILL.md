@@ -407,6 +407,7 @@ TRƯỚC ĐÂY skill để trống. Nay đã có mẫu chuẩn — xem đầy đ
 - **KOC inbox xin mẫu:** hướng khách bấm yêu cầu mẫu, bộ phận duyệt sẽ duyệt.
 - **Khách chỉ cho cân nặng:** tư vấn size theo cân nặng trước rồi xin chiều cao
   (mẫu `missing_height` trong size-rules.json đã sửa 28/10).
+- **Không nói tên sàn đối thủ với khách (chốt 16/12/2026):** chat TikTok gọi bên kia là "sàn cam", chat Shopee gọi bên kia là "sàn đen".
 - **Văn phong:** bỏ tym/emoji cuối câu, viết tự nhiên như người thật.
 - **Đổi size / đổi trả sau mua (chốt 28/10):** nay XỬ LÝ được — quy trình Mục 8 +
   mẫu câu chuẩn ở Google Sheet "Mau tin nhan" (TikTok/Shopee riêng). Xem

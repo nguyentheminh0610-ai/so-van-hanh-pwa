@@ -9,6 +9,9 @@ Supabase: URL + anon key như phần Quick reference của SKILL.md. Bảng
 `resend_cases` (chú thích cột/trạng thái ở `scripts/resend-tables.sql`). Gửi
 JSON tiếng Việt từ file UTF-8 (`--data-binary @file`), không gõ thẳng trong `-d`.
 
+> **Chốt 16/12/2026:** cách xin SĐT / địa chỉ trên Shopee, đọc tem, đọc SĐT lóng, ảnh mờ, khách chat khác sàn mua →
+> [lay-thong-tin-khach-16-12.md](lay-thong-tin-khach-16-12.md). Lệch với file này thì theo file đó.
+
 ## Quy tắc chung
 
 - **Mỗi tin gắn 1 cờ, cờ lên TRƯỚC khi gửi:** PATCH cột `msg_*_at` kèm điều kiện
@@ -23,7 +26,7 @@ JSON tiếng Việt từ file UTF-8 (`--data-binary @file`), không gõ thẳng 
   hội thoại từ tin đầu — kể cả tin ảnh (mở phóng to), tin của nhân viên CS/chủ shop gõ tay (họ có thể đã hỏi hoặc khách đã trả lời họ),
   và đơn/ảnh khách gửi từ trước khi phiếu mở; (3) chỉ hỏi mục thật sự `=0` và chưa có trong `hoi=` (shop đã hỏi mà khách chưa trả lời thì không hỏi lại);
   (4) soạn tin xong đối chiếu từng mục trong tin với dòng `☑` — mục nào `=1` mà vẫn có trong tin thì xoá khỏi tin. Đọc không ra ảnh thì
-  KHÔNG hỏi lại khách, đẩy lên sổ `[chờ anh]` để chủ shop mở chat xem.
+  hỏi lại khách **1 lần** bằng câu "ảnh hơi mờ", vẫn không ra mới đẩy lên sổ `[chờ anh]` (chốt 16/12/2026, thay "KHÔNG hỏi lại khách").
 - Hộp "Giữ thông tin bí mật" của TikTok khi gửi tin có SĐT: với **tin xác minh**
   bấm "Vẫn gửi" (chủ shop cho phép 16/11/2026). Không bấm được thì KHÔNG gửi,
   đặt case `stalled` + `last_error`, báo Telegram.
@@ -138,6 +141,7 @@ SĐT, địa chỉ (số nhà + phường/xã + tỉnh/thành). Họ tên không
   nhận hàng để shop tạo đơn gửi bù cho bạn nhé ạ."; địa chỉ thiếu phường/xã: "Dạ bạn cho shop xin địa chỉ
   đầy đủ gồm số nhà, phường/xã, tỉnh/thành để shop gửi đúng chỗ ạ."
 - Món thiếu chưa rõ → hỏi 1 câu kèm danh sách món của đơn để khách chọn (như mục 1b.3).
+- **Shopee xoá tin/ảnh có SĐT** → KHÔNG dùng 3 cách dưới đây (kể cả tờ giấy), xin SĐT viết bằng chữ ([lay-thong-tin-khach-16-12.md](lay-thong-tin-khach-16-12.md) mục 2).
 - **TikTok chặn gửi SĐT trong chat** (khách báo gửi không được): hỏi 1 lần "Dạ bạn gõ số điện thoại cách
   bằng dấu chấm hoặc dấu cách giúp shop (vd 09.12.345.678) được không ạ"; cách thứ ba (chốt 22/11/2026, rất hiếm gặp nhưng lưu để chắc): khách **ghi thông tin ra tờ giấy rồi chụp ảnh gửi shop**
   (ảnh tờ giấy tính là đã gửi, đọc như ảnh chụp màn hình). Khách vẫn không gửi được →
@@ -394,7 +398,7 @@ Lỗi lặp, kẹt hộp quyền, đọc ảnh không ra, SĐT không khớp ph�
 TikTok chặn khách gõ SĐT trong chat; khách làm theo hướng dẫn thì chụp màn hình rồi gửi ảnh ("số điện thoại em ko gửi
 dc, shop xem ảnh giúp em"). Lượt quét 20/11 22:15 hiểu nhầm thành "khách từ chối gửi SĐT". Quy tắc: tin ảnh của khách luôn
 PHẢI mở ra đọc (phóng to) — thấy SĐT/địa chỉ trong ảnh thì tính là đã có. Đọc không ra số thì KHÔNG ghi "khách từ chối";
-ghi "SĐT nằm trong ảnh, task đọc không ra — chủ shop mở chat xem" và đẩy lên Sổ Vận Hành.
+hỏi lại 1 lần bằng câu "ảnh hơi mờ" (chốt 16/12/2026), vẫn không ra thì ghi "SĐT nằm trong ảnh, task đọc không ra — chủ shop mở chat xem" và đẩy lên Sổ Vận Hành.
 
 ## GHI TIẾN ĐỘ MỖI BƯỚC (chốt 21/11/2026) — bắt buộc
 
@@ -408,4 +412,4 @@ Phiếu nào phát hiện giao thiếu từ BẤT KỲ nguồn nào cũng phải
 TikTok chặn khách gõ SĐT trong chat; khách làm theo hướng dẫn thì chụp màn hình rồi gửi ảnh ("số điện thoại em ko gửi
 dc, shop xem ảnh giúp em"). Lượt quét 20/11 22:15 hiểu nhầm thành "khách từ chối gửi SĐT" → ghi sai "Thiếu: SĐT".
 Quy tắc: tin ảnh của khách luôn PHẢI mở ra đọc (phóng to ảnh) — thấy SĐT/địa chỉ trong ảnh thì tính là đã có. Đọc không ra
-số thì KHÔNG ghi "khách từ chối"; ghi "SĐT nằm trong ảnh, task đọc không ra — chủ shop mở chat xem" và đẩy lên Sổ Vận Hành.
+số thì KHÔNG ghi "khách từ chối"; hỏi lại 1 lần bằng câu "ảnh hơi mờ" (chốt 16/12/2026), vẫn không ra thì ghi "SĐT nằm trong ảnh, task đọc không ra — chủ shop mở chat xem" và đẩy lên Sổ Vận Hành.

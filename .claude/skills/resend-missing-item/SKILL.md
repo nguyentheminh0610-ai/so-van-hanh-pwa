@@ -9,6 +9,10 @@ description: Handle a customer report of a missing item from their order ("giao 
 > tin xin thông tin gộp sản phẩm thiếu, cách 3 tờ giấy — ở [../../shared/hau-mai-mau-tin-moi-nhat.md](../../shared/hau-mai-mau-tin-moi-nhat.md)
 > mục "Case 1". Lệch với câu nào trong skill này thì theo file đó. Tiến độ ghi Sổ Vận Hành, không Telegram cho việc thu thập.
 
+> **Lấy SĐT / địa chỉ khách (chốt 16/12/2026) — đọc [lay-thong-tin-khach-16-12.md](references/lay-thong-tin-khach-16-12.md) trước khi xin thông tin:** Shopee xoá ảnh + tin có SĐT dạng số;
+> ảnh tem Shopee đã có sẵn tên + địa chỉ nên chỉ xin SĐT viết bằng chữ; cách đọc SĐT lóng; ảnh mờ thì hỏi lại 1 lần; khách chat sàn này
+> mua sàn kia thì xin mã đơn "sàn cam" / "sàn đen", không nói tên sàn đối thủ, và nhắn mã vận đơn đúng nơi khách đang chat.
+
 ## ⛔ BƯỚC 0 — CHỈ CHẠY TRÊN MÁY WINDOWS (bắt buộc, làm trước mọi thứ)
 
 Chạy `hostname`. Nếu kết quả **không phải `DESKTOP-N7T8LNP`** (vd máy Mac)
@@ -163,7 +167,8 @@ sản phẩm/gói hàng khách nhận được (chốt 18/11/2026), (b) sản ph
 Dùng **đúng nguyên văn 2 tin nhắn chủ shop đã soạn** (chốt 2026-10-13),
 không tự diễn đạt lại. Thiếu mục nào thì chỉ gửi tin của mục đó:
 
-**Tin 1 (hỏi thông tin nhận hàng + sản phẩm thiếu)** — chốt 23/11/2026, thay bản cũ; quy tắc bỏ/giữ phần sản phẩm và
+**Tin 1 (hỏi thông tin nhận hàng + sản phẩm thiếu)** — **chỉ dùng cho TikTok từ 16/12/2026**; Shopee dùng câu ở
+[lay-thong-tin-khach-16-12.md](references/lay-thong-tin-khach-16-12.md) mục 2. Chốt 23/11/2026, thay bản cũ; quy tắc bỏ/giữ phần sản phẩm và
 "cách 3 tờ giấy" (chỉ khi khách không biết làm) ở references/resend-flow-batch-2026-11-17.md:
 ```
 Dạ bạn cho shop xin họ tên, SĐT, địa chỉ nhận hàng và sản phẩm bị thiếu (tên mẫu, size, số lượng) để shop gửi bù nhé ạ. Vì sàn không cho gửi SĐT và địa chỉ qua tin nhắn, bạn gửi giúp shop thông tin đó bằng ảnh nhé ạ (ảnh chụp màn hình ghi chú điện thoại, hoặc ảnh chụp phần thông tin giao hàng của đơn trên sàn).
@@ -189,7 +194,7 @@ có ảnh rồi → Tin 0 (xin lỗi), tin hướng xử lý, rồi Tin 1. Khác
 thường khách đã nói ngay trong tin báo thiếu. Chưa rõ mẫu/size/số lượng → **hỏi luôn trong Tin 1** (chốt 23/11/2026,
 thay cho "không tự hỏi, báo Telegram").
 
-Sàn chặn gửi SĐT/địa chỉ bằng chữ, nên khách sẽ gửi ảnh chụp ghi chú. Đọc
+TikTok chặn gửi SĐT dạng số, nên khách sẽ gửi ảnh chụp ghi chú (Shopee thì xoá cả ảnh, xem file 16-12). Đọc
 ảnh đó, ghép với SĐT bị che trong đơn (Step 2) để xác nhận. Sau đó các lượt quét 15 phút tự kiểm tra khách đã trả lời
 chưa — không cần `loop` riêng.
 
@@ -276,6 +281,7 @@ bấm Enter**, nên gõ từng dòng rồi Enter là mỗi dòng thành 1 tin (s
   dấu cách (vd `0366 006 450`). Vẫn bị chặn thì gửi tin xác minh dạng ảnh
   (gõ nội dung vào khung ghi chú, chụp màn hình), rồi ghi lại cách nào
   dùng được vào đây.
+- **Trên Shopee dòng SĐT ghi bằng chữ, không ghi số** (chốt 16/12/2026, [lay-thong-tin-khach-16-12.md](references/lay-thong-tin-khach-16-12.md) mục 5).
 - Khách xác nhận đúng → sang Step 3.
 - Khách sửa thông tin → cập nhật, gửi lại tin xác minh với thông tin mới.
 - Khách chưa trả lời → chờ, các lượt quét 15 phút sau kiểm tra lại.
@@ -394,6 +400,9 @@ Supabase note below).
 
 ## Step 5: send the customer a final confirmation
 
+> Chốt 16/12/2026: gửi ở **nơi khách đang chat** (dòng `💬 chat=` trong `owner_note` nếu có), không mặc định theo sàn có đơn. Gửi trên
+> Shopee thì che SĐT người nhận chỉ để 2 số cuối và bỏ thẻ người gửi — [lay-thong-tin-khach-16-12.md](references/lay-thong-tin-khach-16-12.md) mục 5–6.
+
 Shop owner wants the customer to double-check the delivery info before
 the parcel ships: a screenshot of the order's **"Chi tiết đơn hàng" page**
 (not the smaller "Thông tin người nhận" card on the create-success page —
@@ -471,6 +480,7 @@ coordinates:
 
 ## Reference
 
+- `references/lay-thong-tin-khach-16-12.md` — sàn xoá SĐT, đọc tem / SĐT lóng / ảnh mờ, khách chat khác sàn mua.
 - `references/sokho_fields.md` — column reference for
   `warehouse_error_log` / `warehouse_notices` + the `notices-pdf` bucket.
 - `references/sapo_tracking_lookup.md` + `scripts/order_to_tracking.sh` —

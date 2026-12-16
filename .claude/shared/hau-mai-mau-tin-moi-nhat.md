@@ -19,6 +19,8 @@ tự đặt nhầm size, không xin lỗi, không mã 10k.
 
 - **Bằng chứng:** khách gửi **ảnh HOẶC video** là đủ, KHÔNG tự thẩm định lỗi (chủ shop duyệt phía sau). Chỉ xin khi khách chưa gửi gì.
 - **Tin xin bằng chứng KHÔNG có lời xin lỗi** — lời xin lỗi nằm ở tin xác nhận lỗi (kèm lý do), tránh xin lỗi nhiều lần.
+- **KHÔNG nói tên sàn đối thủ trong tin nhắn khách (chốt 16/12/2026):** đang chat TikTok thì gọi bên kia là "sàn cam", đang chat Shopee
+  thì gọi bên kia là "sàn đen". Xin mã đơn khi khách mua ở sàn kia: "Dạ bạn gửi giúp shop mã đơn hàng bên sàn cam (sàn đen) để shop kiểm tra nhé ạ."
 - **Hạn 15 ngày** kể từ ngày "Đã giao" (cả giao thiếu). Không thấy ngày → coi như còn hạn.
   **Câu "Quá 15 ngày" / "đã giặt" CHỈ gửi khi khách đang XIN đổi / trả / gửi bù bằng lời rõ ràng** (chốt 15/12/2026). Khách chỉ
   đang trả lời câu shop hỏi (lý do trả hàng, lý do đánh giá...) hoặc chỉ mô tả sản phẩm mà không xin gì, hoặc đơn đã trả hàng /
@@ -62,9 +64,12 @@ khách gửi ảnh xong mới xin lỗi + đề xuất, giống giao nhầm / h�
    → chờ khách gửi ảnh (`[chờ khách] Đã xin ảnh vỏ đơn lúc HH:MM`).
 2. **Xin lỗi + lý do** (sau khi có ảnh): Dạ, shop xin lỗi vì bên mình vừa có bạn ở kho mới vào làm nên đóng hàng bị thiếu ạ. Về vấn đề này mình chắc chắn sẽ note và báo lại anh quản lý để cải thiện ngay, mình xin phép đề xuất hướng xử lý như sau ạ.
 3. **Hướng xử lý:** Mình sẽ gửi bù miễn phí sản phẩm còn thiếu cho bạn ạ. *(Claude soạn, chưa duyệt từng chữ)*
-4. **Xin thông tin + sản phẩm thiếu:** Dạ bạn cho shop xin họ tên, SĐT, địa chỉ nhận hàng và sản phẩm bị thiếu (tên mẫu, size, số lượng) để shop gửi bù nhé ạ. Vì sàn không cho gửi SĐT và địa chỉ qua tin nhắn, bạn gửi giúp shop thông tin đó bằng ảnh nhé ạ (ảnh chụp màn hình ghi chú điện thoại, hoặc ảnh chụp phần thông tin giao hàng của đơn trên sàn).
+   ⚠️ **Shopee (chốt 16/12/2026): bỏ tin 4 và 5 dưới đây**, vì Shopee xoá ảnh có SĐT. Khách đã gửi ảnh tem → lấy tên + địa chỉ trên tem, chỉ gửi:
+   Dạ bạn cho shop xin số điện thoại nhận hàng nhé ạ. Sàn hay xoá tin có số điện thoại, bạn viết bằng chữ giúp shop, ví dụ "không chín tám bảy..." ạ.
+   Không có tem / tem mờ → câu xin 2 tin riêng, cách đọc SĐT lóng, câu khi ảnh mờ: [lay-thong-tin-khach-16-12.md](../skills/resend-missing-item/references/lay-thong-tin-khach-16-12.md).
+4. **Xin thông tin + sản phẩm thiếu (TikTok):** Dạ bạn cho shop xin họ tên, SĐT, địa chỉ nhận hàng và sản phẩm bị thiếu (tên mẫu, size, số lượng) để shop gửi bù nhé ạ. Vì sàn không cho gửi SĐT và địa chỉ qua tin nhắn, bạn gửi giúp shop thông tin đó bằng ảnh nhé ạ (ảnh chụp màn hình ghi chú điện thoại, hoặc ảnh chụp phần thông tin giao hàng của đơn trên sàn).
    - Khách đã nói đủ tên mẫu + size + số lượng → bỏ đoạn "và sản phẩm bị thiếu (...)"; nói thiếu phần nào → chỉ hỏi phần đó trong ngoặc.
-5. **Cách 3 — CHỈ khi khách nói không biết gửi ảnh:** Dạ bạn có thể ghi họ tên, SĐT, địa chỉ ra 1 tờ giấy rồi chụp ảnh gửi shop cũng được ạ.
+5. **Cách 3 (TikTok) — CHỈ khi khách nói không biết gửi ảnh:** Dạ bạn có thể ghi họ tên, SĐT, địa chỉ ra 1 tờ giấy rồi chụp ảnh gửi shop cũng được ạ.
 
 Khách muốn hoàn tiền thay vì gửi bù → hướng dẫn hoàn tiền trên sàn (Shopee "Chưa nhận được hàng hoặc thiếu hàng", TikTok
 "Tôi không nhận được hàng"), đẩy sổ `[chờ anh] Khách muốn hoàn tiền trên sàn`. Các bước sau (xác minh, duyệt 2 lần, tạo đơn SPX):

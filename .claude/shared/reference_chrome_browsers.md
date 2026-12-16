@@ -82,6 +82,14 @@ TikTok chết cả đêm (03/12: 00:26 → 11:30, 11 tiếng) và lượt quét 
 Task CSKH gặp TikTok đăng xuất vẫn làm như cũ: tạo/cập nhật cờ `tiktok-logout-alert-<ngày>.flag`,
 báo Telegram tối đa ~1 giờ/lần. **Đừng đổi tên kiểu cờ này** — watchdog dựa vào nó.
 
+## ⚠️ Hai phiên Claude chạy cùng lúc = bị nhảy Chrome giữa chừng (16/12/2026)
+
+Tối 16/12 phiên gửi bù và phiên "Đăng sản phẩm lẻ TikTok" cùng chạy: phiên này vừa `select_browser` xong, phiên kia chọn Chrome khác, thao tác
+kế tiếp rơi sang Chrome kia → hiện "登录过期" giả hoặc "Tab ... is not in Claude's tab group". Cách làm đã chạy được:
+- Gọi `select_browser` **ngay trước MỖI cụm thao tác**, đặt liền trước `browser_batch` / `file_upload` trong cùng 1 lượt gọi (không nhét vào trong batch).
+- Thấy trang đăng nhập → chọn lại đúng deviceId rồi chụp lại 1 lần. Vẫn ra trang đăng nhập mới kết luận "đăng xuất", đừng báo Telegram ngay.
+- Trước khi gõ tin luôn đọc lại tên khách + đúng sàn.
+
 ## Cách dùng
 
 ```
