@@ -16,10 +16,12 @@ Telegram cho chủ shop thì vẫn ghi tên sàn bình thường.
 - Không gửi link hay ảnh chụp màn hình có tên / logo của sàn kia.
 - Câu mẫu nào còn ghi tên sàn mình đang chat thì đổi thành "sàn". Vd "TikTok hay chặn gõ số" → "Sàn hay chặn gõ số".
 
-Câu dùng sẵn:
+**Chỉ nhắc tới sàn kia khi khách đã NÓI RÕ là mua ở sàn kia** (chốt 16/12/2026, trường hợp hiếm). Còn lại tra đơn của khách trên sàn đang chat
+trước, không tự hỏi khách mua sàn nào. Thứ tự đủ 3 bước: [lay-thong-tin-khach-16-12.md](../skills/resend-missing-item/references/lay-thong-tin-khach-16-12.md) mục 6.
+
+Câu dùng sẵn (khách đã nói rõ mua ở sàn kia):
 - Xin mã đơn (chat TikTok): `Dạ bạn gửi giúp shop mã đơn hàng bên sàn cam để shop kiểm tra nhé ạ.`
 - Xin mã đơn (chat Shopee): `Dạ bạn gửi giúp shop mã đơn hàng bên sàn đen để shop kiểm tra nhé ạ.`
-- Chưa rõ khách mua ở đâu: `Dạ bạn đặt đơn bên sàn cam hay sàn đen ạ?` *(Claude soạn, chưa duyệt từng chữ)*
 - Khách hỏi lại "sàn cam / sàn đen là gì": `Dạ là sàn có biểu tượng màu cam ạ.` / `Dạ là sàn có biểu tượng màu đen ạ.` *(Claude soạn, chưa duyệt từng chữ)*
 
 ## Khách nói với shop — phải hiểu được
@@ -34,7 +36,7 @@ Khách cũng hay nói lái để khỏi bị sàn xoá tin. Mới gặp thật "
 
 - Từ viết tắt ngắn phải đọc theo câu: "tt" cũng là "thông tin" ("shop k xem dc tt của e" = thông tin), "sp" cũng là "sản phẩm",
   "sốp" / "sóp" đứng một mình = "shop" (gọi shop), không phải Shopee.
-- Không chắc khách nói sàn nào → hỏi bằng câu "bên sàn cam hay sàn đen", không đoán.
+- Không chắc khách có đang nói tới sàn kia không → coi như mua ở sàn đang chat, tra đơn trước.
 - Khách hiểu rồi trả lời thẳng tên sàn thì shop vẫn giữ cách gọi tránh, không gõ theo.
 - Khách rủ sang Zalo: không nhận chuyển sang đó, tiếp tục hỗ trợ ngay trong chat.
 

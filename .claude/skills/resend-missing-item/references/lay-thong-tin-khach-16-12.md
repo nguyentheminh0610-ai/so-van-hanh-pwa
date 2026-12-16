@@ -89,7 +89,15 @@ Thay cho quy tắc 21/11/2026 "đọc không ra ảnh thì KHÔNG hỏi lại kh
   Đã gửi thật 16/12, ảnh không bị xoá.
 - TikTok giữ như cũ.
 
-## 6. Khách chat sàn này nhưng mua ở sàn kia
+## 6. Khách chat sàn này nhưng mua ở sàn kia (HIẾM)
+
+**Mặc định coi khách mua ở chính sàn đang chat (chủ shop chốt 16/12/2026).** Làm đúng thứ tự:
+1. **Tra đơn của khách trên sàn đang chat TRƯỚC** (khung đơn hàng cạnh khung chat). Có đơn → xử lý theo đơn đó, không nhắc gì tới sàn kia.
+2. **Chỉ khi khách NÓI RÕ là mua ở sàn kia** (vd "mình mua bên sàn cam", "đặt bên sốp pi mà nhắn qua đây") mới xin mã đơn "sàn cam" / "sàn đen".
+3. Không thấy đơn mà khách cũng không nói mua ở đâu → **không tự nhắc tới sàn kia**, chỉ xin mã đơn chung:
+   `Dạ bạn gửi giúp shop mã đơn hàng để shop kiểm tra nhé ạ.` *(Claude soạn, chưa duyệt từng chữ)*
+
+*Lý do:* trường hợp này khá hiếm; hỏi "sàn cam hay sàn đen" với khách bình thường là thừa và dễ làm khách rối.
 
 **KHÔNG nói tên sàn đối thủ trong tin nhắn khách (chủ shop chốt 16/12/2026).** Gọi theo màu
 (bảng đầy đủ + cách hiểu khách nói lái: [cach-goi-ten-san.md](../../../shared/cach-goi-ten-san.md)):
@@ -103,7 +111,7 @@ Xin mã đơn (bỏ qua nếu khách đã gửi mã hoặc ảnh tem đọc đư
 - Đang chat TikTok: `Dạ bạn gửi giúp shop mã đơn hàng bên sàn cam để shop kiểm tra nhé ạ.`
 - Đang chat Shopee: `Dạ bạn gửi giúp shop mã đơn hàng bên sàn đen để shop kiểm tra nhé ạ.`
 
-Khi nào hỏi: khách báo thiếu hàng mà tra khung đơn hàng bên sàn đang chat không có đơn nào khớp, hoặc khách nói mua ở bên kia.
+Khi nào hỏi: CHỈ ở bước 2 trên, khách đã nói rõ mua ở sàn kia.
 
 Có mã đơn → mở đơn bên sàn kia, đối chiếu **2 số cuối SĐT + địa chỉ + món thiếu**. Khớp cả 3 → coi là một người, làm tiếp, không cần chờ
 chủ shop xác nhận 2 nick. Lệch bất kỳ mục nào → `[chờ anh]`, chưa tạo đơn (tránh người lạ lấy mã đơn của khách khác).

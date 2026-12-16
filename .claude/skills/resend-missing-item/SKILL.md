@@ -10,8 +10,8 @@ description: Handle a customer report of a missing item from their order ("giao 
 > mục "Case 1". Lệch với câu nào trong skill này thì theo file đó. Tiến độ ghi Sổ Vận Hành, không Telegram cho việc thu thập.
 
 > **Lấy SĐT / địa chỉ khách (chốt 16/12/2026) — đọc [lay-thong-tin-khach-16-12.md](references/lay-thong-tin-khach-16-12.md) trước khi xin thông tin:** Shopee xoá ảnh + tin có SĐT dạng số;
-> ảnh tem Shopee đã có sẵn tên + địa chỉ nên chỉ xin SĐT viết bằng chữ; cách đọc SĐT lóng; ảnh mờ thì hỏi lại 1 lần; khách chat sàn này
-> mua sàn kia thì xin mã đơn "sàn cam" / "sàn đen", không nói tên sàn đối thủ, và nhắn mã vận đơn đúng nơi khách đang chat.
+> ảnh tem Shopee đã có sẵn tên + địa chỉ nên chỉ xin SĐT viết bằng chữ; cách đọc SĐT lóng; ảnh mờ thì hỏi lại 1 lần; khách NÓI RÕ
+> mua sàn kia (hiếm, luôn tra đơn trên sàn đang chat trước) thì xin mã đơn "sàn cam" / "sàn đen", không nói tên sàn đối thủ, và nhắn mã vận đơn đúng nơi khách đang chat.
 
 ## ⛔ BƯỚC 0 — CHỈ CHẠY TRÊN MÁY WINDOWS (bắt buộc, làm trước mọi thứ)
 
