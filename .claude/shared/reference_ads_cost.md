@@ -108,8 +108,9 @@ Từ 15/12/2026 file CSV này đi được cả đường ống tự động (tr
 > lý do. Đây là phía TikTok chặn → **không tìm cách lách** (không giả trình duyệt, không gọi thẳng
 > link). Registry đã đặt `thu_cong: true` cho 3 mục.
 >
-> **Hằng tháng:** tải bằng Chrome thường (các bước ở mục 1), bỏ 3 file vào
-> `Tháng M-YYYY/TikTok Shop` trên Drive. Thiếu file thì sau khi lên sổ máy nhắc qua Telegram.
+> **Hằng tháng (chủ shop chốt 17/12/2026: Claude tải qua Chrome Minh):** task theo lịch
+> `tai-ads-tiktok-hang-thang`, ngày 1 và 15 khoảng 03:20, làm theo mục 4b. Thiếu file thì sau khi
+> lên sổ máy nhắc qua Telegram.
 >
 > **Lên sổ không còn làm mất phần tách KOC/shop:** lên sổ là ghi đè cả kỳ, trước đây chỉ dùng file
 > vừa tải nên thiếu file ads là mất luôn số đã có. `bo_sung_file_tuy_chon()` trong
@@ -128,6 +129,39 @@ Từ 15/12/2026 file CSV này đi được cả đường ống tự động (tr
 (`thu_cong: true` — chủ shop tự tải, robot lấy từ Drive).
 Luồng Playwright: `tools/tai_file_san.py` → `tt_ads_gmvmax()`.
 Cả 4 file đều **tuỳ chọn**: thiếu thì sổ vẫn lên số, chỉ mất phần tách.
+
+### 4b. Các bước tải qua Chrome Minh (chạy thật 17/12/2026, ra đúng số T11)
+
+⚠️ Đây là trang chạy quảng cáo bằng tiền thật. **CHỈ bấm:** Product/LIVE GMV Max, Chiến dịch, Mẫu
+quảng cáo, Xuất, Tổng hợp. **KHÔNG bấm** nút Bật/Tắt, Chỉnh sửa, Tăng cường, Áp dụng, Tạo quảng cáo.
+
+1. `select_browser` `40800ac7-074b-4077-be62-257ed7e08ef7` (gọi riêng) → mở tab mới:
+   `https://seller-vn.tiktok.com/ads-creation/dashboard?mpa=1&type=product&list_start_date=<ms>&list_end_date=<ms>`
+   (ms của 00:00 giờ VN ngày đầu và ngày cuối tháng trước). Đợi 8 giây.
+2. Cuộn tới "Danh sách chiến dịch", **chụp màn hình kiểm ô ngày của khối này đúng tháng**.
+3. Product GMV Max + tab Chiến dịch → Xuất → **Tổng hợp** → đợi 20 giây. File **tự rơi vào
+   Downloads**, không cần bấm trong Lịch sử xuất.
+4. Tab **Mẫu quảng cáo** → Xuất → Tổng hợp → đợi 20–60 giây.
+5. **LIVE GMV Max** (tab Chiến dịch) → Xuất → Tổng hợp → đợi 20 giây.
+6. `py tools\nap_file_ads.py` — kiểm đủ 3 file đúng kỳ, chép lên Drive, kỳ nào đã lên sổ thì tính lại.
+   Báo thiếu file nào thì xuất lại đúng file đó **một lần**.
+7. Đóng tab vừa mở.
+
+### 4c. Muốn máy tắt vẫn chạy → API chính thức của TikTok (chưa làm, chờ chủ shop đăng ký)
+
+Chủ shop hỏi 17/12/2026: cần ổn định, PC tắt vẫn chạy. Cách qua Chrome không làm được (cần PC bật,
+app Claude mở, TikTok còn đăng nhập mà phiên chỉ sống 7 ngày). Đã đọc tài liệu chính thức:
+
+- `GET https://business-api.tiktok.com/open_api/v1.3/gmv_max/report/get/`, kỳ tối đa 365 ngày nếu
+  không chia theo ngày. Có `cost`, `net_cost`, `orders`, `gross_revenue`, `roi`.
+- Cấp mẫu quảng cáo có `tt_account_authorization_type`: **`TTS_TT` = shop, `AFFILIATE` = KOC**;
+  `shop_content_type`: `VIDEO` / `PRODUCT_CARD`. Đủ để dựng lại bảng trên sổ.
+- Mã truy cập dài hạn **không hết hạn** (trừ khi chủ shop huỷ quyền).
+- Chủ shop phải tự làm: đăng ký nhà phát triển ở business-api.tiktok.com (hồ sơ phải được duyệt
+  trước), tạo app xin quyền đọc báo cáo (TikTok ghi duyệt 2–3 ngày làm việc), bấm cho phép.
+- Chưa kiểm: TikTok có duyệt app của shop không; `tt_account_name` có thể trả 0/-1 với KOC nếu mã
+  không có quyền với tài khoản đó → bảng "Top KOC" có thể mất tên.
+- Mã truy cập TUYỆT ĐỐI không để trong repo (repo public).
 
 ---
 
