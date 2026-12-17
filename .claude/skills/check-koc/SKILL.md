@@ -89,9 +89,9 @@ Vì vậy từ nay:
 1. **Bước 0 — dọn việc dở của lượt trước, LÀM ĐẦU TIÊN mỗi lượt.** Đọc
    `'3.Quản lý Book'!A2:G` (đọc tới dòng cuối có tên ở cột B). Dòng nào có
    tên + D = `DUYỆT` **hoặc `CHỜ ANH XEM`** mà **E, F hoặc G trống** → đó là
-   KOC lượt trước bỏ dở: lấy SKU (mục 2) rồi điền E/F/G như Step 6 (G của dòng
-   CHỜ ANH XEM = `Chờ anh duyệt tay`). Ghi rõ trong báo cáo Telegram "đã điền
-   bù Book dòng …".
+   KOC lượt trước bỏ dở: lấy SKU (mục 2) rồi điền E/F/G như Step 6 (G luôn =
+   `Chưa bấm duyệt mẫu`, kể cả dòng CHỜ ANH XEM — xem chốt 17/12/2026 ở Step 6).
+   Ghi rõ trong báo cáo Telegram "đã điền bù Book dòng …".
 2. **Đọc SKU bằng API của trang, KHÔNG bấm mở từng dòng.** Bấm mở nhiều
    dòng liên tiếp chính là thứ làm TikTok bật CAPTCHA. Trên trang
    `affiliate/sample/sample-request`, chạy 1 lần `javascript_tool`: lấy URL
@@ -108,7 +108,7 @@ Vì vậy từ nay:
 3. **Thứ tự mới: Step 4 (ghi Nhập KOC) → Step 6 (điền Book) → Step 5
    (nhắn KOC).** Điền Book chỉ cần Sheets API, không đụng TikTok, nên làm
    ngay sau khi ghi Nhập KOC. Phần nhắn tin (dễ gặp CAPTCHA nhất) để cuối.
-   G ghi `Chưa bấm duyệt mẫu` cho DUYỆT, `Chờ anh duyệt tay` cho CHỜ ANH XEM.
+   G ghi `Chưa bấm duyệt mẫu` cho cả DUYỆT lẫn CHỜ ANH XEM (chốt 17/12/2026).
 4. Gặp CAPTCHA ở bất kỳ bước nào: dừng, báo Telegram **kèm danh sách KOC
    chưa nhắn** (tên + loại tin cần gửi), để lượt sau / chủ shop làm tiếp.
 
@@ -220,11 +220,12 @@ ra điểm đó.
 |---|---|---|---|
 | `DUYỆT` | M ≥ 60 | không cần nhắn | ✅ G = `Chưa bấm duyệt mẫu` |
 | `KHÔNG DUYỆT` | M < 60, hoặc Món thời trang = 0 (và % Khác < 30%) | ✅ "chọn hoàn tiền mẫu" | ❌ |
-| `CHỜ ANH XEM` | J ≠ `Có số liệu` (KOC mới chưa có doanh số / không tìm được hồ sơ), **hoặc** Món thời trang = 0 nhưng % Khác (I) ≥ 30% (có thể đang che thời trang) | ❌ **KHÔNG nhắn gì** | ✅ G = `Chờ anh duyệt tay`, cột O tab 2 ghi lý do |
+| `CHỜ ANH XEM` | J ≠ `Có số liệu` (KOC mới chưa có doanh số / không tìm được hồ sơ), **hoặc** Món thời trang = 0 nhưng % Khác (I) ≥ 30% (có thể đang che thời trang) | ❌ **KHÔNG nhắn gì** | ✅ G = `Chưa bấm duyệt mẫu` (D trên Book đã hiện `CHỜ ANH XEM` màu cam), cột O tab 2 ghi lý do |
 
 Chủ shop chỉ xem **tab 3 Book**, nên mọi ca cần anh để mắt phải lên Book, và
-anh quyết **ngay trên Book**: đổi cột G từ `Chờ anh duyệt tay` sang **`Đã
-duyệt`** (= duyệt) hoặc **`Đã từ chối`** (= từ chối). Lượt sau, ở Bước 0, Claude
+anh quyết **ngay trên Book**: đổi cột G từ `Chưa bấm duyệt mẫu` sang **`Đã
+duyệt`** (= duyệt) hoặc **`Đã từ chối`** (= từ chối), lý do không duyệt anh ghi
+ở cột H `Ghi chú` (chốt 17/12/2026). Lượt sau, ở Bước 0, Claude
 thấy dòng D = `CHỜ ANH XEM` mà G đã đổi → **ghi `DUYỆT` / `KHÔNG DUYỆT` vào cột L
 tab 2.Chấm KOC** cho dòng đó (N đổi theo; dòng Book giữ nguyên vị trí nhờ cột R)
 → rồi nhắn KOC theo P mới (KHÔNG DUYỆT → tin hoàn tiền mẫu). Anh vẫn có thể gõ
@@ -290,8 +291,8 @@ separate chat bubbles in that case.
 D = `CHỜ ANH XEM` mà G đã là `Đã duyệt` hoặc `Đã từ chối` → tìm dòng tab 2.Chấm
 KOC theo tên (cột C), ghi L = `DUYỆT` / `KHÔNG DUYỆT` tương ứng, đọc lại P rồi
 nhắn KOC theo P. Ngược lại, nếu anh gõ thẳng L ở tab 2 (D trên Book đã thành
-DUYỆT / KHÔNG DUYỆT nhưng G còn `Chờ anh duyệt tay`) → nhắn theo P rồi đổi G
-sang `Chưa bấm duyệt mẫu` (DUYỆT) hoặc `Đã từ chối` (KHÔNG DUYỆT). Ghi vào báo
+DUYỆT / KHÔNG DUYỆT nhưng G còn `Chưa bấm duyệt mẫu`) → nhắn theo P, và nếu
+KHÔNG DUYỆT thì đổi G sang `Đã từ chối` (DUYỆT thì giữ `Chưa bấm duyệt mẫu`). Ghi vào báo
 Telegram "đã xử lý ca chờ: …".
 
 ### Step 6: for every DUYỆT **and CHỜ ANH XEM**, fill the Book row too
@@ -301,9 +302,10 @@ asked:
 1. Read the new row's `Q` (RANK) value on tab 2.Chấm KOC → the matching Book
    row is `RANK + 1`. (Từ 01/12/2026 RANK đếm cả dòng CHỜ ANH XEM, và giữ chỗ
    kể cả khi anh ghi đè sang KHÔNG DUYỆT sau đó — cột R tab 2 lo việc này.)
-   **Dòng CHỜ ANH XEM:** E/F điền SKU như thường, **G = `Chờ anh duyệt tay`**,
-   **cột O tab 2.Chấm KOC (Ghi chú)** ghi thêm lý do ngắn (Book không còn cột
-   Ghi chú từ 04/12/2026): `Không tìm được hồ sơ` / `KOC mới, chưa
+   **Dòng CHỜ ANH XEM:** E/F điền SKU như thường, **G = `Chưa bấm duyệt mẫu`**
+   (chốt 17/12/2026, bỏ giá trị `Chờ anh duyệt tay`; anh nhìn D màu cam là biết
+   ca chờ), **cột O tab 2.Chấm KOC (Ghi chú)** ghi thêm lý do ngắn (cột H Book
+   là chỗ ANH ghi, Claude không ghi vào đó): `Không tìm được hồ sơ` / `KOC mới, chưa
    có doanh số` / `Khác {T}%, thời trang 0% — hạng mục: …`.
    **Dòng ⭐ KOC tốt** (M ≥ 85 hoặc live đạt chuẩn): cột O tab 2 ghi thêm
    `⭐ KOC tốt: …` như Step 3.
@@ -313,10 +315,15 @@ asked:
 3. Map it to the dropdown value in `'0.Danh mục SKU'!F2:F45` (e.g.
    `CL01 - Chất Lông-Shin`) and write that into Book columns **E and F**
    (same value in both — KOC asked for it, shop is sending exactly that).
-4. Set Book column **G (Hành động)**: `Chưa bấm duyệt mẫu` cho DUYỆT,
-   `Chờ anh duyệt tay` cho CHỜ ANH XEM. Dropdown G chỉ còn **4 giá trị** (chủ
-   shop rút gọn 04/12/2026): `Chưa bấm duyệt mẫu` / `Chờ anh duyệt tay` /
-   `Đã duyệt` / `Đã từ chối`. Giá trị `Chờ KOC phản hồi thêm mẫu` đã bỏ.
+4. Set Book column **G (Hành động)**: `Chưa bấm duyệt mẫu` cho cả DUYỆT lẫn
+   CHỜ ANH XEM. Dropdown G có **4 giá trị** (chủ shop chốt 17/12/2026, thay
+   bản 04/12): `Chưa bấm duyệt mẫu` / `Yêu cầu huỷ / Hết hạn` / `Đã duyệt` /
+   `Đã từ chối`. Giá trị `Chờ anh duyệt tay` đã bỏ (anh không cần trạng thái
+   riêng — cột D đã hiện CHỜ ANH XEM màu cam). **`Yêu cầu huỷ / Hết hạn`** là
+   của Claude: khi ở Bước 0 thấy yêu cầu mẫu của một KOC đang `Chưa bấm duyệt
+   mẫu` **không còn ở tab "Chờ xem xét"** mà nằm ở tab Đã huỷ / Hết hạn trên
+   TikTok (KOC rút yêu cầu, hoặc quá hạn duyệt) → đổi G sang giá trị này, dòng
+   tô xám, không nhắn gì thêm. Giá trị `Chờ KOC phản hồi thêm mẫu` đã bỏ từ 04/12.
    **Never leave G blank** — the shop owner wants an explicit value they
    can scan for, not an implied "blank = pending".
 5. **(CHỐT 2026-11-16 — thay cho quy tắc copy-format bên dưới) KHÔNG cần copy
@@ -331,10 +338,15 @@ asked:
      tiếp theo" theo **cột C**, KHÔNG theo các cột công thức. KHÔNG dùng
      `append_values`/`appendCells`/`insertDimension` — dùng `update_values` với
      range cụ thể.
-   - **Book**: chỉ ghi vào E, F, G. Không ghi vào A–D, H (công thức) và không ghi
-     gì từ cột I trở đi (đã xoá 04/12/2026).
-   - Màu Book: `Chờ anh duyệt tay` → cả dòng **vàng nhạt** (thêm 01/12/2026,
-     để anh nhìn ra ngay ca cần quyết); `Đã duyệt` xanh lá; `Đã từ chối` đỏ nhạt.
+   - **Book**: chỉ ghi vào E, F, G. Không ghi vào A–D và không ghi gì từ cột I
+     trở đi (đã xoá 04/12/2026). **Cột H `Ghi chú` là của chủ shop** (đổi tên từ
+     `Cảnh báo` + bỏ công thức "Điền vào sổ kho" ngày 17/12/2026): anh ghi lý do
+     từ chối vào đó — Claude **chỉ đọc, không ghi, không xoá**. Lý do anh ghi ở
+     H là dữ liệu học luật chấm (xem
+     [references/ra-soat-tu-choi-17-12-2026.md](references/ra-soat-tu-choi-17-12-2026.md)).
+   - Màu Book: `Yêu cầu huỷ / Hết hạn` → cả dòng **xám** (17/12/2026, thay màu
+     vàng của `Chờ anh duyệt tay` cũ); `Đã duyệt` xanh lá; `Đã từ chối` đỏ nhạt.
+     Ca CHỜ ANH XEM nhận ra bằng chữ `CHỜ ANH XEM` màu cam ở cột D.
    - Ghi bằng `update_values` thì số/ngày phải đúng kiểu: ngày ghi dạng
      `DD/MM/YYYY`, % ghi dạng số thập phân (0.824) — format ô đã có sẵn.
    - **Sau khi ghi, kiểm 1 lần**: đọc lại dòng vừa ghi bằng `get_spreadsheet`
@@ -368,8 +380,8 @@ asked:
      into 2.Nhập KOC via RANK). Without this step, A/B/C/D remain empty
      and the KOC name won't show up. Confirmed real sự cố 2026-11-09:
      dòng 83–93 missing formulas, fixed manually by copyPaste PASTE_NORMAL
-     cols 0–3 from row above. Add PASTE_NORMAL for col H (index 7–8) too
-     for the "Điền vào sổ kho" formula.
+     cols 0–3 from row above. (Cột H không còn công thức từ 17/12/2026 —
+     đừng paste gì vào H, đó là ô Ghi chú của chủ shop.)
    - `pasteType: "PASTE_FORMAT"` next — carries borders, background,
      font, alignment, and (usually) the plain-list dropdown on column G.
    - `pasteType: "PASTE_DATA_VALIDATION"` on **columns E–F specifically**
@@ -595,7 +607,8 @@ End with a short summary (Telegram), gom **3 nhóm** (chốt 01/12/2026):
 1. **DUYỆT** — tên + điểm, đã nhắn gì, dòng Book nào.
 2. **CHỜ ANH XEM** — tên + lý do (`không tìm được hồ sơ` / `chưa có doanh số` /
    `Khác {T}%, thời trang 0%`) + dòng Book. Nhắc anh: trên Book đổi Hành động
-   sang `Đã duyệt` hoặc `Đã từ chối`, lượt sau Claude nhắn KOC giúp.
+   sang `Đã duyệt` hoặc `Đã từ chối` (lý do ghi cột H Ghi chú), lượt sau Claude
+   nhắn KOC giúp.
 3. **⭐ KOC tốt** — tên + 1 dòng số liệu (món TT, live GPM/buổi, DT/video).
 
 Rồi KHÔNG DUYỆT (tên + điểm, đã nhắn hoàn tiền mẫu). KOC nào % thời trang = 0

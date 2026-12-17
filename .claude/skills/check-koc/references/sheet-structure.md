@@ -145,8 +145,8 @@ Q = RANK, C = tên, M = điểm, N = kết quả).
 | D | Kết quả | row ≥236 same pattern pulling column N |
 | E | Sản phẩm KOC yêu cầu | manual — chip dropdown, source `'0.Danh mục SKU'!$F$2:$F$45` |
 | F | Sản phẩm gửi cho KOC | manual — same dropdown source as E |
-| G | Hành động | manual — dropdown 4 giá trị: `Chưa bấm duyệt mẫu` / `Chờ anh duyệt tay` / `Đã duyệt` / `Đã từ chối`. **Always write an explicit value.** |
-| H | Cảnh báo | **formula**: `=IF(Fr<>"";"Điền vào sổ kho";"")` |
+| G | Hành động | manual — dropdown 4 giá trị (chốt 17/12/2026): `Chưa bấm duyệt mẫu` / `Yêu cầu huỷ / Hết hạn` / `Đã duyệt` / `Đã từ chối`. Claude ghi `Chưa bấm duyệt mẫu` cho DUYỆT **và** CHỜ ANH XEM; `Yêu cầu huỷ / Hết hạn` khi yêu cầu mẫu đã rời tab "Chờ xem xét" sang Đã huỷ/Hết hạn. Chủ shop đổi sang `Đã duyệt` / `Đã từ chối`. **Always write an explicit value.** Giá trị cũ `Chờ anh duyệt tay` (01/12–17/12/2026) đã bỏ. |
+| H | Ghi chú | **manual, CỦA CHỦ SHOP** — anh ghi lý do không duyệt. Claude chỉ đọc. (Trước 17/12/2026 là cột `Cảnh báo` công thức `=IF(Fr<>"";"Điền vào sổ kho";"")`, đã bỏ công thức.) |
 
 Bảng chỉ còn A–H (chủ shop xoá cột I–U ngày 04/12/2026). **Không ghi gì vào cột
 I trở đi.**
@@ -159,7 +159,8 @@ Cả 2 tab đã dựng sẵn format + dropdown + công thức đến **dòng 300
 ghi giá trị.
 
 - Book — `=$G2="Đã duyệt"` xanh lá · `=$G2="Đã từ chối"` đỏ nhạt ·
-  `=$G2="Chờ anh duyệt tay"` vàng nhạt. Tô đỏ dòng đang tìm (A1) ưu tiên cao nhất.
+  `=$G2="Yêu cầu huỷ / Hết hạn"` xám (17/12/2026, thay luật vàng của `Chờ anh
+  duyệt tay`). Tô đỏ dòng đang tìm (A1) ưu tiên cao nhất.
 
 ## Tab "9.Nhập KOC (cũ, dừng 4/12/2026)" (sheetId `723578113`) — LƯU TRỮ
 

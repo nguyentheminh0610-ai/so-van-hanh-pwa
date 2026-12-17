@@ -284,6 +284,13 @@ def main():
             # file tuỳ chọn → chỉ in lưu ý, KHÔNG chặn cả tháng (sổ tự bỏ file sai kỳ)
             print(f"  ⚠ Lưu ý: Shop Performance là kỳ {a['tu']:%d/%m/%Y}-{a['den']:%d/%m/%Y}, KHÁC tháng file đơn hàng TikTok — tải nhầm kỳ")
 
+    # file QC TikTok chỉ tên file mang kỳ → so với tháng của file đơn hàng (sổ cũng tự bỏ file sai kỳ)
+    for r in ('tiktokAdsProduct', 'tiktokAdsLive', 'tiktokAdsCreative'):
+        if r in found and 'tu' in found.get('tiktokOrders', {}):
+            d, m = found['tiktokOrders']['tu'], re.search(r'(20\d\d)-(\d\d)-\d\d', found[r]['file'])
+            if m and (int(m.group(1)), int(m.group(2))) != (d.year, d.month):
+                print(f"  ⚠ Lưu ý: {found[r]['file']} KHÁC tháng file đơn hàng TikTok — tải nhầm kỳ")
+
     # khoảng ngày 2 sàn có khớp nhau không
     if 'shopeeOrders' in found and 'tiktokOrders' in found:
         a, b = found['shopeeOrders'], found['tiktokOrders']
