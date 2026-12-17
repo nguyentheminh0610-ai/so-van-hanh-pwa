@@ -109,7 +109,8 @@ Từ 15/12/2026 file CSV này đi được cả đường ống tự động (tr
 > link). Registry đã đặt `thu_cong: true` cho 3 mục.
 >
 > **Hằng tháng (chủ shop chốt 17/12/2026: Claude tải qua Chrome Minh):** task theo lịch
-> `tai-ads-tiktok-hang-thang`, ngày 1 và 15 khoảng 03:20, làm theo mục 4b. Thiếu file thì sau khi
+> `tai-ads-tiktok-hang-thang`, đêm ngày 1–6 và 15–20 khoảng 03:20, làm theo mục 4b.
+> Xong lượt nào đánh dấu lượt đó, các đêm sau thoát ngay; hỏng thì đêm sau tự thử lại. Thiếu file thì sau khi
 > lên sổ máy nhắc qua Telegram.
 >
 > **Lên sổ không còn làm mất phần tách KOC/shop:** lên sổ là ghi đè cả kỳ, trước đây chỉ dùng file
@@ -135,17 +136,29 @@ Cả 4 file đều **tuỳ chọn**: thiếu thì sổ vẫn lên số, chỉ m�
 ⚠️ Đây là trang chạy quảng cáo bằng tiền thật. **CHỈ bấm:** Product/LIVE GMV Max, Chiến dịch, Mẫu
 quảng cáo, Xuất, Tổng hợp. **KHÔNG bấm** nút Bật/Tắt, Chỉnh sửa, Tăng cường, Áp dụng, Tạo quảng cáo.
 
+0. **Chạy trước tiên:** `py tools\nap_file_ads.py --can-tai`. In `KHONG_CAN` → **kết thúc luôn, không
+   mở Chrome**. In `CAN_TAI` → dùng đúng link nó in ra (đã tính sẵn ngày), không tự tính ngày.
 1. `select_browser` `40800ac7-074b-4077-be62-257ed7e08ef7` (gọi riêng) → mở tab mới:
-   `https://seller-vn.tiktok.com/ads-creation/dashboard?mpa=1&type=product&list_start_date=<ms>&list_end_date=<ms>`
-   (ms của 00:00 giờ VN ngày đầu và ngày cuối tháng trước). Đợi 8 giây.
+   link ở bước 0. Đợi 8 giây. Ghi lại số **"Chi phí"** ở khối Tổng quan.
 2. Cuộn tới "Danh sách chiến dịch", **chụp màn hình kiểm ô ngày của khối này đúng tháng**.
 3. Product GMV Max + tab Chiến dịch → Xuất → **Tổng hợp** → đợi 20 giây. File **tự rơi vào
    Downloads**, không cần bấm trong Lịch sử xuất.
 4. Tab **Mẫu quảng cáo** → Xuất → Tổng hợp → đợi 20–60 giây.
 5. **LIVE GMV Max** (tab Chiến dịch) → Xuất → Tổng hợp → đợi 20 giây.
-6. `py tools\nap_file_ads.py` — kiểm đủ 3 file đúng kỳ, chép lên Drive, kỳ nào đã lên sổ thì tính lại.
+6. `py tools\nap_file_ads.py --tong <số Chi phí ở bước 1>` — kiểm đủ 3 file đúng kỳ, chép lên Drive, kỳ nào đã lên sổ thì tính lại.
    Báo thiếu file nào thì xuất lại đúng file đó **một lần**.
 7. Đóng tab vừa mở.
+8. Không tải được (đăng xuất, CAPTCHA, Chrome không kết nối, thử lại 1 lần vẫn thiếu):
+   `py tools\nap_file_ads.py --bao-loi "<lý do ngắn>"` rồi dừng. Đêm sau task tự chạy lại.
+
+**Các chốt chống sai số (17/12/2026, đã thử giả lập 12 tình huống + chạy `computeAll` thật):**
+- Máy chỉ nhận đủ cả 3 file, đúng kỳ trên tên file, tổng khớp màn hình (lệch < 2%).
+- File tháng khác lạc vào thư mục Drive: robot bỏ qua. Thả tay lên sổ: sổ bỏ file đó và báo rõ.
+- Thiếu file Product mà có LIVE: trước đây sổ tính tiền video = 0 (lãi cao giả) → nay dùng số cấn ví.
+- Gộp kỳ có tháng thiếu file: trước đây mất hết phần tách → nay vẫn hiện, phần thiếu thành dòng riêng.
+- Thả 3 file ads vào tab "Tải file & lịch sử": sổ tự gợi ý tháng và điền các file còn lại. Trước đây
+  không gợi ý khi thả nhiều file, và T1–T7/2026 bị gợi ý nhầm sang tháng sau.
+- Khối "Quảng cáo 2 sàn" có dòng "File quảng cáo TikTok của tháng: ✓/✗" cho từng file.
 
 ### 4c. Muốn máy tắt vẫn chạy → API chính thức của TikTok (chưa làm, chờ chủ shop đăng ký)
 

@@ -393,7 +393,16 @@ function updateValidityAndButton(){
       summaryEl.className = 'dl-summary is-warn';
       summaryEl.textContent = '⚠ Còn ' + detectedFiles.filter(e => e.error).length + ' dòng cần sửa ở trên trước khi tính toán.';
     } else {
-      summaryEl.style.display = 'none';
+      // (17/12/2026) Lưu là ghi đè cả tháng → thiếu file quảng cáo thì phần tách KOC/shop mất theo.
+      const thieuQC = ['tiktokAdsProduct', 'tiktokAdsLive', 'tiktokAdsCreative'].filter(k => !roleCounts[k]);
+      if (thieuQC.length && detectedFiles.length){
+        summaryEl.style.display = 'block';
+        summaryEl.className = 'dl-summary is-warn';
+        summaryEl.textContent = 'Vẫn tính được, nhưng thiếu ' + thieuQC.length + '/3 file quảng cáo TikTok ('
+          + thieuQC.map(k => TEN_FILE_QC_TIKTOK[k]).join(', ') + ') nên không tách đủ tiền quảng cáo KOC / shop.';
+      } else {
+        summaryEl.style.display = 'none';
+      }
     }
   }
 
@@ -438,20 +447,27 @@ async function maybeSuggestMonthMatch(hasMissingRequired){
   // Chỉ gợi ý khi CHỈ có đúng 1 file tuỳ chọn nhận diện được tháng trong khu
   // thả file (đúng kịch bản "vừa kéo thêm 1 file mới") — tránh lấy nhầm 1
   // dòng còn sót lại từ thao tác trước đó nếu chưa refresh trang.
+  // (17/12/2026) Cho phép NHIỀU file tuỳ chọn miễn là cùng 1 tháng: quảng cáo TikTok luôn đi
+  // bộ 3 file (Product/Live/Creative), trước đây thả cả 3 thì không hiện gợi ý.
   const optionalWithMonth = detectedFiles.filter(e => e.role && e.monthKey && !e.error && ROLE_META[e.role] && !ROLE_META[e.role].required);
-  if (optionalWithMonth.length !== 1){ renderDlSuggest(null); return; }
+  if (!optionalWithMonth.length || optionalWithMonth.length !== detectedFiles.length
+    || new Set(optionalWithMonth.map(e => e.monthKey)).size !== 1){ renderDlSuggest(null); return; }
   const candidate = optionalWithMonth[0];
   // Luôn tải lại mới nhất từ server (không dùng cache) — tránh khớp nhầm nếu
   // danh sách tháng đã lưu vừa thay đổi (thêm/sửa) sau lần tải trước đó.
   const rows = await ensureLibraryRowsLoaded(true);
   if (runId !== suggestRunId) return; // đã có thay đổi khác trong lúc chờ tải
-  const matches = (rows || []).filter(r => r.period_start && String(r.period_start).slice(0, 7) === candidate.monthKey);
+  // period_start các tháng cũ lệch sớm 1 ngày (T7/2026 lưu 2026-06-30) → so thẳng 7 ký tự đầu là
+  // gợi ý NHẦM sang tháng kế tiếp. Dùng monthOfPeriodStart (cộng 15 ngày) mới đúng.
+  const matches = (rows || []).filter(r => {
+    if (!r.period_start) return false;
+    const p = monthOfPeriodStart(r.period_start);
+    return p.y + '-' + String(p.m + 1).padStart(2, '0') === candidate.monthKey;
+  });
   if (matches.length !== 1){ renderDlSuggest(null); return; }
   const record = matches[0];
-  const rangeText = (record.period_start && record.period_end)
-    ? fmtDateVN(record.period_start) + ' – ' + fmtDateVN(record.period_end)
-    : '';
-  renderDlSuggest(`⚡ File "${esc(candidate.file.name)}" thuộc <b>${esc(candidate.monthLabel)}</b> — trùng với tháng đã lưu <b>"${esc(record.label)}"</b>${rangeText ? ' (' + esc(rangeText) + ')' : ''}. Kiểm tra đúng khoảng ngày rồi hẵng bấm:
+  const tenFile = optionalWithMonth.length === 1 ? `File "${esc(candidate.file.name)}"` : `${optionalWithMonth.length} file vừa thả`;
+  renderDlSuggest(`⚡ ${tenFile} thuộc <b>${esc(candidate.monthLabel)}</b> — trùng với tháng đã lưu <b>"${esc(record.label)}"</b>. Đúng tháng thì bấm:
     <button type="button" class="dl-suggest-apply" data-id="${esc(record.id)}">Tự động điền các file còn lại của tháng này</button>`);
 }
 

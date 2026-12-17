@@ -123,6 +123,19 @@ def _xls(thu_muc):
             if f.lower().endswith(('.xlsx', '.xls')) and not f.startswith('~$')]
 
 
+def qc_sai_ky(role, path, ky):
+    """File QC TikTok không có ngày bên trong, chỉ TÊN file mang kỳ. Bỏ nhầm file tháng khác vào
+    thư mục Drive là sổ cộng nhầm tiền mà không ai biết (thêm 17/12/2026) → True = sai kỳ."""
+    import re
+    if role not in ROLE_QC_TIKTOK:
+        return False
+    ngay = re.findall(r'(20\d\d)-(\d\d)-\d\d', os.path.basename(path))
+    sai = any('%s-%s' % n != ky for n in ngay[:2])
+    if sai:
+        print('  ⚠ Bỏ qua %s: file quảng cáo không phải của kỳ %s' % (os.path.basename(path), ky))
+    return sai
+
+
 def role_cua(check, path):
     try:
         return check.classify(path)[0]
@@ -248,7 +261,7 @@ def gom_bo_file_tu_drive(check, ky, downloads):
         for f in _xls(d):
             p = os.path.join(d, f)
             role = role_cua(check, p)
-            if not role:
+            if not role or qc_sai_ky(role, p, ky):
                 continue
             mt = os.path.getmtime(p)
             if role not in moi_nhat or mt > moi_nhat[role][0]:
@@ -456,7 +469,7 @@ def bo_sung_file_tuy_chon(check, ky, downloads):
         d = thu_muc_san_cua_ky(ky, san)
         for p in (ds(d) if os.path.isdir(d) else []):
             r = role_cua(check, p)
-            if r in tuy_chon - co and (r not in moi or os.path.getmtime(p) > os.path.getmtime(moi[r])):
+            if r in tuy_chon - co and not qc_sai_ky(r, p, ky) and (r not in moi or os.path.getmtime(p) > os.path.getmtime(moi[r])):
                 moi[r] = p
     for r, p in sorted(moi.items()):
         shutil.copy2(p, downloads)
@@ -504,11 +517,13 @@ def len_so(check, t, ky, lan, downloads):
               them_env=None if co_income else {'SVH_CHO_PHEP_THIEU_INCOME': '1'})
     if rc != 0:
         return rc
+    # Claude tải 3 file này lúc ~3h20, lỗi thì đêm sau tự thử lại (nap_file_ads.py). Nhắc 1 lần/lượt.
     if not all(r in co for r in ROLE_QC_TIKTOK):
         bao_telegram('📣 Sổ Vận Hành %s: chưa có đủ 3 file quảng cáo TikTok nên chưa tách được '
-                     'tiền ads KOC / shop. Trên Seller Center: Marketing → Quảng cáo cửa hàng → '
-                     'chọn đúng tháng → Xuất → Tổng hợp, lấy 3 file (Product, LIVE, Mẫu quảng '
-                     'cáo) bỏ vào %s.' % (ky, thu_muc_san_cua_ky(ky, 'TikTok Shop')))
+                     'tiền ads KOC / shop. Các số khác vẫn lên bình thường. Đêm nay máy tự tải '
+                     'lại rồi cập nhật sổ. Anh kiểm giúp em Chrome Minh còn đăng nhập TikTok.' % ky)
+    elif not da_hoan_tat('thang', ky, lan, 'ads'):
+        print('  (file quảng cáo TikTok đang dùng là bản tải trước lượt %s)' % lan)
     if not co_income:
         danh_dau_hoan_tat('thang', ky, lan, 'sotam')
         bao_telegram('📥 Sổ Vận Hành %s: anh bỏ file Income Shopee vào %s giúp em — '

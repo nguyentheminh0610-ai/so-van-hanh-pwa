@@ -429,7 +429,7 @@ function buildPnlHtml(res, opts){
   line('= LÃI GỘP', vnd(p.laiGop) + pct(p.laiGop, p.doanhThu), 'total');
   line('− Phí sàn (đủ khoản, từ file tài chính)', fmtVND(p.phiSan));
   if (p.quangCaoGmvMax) line('− Quảng cáo TikTok (GMV Max)', fmtVND(p.quangCaoGmvMax),
-    '', (res.tiktok && res.tiktok.ads && res.tiktok.ads.nguon === 'gmvmax') ? '(video + LIVE, từ file GMV Max)' : '(tạm lấy số cấn ví trong file tài chính — chưa có file GMV Max)');
+    '', (res.tiktok && res.tiktok.ads && res.tiktok.ads.nguon === 'gmvmax-mot-phan') ? '(có tháng chưa có file GMV Max, tháng đó lấy số cấn ví)' : (res.tiktok && res.tiktok.ads && res.tiktok.ads.nguon === 'gmvmax') ? '(video + LIVE, từ file GMV Max)' : '(tạm lấy số cấn ví trong file tài chính — chưa có file GMV Max)');
   line('= Lãi sau phí sàn &amp; quảng cáo', vnd(p.laiSauPhiSan) + pct(p.laiSauPhiSan, p.doanhThu), 'total');
   if (cpVatTu) line('− Vật tư đóng gói <span class="pnl-note">(chi phí biến đổi)</span>', fmtVND(cpVatTu));
   line('= LÃI ĐÓNG GÓP', vnd(laiDongGop) + (bienDongGop !== null ? ' <span class="pnl-pct">biên ' + fmtPct(bienDongGop, 1) + '</span>' : ''), 'total');
@@ -762,7 +762,7 @@ function buildChiPhiHtml(res, opts){
     ${row('Phí sàn Shopee', phiSp, ghiChuPhi(s2, tlSp))}
     ${row('Phí sàn TikTok', phiTt, ghiChuPhi(t2, tlTt))}
     ${row('Quảng cáo Shopee', adsSp, '(' + nguonAds + ')')}
-    ${row('Quảng cáo TikTok (GMV Max)', adsTt, (t2.ads && t2.ads.nguon === 'gmvmax') ? '(video + LIVE, từ file GMV Max)' : '(tạm: số cấn ví trong file tài chính)')}
+    ${row('Quảng cáo TikTok (GMV Max)', adsTt, (t2.ads && t2.ads.nguon === 'gmvmax-mot-phan') ? '(có tháng lấy số cấn ví)' : (t2.ads && t2.ads.nguon === 'gmvmax') ? '(video + LIVE, từ file GMV Max)' : '(tạm: số cấn ví trong file tài chính)')}
     ${luong ? row('Lương nhân viên (kho + live)', luong, '') : ''}
     ${vatTu ? row('Vật tư đóng gói', vatTu, '(chi phí biến đổi)') : ''}
     ${khac ? row('Chi phí khác', khac, '') : ''}
@@ -801,9 +801,11 @@ function buildQuangCaoHtml(res, adsSp, adsTt, nguonAdsSp){
     <td class="num">${roiTxt(roi)}</td></tr>`);
 
   let tiktokNote = '';
-  if (ta && ta.nguon === 'gmvmax'){
+  // 'gmvmax-mot-phan' = kỳ gộp, có tháng chưa có file → vẫn hiện phần đã tách được
+  const coTach = !!(ta && (ta.nguon === 'gmvmax' || ta.nguon === 'gmvmax-mot-phan'));
+  if (coTach){
     const v = ta.video, l = ta.live, nd = ta.noiDung;
-    row('<b>TikTok — tổng quảng cáo</b>', ta.chiPhi, dtTt, ta.doanhThu, ta.roi, 'ads-sum', '(GMV Max, chi phí ròng)');
+    row('<b>TikTok — tổng quảng cáo</b>', ta.chiPhi, dtTt, ta.doanhThu, ta.roi, 'ads-sum', ta.chiPhiThieuFile ? '(gồm cả tháng chưa có file)' : '(GMV Max, chi phí ròng)');
     if (v){
       row('&nbsp;&nbsp;Quảng cáo VIDEO <span class="pnl-note">(Product GMV Max)</span>', v.chiPhiRong, dtTt, v.doanhThu, v.roi, '',
         v.soChienDichCoChi ? `${v.soChienDichCoChi} chiến dịch có chi` : '');
@@ -822,6 +824,7 @@ function buildQuangCaoHtml(res, adsSp, adsTt, nguonAdsSp){
     }
     if (l) row('&nbsp;&nbsp;Quảng cáo LIVE <span class="pnl-note">(LIVE GMV Max)</span>', l.chiPhiRong, dtTt, l.doanhThu, l.roi, '',
       l.soChienDichCoChi ? `${l.soChienDichCoChi} chiến dịch có chi` : '');
+    if (ta.chiPhiThieuFile) row('&nbsp;&nbsp;Chưa tách được', ta.chiPhiThieuFile, dtTt, null, null, '', `${ta.thangThieuFile} tháng chưa có file, lấy số cấn ví`);
     const lech = ta.chenhLechTuVi;
     tiktokNote = `TikTok: số lấy từ 3 file GMV Max (chi phí <b>ròng</b> sau ưu đãi${ta.chiPhiGop && Math.round(ta.chiPhiGop) !== Math.round(ta.chiPhi) ? `; chi phí gộp ${fmtVND(ta.chiPhiGop)}` : ''}). `
       + `File tài chính cùng kỳ cấn ví <b>${fmtVND(ta.tuVi)}</b>${(lech !== null && Math.abs(lech) > 1000) ? ` — lệch ${fmtVND(lech)} so với chi phí thật (ví bị trừ theo ngày quyết toán, không theo ngày chạy quảng cáo; bình thường vài triệu, lệch lớn thì soi)` : ' — khớp'}.`
@@ -829,7 +832,7 @@ function buildQuangCaoHtml(res, adsSp, adsTt, nguonAdsSp){
   } else {
     row('<b>TikTok — quảng cáo GMV Max</b>', adsTt, dtTt, null, null, 'ads-sum',
       adsTt ? '(tạm: tiền cấn ví trong file tài chính — tải 3 file GMV Max để tách video/LIVE/KOC)' : '(CHƯA CÓ — tải 3 file GMV Max)');
-    tiktokNote = 'TikTok: chưa có file GMV Max của kỳ này nên chỉ biết tổng tiền ví bị cấn, chưa tách video / LIVE / KOC / shop. Robot PC tải 3 file này từ Quảng cáo → Bảng thông tin quảng cáo → Xuất → Tổng hợp (Product campaign data, Live campaign data, Creative data).';
+    tiktokNote = 'TikTok: chưa có file GMV Max của kỳ này nên chỉ biết tổng tiền ví bị cấn, chưa tách video / LIVE / KOC / shop. Máy tự tải 3 file này đêm ngày 1 và 15, lỗi thì các đêm sau tự thử lại.';
   }
   row('<b>Shopee — Dịch vụ Hiển thị</b>', adsSp, dtSp, sa ? sa.doanhSo : null, sa ? sa.roas : null, 'ads-sum', `(${nguonAdsSp}${sa && sa.thieuChienDichLe ? ' — file "Chiến dịch nhóm", THIẾU chiến dịch lẻ' : ''})`);
   // Doanh thu QC tổng chỉ hiện khi CẢ HAI sàn đều có số — tháng cũ (chưa có file GMV Max)
@@ -841,13 +844,14 @@ function buildQuangCaoHtml(res, adsSp, adsTt, nguonAdsSp){
 
   // thanh tỷ trọng tiền quảng cáo
   const parts = [];
-  if (ta && ta.nguon === 'gmvmax' && ta.noiDung && ta.noiDung.nhom){
+  if (coTach && ta.noiDung && ta.noiDung.nhom){
     const g = ta.noiDung.nhom;
     const khacVideo = Math.max(0, (ta.video ? ta.video.chiPhiRong : 0) - n(g.videoAff && g.videoAff.chiPhi) - n(g.videoShop && g.videoShop.chiPhi) - n(g.theSP && g.theSP.chiPhi) - n(g.khac && g.khac.chiPhi));
     parts.push({ name: 'TikTok video KOC', v: n(g.videoAff && g.videoAff.chiPhi), c: '#1a1a2e' });
     parts.push({ name: 'TikTok video shop', v: n(g.videoShop && g.videoShop.chiPhi), c: '#6366f1' });
     parts.push({ name: 'TikTok thẻ SP', v: n(g.theSP && g.theSP.chiPhi) + n(g.khac && g.khac.chiPhi) + khacVideo, c: '#a78bfa' });
     parts.push({ name: 'TikTok LIVE', v: ta.live ? n(ta.live.chiPhiRong) : 0, c: '#06b6d4' });
+    parts.push({ name: 'TikTok chưa tách', v: n(ta.chiPhiThieuFile), c: '#94a3b8' });
   } else {
     parts.push({ name: 'TikTok', v: adsTt, c: '#1a1a2e' });
   }
@@ -870,6 +874,10 @@ function buildQuangCaoHtml(res, adsSp, adsTt, nguonAdsSp){
     kocHtml = `<details style="margin-top:8px;"><summary style="font-size:12px;color:var(--ink-faint);cursor:pointer;">🎬 Top KOC được bơm quảng cáo nhiều nhất (tiền GMV Max rót vào video của họ)</summary>
     <table class="dtable" style="margin-top:6px;"><thead><tr><th>Tài khoản TikTok</th><th style="text-align:right">Video</th><th style="text-align:right">Tiền QC</th><th style="text-align:right">Doanh thu QC</th><th style="text-align:right">ROI</th></tr></thead><tbody>${trs}</tbody></table></details>`;
   }
+  // Tình trạng 3 file nguồn của đúng tháng đang xem — nhìn là biết máy đã tải đủ chưa (17/12/2026)
+  const fileHtml = (ta && ta.thangThieuFile === undefined) ? `<p style="font-size:12px;color:var(--ink-faint);margin:6px 0 0;">File quảng cáo TikTok của tháng: ${
+    [['Creative data (KOC / shop)', ta.noiDung], ['Live campaign data (LIVE)', ta.live], ['Product campaign data (tổng)', ta.video]]
+      .map(([ten, co]) => co ? `✓ ${ten}` : `<b style="color:var(--warn);">✗ thiếu ${ten}</b>`).join(' · ')}</p>` : '';
   const gopNote = (ta && ta.thangThieuFile) ? `<p style="font-size:12px;color:var(--warn);margin:6px 0 0;">⚠ ${ta.thangThieuFile} tháng trong kỳ gộp chưa có file GMV Max — phần TikTok của các tháng đó chỉ là số cấn ví, chưa tách video/LIVE.</p>` : '';
 
   return `
@@ -879,6 +887,7 @@ function buildQuangCaoHtml(res, adsSp, adsTt, nguonAdsSp){
     <table class="dtable" style="margin-top:10px;"><thead><tr><th>Khoản quảng cáo</th><th style="text-align:right">Chi phí</th><th style="text-align:right">% DT sàn</th><th style="text-align:right">% tổng QC</th><th style="text-align:right">Doanh thu QC mang về</th><th style="text-align:right">ROI</th></tr></thead>
     <tbody>${rows.join('')}</tbody></table>
     <p style="font-size:12px;color:var(--ink-faint);margin:8px 0 0;">${tiktokNote} Shopee: "Doanh thu QC" = Doanh số trong báo cáo Dịch vụ Hiển thị; ROI = ROAS.</p>
+    ${fileHtml}
     ${gopNote}
     ${kocHtml}
   </div>`;

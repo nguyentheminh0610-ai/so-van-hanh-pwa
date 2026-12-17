@@ -515,7 +515,9 @@ function computeTiktokAds(aoa, ttQuangCaoTuVi, warnings){
   const video = parseTiktokAdsCampaign(aoa.tiktokAdsProduct, 'Product/video', warnings);
   const live = parseTiktokAdsCampaign(aoa.tiktokAdsLive, 'LIVE', warnings);
   const noiDung = parseTiktokAdsCreative(aoa.tiktokAdsCreative, warnings);
-  const coFile = !!(video || live);
+  // Phải có file Product mới tin là đủ: chỉ có LIVE mà coi là đủ thì tiền video = 0, chi phí
+  // thấp giả tạo, lãi cao giả tạo (17/12/2026) → khi đó lùi về số cấn ví trong file tài chính.
+  const coFile = !!video;
   const chiPhi = coFile ? ((video ? video.chiPhiRong : 0) + (live ? live.chiPhiRong : 0)) : (ttQuangCaoTuVi || 0);
   const chiPhiGop = coFile ? ((video ? video.chiPhi : 0) + (live ? live.chiPhi : 0)) : null;
   const doanhThu = coFile ? ((video ? (video.doanhThu || 0) : 0) + (live ? (live.doanhThu || 0) : 0)) : null;
@@ -526,7 +528,7 @@ function computeTiktokAds(aoa, ttQuangCaoTuVi, warnings){
         + 'đ so với Product campaign data (' + fmtNumVi(video.chiPhi) + 'đ) — 2 file có thể xuất khác kỳ, hoặc danh sách mẫu QC chưa đủ. Phần tách KOC/shop chỉ đúng tương đối.');
     }
   }
-  if (coFile && !video) warnings.push('Quảng cáo TikTok: có file LIVE GMV Max nhưng THIẾU file "Product campaign data" — tiền quảng cáo video đang = 0.');
+  if (!video && (live || noiDung)) warnings.push('Quảng cáo TikTok: thiếu file "Product campaign data" — chưa đủ để tính tiền quảng cáo thật, đang tạm dùng số cấn ví trong file tài chính.');
   if (coFile && !live) warnings.push('Quảng cáo TikTok: có file Product GMV Max nhưng THIẾU file "Live campaign data" — tiền quảng cáo LIVE đang = 0 (nếu kỳ này không chạy LIVE GMV Max thì bỏ qua).');
   if (video && !noiDung) warnings.push('Quảng cáo TikTok: chưa có file "Creative data" — chưa tách được tiền video KOC / video shop / thẻ sản phẩm.');
   return {
@@ -577,13 +579,17 @@ function combineTiktokAds(items){
     for (const g of Object.values(noiDung.nhom)) g.roi = (g.doanhThu && g.chiPhi) ? g.doanhThu / g.chiPhi : null;
     noiDung.topKoc = Object.values(tk).sort((a, b) => b.chiPhi - a.chiPhi).slice(0, 15);
   }
-  const chiPhi = S(d => d.chiPhi), doanhThu = coFile ? S(d => d.doanhThu) : null;
+  // Kỳ gộp có tháng thiếu file: chi phí đủ tháng nhưng doanh thu QC thì thiếu → chia ra ROI là sai,
+  // để trống ở dòng tổng (từng dòng con vẫn có ROI đúng của nó).
+  const duFile = list.every(d => d.nguon === 'gmvmax' || !num(d.chiPhi));
+  const chiPhi = S(d => d.chiPhi), doanhThu = (coFile && duFile) ? S(d => d.doanhThu) : null;
   return {
     chiPhi, chiPhiGop: coFile ? S(d => d.chiPhiGop) : null, doanhThu, doanhSo: doanhThu,
     roi: (doanhThu && chiPhi) ? doanhThu / chiPhi : null, roas: (doanhThu && chiPhi) ? doanhThu / chiPhi : null,
     donSKU: coFile ? S(d => d.donSKU) : null,
-    nguon: coFile ? (list.every(d => d.nguon === 'gmvmax') ? 'gmvmax' : 'gmvmax-mot-phan') : (chiPhi ? 'taichinh' : null),
-    thangThieuFile: list.filter(d => d.nguon !== 'gmvmax').length,
+    nguon: coFile ? (duFile ? 'gmvmax' : 'gmvmax-mot-phan') : (chiPhi ? 'taichinh' : null),
+    thangThieuFile: list.filter(d => d.nguon !== 'gmvmax' && num(d.chiPhi)).length,
+    chiPhiThieuFile: list.filter(d => d.nguon !== 'gmvmax').reduce((t, d) => t + (num(d.chiPhi) || 0), 0),
     video: sumCamp('video'), live: sumCamp('live'), noiDung,
     tuVi: S(d => d.tuVi), chenhLechTuVi: coFile ? chiPhi - S(d => d.tuVi) : null,
   };
@@ -677,6 +683,7 @@ const ROLE_META = {
 // nên KHÔNG nằm trong danh sách loại trừ này — xem detectMonthFromDateRangeInFilename().
 // tiktokShopPerformance: đuôi tên file là NGÀY XUẤT (Shop_Performance_20261211), tháng
 // dữ liệu đọc từ dòng 1 "Ngày phân tích: 01/11/2026-30/11/2026".
+const TEN_FILE_QC_TIKTOK = { tiktokAdsProduct: 'Product campaign data', tiktokAdsLive: 'Live campaign data', tiktokAdsCreative: 'Creative data' };
 const NO_FILENAME_MONTH_ROLES = new Set(['tiktokOrders', 'tiktokReturns', 'tiktokFinance', 'tiktokAffiliateOrders', 'tiktokVideoAnalysis', 'tiktokShopPerformance']);
 // 3 file quảng cáo GMV Max: nội dung KHÔNG có ngày, chỉ tên file mang kỳ
 // ("Product campaign data 2026-11-01 - 2026-11-30.xlsx") → lấy tháng từ tên.
@@ -966,7 +973,21 @@ async function computeAll(files){
     tiktokAdsLive: wbAdsL ? sheetToAOA(getSheet(wbAdsL)) : null,
     tiktokAdsCreative: wbAdsC ? sheetToAOA(getSheet(wbAdsC)) : null,
   };
-  return computeAllFromAOA(aoa);
+  // (17/12/2026) File quảng cáo TikTok KHÔNG có ngày bên trong, chỉ tên file mang kỳ. Lỡ bỏ nhầm
+  // file tháng khác thì tiền quảng cáo sai hẳn mà không dấu hiệu gì → so với tháng của file đơn
+  // hàng, lệch thì bỏ file đó và báo rõ (giống cách làm với Shop Performance).
+  const saiKy = [];
+  const thangDon = detectMonthForRole('tiktokOrders', wbTt);
+  for (const k of ['tiktokAdsProduct', 'tiktokAdsLive', 'tiktokAdsCreative']){
+    const thangQC = (aoa[k] && files[k] && files[k].name) ? detectMonthFromDateRangeInFilename(files[k].name) : null;
+    if (thangDon && thangQC && thangQC.monthKey !== thangDon.monthKey){
+      aoa[k] = null;
+      saiKy.push(`File quảng cáo TikTok "${files[k].name}" là của ${thangQC.label}, KHÁC kỳ đang tính (${thangDon.label}) — đã bỏ qua, không cộng vào. Tải lại đúng tháng.`);
+    }
+  }
+  const ketQua = computeAllFromAOA(aoa);
+  if (saiKy.length) ketQua.warnings = saiKy.concat(ketQua.warnings || []);
+  return ketQua;
 }
 
 /** Pure computation over already-parsed AOA (array-of-arrays) sheet data —
@@ -2569,7 +2590,9 @@ function combineMonthlyResults(entries){
     bomHang: sumField(d => d.tiktok.bomHang || 0),
     huyHoanTra: sumField(d => d.tiktok.huyHoanTra), loiShop: sumField(d => d.tiktok.loiShop),
     hoanVeKho: sumField(d => d.tiktok.hoanVeKho),
-    ads: combineTiktokAds(list.map(d => d.tiktok.ads)),
+    // tháng lưu trước 15/12/2026 chưa có khối ads → vẫn phải tính tiền quảng cáo của tháng đó (số cấn ví)
+    ads: combineTiktokAds(list.map(d => d.tiktok.ads || (d.tiktok.quangCaoGmvMax
+      ? { chiPhi: d.tiktok.quangCaoGmvMax, tuVi: d.tiktok.quangCaoGmvMax, nguon: 'taichinh' } : null))),
   };
   tiktok.doanhThuRong = tiktok.doanhThu - tiktok.phiSan;
   tiktok.aov = safeDiv(tiktok.doanhThu, tiktok.hoanThanh);
