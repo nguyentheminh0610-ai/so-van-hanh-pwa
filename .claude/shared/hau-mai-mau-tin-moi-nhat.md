@@ -53,6 +53,30 @@ tự đặt nhầm size, không xin lỗi, không mã 10k.
 - TikTok: Mình xin hướng dẫn bạn trả hàng hoàn tiền ạ. Đầu tiên, bạn giúp mình bấm trả hàng cho đơn vừa rồi với lý do "Đổi ý". Bạn chọn đúng lý do này giúp shop, nếu không shop bị phạt nặng lắm ạ, còn đơn trả của bạn không bị ảnh hưởng gì đâu ạ. Sau đó shipper sẽ qua lấy hàng, bạn lưu mã trả hàng để đưa shipper, tiền sẽ hoàn về ví trên sàn nhé ạ.
 - Shopee: câu y hệt, lý do "Đổi ý (Sản phẩm còn nguyên tem, nhãn mác, bao bì)".
 
+## Case 5 — Khách còn YÊU CẦU HOÀN TIỀN / TRẢ HÀNG ĐANG MỞ khi shop đang gửi bù *(Claude soạn 17/12/2026, chưa duyệt — chủ shop sửa thì sửa tại đây)*
+
+Dùng khi phiếu gửi bù đã đủ thông tin nhưng khách còn yêu cầu "Chỉ hoàn tiền" / "Trả hàng và hoàn tiền" đang mở trên sàn (luồng
+gửi bù mục 1j — case an.le2k7 17/12/2026: khách gửi đủ SĐT nhưng phiếu kẹt 12 giờ vì chưa ai nhờ rút).
+
+| Tình huống | Câu |
+|---|---|
+| Nhờ rút yêu cầu | Dạ shop đã nhận đủ thông tin và sẽ gửi bù [sản phẩm thiếu] cho bạn ạ. Hiện đơn của bạn đang có yêu cầu hoàn tiền trên sàn nên hệ thống chưa cho shop gửi bù được, bạn giúp shop rút yêu cầu đó nhé, rút xong shop gửi hàng ngay cho bạn ạ. |
+| Khách không biết rút — TikTok | Dạ bạn vào Đơn hàng của tôi → chọn đơn này → mục Trả hàng/Hoàn tiền → bấm Hủy yêu cầu giúp shop nhé ạ. Rút xong bạn nhắn shop 1 câu để shop gửi bù luôn ạ. |
+| Khách không biết rút — Shopee | Dạ bạn vào Tôi → Đơn mua → Trả hàng/Hoàn tiền → chọn yêu cầu của đơn này → Hủy yêu cầu giúp shop nhé ạ. Rút xong bạn nhắn shop 1 câu để shop gửi bù luôn ạ. |
+| Yêu cầu ghi nhiều SP hơn số thiếu | (ghép vào câu nhờ rút) Shop kiểm lại đơn thì thiếu [M] sản phẩm nên shop sẽ gửi bù đúng [M] sản phẩm cho bạn ạ. |
+
+## Case 6 — Khách muốn TRẢ CẢ ĐƠN (size không vừa) khi đơn đang giao thiếu *(Claude soạn 17/12/2026, chưa duyệt)*
+
+Chủ shop chốt 17/12/2026 (case thaiung000): khách nói quần ngắn, "trả hàng luôn cho cả đơn rồi mới đủ tiền đặt lại" → **không tư
+vấn đổi (Case 4) nữa, tư vấn trả hàng**; khách giữ nguyên yêu cầu đang mở trên sàn. Kho lưu ý: lệnh trả ghi đủ số SP đặt, hàng về
+thiếu số shop đã giao thiếu.
+
+| Tình huống | Câu |
+|---|---|
+| Tư vấn trả cả đơn | Dạ shop xin lỗi bạn vì đơn bị giao thiếu ạ. Bạn muốn trả cả đơn thì shop hỗ trợ bạn ngay, bạn cứ giữ nguyên yêu cầu trả hàng đang có trên sàn, shop duyệt rồi shipper sẽ qua lấy hàng, bạn lưu mã trả hàng để đưa shipper nhé. Tiền sẽ hoàn về ví trên sàn ạ. Sau đó bạn đặt lại size phù hợp giúp shop nhé ạ. |
+| Khách chưa mở yêu cầu | Dạ bạn bấm trả hàng cho đơn này trên sàn giúp shop nhé, lý do bạn chọn đúng tình trạng thực tế là được ạ, shop sẽ duyệt ngay cho bạn ạ. |
+| Khách hỏi "hoàn tiền phần thiếu rồi đặt lại được không" | KHÔNG tự trả lời — ghi `[chờ anh]` cho chủ shop quyết. |
+
 ## Case 1 — GIAO THIẾU (thiếu nguyên 1 sản phẩm trong đơn)
 
 Thiếu dây rút / tag mác trên 1 chiếc quần = **hàng lỗi** (case 3), không phải giao thiếu.

@@ -110,6 +110,8 @@ async function cskhLoadRows(){
 const CSKH_ERRKIND = {
   giao_nham:    { etype: 'kho_van',  dreason: 'giao_nham',    label: 'giao nhầm (lỗi kho)' },
   san_pham_loi: { etype: 'san_pham', dreason: 'san_pham_loi', label: 'lỗi sản phẩm (NCC)' },
+  // giao thiếu: bình thường luồng gửi bù tự ghi khi xong; nút trên PHIẾU gửi bù dùng cho case lạ không gửi bù được (17/12/2026)
+  giao_thieu:   { etype: 'kho_van',  dreason: 'giao_thieu',   label: 'giao thiếu (lỗi kho)' },
 };
 const CSKH_TBL_LIST = { cskh_returns: 'returns', cskh_reviews: 'reviews', cskh_chat_errors: 'chats' };
 const CSKH_SRC_LABEL = { cskh_returns: 'trả hàng', cskh_reviews: 'đánh giá', cskh_chat_errors: 'chat' };
@@ -256,10 +258,17 @@ function cskhRowInfo(tbl, row, ctx){
   // lần cuối có gì đó xảy ra với dòng này
   const dayEnd = date ? Math.min(now, new Date(date + 'T23:59:59').getTime()) : 0;
   const lastAct = Math.max(dayEnd, row.messaged_at ? new Date(row.messaged_at).getTime() : 0,
-    row.created_at ? new Date(row.created_at).getTime() : 0, last ? last.at.getTime() : 0, reopened ? 0 : ackedAt);
-  const isFault = kind !== 'return' || cskhReturnIsFault(row);      // trả hàng không do lỗi kho/SP → không thành thẻ
-  const live = isFault && !ledgerDone && (pendErr || pendAck || pendOrphan || track || reviewKeep || careOpen);
-  const autoHide = live && !waitsOwner && (now - lastAct) >= CSKH_HIDE_DAYS * CSKH_DAY_MS; // (c)
+    row.created_at ? new Date(row.created_at).getTime() : 0, last ? last.at.getTime() : 0, reopened ? 0 : ackedAt,
+    ...cskhReqParse(note).map(q => q.moAt));   // khách mở yêu cầu mới trên sàn = có chuyện mới
+  // yêu cầu trả hàng / hoàn tiền trên sàn (dòng ⚑, 17/12/2026): có "Chỉ hoàn tiền" thì luôn thành thẻ để vào khu riêng
+  const reqs = cskhReqParse(note);
+  const refundOnly = reqs.some(q => q.yc === 'chi_hoan_tien');
+  const reqOpen = cskhReqOpen(reqs);
+  const refundLive = refundOnly && !acked && cskhRefundZone(reqs);
+  const isFault = kind !== 'return' || cskhReturnIsFault(row) || refundOnly;      // trả hàng không do lỗi kho/SP → không thành thẻ
+  const live = isFault && !ledgerDone && (pendErr || pendAck || pendOrphan || track || reviewKeep || careOpen || refundLive);
+  // (c); thẻ Chỉ hoàn tiền đã đóng ở lại đủ 7 ngày như khu của nó hứa, đang mở thì không tự ẩn
+  const autoHide = live && !waitsOwner && !(refundOnly && reqOpen) && (now - lastAct) >= (refundLive ? CSKH_REFUND_ZONE_DAYS : CSKH_HIDE_DAYS) * CSKH_DAY_MS;
   const open = live && !autoHide;
   const final = isFault && (CSKH_ERR_FINAL.has(st) || acked || xongLine || autoHide || ledgerDone);
   // việc task KHÔNG tự xử lý được (bước cuối [chờ anh], tranh chấp, anh phải tự nhắn) → khu riêng đầu trang (16/12/2026).
@@ -274,7 +283,7 @@ function cskhRowInfo(tbl, row, ctx){
     else if (xongLine){ doneAt = last.at.getTime(); doneWhy = 'task báo xong'; }
     else { doneAt = lastAct; doneWhy = ''; }
   }
-  return { tbl, row, kind, date, st, acked, ackedRaw, resendOwns, ev, last, hasAckCol, care, isFault, blocked,
+  return { tbl, row, kind, date, st, acked, ackedRaw, resendOwns, ev, last, hasAckCol, care, isFault, blocked, reqs,
     pendErr, pendErrOk, pendAck, pendOrphan, track, stuck, waitsOwner, needMsg, ownerOnly, lastAct, open, final, doneAt, doneWhy };
 }
 
@@ -322,7 +331,8 @@ function cskhBuildCases(){
     // KHU VỰC theo nguồn: 1 đơn chỉ nằm ở 1 khu, ưu tiên Chat → Đánh giá → Trả hàng (chốt 16/12/2026, thay cho thứ tự
     // Chat → Trả hàng → Đánh giá ngày 22/11). Thẻ vẫn ghi đủ "1 trả hàng + 1 chat". Việc task không tự xử lý được → khu 'need'.
     const src = open.length ? open : c.infos;
-    c.area = open.some(i => i.blocked) ? 'need'
+    c.reqs = cskhReqMerge(c.infos.map(i => i.kind === 'chat' ? i.row.progress_note : i.row.message_note));
+    c.area = open.some(i => i.blocked) ? 'need' : cskhRefundZone(c.reqs) ? 'refund'
       : src.some(i => i.kind === 'chat') ? 'chat' : src.some(i => i.kind === 'review') ? 'review' : 'return';
     c.inTicket = c.open && tickets.has(c.key);
     c.care = (open.find(i => i.care) || {}).care || null;
@@ -422,7 +432,140 @@ function cskhProgressParse(text){
   return out;
 }
 function cskhProgressStripped(text){
-  return String(text || '').split('\n').filter(l => !/^\s*[▸☑⚑]/.test(l)).join(' ').trim();
+  return String(text || '').split('\n').filter(l => !/^\s*[▸☑⚑✎]/.test(l)).join(' ').trim();
+}
+
+// ---- YÊU CẦU TRẢ HÀNG / HOÀN TIỀN TRÊN SÀN = dòng ⚑ (chốt 17/12/2026, case an.le2k7 #30 + thaiung000 #27) ----------
+// Chủ shop: "cần lưu ý trạng thái trả hàng đang đóng hay mở, nếu đã từng có thì hiển thị đã mở và đóng khi nào, hiện tại ra sao".
+// Task ghi 1 dòng cho MỖI yêu cầu khách bấm trên sàn, vào cột text sẵn có (resend_cases.owner_note, cskh_returns.message_note):
+//   ⚑ hoantien=1 yc=chi_hoan_tien tt=mo mo=15/12 21:33 dong= tien=297160 sl=2 thieu=1 han=18/12 08:00 huong=tra_hang ghi=...
+//   yc: chi_hoan_tien | tra_hang_hoan_tien · tt: mo (đang mở) | dong (đã đóng / khách rút / bị từ chối) | hoan_xong (sàn đã hoàn tiền)
+//   tien = số tiền yêu cầu · sl = số SP trong yêu cầu · thieu = số SP thực thiếu → sl≠thieu là "số tiền yêu cầu SAI với thực tế"
+//   han = giờ sàn tự duyệt nếu shop không phản hồi · huong=tra_hang = khách muốn trả cả đơn, KHÔNG tư vấn đổi nữa
+// Dòng `⚑ hoantien=1` kiểu cũ (không có yc=) vẫn hiểu là "có 1 yêu cầu đang mở, chưa rõ loại". Cùng 1 yêu cầu ghi nhiều lần
+// (lúc mở, lúc đóng) → dòng có trạng thái muộn hơn thắng. Bảng luật: .claude/shared/hau-mai-so-van-hanh.md mục 17/12/2026.
+const CSKH_REQ_LABEL = { chi_hoan_tien: 'Chỉ hoàn tiền', tra_hang_hoan_tien: 'Trả hàng và hoàn tiền' };
+const CSKH_REQ_STATE = { mo: 'ĐANG MỞ', dong: 'đã đóng', hoan_xong: 'đã hoàn tiền xong' };
+function cskhReqTime(s){
+  const m = /^(\d{1,2})\/(\d{1,2})(?:\s+(\d{1,2}):(\d{2}))?$/.exec(String(s || '').trim());
+  if (!m) return 0;
+  const now = new Date(); let d = new Date(now.getFullYear(), +m[2] - 1, +m[1], +(m[3] || 0), +(m[4] || 0));
+  if (d.getTime() - now.getTime() > 86400000) d = new Date(now.getFullYear() - 1, +m[2] - 1, +m[1], +(m[3] || 0), +(m[4] || 0));
+  return d.getTime();
+}
+function cskhReqParse(text){
+  const out = [];
+  String(text || '').split('\n').forEach(l => {
+    if (!/^\s*⚑/.test(l)) return;
+    const kv = {};
+    const re = /(\w+)=((?:(?!\s+\w+=).)*)/g; let m;   // giá trị có thể chứa khoảng trắng (mo=15/12 21:33) → bắt tới trước " key=" kế tiếp
+    while ((m = re.exec(l))) kv[m[1]] = m[2].trim();
+    if (!kv.yc){ if (kv.hoantien === '1') out.push({ yc: '', tt: 'mo', legacy: true, moAt: 0, mo: '', dong: '', raw: l.trim() }); return; }
+    out.push({ yc: kv.yc, tt: kv.tt || 'mo', mo: kv.mo || '', dong: kv.dong || '', tien: +String(kv.tien || '').replace(/\D/g, '') || 0,
+      sl: +kv.sl || 0, thieu: kv.thieu ? +kv.thieu : null, han: kv.han || '', huong: kv.huong || '', ghi: kv.ghi || '', moAt: cskhReqTime(kv.mo), raw: l.trim() });
+  });
+  // đã có dòng ghi rõ loại (yc=) thì bỏ dòng `⚑ hoantien=1` kiểu cũ của cùng ghi chú — kẻo 1 yêu cầu đã đóng vẫn bị coi là mở
+  const typed = out.some(q => q.yc);
+  return out.filter(q => !typed || !q.legacy).sort((a, b) => a.moAt - b.moAt);
+}
+function cskhReqMerge(texts){
+  const seen = new Map();
+  texts.forEach(t => cskhReqParse(t).forEach(q => {
+    const k = q.yc + '|' + q.mo, o = seen.get(k);
+    if (!o || (o.tt === 'mo' && q.tt !== 'mo')) seen.set(k, q);
+  }));
+  const all = [...seen.values()], typed = all.some(q => q.yc);
+  return all.filter(q => !typed || !q.legacy).sort((a, b) => a.moAt - b.moAt);
+}
+function cskhReqOpen(reqs){ return reqs.some(q => q.tt === 'mo'); }
+// KHU "CHỈ HOÀN TIỀN" (chủ shop yêu cầu 17/12/2026: "lấy toàn bộ các case chỉ hoàn tiền để ra 1 khu riêng"): yêu cầu MỚI NHẤT của
+// đơn là Chỉ hoàn tiền và đang mở, hoặc mới đóng / hoàn xong trong 7 ngày. Đơn có yêu cầu Trả hàng và hoàn tiền mới hơn
+// (thaiung000: Chỉ hoàn tiền đã đóng, rồi mở Trả hàng và hoàn tiền) thì vẫn xếp Chat → Đánh giá → Trả hàng như thường.
+const CSKH_REFUND_ZONE_DAYS = 7;
+function cskhRefundZone(reqs){
+  const last = reqs.filter(q => q.yc).slice(-1)[0];
+  if (!last || last.yc !== 'chi_hoan_tien') return false;
+  if (last.tt === 'mo') return true;
+  const t = cskhReqTime(last.dong) || last.moAt;
+  return !!t && Date.now() - t < CSKH_REFUND_ZONE_DAYS * CSKH_DAY_MS;
+}
+function cskhFmtVnd(n){ return n ? n.toLocaleString('vi-VN') + 'đ' : ''; }
+// Dòng trạng thái từng yêu cầu: loại · mở/đóng khi nào · hiện tại ra sao · số tiền có khớp thực tế không · hạn sàn tự duyệt
+function cskhReqHtml(reqs){
+  if (!reqs || !reqs.length) return '';
+  const rows = reqs.slice().reverse().map(q => {
+    if (q.legacy) return '<div class="hm-req open">🟠 <b>Có yêu cầu hoàn tiền / trả hàng trên sàn</b> (dòng cũ, task chưa ghi loại + trạng thái) — kiểm trên sàn trước khi duyệt gửi bù</div>';
+    const open = q.tt === 'mo', hanAt = cskhReqTime(q.han);
+    let s = (open ? '🟠 ' : q.tt === 'hoan_xong' ? '🟢 ' : '⚪ ') + '<b>' + esc(CSKH_REQ_LABEL[q.yc] || q.yc) + ' · ' + esc(CSKH_REQ_STATE[q.tt] || q.tt) + '</b>';
+    if (q.mo) s += ' · mở ' + esc(q.mo);
+    if (q.dong) s += ' · đóng ' + esc(q.dong);
+    if (q.tien) s += ' · ' + cskhFmtVnd(q.tien) + (q.sl ? ' cho ' + q.sl + ' SP' : '');
+    if (q.ghi) s += ' · ' + esc(q.ghi.replace(/-/g, ' '));
+    if (q.sl && q.thieu != null && q.sl !== q.thieu) s += ' · <span class="rs-bad">⚠ SAI VỚI THỰC TẾ: yêu cầu ' + q.sl + ' SP, thực thiếu ' + q.thieu + '</span>';
+    if (open && hanAt) s += hanAt < Date.now() ? ' · <span class="rs-bad">⚠ quá hạn ' + esc(q.han) + ' — sàn có thể đã tự duyệt</span>'
+      : ' · <span class="rs-bad">sàn tự duyệt lúc ' + esc(q.han) + '</span>';
+    if (q.huong === 'tra_hang') s += ' · <span class="tag why">→ tư vấn TRẢ cả đơn, không đổi · hàng về kho sẽ thiếu'
+      + (q.sl && q.thieu != null ? ' (lệnh ' + q.sl + ' SP, về ' + (q.sl - q.thieu) + ')' : '') + '</span>';
+    return '<div class="hm-req' + (open ? ' open' : '') + '">' + s + '</div>';
+  });
+  return '<div class="hm-reqs">' + rows.join('') + '</div>';
+}
+
+// ---- DANH MỤC VẤN ĐỀ HẬU MÃI (đề xuất 17/12/2026, CHỜ CHỦ SHOP DUYỆT) ------------------------------------------------
+// Chủ shop: "thêm danh mục các vấn đề chia theo các mục trong hậu mãi, để anh nhìn là rõ case này thuộc gì". 1 thẻ nhiều nhãn.
+// Bảng gốc + lý do: .claude/shared/hau-mai-danh-muc-van-de.md — anh sửa tên/nhóm thì sửa cả 2 chỗ.
+const CSKH_CATALOG = {
+  kho_thieu: ['kho', 'Lỗi kho · Giao thiếu'], kho_nham: ['kho', 'Lỗi kho · Giao nhầm'], kho_goi: ['kho', 'Lỗi kho · Đóng gói hỏng'], kho_cham: ['kho', 'Vận chuyển · Giao chậm / thất lạc'],
+  sp_rach: ['sp', 'Lỗi SP · Rách / tuột chỉ'], sp_ban: ['sp', 'Lỗi SP · Bẩn / ố / phai màu'], sp_phukien: ['sp', 'Lỗi SP · Thiếu dây rút / tag'], sp_khac: ['sp', 'Lỗi SP · Khác mô tả / chất lượng kém'],
+  khach_size: ['khach', 'Khách đổi · Đổi size'], khach_mau: ['khach', 'Khách đổi · Đổi mẫu / màu'], khach_doiy: ['khach', 'Khách đổi · Đổi ý / đặt nhầm'], khach_tracadon: ['khach', 'Khách đổi · Trả cả đơn để đặt lại'],
+  san_chihoan: ['san', 'Yêu cầu sàn · Chỉ hoàn tiền'], san_trahang: ['san', 'Yêu cầu sàn · Trả hàng và hoàn tiền'], san_doihoan: ['san', 'Yêu cầu sàn · Đòi hoàn tiền giữ hàng'], san_tranhchap: ['san', 'Yêu cầu sàn · Tranh chấp / khiếu nại'],
+  dg_xau: ['dg', 'Đánh giá · 1–3★'], dg_vande: ['dg', 'Đánh giá · 4–5★ có vấn đề'],
+  khac: ['khac', 'Khác · Chưa phân loại'],
+};
+// Đoán nhãn từ lý do sàn / lời khách (thứ tự = ưu tiên; chỉ lấy nhãn đầu tiên khớp cho mỗi đoạn chữ)
+const CSKH_CAT_REASON = [
+  [/dây rút|thiếu tag|thiếu mác/i, 'sp_phukien'], [/thiếu/i, 'kho_thieu'], [/gửi sai|sai sản phẩm|sai hàng|không đúng (mẫu|màu)|giao nhầm|gửi nhầm/i, 'kho_nham'],
+  [/rách|có lỗ|thủng|lủng|(bung|tuột|sứt|đứt|bục|bong) chỉ|trầy|xước|nứt/i, 'sp_rach'], [/bẩn|vết ố|bị ố|phai màu|ra màu/i, 'sp_ban'],
+  [/hư hỏng|bị lỗi|hàng lỗi|không hoạt động|chất lượng kém|khác với mô tả|không khớp với mô tả/i, 'sp_khac'],
+  [/móp|ướt|bẹp|vỡ hộp/i, 'kho_goi'], [/chưa nhận được|không nhận được|không giao đúng hạn|giao chậm/i, 'kho_cham'],
+  [/đặt sai kích cỡ|kích thước|đổi size|sai size/i, 'khach_size'], [/màu sắc|đổi mẫu|đổi màu/i, 'khach_mau'], [/đổi ý|không còn nhu cầu|đặt nhầm|đặt sai/i, 'khach_doiy'],
+];
+function cskhCatFromText(t){ for (const [re, k] of CSKH_CAT_REASON) if (re.test(t || '')) return k; return ''; }
+// c: thẻ đơn (có thể null khi chỉ có phiếu gửi bù) · ticket: true nếu đơn có phiếu gửi bù (= giao thiếu)
+function cskhCatKeys(c, ticket){
+  const ks = new Set();
+  if (ticket) ks.add('kho_thieu');
+  const K = { giao_thieu: 'kho_thieu', giao_nham: 'kho_nham' };
+  const T = { doi_size: 'khach_size', tra_hang_hoan_tien: 'san_trahang', hoan_tien_giu_hang: 'san_doihoan' };
+  (c ? c.infos : []).forEach(i => {
+    const r = i.row;
+    if (K[r.shop_error_kind]) ks.add(K[r.shop_error_kind]);
+    if (r.shop_error_kind === 'san_pham_loi'){ const k = cskhCatFromText([r.errlog_reason, r.evidence, r.customer_note, r.content].join(' ')); ks.add(k && k.startsWith('sp_') ? k : 'sp_khac'); }
+    if (T[r.case_type]) ks.add(T[r.case_type]);
+    if (r.action_type === 'tranh_chap') ks.add('san_tranhchap');
+    if (r.action_type === 'danh_gia_van_de') ks.add('dg_vande');
+    if (i.kind === 'review' && cskhIsBadReview(r)) ks.add('dg_xau');
+    if (i.kind === 'return'){ const a = cskhCatFromText(r.reason), b = cskhCatFromText(r.customer_note); if (a) ks.add(a); if (b) ks.add(b); }
+    if (i.kind === 'chat' && !r.shop_error_kind && !r.case_type){ const a = cskhCatFromText(r.evidence); if (a) ks.add(a); }
+  });
+  ((c && c.reqs) || []).forEach(q => {
+    if (q.yc === 'chi_hoan_tien') ks.add('san_chihoan');
+    if (q.yc === 'tra_hang_hoan_tien') ks.add('san_trahang');
+    if (q.huong === 'tra_hang') ks.add('khach_tracadon');
+  });
+  if (ks.has('sp_khac') && [...ks].some(k => k.startsWith('sp_') && k !== 'sp_khac')) ks.delete('sp_khac');
+  if (!ks.size) ks.add('khac');
+  return [...ks];
+}
+function cskhCatText(keys){ return keys.map(k => (CSKH_CATALOG[k] || CSKH_CATALOG.khac)[1]).join(' · '); }
+function cskhCatChips(keys, reqs){
+  const st = (k) => {   // yêu cầu sàn: ghi luôn đang mở / đã đóng lên nhãn
+    const yc = k === 'san_chihoan' ? 'chi_hoan_tien' : k === 'san_trahang' ? 'tra_hang_hoan_tien' : '';
+    const q = yc ? (reqs || []).filter(x => x.yc === yc).slice(-1)[0] : null;
+    return q ? ' (' + (CSKH_REQ_STATE[q.tt] || q.tt).toLowerCase() + ')' : '';
+  };
+  return keys.map(k => { const d = CSKH_CATALOG[k] || CSKH_CATALOG.khac;
+    return '<span class="tag cat cat-' + d[0] + '" title="Danh mục vấn đề hậu mãi (đề xuất 17/12/2026, chờ anh duyệt)">' + esc(d[1] + st(k)) + '</span>'; }).join('');
 }
 function cskhHistoryHtml(ev){
   const seen = new Set();
@@ -502,8 +645,9 @@ function cskhIsDecided(c){ return c.infos.some(i => CSKH_ERR_FINAL.has(i.st) && 
 // asExtra=true: đơn này đang có phiếu gửi bù mở → chỉ trả phần ruột + nút để nhét vào thẻ phiếu (1 đơn 1 thẻ)
 function cskhCaseCardHtml(c, asExtra){
   const plat = cskhPlatName(c.platform);
-  const types = cskhCaseTypes(c).map(t => '<span class="tag why">' + esc(t) + '</span>').join('');
+  const types = cskhCatChips(cskhCatKeys(c), c.reqs);   // nhãn danh mục (đề xuất 17/12/2026) thay cho nhãn loại việc cũ
   const snip = cskhCaseSnippet(c);
+  const reqHtml = cskhReqHtml(c.reqs);
   const orphan = c.infos.some(i => i.pendOrphan)
     ? '<div class="rs-sub rs-bad">Giao thiếu nhưng chưa có phiếu gửi bù — để task gửi bù thu thập thông tin, hoặc anh tự xử lý rồi bấm Xong.</div>' : '';
   // NÚT (chốt 22/11/2026 tối): mọi thẻ đều có 2 nút Ghi Sổ Kho để ANH tự chọn loại lỗi sau khi tự xác minh —
@@ -519,14 +663,14 @@ function cskhCaseCardHtml(c, asExtra){
     + `<button class="btn-ack" data-hm="ack" data-case="${k}">Xong</button>`;
   const noCode = '';
   const code = (c.infos.find(i => i.row.errlog_code) || { row: {} }).row.errlog_code;
-  if (asExtra) return `<div class="hm-extra"><div class="rs-sub"><b>Cùng đơn này còn ${esc(cskhCaseSources(c))}:</b> ${esc(snip)}</div>${sugLine}${cskhReplyHtml(c)}<div class="err-foot">${btns}</div></div>`;
+  if (asExtra) return `<div class="hm-extra"><div class="rs-sub"><b>Cùng đơn này còn ${esc(cskhCaseSources(c))}:</b> ${esc(snip)}</div>${sugLine}${cskhReplyHtml(c)}<div class="err-foot">${btns}${cskhCaseLinks(c)}</div></div>`;
   return `<div class="fi compact${c.suggest ? ' err' : ''}">
     <div class="fi-line1"><span class="tag ${c.platform === 'shopee' ? 'shopee' : 'tiktok'}">${plat}</span>${types}
       ${c.customer ? '<span class="cust">Khách <b>' + esc(c.customer) + '</b></span>' : ''}
       ${c.order ? '<span class="code">' + esc(c.order) + '</span>' : ''}
       ${code ? '<span class="code" title="mã vận đơn">VĐ ' + esc(code) + '</span>' : ''}${cskhAgeHtml(c)}</div>
     <div class="fi-line2"><span class="hm-src">${esc(cskhCaseSources(c))}</span>${snip ? '<span class="snippet" title="' + esc(snip) + '">' + esc(snip) + '</span>' : '<span class="snippet"></span>'}</div>
-    ${orphan}${noCode}${sugLine}${cskhReplyHtml(c)}
+    ${reqHtml}${orphan}${noCode}${sugLine}${cskhReplyHtml(c)}
     <div class="err-foot">${btns}${cskhCaseLinks(c)}</div>
   </div>`;
 }
@@ -546,7 +690,7 @@ function cskhDoneRowHtml(c){
     : 'ẩn sau ' + Math.max(1, left) + ' ngày';
   return `<tr><td class="rs-faint">${esc(when)}</td><td><span class="tag ${c.platform === 'shopee' ? 'shopee' : 'tiktok'}">${cskhPlatName(c.platform)}</span></td>
     <td>${esc(c.customer || '')}<div class="code">${esc(c.order)}</div></td>
-    <td>${esc(cskhCaseTypes(c).join(' · '))}<div class="rs-faint">${esc(cskhCaseSources(c))}</div></td>
+    <td>${esc(cskhCatText(cskhCatKeys(c)))}<div class="rs-faint">${esc(cskhCaseSources(c))}</div></td>
     <td>${esc(result)}</td>
     <td>${canReopen ? `<button class="btn-ack" data-hm="reopen" data-case="${esc(c.key)}">Mở lại</button>` : ''}</td></tr>`;
 }
@@ -558,6 +702,8 @@ function cskhDoneRowHtml(c){
 // chưa có tiền hoàn, chưa có mẫu trả lời): mọi thẻ có bước cuối [chờ anh]. Đứng đầu trang, không lẫn vào 3 khu kia.
 const CSKH_AREAS = [
   { id: 'need',   title: 'Em chưa xử lý được, cần anh', note: 'khách đang chờ mà em chưa có cách trả lời / không đủ quyền — xử lý xong bấm Xong' },
+  // Khu "Chỉ hoàn tiền" (chủ shop yêu cầu 17/12/2026): khách giữ hàng, đòi tiền trên sàn. Còn yêu cầu đang mở thì KHÔNG duyệt gửi bù.
+  { id: 'refund', title: 'Chỉ hoàn tiền', note: 'khách giữ hàng, đòi tiền trên sàn — đang mở hoặc vừa đóng trong 7 ngày; còn mở thì không duyệt gửi bù, nhờ khách rút trước' },
   { id: 'chat',   title: 'Chat', note: 'giao thiếu (gửi bù) · giao nhầm · hàng lỗi · đổi size · trả hàng hoàn tiền — task CSKH inbox' },
   { id: 'review', title: 'Đánh giá', note: 'nhắn TikTok Shop → khách im 24h thì nhắn TikTok cá nhân — ghi Sổ Kho rồi vẫn ở lại tới khi chăm khách xong' },
   { id: 'return', title: 'Trả hàng', note: 'chỉ case liên quan lỗi kho / lỗi sản phẩm — nhắn khách xong, 3 ngày không có gì mới thì tự ẩn' },
@@ -586,12 +732,17 @@ function cskhRenderMain(){
     const ev = cskhProgressParse(r.owner_note);
     return !!r.last_error || (!!ev.length && ev[ev.length - 1].state === 'chờ anh');
   };
-  const rsNeed = rg.need.filter(rsBlocked), rsChat = rg.need.filter(r => !rsBlocked(r));
+  // phiếu gửi bù mà yêu cầu mới nhất trên sàn là "Chỉ hoàn tiền" (đang mở / vừa đóng) → khu Chỉ hoàn tiền (17/12/2026, case an.le2k7 #30)
+  const rsRefundZone = (r) => cskhRefundZone(cskhReqMerge([r.owner_note]));
+  const rsNeed = rg.need.filter(rsBlocked), rsRefund = rg.need.filter(r => !rsBlocked(r) && rsRefundZone(r)), rsChat = rg.need.filter(r => !rsBlocked(r) && !rsRefundZone(r));
+  const runRefund = rg.running.filter(rsRefundZone), runChat = rg.running.filter(r => !rsRefundZone(r));
   const ticketCard = (r) => { const c = cases.find(x => x.inTicket && x.key === r.platform + '|' + r.orig_order_code); const ev = cskhProgressParse(r.owner_note);
-    return resendCardHtml(r, c ? cskhCaseCardHtml(c, true) : '', rsBlocked(r) ? (r.last_error || ev[ev.length - 1].text) : ''); };
+    const reqs = cskhReqMerge([r.owner_note].concat(c ? c.infos.map(i => i.kind === 'chat' ? i.row.progress_note : i.row.message_note) : []));
+    const chips = cskhCatChips(cskhCatKeys(c ? Object.assign({}, c, { reqs }) : { infos: [], reqs }, true), reqs);
+    return resendCardHtml(r, c ? cskhCaseCardHtml(c, true) : '', rsBlocked(r) ? (r.last_error || ev[ev.length - 1].text) : '', { chips, reqs }); };
   const open = cases.filter(c => c.open && !c.inTicket);
   const mine = open.filter(c => c.section !== 'theo_doi');           // việc CỦA ANH (task đang theo dõi không tính)
-  const nArea = (id) => mine.filter(c => c.area === id).length + (id === 'chat' ? rsChat.length : id === 'need' ? rsNeed.length : 0);
+  const nArea = (id) => mine.filter(c => c.area === id).length + (id === 'chat' ? rsChat.length : id === 'need' ? rsNeed.length : id === 'refund' ? rsRefund.length : 0);
   const total = mine.length + rg.need.length;
   const nWatch = open.length - mine.length + rg.running.length;
   const nSuggest = open.filter(c => c.suggest).length;
@@ -613,8 +764,8 @@ function cskhRenderMain(){
   const areaHtml = (a) => {
     const l = byArea(a.id);
     // phiếu gửi bù (giao thiếu từ mọi nguồn) nằm trong khu Chat: cần anh duyệt lên đầu, đang chạy tự động xuống cuối
-    const top = a.id === 'chat' ? rsChat : a.id === 'need' ? rsNeed : [];
-    const post = a.id === 'chat' ? rg.running : [];
+    const top = a.id === 'chat' ? rsChat : a.id === 'need' ? rsNeed : a.id === 'refund' ? rsRefund : [];
+    const post = a.id === 'chat' ? runChat : a.id === 'refund' ? runRefund : [];
     const n = l.length + top.length + post.length;
     if (a.id === 'need' && !n) return '';
     return cskhGroupHtml(a.title, a.note, n, '<div class="feed">' + top.map(ticketCard).join('') + l.map(c => cskhCaseCardHtml(c)).join('') + post.map(ticketCard).join('') + '</div>', 'Không có case nào đang mở.');
@@ -717,7 +868,43 @@ async function cskhActReopen(c){
   }
 }
 
+// Ghi Sổ Kho từ PHIẾU GỬI BÙ (chủ shop yêu cầu 17/12/2026): case lạ không gửi bù được (khách trả cả đơn, khách chuyển sang đòi
+// hoàn tiền trên sàn...) vẫn phải tính lỗi. Mã = mã vận đơn gốc của phiếu; không có thì tra platform_returns_feed rồi hỏi anh.
+// Chống trùng theo mã. Kết quả ghi thành dòng `✎ sokho=<loại> id=<id> luc=DD/MM HH:MM` vào owner_note (không đổi schema).
+async function cskhTicketWrite(row, kindKey){
+  const kind = CSKH_ERRKIND[kindKey];
+  if (!kind) throw new Error('không rõ loại lỗi');
+  const code = await cskhResolveCode({ infos: [{ row: { errlog_code: row.orig_tracking || '' } }], order: row.orig_order_code });
+  if (!code) return false;
+  const guess = (kindKey === 'giao_thieu' ? 'Giao thiếu ' + (row.item_summary || '') : kind.label) + ' — khách ' + (row.handle || '');
+  const reason = window.prompt('Ghi vào Sổ Kho: ' + kind.label + ' · mã vận đơn ' + code + '\n(tính vào thống kê lỗi nhân viên / nhà cung cấp)\n\nMô tả lỗi ngắn gọn:', guess.slice(0, 200));
+  if (reason === null) return false;
+  const dup = await sbFetch('warehouse_error_log?select=id&code=eq.' + encodeURIComponent(code) + '&limit=1');
+  let errId, status = 'written';
+  if (dup && dup.length){ errId = dup[0].id; status = 'dup'; }
+  else {
+    const ins = await sbFetch('warehouse_error_log', { method: 'POST', headers: { Prefer: 'return=representation' },
+      body: JSON.stringify({ code, error_type: kind.etype, detail_reason: kind.dreason, reason: reason.trim() || kind.label }) });
+    errId = ins && ins[0] && ins[0].id;
+  }
+  const line = '✎ sokho=' + kindKey + (errId ? ' id=' + errId : '') + ' luc=' + cskhStamp(Date.now()) + (status === 'dup' ? ' (Sổ Kho đã có dòng cho mã này)' : '');
+  const note = ((row.owner_note || '') + '\n' + line).trim();
+  await sbFetch('resend_cases?id=eq.' + encodeURIComponent(row.id), { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ owner_note: note }) });
+  row.owner_note = note;
+  if (cskhRows && cskhRows.errCodes) cskhRows.errCodes.add(String(code));
+  if (status === 'dup') alert('Sổ Kho đã có sẵn 1 dòng lỗi cho mã vận đơn ' + code + ' (#' + errId + ') nên em không ghi thêm dòng mới.');
+  return true;
+}
+
 async function cskhHandleHm(btn){
+  if (btn.dataset.hm === 'tkwrite'){
+    const row = (cskhRows.resend || []).find(r => String(r.id) === String(btn.dataset.rid));
+    if (!row){ alert('Phiếu này vừa đổi. Em tải lại danh sách.'); return refreshCskh(); }
+    btn.disabled = true; const old0 = btn.textContent; btn.textContent = 'Đang lưu…';
+    try { if (await cskhTicketWrite(row, btn.dataset.kind)) cskhRenderMain(); else { btn.disabled = false; btn.textContent = old0; } }
+    catch (err){ btn.disabled = false; btn.textContent = old0; alert('Chưa lưu được: ' + err.message); }
+    return;
+  }
   const c = cskhFindCase(btn.dataset.case);
   if (!c){ alert('Đơn này vừa đổi. Em tải lại danh sách.'); return refreshCskh(); }
   const act = btn.dataset.hm;
@@ -743,7 +930,7 @@ function buildCskhScreenHTML(){
   </div>
   <div id="cskh-body"></div>
   <footer>
-    <p><b>Cách dùng:</b> mỗi đơn là 1 thẻ, nằm ở đúng 1 khu (trùng nhiều nguồn thì xếp Chat → Đánh giá → Trả hàng); việc em chưa xử lý được nằm riêng ở đầu trang. Bấm <b>Xong</b> là thẻ rời danh sách ngay (không ghi lỗi). Xác minh thấy lỗi của shop thì bấm <b>Ghi Sổ Kho: lỗi kho</b> hoặc <b>lỗi sản phẩm</b>. Thẻ Chat và Trả hàng tự ẩn sau 3 ngày không có gì mới (trả hàng: tính từ lúc đã nhắn khách); thẻ Đánh giá chỉ ẩn khi anh bấm Xong, hoặc đã ghi Sổ Kho và chăm khách đủ bước. Trả hàng chỉ hiện case liên quan lỗi kho / lỗi sản phẩm. Khách nhắn lại thì thẻ tự quay lại. Bấm nhầm thì mở "Vừa xong" → <b>Mở lại</b>.</p>
+    <p><b>Cách dùng:</b> mỗi đơn là 1 thẻ, nằm ở đúng 1 khu (trùng nhiều nguồn thì xếp Chat → Đánh giá → Trả hàng); việc em chưa xử lý được nằm riêng ở đầu trang. Khu <b>Chỉ hoàn tiền</b> gom mọi đơn khách bấm "Chỉ hoàn tiền" trên sàn (đang mở hoặc vừa đóng 7 ngày); mỗi thẻ ghi rõ yêu cầu mở / đóng khi nào, số tiền có khớp thực tế không — <b>còn yêu cầu đang mở thì không duyệt gửi bù</b>, task nhờ khách rút trước. Nhãn màu trên thẻ là <b>danh mục vấn đề</b> (lỗi kho / lỗi SP / khách đổi / yêu cầu sàn / đánh giá — bản đề xuất 17/12, anh duyệt thì chốt). Phiếu gửi bù cũng có nút <b>Ghi Sổ Kho</b> cho case lạ không gửi bù được. Bấm <b>Xong</b> là thẻ rời danh sách ngay (không ghi lỗi). Xác minh thấy lỗi của shop thì bấm <b>Ghi Sổ Kho: lỗi kho</b> hoặc <b>lỗi sản phẩm</b>. Thẻ Chat và Trả hàng tự ẩn sau 3 ngày không có gì mới (trả hàng: tính từ lúc đã nhắn khách); thẻ Đánh giá chỉ ẩn khi anh bấm Xong, hoặc đã ghi Sổ Kho và chăm khách đủ bước. Trả hàng chỉ hiện case liên quan lỗi kho / lỗi sản phẩm. Khách nhắn lại thì thẻ tự quay lại. Bấm nhầm thì mở "Vừa xong" → <b>Mở lại</b>.</p>
     <p><b>Nguồn:</b> skill <code>review-return-check</code> (08:00 &amp; 20:00: đánh giá + trả hàng), task CSKH inbox (chat: lỗi kho / lỗi SP / giao thiếu → gửi bù) chạy trên PC trực. Trang không tự vào sàn; nút "Ghi Sổ Kho" ghi 1 dòng vào <code>warehouse_error_log</code>, chống trùng theo mã vận đơn.</p>
     <p><b>Giao thiếu</b> từ chat / đánh giá / trả hàng đều quy về 1 phiếu gửi bù (2 lần duyệt). Bảng gửi bù không lưu SĐT/địa chỉ đầy đủ — bản đầy đủ ở tin Telegram.</p>
   </footer>`;
@@ -802,7 +989,7 @@ const CSKH_PERIOD_LABEL = { day: 'hôm nay', yesterday: 'hôm qua', week: '7 ng�
 // Đếm SỐ ĐƠN (không phải số dòng) theo loại — cùng 1 đơn nhiều dòng chỉ tính 1
 function cskhTypeCountHtml(reviews, returns, chats, resend, range){
   const sets = { 'Lỗi kho · giao nhầm': new Set(), 'Lỗi kho · giao thiếu': new Set(), 'Lỗi sản phẩm': new Set(),
-    'Đánh giá 1–3★': new Set(), 'Trả hàng': new Set() };
+    'Đánh giá 1–3★': new Set(), 'Trả hàng': new Set(), 'Chỉ hoàn tiền (sàn)': new Set() };
   const key = (r, t, id) => cskhCaseKey(r.platform, r.order_code, t, id);
   const add = (r, t) => {
     const k = r.shop_error_kind, kk = key(r, t, r.id);
@@ -811,7 +998,8 @@ function cskhTypeCountHtml(reviews, returns, chats, resend, range){
     if (k === 'san_pham_loi') sets['Lỗi sản phẩm'].add(kk);
   };
   reviews.forEach(r => { add(r, 'cskh_reviews'); if ((r.stars || 5) <= 3) sets['Đánh giá 1–3★'].add(key(r, 'cskh_reviews', r.id)); });
-  returns.forEach(r => { add(r, 'cskh_returns'); sets['Trả hàng'].add(key(r, 'cskh_returns', r.id)); });
+  returns.forEach(r => { add(r, 'cskh_returns'); sets['Trả hàng'].add(key(r, 'cskh_returns', r.id));
+    if (cskhReqParse(r.message_note).some(q => q.yc === 'chi_hoan_tien')) sets['Chỉ hoàn tiền (sàn)'].add(key(r, 'cskh_returns', r.id)); });
   chats.forEach(r => add(r, 'cskh_chat_errors'));
   resend.filter(r => cskhInRange(cskhDateKey(new Date(r.created_at)), range))
     .forEach(r => sets['Lỗi kho · giao thiếu'].add(r.platform + '|' + r.orig_order_code));

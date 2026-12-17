@@ -243,6 +243,75 @@ dòng `▸ [chờ anh]`:
 6. Gửi bù qua SPX khi khách đã được sàn hoàn tiền = mất cả tiền lẫn hàng → trước khi tạo đơn SPX (pha A 15h) cho phiếu từng
    có `hoantien=1` cũng kiểm lại bước 1 một lần nữa.
 
+## 1j. Khách còn YÊU CẦU TRẢ HÀNG / HOÀN TIỀN ĐANG MỞ trên sàn → nhờ khách RÚT, KHÔNG duyệt lần 1 (chủ shop chốt 17/12/2026)
+
+*Lý do (2 case thật, chủ shop xem lại trên Sổ Vận Hành 17/12/2026):*
+- **#30 an.le2k7** (TikTok `587731593815099036`, đặt 2 × Chất Lông-Shin 03 M, kho gửi 1): khách gửi đủ SĐT + địa chỉ từ 22:10 16/12
+  nhưng phiếu KẸT vì khách còn yêu cầu **"Chỉ hoàn tiền" 297.160đ đang mở** (mở 21:33 15/12). Nhân viên phải nhắn tay nhờ khách
+  rút; khách "Hok bt rút" → hướng dẫn → đóng ~10:20 17/12 → 11:08 mới gửi được tin xác minh. Thêm nữa **số tiền yêu cầu = tiền
+  CẢ 2 quần trong khi thực tế chỉ thiếu 1** → chủ shop muốn sổ hiện ngay "SAI với thực tế".
+- **#27 thaiung000** (TikTok `587764338705990669`, đặt 2 × Chất Lông-Shin 02 M, kho gửi 1): khách bấm "Chỉ hoàn tiền" 143.042đ
+  (đã đóng 15/12), rồi mở **"Trả hàng và hoàn tiền" 286.083đ cho CẢ ĐƠN** vì quần ngắn, "trả xong mới đủ tiền đặt lại".
+  Lượt trước tư vấn đổi size (Case 4) là SAI hướng — xem mục 1k.
+
+### Quy tắc
+
+1. **Mỗi lượt quét phiếu mở** (`collecting` / `wait_approve_1` / `approved`): mở trang Trả hàng của đúng sàn (cách mở ở mục 1i
+   bước 1) tìm theo mã đơn gốc, đọc **TẤT CẢ** yêu cầu của đơn (TikTok tab "Tất cả" `&tab=100`; 1 đơn có thể có 2–3 yêu cầu),
+   rồi ghi **1 dòng `⚑` cho MỖI yêu cầu** vào `owner_note` theo "Định dạng dòng ⚑" dưới đây. Yêu cầu đã có dòng (cùng `yc` + `mo`)
+   mà trạng thái đổi → ghi THÊM dòng mới (web lấy dòng có trạng thái muộn hơn), không sửa dòng cũ.
+2. **Còn bất kỳ yêu cầu nào `tt=mo`** (Chỉ hoàn tiền hay Trả hàng và hoàn tiền):
+   - **KHÔNG** chuyển phiếu sang `wait_approve_1`, **KHÔNG** gửi tin xác minh, **KHÔNG** tạo đơn SPX. Web tự giấu nút Duyệt khi
+     thấy `tt=mo` (chốt 17/12/2026) — không được lách bằng cách bỏ ghi dòng ⚑.
+   - Khách **đã gửi đủ SĐT + địa chỉ + ảnh** (☑ đủ) → gửi **1 lần** tin *Nhờ khách rút yêu cầu* (Case 5 trong
+     [hau-mai-mau-tin-moi-nhat.md](../../../shared/hau-mai-mau-tin-moi-nhat.md)), ghi `▸ [chờ khách] Đã nhờ khách rút yêu cầu <loại>
+     <số tiền> (mở <giờ>) — rút xong mới duyệt lần 1`. Khách nói không biết rút → gửi câu hướng dẫn rút (cùng Case 5). Không nhắc
+     quá 1 lần / 4 giờ.
+   - Khách còn thiếu thông tin → hỏi như 1c/1e, **ghép luôn** câu nhờ rút yêu cầu vào cùng tin.
+   - Khách trả lời **muốn hoàn tiền / trả hàng chứ không nhận gửi bù** → giữ `tt=mo`, ghi `▸ [chờ anh] Khách chọn hoàn tiền thay vì
+     gửi bù — anh quyết (duyệt yêu cầu trên sàn / thương lượng)`, Telegram theo mục 1i.
+3. **Yêu cầu đã đóng / rút** (TikTok "Đã đóng yêu cầu", Shopee "Yêu cầu bị huỷ") và không còn yêu cầu nào mở → ghi dòng ⚑
+   `tt=dong dong=<giờ đọc được, không có thì giờ lượt quét>` + `hoantien=0`, rồi **chạy tiếp luồng nhanh 1h ngay trong lượt đó**
+   (gửi xác minh + `wait_approve_1`) — đừng để khách chờ thêm 1 lượt như case #30.
+4. **Số tiền / số lượng sai với thực tế** (yêu cầu ghi N sản phẩm, thực thiếu M, N≠M; hoặc số tiền = cả đơn): vẫn làm bước 2, ghi
+   `sl=N thieu=M` để web hiện "⚠ SAI VỚI THỰC TẾ"; trong tin nhờ rút nói rõ shop gửi bù đúng M sản phẩm thiếu.
+5. **Hạn sàn tự duyệt** (TikTok hiện "còn X giờ" cạnh trạng thái): ghi `han=DD/MM HH:MM`. Còn < 12 giờ mà khách chưa rút →
+   `▸ [chờ anh]` + Telegram 1 dòng (kiểm log trước, không báo trùng).
+
+### Định dạng dòng ⚑ (từ 17/12/2026, thay cho `⚑ hoantien=1/0` trơn — dòng cũ web vẫn hiểu là "có yêu cầu mở, chưa rõ loại")
+
+```
+⚑ hoantien=1 yc=tra_hang_hoan_tien tt=mo mo=15/12 11:06 tien=286083 sl=2 thieu=1 han=18/12 08:00 huong=tra_hang
+⚑ hoantien=0 yc=chi_hoan_tien tt=dong mo=15/12 21:33 dong=17/12 10:20 tien=297160 sl=2 thieu=1
+```
+| Khoá | Giá trị |
+|---|---|
+| `hoantien` | `1` nếu yêu cầu này đang mở, `0` nếu đã đóng / hoàn xong (giữ để web cũ còn hiểu) |
+| `yc` | `chi_hoan_tien` (khách giữ hàng, đòi tiền) · `tra_hang_hoan_tien` |
+| `tt` | `mo` đang mở · `dong` đã đóng / khách rút / bị từ chối · `hoan_xong` sàn đã hoàn tiền |
+| `mo` / `dong` | giờ mở / giờ đóng `DD/MM HH:MM` đọc trên thẻ yêu cầu (giờ đóng không có thì lấy giờ lượt quét thấy đóng) |
+| `tien` | số tiền yêu cầu, chỉ số (`297160`) |
+| `sl` / `thieu` | số SP trong yêu cầu / số SP thực thiếu theo chat + đơn |
+| `han` | hạn sàn tự duyệt nếu shop không phản hồi (chỉ khi `tt=mo`) |
+| `huong` | `tra_hang` = khách muốn trả cả đơn, không đổi (mục 1k) |
+| `ghi` | ghi chú ngắn không dấu cách: `hang-mau-KOC`, `san-tu-duyet` |
+
+Web (`cskh.js` → `cskhReqParse`) đọc các dòng này để: giấu nút Duyệt khi còn `tt=mo`; hiện "mở lúc / đóng lúc / hiện tại ra sao";
+cảnh báo `sl≠thieu`; xếp đơn vào khu **"Chỉ hoàn tiền"** khi yêu cầu mới nhất là `chi_hoan_tien` (đang mở hoặc đóng < 7 ngày).
+Cùng định dạng này cũng ghi vào `cskh_returns.message_note` (skill review-return-check).
+
+## 1k. Khách muốn TRẢ CẢ ĐƠN khi đơn đang giao thiếu → tư vấn TRẢ HÀNG, không tư vấn đổi (chủ shop chốt 17/12/2026, case #27 thaiung000)
+
+- Khách nói kiểu "cho em trả hàng luôn", "trả xong mới đủ tiền đặt lại", hoặc đã mở "Trả hàng và hoàn tiền" cho cả đơn →
+  **KHÔNG gửi Case 4 (đổi size) nữa**. Gửi Case 6 *Tư vấn trả cả đơn khi đơn giao thiếu* (cùng file mẫu): xin lỗi vì giao thiếu,
+  xác nhận shop duyệt trả hàng, bảo khách **giữ nguyên yêu cầu đang mở** (không bắt đổi lý do), hướng dẫn đưa hàng cho shipper.
+- Phiếu gửi bù **không huỷ ngay**: ghi `⚑ … huong=tra_hang` và `▸ [chờ anh] Khách trả cả đơn — không gửi bù; anh duyệt yêu cầu trả
+  hàng trên sàn. LƯU Ý KHO: lệnh trả ghi <N> SP, hàng về chỉ có <N−M> vì mình giao thiếu`. Case **vẫn là lỗi kho · giao thiếu**
+  (vẫn Ghi Sổ Kho — phiếu có nút), vẫn xếp Chat → Đánh giá → Trả hàng như thường (chủ shop chốt 17/12/2026).
+- Chủ shop duyệt trả hàng xong → phiếu `cancelled`, `stall_reason` = `Khách trả cả đơn — không gửi bù`, dòng `▸ [xong]`.
+- Khách hỏi "hoàn tiền phần thiếu rồi đặt lại được không" (thaiung000 10:38 17/12) → đó là *Chỉ hoàn tiền phần thiếu*: chủ shop
+  quyết (`[chờ anh]`), task không tự hứa.
+
 ## 1h. LUỒNG NHANH — gửi xác minh cho khách ĐỒNG THỜI đưa chủ shop duyệt (chốt 21/11/2026, THAY mục 3 + 4 + 5 cũ)
 
 > **Lịch sử 21/11/2026:** từng bỏ hẳn bước xác minh (cdaa392) rồi chủ shop yêu cầu THÊM LẠI cùng ngày. Bản hiện hành = mục này: tin xác minh gửi NGAY khi đủ thông tin, chạy song song với duyệt lần 1.

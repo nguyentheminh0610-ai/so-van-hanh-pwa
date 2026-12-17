@@ -43,6 +43,11 @@ Trigger:
 >
 > **Phiếu có khách bấm hoàn tiền (`⚑ hoantien=1`):** mỗi lượt phải mở trang Trả hàng/Hoàn tiền của sàn (Shopee + TikTok) kiểm
 > trạng thái, đã hoàn xong thì đóng phiếu, không gửi bù (chốt 25/11/2026) — [resend-collect-verify.md](references/resend-collect-verify.md) mục 1i.
+>
+> **Khách còn yêu cầu hoàn tiền / trả hàng ĐANG MỞ (chốt 17/12/2026, case #30 an.le2k7):** KHÔNG `wait_approve_1`, KHÔNG xác minh,
+> nhờ khách RÚT yêu cầu trước (Case 5 mẫu tin); ghi mỗi yêu cầu 1 dòng `⚑ yc=… tt=mo|dong mo=… dong=… tien=… sl=… thieu=…` để sổ
+> hiện mở/đóng khi nào + "sai với thực tế" khi số SP yêu cầu ≠ số thiếu — mục 1j. **Khách muốn trả CẢ ĐƠN** (case #27 thaiung000):
+> tư vấn trả hàng, không tư vấn đổi, vẫn là lỗi kho giao thiếu, ghi chú kho "hàng về thiếu" — mục 1k.
 
 ## ✅ LUỒNG HIỆN HÀNH (từ 17/11/2026) — đọc trước, thay cho phần "Hard rule" và Step 0 dưới đây
 

@@ -428,6 +428,20 @@ hiển thị bình thường trên web.
    itself (a free-text comment the customer attaches to the return
    request on the platform — this is NOT the same thing as a chat
    message; don't confuse the two in the report).
+5. **Ghi LOẠI YÊU CẦU + TRẠNG THÁI mở/đóng (chủ shop chốt 17/12/2026).** Với MỖI yêu cầu đọc được, thêm vào
+   `cskh_returns.message_note` 1 dòng `⚑` đúng định dạng ở
+   [resend-collect-verify.md](../resend-missing-item/references/resend-collect-verify.md) mục 1j:
+   `⚑ yc=chi_hoan_tien|tra_hang_hoan_tien tt=mo|dong|hoan_xong mo=DD/MM HH:MM dong=… tien=<số> sl=<SP trong yêu cầu> thieu=<SP thực thiếu> han=… ghi=…`
+   - **TikTok:** loại đọc ngay dưới mã đơn ("Chỉ hoàn tiền" / "Trả hàng và hoàn tiền"); giờ mở = giờ cạnh handle; trạng thái =
+     "Đang chờ phê duyệt" → `mo`, "Đã đóng yêu cầu" → `dong`, "Yêu cầu hoàn tiền đã hoàn tất" / "Đã hoàn tất hoàn tiền một phần" /
+     "Nền tảng đã tự động phê duyệt" → `hoan_xong`. Lọc nhanh toàn bộ Chỉ hoàn tiền: Bộ lọc → Loại yêu cầu → "Chỉ hoàn tiền"
+     (URL `…/order/return?request_type_comp[]=request_type_refund_only&tab=100`). Hàng mẫu KOC ("đáp ứng tiêu chí hàng mẫu có thể
+     hoàn tiền") → `ghi=hang-mau-KOC`.
+   - **Shopee:** "Hoàn tiền (không trả hàng)" → `chi_hoan_tien`; "Trả hàng và hoàn tiền" → `tra_hang_hoan_tien`.
+   - Lượt sau thấy trạng thái đổi → ghi THÊM dòng mới cùng `yc` + `mo` với `tt` mới (web lấy dòng muộn hơn). Vì sao: chủ shop cần
+     thấy trên thẻ "đã từng mở lúc nào, đóng lúc nào, hiện tại ra sao"; web gom mọi đơn có `chi_hoan_tien` vào khu **"Chỉ hoàn tiền"**.
+   - Chỉ hoàn tiền với lý do *thiếu mặt hàng* = đơn giao thiếu → vẫn ghi dòng ⚑ ở đây, còn việc gửi bù / nhờ khách rút yêu cầu thuộc
+     skill resend-missing-item (mục 1j). `sl` ≠ `thieu` (khách đòi tiền cả 2 quần khi chỉ thiếu 1 — an.le2k7 17/12) phải ghi đủ cả 2 số.
 
 ## 3. Ghi vào Sổ Vận Hành (BẮT BUỘC, chốt 2026-10-28)
 

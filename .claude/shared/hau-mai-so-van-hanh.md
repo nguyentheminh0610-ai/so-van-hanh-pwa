@@ -28,6 +28,32 @@ Chủ shop xem lại tab và duyệt 4 điểm (code ở `cskh.js`, hàm `cskhCa
    vẫn ở khu Chat. Riêng "không nhắn được TikTok cá nhân" thì ở lại khu Đánh giá (khách chưa hỏi gì).
    → **Task gặp câu không có mẫu / không đủ quyền thì BẮT BUỘC ghi `▸ … · [chờ anh] <khách cần gì + em vướng gì>`**, không để `[chờ khách]`.
 
+## CHỐT 17/12/2026 — yêu cầu trên sàn (dòng ⚑), khu "Chỉ hoàn tiền", danh mục vấn đề, Ghi Sổ Kho trên phiếu gửi bù
+
+Chủ shop train bằng 2 case TikTok `587731593815099036` (an.le2k7, phiếu #30) và `587764338705990669` (thaiung000, phiếu #27). Code:
+`cskh.js` (`cskhReqParse`, `cskhRefundZone`, `cskhReqHtml`, `CSKH_CATALOG`, `cskhCatKeys`, `cskhTicketWrite`), `resend.js`
+(`resendErrBtns`, chặn `approve1`).
+
+1. **Dòng `⚑` = 1 yêu cầu trả hàng / hoàn tiền trên sàn**, task ghi vào `resend_cases.owner_note` và `cskh_returns.message_note`:
+   `⚑ hoantien=1|0 yc=chi_hoan_tien|tra_hang_hoan_tien tt=mo|dong|hoan_xong mo=DD/MM HH:MM dong=… tien=… sl=… thieu=… han=… huong=tra_hang ghi=…`
+   (bảng khoá: skill gửi bù mục 1j). Web gộp mọi dòng của cùng đơn, cùng yêu cầu (`yc`+`mo`) thì dòng trạng thái muộn hơn thắng,
+   hiện trên thẻ: *loại · ĐANG MỞ / đã đóng / đã hoàn xong · mở lúc · đóng lúc · số tiền cho N SP · hạn sàn tự duyệt*.
+   `sl ≠ thieu` → "⚠ SAI VỚI THỰC TẾ". `huong=tra_hang` → nhãn "tư vấn TRẢ cả đơn, hàng về kho sẽ thiếu".
+2. **Còn yêu cầu `tt=mo` → phiếu gửi bù KHÔNG duyệt được lần 1**: nút Duyệt thay bằng "⛔ chờ khách rút", bấm cũng bị chặn. Task
+   nhờ khách rút (Case 5), rút xong ghi `tt=dong` thì nút hiện lại. Lý do: an.le2k7 gửi đủ SĐT từ 22:10 16/12 mà kẹt tới 11:08 17/12.
+3. **Khu "Chỉ hoàn tiền"** (sau khu "cần anh", trước Chat): mọi đơn mà yêu cầu MỚI NHẤT là `chi_hoan_tien` đang mở, hoặc đóng / hoàn
+   xong trong 7 ngày — kể cả phiếu gửi bù (an.le2k7) và hàng mẫu KOC sàn tự hoàn. Đơn có yêu cầu *Trả hàng và hoàn tiền* mới hơn
+   (thaiung000) vẫn xếp Chat → Đánh giá → Trả hàng như thường (chủ shop chốt). Dòng `cskh_returns` có `chi_hoan_tien` luôn thành
+   thẻ (không cần là lỗi shop); đang mở thì không tự ẩn.
+4. **Danh mục vấn đề** — nhãn màu trên mọi thẻ, 1 thẻ nhiều nhãn, bản ĐỀ XUẤT chờ chủ shop duyệt:
+   [hau-mai-danh-muc-van-de.md](hau-mai-danh-muc-van-de.md). Nhãn suy từ `shop_error_kind`, `case_type`, `action_type`, `stars`,
+   lý do sàn / lời khách, dòng ⚑. Không có cột mới.
+5. **Nút Ghi Sổ Kho trên PHIẾU gửi bù** (3 nút: giao thiếu / giao nhầm / lỗi sản phẩm) cho case lạ không gửi bù được (khách trả
+   cả đơn, khách chọn hoàn tiền). Ghi `warehouse_error_log` theo `orig_tracking` (không có → tra `platform_returns_feed` → hỏi),
+   chống trùng theo mã; kết quả ghi dòng `✎ sokho=<loại> id=<id> luc=DD/MM HH:MM` vào `owner_note`. Dòng `✎` không hiện trong
+   "ghi chú" (lọc như ▸ ☑ ⚑). Phiếu `done` không có nút (luồng tự ghi lúc xong).
+6. **Ghi chú kho khi khách trả cả đơn giao thiếu:** lệnh trả ghi N SP, hàng về N−M — task ghi vào dòng `▸ [chờ anh]`, web hiện qua `huong=tra_hang`.
+
 ## Nguyên tắc hiển thị
 
 - **1 đơn = 1 thẻ** (gộp theo `platform + order_code`): đơn nhiều sản phẩm có 4 đánh

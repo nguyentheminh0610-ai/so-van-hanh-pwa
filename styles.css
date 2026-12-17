@@ -518,6 +518,18 @@
   .tag.shopee{ background:var(--shopee-soft); color:var(--shopee); }
   .tag.tiktok{ background:var(--tiktok-soft); color:var(--tiktok); }
   .tag.why{ background:var(--warn-soft); color:var(--warn); }
+  /* nhãn danh mục vấn đề hậu mãi (đề xuất 17/12/2026) — mỗi nhóm 1 màu */
+  .tag.cat{ font-weight:600; }
+  .tag.cat-kho{ background:var(--proc-soft); color:var(--proc); }
+  .tag.cat-sp{ background:#fde2e2; color:#b42318; }
+  .tag.cat-khach{ background:#e8eefc; color:#2f54b5; }
+  .tag.cat-san{ background:#efe6fb; color:#6b3fb0; }
+  .tag.cat-dg{ background:#fff1d6; color:#b25e00; }
+  .tag.cat-khac{ background:#f0f1f3; color:#5f6672; }
+  /* yêu cầu trả hàng / hoàn tiền trên sàn: 1 dòng / yêu cầu, đang mở thì nền vàng (17/12/2026) */
+  .hm-reqs{ margin-top:6px; display:flex; flex-direction:column; gap:3px; }
+  .hm-req{ font-size:12px; line-height:1.45; color:var(--ink-soft); border-left:3px solid var(--line); padding:2px 8px; }
+  .hm-req.open{ border-left-color:#f0b45a; background:#fff8ea; color:var(--ink); }
   .stars{ font-size:13px; letter-spacing:1px; color:var(--proc); font-weight:700; }
   .lnk{ display:inline-flex; align-items:center; gap:5px; font-size:12px; font-weight:600; color:var(--accent);
     background:var(--accent-soft); border-radius:6px; padding:4px 10px; text-decoration:none; }
