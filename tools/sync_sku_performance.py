@@ -7,6 +7,7 @@ từ API Sapo cho 3 kỳ 7 / 14 / 28 ngày (kèm kỳ liền trước để so c
 MÃ GỐC (bỏ đuôi size), và tính:
   - SP/ngày mỗi mẫu + tỷ trọng từng size + % thay đổi so kỳ liền trước.
   - Giỏ hàng: SP/đơn trung bình, % đơn >=2 SP, phân bổ số SP/đơn.
+  - Tồn + SL bán 7 ngày từng size cho cột "Còn bán được" (18/12/2026): tools/sku_stock.py.
 Quy ước (chốt với chủ shop 12/11/2026): đếm theo SỐ CÁI VẬT LÝ — combo 2 cái = 2 SP
 (trên Sapo combo đã tách thành 2 dòng lẻ, không phải 1 dòng combo).
 
@@ -177,6 +178,12 @@ def main():
         'tz': 'local',
         'periods': {str(p): build_period(orders, p, now) for p in PERIODS},
     }
+    # Lỗi lấy tồn thì vẫn cập nhật phần hiệu suất; web tự ghi "chưa có số tồn".
+    try:
+        from sku_stock import fetch_stock
+        out['stock'] = fetch_stock(store, key, sec)
+    except Exception as err:
+        log(f'[CANH BAO] Khong lay duoc ton kho: {err}')
     with open(OUT, 'w', encoding='utf-8') as fh:
         json.dump(out, fh, ensure_ascii=False, indent=0)
     p7 = out['periods']['7']['basket']
