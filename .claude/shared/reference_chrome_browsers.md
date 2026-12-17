@@ -9,16 +9,22 @@ deviceId TikTok / deviceId Shopee" và link tới một tài liệu tên
 Hậu quả: mỗi phiên phải tự đoán, đoán trượt thì tưởng là "bị chặn không vào được
 TikTok" (gặp thật 22/10).
 
-## ⚠️ TẠM THỜI từ 17/12/2026: CSKH TikTok chạy ở Chrome vàng
+## ⚠️ TẠM THỜI từ 17/12/2026: MỌI việc TikTok chạy ở Chrome vàng
 
 Chiều 17/12/2026 TikTok Seller trên Chrome Minh (`40800ac7…`) bị đăng xuất, chủ shop đăng nhập TikTok
-bên **Chrome vàng** (`14db4f42…`) và chốt cho task CSKH tạm chạy bên đó (đã mở thử inbox TikTok trên
-Chrome vàng lúc 18:45: vào được). Trong lượt CSKH (3 task `cskh-inbox-*`), **TikTok và Shopee đều ở
-Chrome vàng**, mỗi sàn 1 tab riêng. Sapo vẫn ở Chrome Minh.
+bên **Chrome vàng** (`14db4f42-cf48-4668-9bbb-633ede2a6d7f`) và chốt chuyển tạm CSKH, rồi "chuyển luôn"
+các task TikTok còn lại. Mục này **thắng** mọi chỗ trong skill ghi TikTok = Chrome Minh / `40800ac7…`.
 
-Phạm vi: chủ shop mới chốt cho CSKH; các task TikTok khác chưa đổi, bảng dưới vẫn là cấu hình gốc.
-**Về như cũ** khi chủ shop báo đã đăng nhập lại Chrome Minh: xoá khối `TAM-TIKTOK-CHROME-VANG` trong
-`C:\Users\Admin\.claude\scheduled-tasks\cskh-inbox-day\SKILL.md` và xoá mục này.
+- Chrome vàng: TikTok (Seller, Affiliate, quảng cáo, tiktok.com) + Shopee + SPX, mỗi trang 1 tab riêng.
+- Chrome Minh: chỉ còn Sapo.
+- Đã mở thử trên Chrome vàng 17/12 và vào được: inbox Seller, đánh giá sản phẩm, Hàng mẫu Affiliate,
+  quảng cáo GMV Max, tin nhắn tiktok.com/business-suite.
+- Tin Telegram của `scripts/watchdog.py` nhắc "đăng nhập lại trên Chrome Minh": trong lúc này hiểu là Chrome vàng.
+
+**Về như cũ** khi chủ shop báo đã đăng nhập lại Chrome Minh: xoá mục này và xoá khối
+`TAM-TIKTOK-CHROME-VANG` trong 6 file `C:\Users\Admin\.claude\scheduled-tasks\<task>\SKILL.md`:
+`cskh-inbox-day`, `review-return-check-twice-daily`, `check-koc-nightly`, `resend-create-1500`,
+`resend-finalize-1545`, `tai-ads-tiktok-hang-thang`.
 
 ## Bảng tra
 
