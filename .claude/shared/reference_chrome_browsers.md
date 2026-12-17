@@ -9,6 +9,17 @@ deviceId TikTok / deviceId Shopee" và link tới một tài liệu tên
 Hậu quả: mỗi phiên phải tự đoán, đoán trượt thì tưởng là "bị chặn không vào được
 TikTok" (gặp thật 22/10).
 
+## ⚠️ TẠM THỜI từ 17/12/2026: CSKH TikTok chạy ở Chrome vàng
+
+Chiều 17/12/2026 TikTok Seller trên Chrome Minh (`40800ac7…`) bị đăng xuất, chủ shop đăng nhập TikTok
+bên **Chrome vàng** (`14db4f42…`) và chốt cho task CSKH tạm chạy bên đó (đã mở thử inbox TikTok trên
+Chrome vàng lúc 18:45: vào được). Trong lượt CSKH (3 task `cskh-inbox-*`), **TikTok và Shopee đều ở
+Chrome vàng**, mỗi sàn 1 tab riêng. Sapo vẫn ở Chrome Minh.
+
+Phạm vi: chủ shop mới chốt cho CSKH; các task TikTok khác chưa đổi, bảng dưới vẫn là cấu hình gốc.
+**Về như cũ** khi chủ shop báo đã đăng nhập lại Chrome Minh: xoá khối `TAM-TIKTOK-CHROME-VANG` trong
+`C:\Users\Admin\.claude\scheduled-tasks\cskh-inbox-day\SKILL.md` và xoá mục này.
+
 ## Bảng tra
 
 | Browser | deviceId | Máy | Dùng cho | Shortcut trên desktop PC |
