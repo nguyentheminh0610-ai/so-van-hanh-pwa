@@ -170,6 +170,11 @@ Thẻ "Thuế qua sàn" dưới Điểm hoà vốn, **chỉ để biết, không
   chốt tỷ lệ này 15/12/2026). Đo thật trên file: 1,48–1,60% nên khớp.
   Số này theo **kỳ sàn quyết toán** nên lệch nhẹ doanh thu hàng của sổ (T10/2026
   +6,4%) — lệch đó là bình thường, không phải lỗi.
+- **Hiện ở đâu (chốt 17/12/2026):** chủ shop không thấy thẻ dưới Điểm hoà vốn ("số
+  liệu doanh thu tính thuế và số thuế ước tính đâu?") → thêm **2 tile to ở zone 1
+  Tổng quan**: "Doanh thu tính thuế" và "Thuế ước tính (1,5%)" (`app.js` →
+  `z1ThueHtml`). Thẻ chi tiết dưới Lãi lỗ vẫn giữ. Tháng **chưa có file tài chính**
+  thì tile ghi rõ "tạm = doanh thu hàng × 1,5%" để chủ shop biết là số tạm.
 
 **TRƯỚC KHI SỬA BẤT KỲ CÔNG THỨC PHÍ SÀN NÀO**, đọc
 [references/bay-phi-san.md](references/bay-phi-san.md). Trong đó có 8 bẫy đã làm

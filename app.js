@@ -245,7 +245,7 @@ function buildKenhTikTokHtml(res){
   }
   const pct = (a, b) => b ? fmtPct(a / b) : '—';
   const dn = kt.donHang, db = kt.dashboard;
-  let tilesHtml = '', donHtml = '', dbHtml = '', trafficHtml = '';
+  let tilesHtml = '', donHtml = '', trafficHtml = '';
 
   if (dn){
     const s = dn.seg;
@@ -277,25 +277,14 @@ function buildKenhTikTokHtml(res){
     const k = db.kenh;
     const kocDb = (k.kocVideo || 0) + (k.kocLive || 0);
     const shopDb = (k.shopLive || 0) + (k.shopVideo || 0) + (k.theSanPham || 0);
-    const r = (ten, v, nhom, cls) => `<tr${cls ? ' style="background:rgba(0,0,0,.04)"' : ''}><td>${ten}</td><td style="text-align:right">${fmtCompact(v)}</td><td style="text-align:right">${pct(v, db.gmv)}</td><td style="text-align:right">${nhom ? pct(v, nhom) : ''}</td></tr>`;
     if (!dn){
       tilesHtml += `
       <div class="kpi-tile"><div class="k-label">KOC (liên kết)</div><div class="k-value">${fmtCompact(kocDb)}</div><div class="k-sub">${pct(kocDb, db.gmv)} GMV (dashboard)</div></div>
       <div class="kpi-tile"><div class="k-label">Shop tự bán</div><div class="k-value">${fmtCompact(shopDb)}</div><div class="k-sub">${pct(shopDb, db.gmv)} GMV (dashboard)</div></div>`;
     }
-    dbHtml = `
-    <div class="sub-label">GMV theo kênh như dashboard TikTok <span style="text-transform:none;font-weight:400;">— có cộng GMV gián tiếp (xem video/LIVE rồi mua qua thẻ sản phẩm)</span></div>
-    <table class="dtable"><thead><tr><th>Kênh</th><th style="text-align:right">GMV</th><th style="text-align:right">% tổng</th><th style="text-align:right">% trong nhóm</th></tr></thead><tbody>
-      ${r('<b>KOC (liên kết)</b>', kocDb, null, 'row-group')}
-      ${r('&nbsp;&nbsp;Video KOC', k.kocVideo || 0, kocDb)}
-      ${r('&nbsp;&nbsp;LIVE KOC', k.kocLive || 0, kocDb)}
-      ${r('<b>Shop tự bán</b>', shopDb, null, 'row-group')}
-      ${r('&nbsp;&nbsp;LIVE của shop', k.shopLive || 0, shopDb)}
-      ${r('&nbsp;&nbsp;Video của shop', k.shopVideo || 0, shopDb)}
-      ${r('&nbsp;&nbsp;Thẻ sản phẩm', k.theSanPham || 0, shopDb)}
-      ${r('<b>Tổng GMV</b>', db.gmv, null, 'row-group')}
-    </tbody></table>
-    <p style="font-size:11.5px;color:var(--ink-faint);margin:4px 0 12px;">Nguồn: file Shop Performance (Số liệu phân tích → Phân tích cửa hàng). Thẻ sản phẩm ở đây gồm cả thẻ trong giỏ hàng của KOC — file của TikTok không tách riêng.${dn ? ' Lệch với bảng trên là do cách quy kênh: bảng trên tính theo nơi đặt đơn, bảng này cộng cả phần gián tiếp vào video/LIVE.' : ''}</p>`;
+    // (17/12/2026) Bảng "GMV theo kênh như dashboard TikTok" đã bỏ theo yêu cầu chủ
+    // shop — chỉ giữ bảng theo nơi đặt đơn ở trên. File Shop Performance vẫn dùng
+    // cho traffic bên dưới và cho tile khi file đơn hàng cũ chưa có cột kênh.
     const ctr = db.luotHienThiSP ? db.luotNhapSP / db.luotHienThiSP : null;
     const t = (label, val, sub) => `<div class="kpi-tile"><div class="k-label">${label}</div><div class="k-value">${val}</div><div class="k-sub">${sub || ''}</div></div>`;
     trafficHtml = `
@@ -310,7 +299,7 @@ function buildKenhTikTokHtml(res){
 
   return `${head}
   <div class="kpi-row">${tilesHtml}</div>
-  ${donHtml}${dbHtml}${trafficHtml}`;
+  ${donHtml}${trafficHtml}`;
 }
 
 function buildSkuPerformanceHtml(res){
@@ -1291,6 +1280,32 @@ function render(res, opts){
     z1LaiRongHtml = `<div class="kpi-tile${_cls}"><div class="k-label">LÃI RÒNG</div><div class="k-value">${_lr !== null ? fmtCompact(_lr) : '—'}</div><div class="k-sub">${_bien !== null ? 'biên ' + fmtPct(_bien, 1) : 'nhập chi phí ở zone 💰 Lãi lỗ'}</div></div>`;
   }
 
+  // 2 số thuế cho Zone 1 (chủ shop yêu cầu 17/12/2026: "doanh thu tính thuế" và
+  // "thuế ước tính" phải thấy ngay ở Tổng quan, không chỉ ở thẻ khuất dưới Lãi lỗ).
+  // Có file tài chính: thuế = số sàn đã khấu trừ thật (GTGT 1% + TNCN 0,5%), doanh
+  // thu tính thuế = thuế ÷ 1,5% (theo kỳ sàn quyết toán, chốt 15/12/2026). Thiếu
+  // file tài chính: ước tính tạm = doanh thu hàng × 1,5%, ghi rõ là tạm.
+  let z1ThueHtml = '';
+  {
+    const p = res.pnl || {};
+    const tyLe = p.tyLeThue || 0.015;
+    const coFile = p.thueDaNop !== null && p.thueDaNop !== undefined;
+    const dtThue = coFile ? p.doanhThuTinhThue : (g.doanhThu || 0);
+    const thue = coFile ? p.thueDaNop : (g.doanhThu || 0) * tyLe;
+    const ts = p.thueTheoSan || {};
+    const lech = (coFile && dtThue && g.doanhThu) ? (dtThue - g.doanhThu) / g.doanhThu : null;
+    const thieu = p.thangThieuThue ? ` · ${p.thangThieuThue} tháng thiếu file tài chính, chưa tính` : '';
+    z1ThueHtml = `
+  <div class="kpi-row" style="grid-template-columns:repeat(2,1fr);margin-top:14px;">
+    <div class="kpi-tile"><div class="k-label">Doanh thu tính thuế</div><div class="k-value">${fmtCompact(dtThue)}</div><div class="k-sub">${coFile
+      ? `= thuế sàn khấu trừ ÷ ${fmtPct(tyLe, 1)} · theo kỳ sàn quyết toán${lech !== null ? ` · ${lech >= 0 ? '+' : ''}${fmtPct(lech, 1)} so doanh thu hàng` : ''}${thieu}`
+      : 'tạm lấy = doanh thu hàng (chưa có file tài chính 2 sàn)'}</div></div>
+    <div class="kpi-tile"><div class="k-label">Thuế ước tính (${fmtPct(tyLe, 1)} = GTGT 1% + TNCN 0,5%)</div><div class="k-value">${fmtCompact(thue)}</div><div class="k-sub">${coFile
+      ? `sàn đã khấu trừ thật: TikTok ${ts.TikTok === null || ts.TikTok === undefined ? '—' : fmtCompact(ts.TikTok)} · Shopee ${ts.Shopee === null || ts.Shopee === undefined ? '—' : fmtCompact(ts.Shopee)} · không nằm trong phí sàn, không trừ thêm vào lãi${thieu}`
+      : `tạm = doanh thu hàng × ${fmtPct(tyLe, 1)} — có file tài chính sẽ lấy số sàn khấu trừ thật`}</div></div>
+  </div>`;
+  }
+
   const warningsHtml = (res.warnings && res.warnings.length) || res.ssWarning
     ? `<div class="card" style="border-color:var(--warn); margin-bottom:16px;">
         <div class="c-title" style="color:var(--warn)">⚠ Cần chủ shop xác nhận thêm</div>
@@ -1303,7 +1318,7 @@ function render(res, opts){
   ${warningsHtml}
 
   <!-- ZONE 1 -->
-  <div class="zone"><span class="z-num">1</span><span class="z-title">Tổng quan</span><span class="z-note">doanh thu hàng · đơn hoàn thành · AOV · lãi ròng</span></div>
+  <div class="zone"><span class="z-num">1</span><span class="z-title">Tổng quan</span><span class="z-note">doanh thu hàng · đơn hoàn thành · AOV · lãi ròng · thuế</span></div>
   ${res.daChotLai ? '<p style="font-size:12px;color:var(--good);margin:0 0 8px;">🔒 Kỳ này đã CHỐT LẠI — trả/hoàn đã gộp thêm dữ liệu của tháng sau.</p>' : ''}
   <div class="kpi-row">
     <div class="kpi-tile"><div class="k-label">${g.doanhThuCu === undefined ? 'Tổng doanh thu 2 sàn (công thức cũ)' : 'Doanh thu hàng 2 sàn'}</div><div class="k-value">${fmtCompact(g.doanhThu)}</div><div class="k-sub">Shopee ${fmtCompact(s.doanhThu)} · TikTok ${fmtCompact(t.doanhThu)}</div></div>
@@ -1311,6 +1326,7 @@ function render(res, opts){
     <div class="kpi-tile"><div class="k-label">AOV</div><div class="k-value">${fmtVND(g.doanhThu && g.hoanThanh ? Math.round(g.doanhThu / g.hoanThanh) : 0)}</div><div class="k-sub">Shopee ${fmtVND(s.aov)} · TikTok ${fmtVND(t.aov)}</div></div>
     ${z1LaiRongHtml}
   </div>
+  ${z1ThueHtml}
   <details class="z1-extra" style="margin:4px 0 10px;"><summary style="font-size:11.5px;color:var(--ink-faint);cursor:pointer;">Thực nhận · Đơn đã gửi · ghi chú</summary>
   <div style="font-size:11.5px;color:var(--ink-faint);margin-top:4px;padding:6px 0;">
     <b>Thực nhận 2 sàn:</b> ${g.thucNhan === null || g.thucNhan === undefined ? '—' : fmtVND(g.thucNhan) + ' (Shopee ' + fmtCompact(s.thucNhan) + ' · TikTok ' + fmtCompact(t.thucNhan) + ')'}.

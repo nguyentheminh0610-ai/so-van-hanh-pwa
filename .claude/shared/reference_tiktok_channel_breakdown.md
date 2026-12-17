@@ -44,8 +44,14 @@ Quy tắc (`calc.js` → `computeKenhTikTok`):
 "GMV nhờ …" của dashboard **cộng cả GMV gián tiếp** (khách xem video/LIVE rồi sau đó mua
 qua thẻ SP). File đơn hàng tính theo **nơi đặt đơn**. T11/2026: thẻ SP theo file đơn 287,7tr
 so với dashboard 101,7tr; phần chênh ≈ GMV gián tiếp. Các kênh video/LIVE trực tiếp lệch
-dưới 2,2% so với cột "trực tiếp" của dashboard — chấp nhận được. Sổ hiện 2 bảng riêng, có
-chú thích.
+dưới 2,2% so với cột "trực tiếp" của dashboard — chấp nhận được.
+
+**Chốt 17/12/2026 (thay cho "sổ hiện 2 bảng riêng" của bản 11/12):** chủ shop xem xong
+bảo **giữ bảng 1 (theo nơi đặt đơn), xoá bảng 2 (GMV kiểu dashboard)** vì 2 bảng cùng
+nói về GMV theo kênh dễ rối. Sổ giờ chỉ hiện bảng 1. File Shop Performance **vẫn tải
+hằng tháng** vì còn dùng cho khối traffic và cho tile KOC/shop khi file đơn hàng tháng cũ
+chưa có cột kênh. Số GMV kiểu dashboard vẫn nằm trong `kenhTikTok.dashboard` của dữ liệu
+đã lưu, chỉ không vẽ ra nữa — muốn xem lại thì bật lại ở `buildKenhTikTokHtml`.
 
 Mốc T11/2026 (file đơn hàng): Video KOC 3.249 đơn/597,2tr · LIVE KOC 1.124/201,6tr ·
 LIVE shop 442/80,6tr · Video shop 197/37,0tr · Thẻ SP 1.508/287,7tr → KOC 66,2% · shop 33,6%.
