@@ -730,8 +730,8 @@ function buildChiPhiHtml(res, opts){
     : '';
 
   const nguonAds = (adsSpFile !== null)
-    ? 'tự đọc từ file Dịch vụ Hiển thị'
-    : (n(cp.adsKhac) ? 'nhập tay' : 'CHƯA CÓ');
+    ? 'tự đọc từ file Dịch vụ Hiển thị' + (s2.ads.chiPhiNhapTay ? ` · gồm ${s2.ads.thangNhapTay} tháng không có file: ${fmtVND(s2.ads.chiPhiNhapTay)}; doanh thu QC và ROI chỉ tính các tháng có file` : '')
+    : (n(cp.adsKhac) ? (cp.adsKhacTheoNap ? 'theo tiền nạp ví quảng cáo — Shopee không còn giữ báo cáo tháng này' : 'nhập tay') : 'CHƯA CÓ');
   const adsBlockHtml = buildQuangCaoHtml(res, adsSp, adsTt, nguonAds);
 
   return `
@@ -769,7 +769,7 @@ function buildChiPhiHtml(res, opts){
     ${row('TỔNG', tong, '', true)}
   </tbody></table>
   ${(roasSp || adsTt) ? `<p style="font-size:12px;color:var(--ink-faint);margin:8px 0 0;">
-    Hiệu quả quảng cáo: ${roasSp ? `<b>Shopee ROAS ${roasSp.toLocaleString('vi-VN', { maximumFractionDigits: 2 })}</b> — tiêu ${fmtVND(adsSp)} thu về ${fmtVND(dsAdsSp)} doanh số` : 'Shopee chưa có file QC nên chưa tính được ROAS'}.
+    Hiệu quả quảng cáo: ${roasSp ? `<b>Shopee ROAS ${roasSp.toLocaleString('vi-VN', { maximumFractionDigits: 2 })}</b> — tiêu ${fmtVND(s2.ads.chiPhiFile || adsSp)} thu về ${fmtVND(dsAdsSp)} doanh số` : 'Shopee chưa có file QC nên chưa tính được ROAS'}.
     TikTok GMV Max ${adsTt ? fmtVND(adsTt) : '0đ'}${(t2.ads && t2.ads.roi) ? ` — ROI ${t2.ads.roi.toLocaleString('vi-VN', { maximumFractionDigits: 2 })}` : ''}.</p>` : ''}
   </div>
   </details>`;
@@ -838,7 +838,7 @@ function buildQuangCaoHtml(res, adsSp, adsTt, nguonAdsSp){
   // Doanh thu QC tổng chỉ hiện khi CẢ HAI sàn đều có số — tháng cũ (chưa có file GMV Max)
   // thì TikTok không có doanh thu QC, cộng một nửa rồi gọi là "tổng" là đánh lừa người đọc.
   const dtQcTt = (ta && Number.isFinite(ta.doanhThu)) ? ta.doanhThu : null;
-  const dtQcSp = (sa && Number.isFinite(sa.doanhSo)) ? sa.doanhSo : null;
+  const dtQcSp = (sa && !sa.chiPhiNhapTay && Number.isFinite(sa.doanhSo)) ? sa.doanhSo : null;
   const dtQcTong = (dtQcTt !== null && dtQcSp !== null) ? dtQcTt + dtQcSp : null;
   row('<b>TỔNG 2 SÀN</b>', tong, dt, dtQcTong, (dtQcTong && tong) ? dtQcTong / tong : null, 'ads-total');
 

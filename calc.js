@@ -595,13 +595,19 @@ function combineTiktokAds(items){
   };
 }
 
-function combineShopeeAds(items){
+// nhapTay[i] = tiền QC Shopee nhập tay của tháng KHÔNG có file. Phải cộng vào, không thì gộp
+// kỳ chỉ ra tiền các tháng có file (T1–T4/2026 nhập tay → hụt 41tr, sửa 17/12/2026).
+function combineShopeeAds(items, nhapTay){
   const list = items.filter(Boolean);
   if (!list.length) return null;
-  const chiPhi = list.reduce((t, d) => t + (num(d.chiPhi) || 0), 0);
+  const chiPhiFile = list.reduce((t, d) => t + (num(d.chiPhi) || 0), 0);
+  const tay = (nhapTay || []).filter(v => v > 0);
+  const chiPhiNhapTay = tay.reduce((t, v) => t + v, 0);
+  const chiPhi = chiPhiFile + chiPhiNhapTay;
   const doanhSo = list.some(d => d.doanhSo !== null && d.doanhSo !== undefined) ? list.reduce((t, d) => t + (num(d.doanhSo) || 0), 0) : null;
   return {
-    chiPhi, doanhSo, roas: (doanhSo && chiPhi) ? doanhSo / chiPhi : null,
+    chiPhi, doanhSo, roas: (doanhSo && chiPhiFile) ? doanhSo / chiPhiFile : null,
+    chiPhiFile, chiPhiNhapTay, thangNhapTay: tay.length,
     soChienDich: list.reduce((t, d) => t + (num(d.soChienDich) || 0), 0),
     thieuChienDichLe: list.some(d => d.thieuChienDichLe),
     chiTiet: [], thangCoFile: list.length,
@@ -2571,7 +2577,7 @@ function combineMonthlyResults(entries){
     bomHang: sumField(d => d.shopee.bomHang || 0),
     huyHoanTra: sumField(d => d.shopee.huyHoanTra), loiShop: sumField(d => d.shopee.loiShop),
     hoanVeKho: sumField(d => d.shopee.hoanVeKho),
-    ads: combineShopeeAds(list.map(d => d.shopee.ads)),
+    ads: combineShopeeAds(list.map(d => d.shopee.ads), list.map(d => d.shopee.ads ? 0 : num((d.chiPhiVanHanh || {}).adsKhac) || 0)),
   };
   shopee.doanhThuRong = shopee.doanhThu - shopee.phiSan;
   shopee.aov = safeDiv(shopee.doanhThu, shopee.hoanThanh);

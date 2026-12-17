@@ -187,18 +187,18 @@ rồi tính lại từng tháng bằng `computeAll()` chạy trong trình duyệ
 
 | Tháng | QC TikTok thật | video KOC | video shop | thẻ SP | LIVE | QC Shopee | ROI TikTok |
 |---|---|---|---|---|---|---|---|
-| T1 | 21.745.303 | 16.653.105 | 1.501.103 | 1.158.833 | 0 | — | 23,58 |
-| T2 | 7.494.479 | 5.561.245 | 415.235 | 431.045 | 0 | — | 18,95 |
+| T1 | 21.745.303 | 16.653.105 | 1.501.103 | 1.158.833 | 0 | 22.500.000 (nạp) | 23,58 |
+| T2 | 7.494.479 | 5.561.245 | 415.235 | 431.045 | 0 | 15.500.000 (nạp) | 18,95 |
 | T3 | 0 | 0 | 0 | 0 | 0 | — | — |
-| T4 | 2.432.976 | 1.594.163 | 25 | 432.872 | 0 | — | 18,19 |
+| T4 | 2.432.976 | 1.594.163 | 25 | 432.872 | 0 | 3.000.000 (nạp) | 18,19 |
 | T5 | 2.738.491 | 2.196.259 | 92 | 251.605 | 0 | 4.520.808 | 14,10 |
 | T6 | 4.345.060 | 3.585.860 | 0 | 333.586 | 0 | 4.526.104 | 11,40 |
 | T7 | 5.252.623 | 4.662.832 | 1 | 317.143 | 0 | 5.650.826 | 12,06 |
 | T8 | 5.505.883 | 4.968.030 | 81 | 315.170 | 0 | 5.146.310 | 9,60 |
 | T9 | 9.699.150 | 8.818.187 | 315 | 569.002 | 0 | 5.476.047 | 13,68 |
-| T10 | 26.032.591 | 15.452.335 | 167.236 | 1.239.637 | 5.789.238 | — | 10,32 |
-| T11 | 44.211.867 | 31.311.405 | 476.655 | 1.380.583 | 9.834.235 | — | 14,95 |
-| **Tổng** | **129.458.423** | **94.803.421** | **2.560.743** | **6.429.476** | **15.623.473** | **25.320.095** | — |
+| T10 | 26.032.591 | 15.452.335 | 167.236 | 1.239.637 | 5.789.238 | 8.425.015 | 10,32 |
+| T11 | 44.211.867 | 31.311.405 | 476.655 | 1.380.583 | 9.834.235 | 10.056.598 | 14,95 |
+| **Tổng** | **129.458.423** | **94.803.421** | **2.560.743** | **6.429.476** | **15.623.473** | **84.801.708** | — |
 
 Nhận xét đáng chú ý: **94,8tr/129,5tr (73%) tiền quảng cáo TikTok đổ vào video của KOC**,
 video của shop chỉ 2,56tr (2%). LIVE GMV Max mới bật từ T10.
@@ -218,15 +218,31 @@ bấm tải lần lượt. Tên hàng Creative **không có ngoặc đơn** (`Cr
 khác 2 loại kia (`Product campaign data (2026-11-01 - 2026-11-30)`) — dò bằng regex chung sẽ trượt.
 Link tải nằm ở domain `ads.tiktok.com` nên phải fetch từ chính domain đó (CORS).
 
-### Shopee còn thiếu T1–T4, T10, T11
+### Shopee T1–T11/2026: đã đủ số (làm ngày 17/12/2026, thay cho mục "còn thiếu T1–T4, T10, T11")
 
-Trang Dịch vụ Hiển thị chỉ giữ **báo cáo đã tạo trong 6 tháng gần nhất** và panel
-"Báo cáo mới nhất" chỉ hiện báo cáo **chưa tải**. Các nút "Tải dữ liệu" trong panel đó
-không phản hồi khi click bằng script (thử cả click chuột thật lẫn dispatchEvent, có hook
-`URL.createObjectURL` vẫn không bắt được) → **phần này chủ shop bấm tay nhanh hơn**:
-Kênh Marketing → Dịch Vụ Hiển Thị Shopee → khối "Hiệu quả" → đặt kỳ = tháng cần →
-"Tải dữ liệu" → "Số liệu thống kê chung" → đợi rồi bấm tải trong "Báo cáo mới nhất".
-T5–T9 đã có số (T5–T7 nhập tay từ trước, T8–T9 có file).
+Chủ shop yêu cầu 17/12/2026: đủ số và file ads cả 2 sàn T1–T11.
+
+- **T5–T11: có file gốc** trên Drive và trong sổ. T5–T7 trước đó là số nhập tay, khớp từng đồng với file.
+- **T1, T2, T4: số theo TIỀN NẠP ví quảng cáo**, không có báo cáo gốc. Shopee chỉ giữ báo cáo
+  quảng cáo khoảng 6 tháng, các tháng này hiện trống. T3 không có lượt nạp nào.
+  Sổ ghi vào `chiPhiVanHanh.adsKhac` kèm cờ `adsKhacTheoNap: 1` để hiện đúng nguồn.
+  Drive có `Bang-ke-nap-tien-ads-Shopee-2026-MM.csv` (Claude chép lại, KHÔNG phải báo cáo Shopee).
+- Nguồn tiền nạp: `https://banhang.shopee.vn/portal/value-add/ads/order/list/completed?supplierId=1`.
+  Lấy **mệnh giá** (chưa thuế), không lấy "Tổng thanh toán" (đã cộng 8%). Danh sách không hiện ngày,
+  phải mở chi tiết đơn.
+- Độ tin cậy, so tiền nạp với báo cáo thật: T5 4,5/4,52 · T6 4,5/4,53 · T7 5,5/5,65 · T8 5,0/5,15 ·
+  T9 5,5/5,48 · T10 8,5/8,43 · T11 10,0/10,06 triệu → lệch dưới 3% mỗi tháng.
+  Riêng T1 kém chắc hơn: tháng 12/2025 nạp các gói lớn, số dư chuyển sang T1 thì không biết.
+- Gộp nhiều tháng: `combineShopeeAds` cộng cả tháng nhập tay (trước 17/12 chỉ cộng tháng có file → hụt 41tr).
+
+**Cách tải báo cáo Shopee (chạy thật 17/12/2026 với T10, T11, khớp màn hình):**
+1. Chrome Shopee `14db4f42-cf48-4668-9bbb-633ede2a6d7f`; cửa sổ không được thu nhỏ.
+2. Mở `https://banhang.shopee.vn/portal/marketing/pas/index?from=<s>&to=<s>&type=new_cpc_homepage&group=custom&view_mode=classic`
+   (giây epoch: 00:00 ngày 1 → 23:59:59 ngày cuối, giờ VN).
+3. "Tải dữ liệu" → "Số liệu thống kê chung" → chờ khoảng 18 giây → nút đỏ "Tải dữ liệu" ở hàng đầu. File vào Downloads.
+4. Cộng cột chi phí, so với số trên màn hình. CHỈ xem và tải; không bấm Bật/Tắt, Nạp tiền, Tạo, Chỉnh sửa.
+
+⚠️ **Phải tải mỗi tháng**, để quá khoảng 6 tháng là mất báo cáo.
 
 ### Bản lưu trên Drive
 
