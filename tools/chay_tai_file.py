@@ -123,10 +123,24 @@ def _xls(thu_muc):
             if f.lower().endswith(('.xlsx', '.xls')) and not f.startswith('~$')]
 
 
+def ky_csv_shopee(path):
+    """(từ, đến) dạng dd/mm/yyyy ghi trong CSV quảng cáo Shopee; không thấy → None."""
+    import re
+    with open(path, encoding='utf-8-sig', errors='replace') as f:
+        m = re.search(r'Khoảng thời gian,"?(\d\d/\d\d/\d{4}) - (\d\d/\d\d/\d{4})', f.read(2000))
+    return m.groups() if m else None
+
+
 def qc_sai_ky(role, path, ky):
     """File QC TikTok không có ngày bên trong, chỉ TÊN file mang kỳ. Bỏ nhầm file tháng khác vào
     thư mục Drive là sổ cộng nhầm tiền mà không ai biết (thêm 17/12/2026) → True = sai kỳ."""
     import re
+    if role == 'shopeeAds':        # CSV Shopee ghi kỳ ngay trong file
+        k = ky_csv_shopee(path)
+        if k is None or k[0][3:] != '%s/%s' % (ky[5:], ky[:4]) or k[0][3:] != k[1][3:]:
+            print('  ⚠ Bỏ qua %s: file quảng cáo không phải của kỳ %s' % (os.path.basename(path), ky))
+            return True
+        return False
     if role not in ROLE_QC_TIKTOK:
         return False
     ngay = re.findall(r'(20\d\d)-(\d\d)-\d\d', os.path.basename(path))
@@ -522,7 +536,11 @@ def len_so(check, t, ky, lan, downloads):
         bao_telegram('📣 Sổ Vận Hành %s: chưa có đủ 3 file quảng cáo TikTok nên chưa tách được '
                      'tiền ads KOC / shop. Các số khác vẫn lên bình thường. Đêm nay máy tự tải '
                      'lại rồi cập nhật sổ. Anh kiểm giúp em Chrome Minh còn đăng nhập TikTok.' % ky)
-    elif not da_hoan_tat('thang', ky, lan, 'ads'):
+    if 'shopeeAds' not in co:
+        bao_telegram('📣 Sổ Vận Hành %s: chưa có file quảng cáo Shopee nên lãi đang CAO hơn thật '
+                     '(chưa trừ tiền ads Shopee). Đêm nay máy tự tải lại rồi cập nhật sổ. '
+                     'Anh kiểm giúp em Chrome Shopee còn đăng nhập.' % ky)
+    if all(r in co for r in ROLE_QC_TIKTOK) and not da_hoan_tat('thang', ky, lan, 'ads'):
         print('  (file quảng cáo TikTok đang dùng là bản tải trước lượt %s)' % lan)
     if not co_income:
         danh_dau_hoan_tat('thang', ky, lan, 'sotam')

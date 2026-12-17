@@ -87,6 +87,34 @@ thiếu hẳn chi phí.
 
 Từ 15/12/2026 file CSV này đi được cả đường ống tự động (trước đó bị lọc bỏ vì chỉ nhận .xlsx/.xls).
 
+### 2b. Tự tải hằng tháng qua Chrome Shopee (chủ shop chốt 17/12/2026, thay cho "chủ shop tự tải")
+
+Task theo lịch `tai-ads-shopee-hang-thang`, đêm ngày 1–6 và 15–20 khoảng 02:35 (trước TikTok 03:20 và
+robot 05:30). Xong lượt nào đánh dấu lượt đó, các đêm sau thoát ngay; hỏng thì đêm sau tự thử lại.
+
+⚠️ Trang quảng cáo chạy bằng tiền thật. **CHỈ bấm:** "Tải dữ liệu", "Số liệu thống kê chung".
+**KHÔNG bấm** Bật/Tắt, Nạp tiền, Tạo chiến dịch, Chỉnh sửa, Áp dụng, Tăng cường, Tự động nạp.
+
+0. `py tools\nap_file_ads.py --san shopee --can-tai`. In `KHONG_CAN` → **kết thúc luôn, không mở Chrome**.
+   In `CAN_TAI` → dùng đúng link nó in ra, không tự tính ngày.
+1. `powershell -ExecutionPolicy Bypass -File scripts\mo-cua-so-chrome.ps1` (cửa sổ thu nhỏ thì không bấm được).
+2. `select_browser` `14db4f42-cf48-4668-9bbb-633ede2a6d7f`, **gọi riêng ngay trước MỖI lượt
+   browser_batch** (nó hay tự nhảy về Chrome kia, báo "Tab … is not in Claude's tab group"). Mở tab mới: link bước 0, đợi 8 giây.
+3. Chụp màn hình: ô ngày đúng tháng. Ghi lại **"Chi phí"** của kỳ, phải đủ từng chữ số
+   (màn hình rút gọn kiểu "10,1tr" thì rê chuột hoặc cộng cột Chi phí trong danh sách).
+4. Cuộn tới danh sách dịch vụ → "Tải dữ liệu" → "Số liệu thống kê chung" → đợi khoảng 20 giây →
+   bảng "Báo cáo mới nhất" → nút đỏ "Tải dữ liệu" ở **hàng đầu**. File CSV rơi vào Downloads.
+5. `py tools\nap_file_ads.py --san shopee --tong <Chi phí ở bước 3>`. Máy kiểm đúng loại, đúng kỳ, khớp
+   màn hình (lệch < 2%) rồi mới chép lên Drive; kỳ đã lên sổ thì tính lại. Báo sai thì tải lại **một lần**.
+6. Đóng tab vừa mở.
+7. Không tải được (đăng xuất, CAPTCHA, Chrome không kết nối, tải lại 1 lần vẫn sai):
+   `py tools\nap_file_ads.py --san shopee --bao-loi "<lý do ngắn>"` rồi dừng.
+
+Lên sổ mà vẫn thiếu file này thì `chay_tai_file.py` nhắc Telegram: lãi đang cao hơn thật.
+
+**Lỗi đã sửa 17/12/2026 (`onSaveHistory`):** kỳ có file ads Shopee mà lưu lại thì sổ chỉ giữ `adsKhac`,
+xoá mất lương kho/live/vật tư nhập tay. Nay gộp từng ô với bản cũ; không đọc được bản cũ thì không ghi.
+
 ---
 
 ## 3. Sổ Vận Hành đọc và hiện ở đâu
@@ -127,7 +155,7 @@ Từ 15/12/2026 file CSV này đi được cả đường ống tự động (tr
 
 `tools/registry_tai_file.json`: 3 mục `tiktok_ads_*_thang` (`kieu: tt_ads_gmvmax`, có thêm
 `ads_tab` = product|live và `ads_cap` = chien_dich|mau_quang_cao) + `shopee_ads_thang`
-(`thu_cong: true` — chủ shop tự tải, robot lấy từ Drive).
+(`thu_cong: true` — Claude tải qua Chrome theo mục 2b, robot lấy từ Drive).
 Luồng Playwright: `tools/tai_file_san.py` → `tt_ads_gmvmax()`.
 Cả 4 file đều **tuỳ chọn**: thiếu thì sổ vẫn lên số, chỉ mất phần tách.
 
@@ -235,14 +263,7 @@ Chủ shop yêu cầu 17/12/2026: đủ số và file ads cả 2 sàn T1–T11.
   Riêng T1 kém chắc hơn: tháng 12/2025 nạp các gói lớn, số dư chuyển sang T1 thì không biết.
 - Gộp nhiều tháng: `combineShopeeAds` cộng cả tháng nhập tay (trước 17/12 chỉ cộng tháng có file → hụt 41tr).
 
-**Cách tải báo cáo Shopee (chạy thật 17/12/2026 với T10, T11, khớp màn hình):**
-1. Chrome Shopee `14db4f42-cf48-4668-9bbb-633ede2a6d7f`; cửa sổ không được thu nhỏ.
-2. Mở `https://banhang.shopee.vn/portal/marketing/pas/index?from=<s>&to=<s>&type=new_cpc_homepage&group=custom&view_mode=classic`
-   (giây epoch: 00:00 ngày 1 → 23:59:59 ngày cuối, giờ VN).
-3. "Tải dữ liệu" → "Số liệu thống kê chung" → chờ khoảng 18 giây → nút đỏ "Tải dữ liệu" ở hàng đầu. File vào Downloads.
-4. Cộng cột chi phí, so với số trên màn hình. CHỈ xem và tải; không bấm Bật/Tắt, Nạp tiền, Tạo, Chỉnh sửa.
-
-⚠️ **Phải tải mỗi tháng**, để quá khoảng 6 tháng là mất báo cáo.
+Cách tải: mục 2b. ⚠️ Phải tải mỗi tháng, để quá khoảng 6 tháng là mất báo cáo.
 
 ### Bản lưu trên Drive
 

@@ -1437,11 +1437,21 @@ async function onSaveHistory(){
   // `data` bằng currentResult, mà currentResult vừa tính lại thì KHÔNG kèm
   // chiPhiVanHanh → mỗi lần tính lại là chủ shop mất sạch số đã nhập (đã dính
   // thật 23/10). Giờ đọc lại bản ghi cũ cùng nhãn và gộp vào trước khi ghi.
-  if (!currentResult.chiPhiVanHanh || !Object.keys(currentResult.chiPhiVanHanh).length){
-    try {
-      const cu = await sbFetch('monthly_reports?select=chiPhi:data->chiPhiVanHanh&label=eq.' + encodeURIComponent(label));
-      if (cu && cu[0] && cu[0].chiPhi) currentResult.chiPhiVanHanh = cu[0].chiPhi;
-    } catch (e){ /* không lấy được thì thôi, không chặn việc lưu */ }
+  // (17/12/2026) Gộp TỪNG Ô, không phải "trống hết mới lấy": có file QC Shopee thì
+  // onCompute điền sẵn adsKhac → hết trống → lương kho/live/vật tư đã nhập bị xoá sạch.
+  // Không đọc được bản cũ thì DỪNG, đừng ghi đè mù.
+  try {
+    const cu = await sbFetch('monthly_reports?select=chiPhi:data->chiPhiVanHanh&label=eq.' + encodeURIComponent(label));
+    const cpCu = cu && cu[0] && cu[0].chiPhi;
+    if (cpCu){
+      const cp = Object.assign({}, cpCu, currentResult.chiPhiVanHanh || {});
+      if (currentResult.shopee && currentResult.shopee.ads) delete cp.adsKhacTheoNap;
+      currentResult.chiPhiVanHanh = cp;
+    }
+  } catch (err){
+    console.error(err);
+    statusEl.textContent = 'Lưu lịch sử thất bại: không đọc được chi phí đã nhập của kỳ này nên chưa ghi đè. Thử lại sau ít phút.';
+    return;
   }
   statusEl.textContent = 'Đang tải file gốc lên…';
   const files = await uploadOriginalFiles(slugifyForPath(label));
