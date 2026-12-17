@@ -6,9 +6,9 @@
    1. Hiệu suất theo mẫu — gộp theo MÃ GỐC (CL01, CL06…), SP/ngày + thanh tỷ trọng
       size rộng (S→3XL luôn thấy), chip so cùng kỳ ngay cột SP/ngày. Có bộ chọn mẫu
       bật/tắt (nhớ lựa chọn trong localStorage).
-      Cột "Còn bán được" (18/12/2026) = tồn "Có thể bán" trên Sapo ÷ tốc độ bán 7 ngày
-      gần nhất (mọi đơn trừ huỷ), KHÔNG đổi theo kỳ xem; nhãn dưới thanh size là
-      số ngày của từng size. Đỏ ≤7 ngày, vàng ≤20 ngày (thời gian hàng về kho).
+      Cột "Size sắp hết" (18/12/2026) = các size còn bán được ≤7 ngày, tính bằng tồn
+      "Có thể bán" trên Sapo ÷ tốc độ bán 7 ngày gần nhất (mọi đơn trừ huỷ), KHÔNG đổi
+      theo kỳ xem. Size đã hết hàng không hiện (chủ shop chốt 18/12/2026, cho đỡ rối).
    2. Giỏ hàng — SP/đơn trung bình + % đơn ≥2 SP (có so cùng kỳ), phân bổ đơn theo
       số SP (ẩn khúc "1 cái" cho dễ nhìn, % vẫn tính trên TỔNG đơn).
    Quy ước: đếm số cái vật lý — combo 2 cái = 2 SP (Sapo đã tách combo thành 2 dòng lẻ).
@@ -96,37 +96,18 @@ function skpSizeBar(sizes){
     return `<span class="skp-s-${s}" title="${SKP_LBL[s]}: ${sizes[s]} cái · ${pct.toFixed(1)}%" style="width:${pct}%">${txt}</span>`;
   }).join('');
 }
-/* ---------- Ngày còn bán được (tồn ÷ tốc độ bán 7 ngày) ---------- */
-const SKP_DO = 7, SKP_VANG = 20;
-function skpDaysLeft(ton, ban, days){          // null = 7 ngày qua không bán cái nào
-  if (ton <= 0) return 0;
-  return ban > 0 ? ton / (ban / days) : null;
-}
-function skpDaysCls(d){ return d === null ? 'idle' : (d <= SKP_DO ? 'red' : (d <= SKP_VANG ? 'amber' : 'ok')); }
-function skpDaysTxt(d){
-  if (d === null) return 'chưa bán';
-  if (d === 0) return 'hết';
-  if (d < 1) return '<1 ngày';
-  return d >= 365 ? '365+ ngày' : Math.floor(d) + ' ngày';
-}
-function skpStockCell(base){
+/* ---------- Size sắp hết: còn bán được ≤ SKP_GAP ngày, không kể size đã hết ---------- */
+const SKP_GAP = 7;
+function skpLowCell(base){
   const st = skpData.stock;
   if (!st) return '<span class="skp-quiet">chưa có số tồn</span>';
-  const list = Object.values(st.models[base] || {});
-  const ton = list.reduce((a, x) => a + Math.max(0, x.ton), 0);
-  const ban = list.reduce((a, x) => a + x.ban, 0);
-  const d = skpDaysLeft(ton, ban, st.days);
-  return `<b class="skp-left ${skpDaysCls(d)}">${skpDaysTxt(d)}</b>
-    <div class="skp-left-sub">tồn ${skpVN(ton)} · bán ${skpVN(+(ban / st.days).toFixed(1))}/ngày</div>`;
-}
-function skpStockSizes(base){
-  const st = skpData.stock;
-  const sizes = st && st.models[base];
-  if (!sizes) return '';
-  return '<div class="skp-szs">' + SKP_SIZES.filter(s => sizes[s]).map(s => {
-    const x = sizes[s], d = skpDaysLeft(x.ton, x.ban, st.days);
-    return `<span class="skp-sz ${skpDaysCls(d)}" title="${SKP_LBL[s]}: tồn ${skpVN(Math.max(0, x.ton))} cái · bán ${skpVN(x.ban)} cái trong ${st.days} ngày">${SKP_LBL[s]} <b>${skpDaysTxt(d)}</b></span>`;
-  }).join('') + '</div>';
+  const sizes = st.models[base] || {};
+  const low = SKP_SIZES.filter(s => sizes[s] && sizes[s].ton > 0 && sizes[s].ban > 0)
+    .map(s => ({ s, x: sizes[s], d: sizes[s].ton / (sizes[s].ban / st.days) }))
+    .filter(o => o.d <= SKP_GAP);
+  if (!low.length) return '<span class="skp-none">–</span>';
+  return '<div class="skp-szs">' + low.map(o =>
+    `<span class="skp-sz" title="${SKP_LBL[o.s]}: tồn ${skpVN(o.x.ton)} cái · bán ${skpVN(o.x.ban)} cái trong ${st.days} ngày">${SKP_LBL[o.s]} <b>${o.d < 1 ? '<1' : Math.floor(o.d)}</b></span>`).join('') + '</div>';
 }
 function skpModelCard(rows, period){
   const hidden = skpHiddenSet();
@@ -140,13 +121,13 @@ function skpModelCard(rows, period){
     <tr>
       <td class="skp-model">${esc(r.model)}</td>
       <td><div class="skp-pd"><b class="num">${r.perday}</b><span class="skp-track"><i style="width:${r.perday / maxpd * 100}%"></i></span>${skpDeltaChip(r)}</div></td>
-      <td>${skpStockCell(r.base)}</td>
-      <td><div class="skp-bar">${skpSizeBar(r.sizes)}</div>${skpStockSizes(r.base)}</td>
+      <td>${skpLowCell(r.base)}</td>
+      <td><div class="skp-bar">${skpSizeBar(r.sizes)}</div></td>
     </tr>`).join('')
     : `<tr><td colspan="4" class="skp-quiet" style="text-align:center;padding:22px">Chưa chọn mẫu nào — bấm một mẫu phía trên để hiện.</td></tr>`;
   const legend = SKP_SIZES.map(s => `<span><i class="skp-sw skp-s-${s}"></i>${SKP_LBL[s]}</span>`).join('');
   return `<div class="card skp-card">
-    <div class="skp-ch"><div class="c-title">Hiệu suất theo mẫu</div><span class="skp-eyebrow">SP/ngày · còn bán được · tỷ trọng size</span></div>
+    <div class="skp-ch"><div class="c-title">Hiệu suất theo mẫu</div><span class="skp-eyebrow">SP/ngày · size sắp hết · tỷ trọng size</span></div>
     <div class="skp-chips"><span class="skp-chips-lead">Chọn mẫu để xem:</span>${chips}</div>
     <div class="skp-chip-actions">
       <button class="skp-mini" id="skp-all">Tất cả</button>
@@ -154,14 +135,13 @@ function skpModelCard(rows, period){
       <span class="skp-count" id="skp-count">đang xem ${shown.length}/${rows.length} mẫu</span>
     </div>
     <div class="skp-scroll"><table class="dtable skp-table">
-      <colgroup><col style="width:19%"><col style="width:24%"><col style="width:15%"><col style="width:42%"></colgroup>
-      <thead><tr><th>Mẫu</th><th>SP/ngày · so cùng kỳ</th><th>Còn bán được</th><th>Tỷ trọng size · ngày còn bán từng size</th></tr></thead>
+      <colgroup><col style="width:19%"><col style="width:25%"><col style="width:20%"><col style="width:36%"></colgroup>
+      <thead><tr><th>Mẫu</th><th>SP/ngày · so cùng kỳ</th><th>Size sắp hết (còn mấy ngày)</th><th>Tỷ trọng size</th></tr></thead>
       <tbody id="skp-rows">${body}</tbody>
     </table></div>
     <div class="skp-legend">${legend}</div>
     <div class="skp-foot">Thanh <b>SP/ngày</b> so theo mẫu đang hiện · chip màu = thay đổi so với ${period} ngày liền trước · rê chuột vào khúc size để xem SL + %.<br>
-      <b>Còn bán được</b> = tồn “Có thể bán” trên Sapo ÷ tốc độ bán 7 ngày gần nhất (mọi đơn trừ đơn huỷ, nên cao hơn cột SP/ngày vốn chỉ đếm đơn Hoàn thành; không đổi theo kỳ xem).
-      <span class="skp-sz red">đỏ: ≤ ${SKP_DO} ngày</span> <span class="skp-sz amber">vàng: ≤ ${SKP_VANG} ngày, bằng thời gian hàng về</span></div>
+      <b>Size sắp hết</b>: size còn bán được ${SKP_GAP} ngày trở xuống, số bên cạnh là số ngày còn lại (tồn Sapo ÷ tốc độ bán 7 ngày, mọi đơn trừ đơn huỷ). Size đã hết hàng không hiện ở đây.</div>
   </div>`;
 }
 function skpWireModelChips(rows, period){
@@ -262,12 +242,9 @@ function skpStyle(){ return `<style id="skp-style">
 #screen-skuperf .skp-delta.up{color:var(--good);background:var(--good-soft)}
 #screen-skuperf .skp-delta.down{color:var(--warn);background:var(--warn-soft)}
 #screen-skuperf .skp-delta.new{color:var(--accent);background:var(--accent-soft)}
-#screen-skuperf .skp-left{font-size:14px;white-space:nowrap;color:var(--ink)}
-#screen-skuperf .skp-left.red{color:var(--warn)} #screen-skuperf .skp-left.amber{color:var(--proc)} #screen-skuperf .skp-left.idle{color:var(--ink-faint)}
-#screen-skuperf .skp-left-sub{font-size:10.5px;color:var(--ink-faint);margin-top:2px}
-#screen-skuperf .skp-szs{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
-#screen-skuperf .skp-sz{font-size:10.5px;padding:1px 6px;border-radius:5px;white-space:nowrap;color:var(--ink-soft);background:var(--surface-soft)}
-#screen-skuperf .skp-sz.red{color:var(--warn);background:var(--warn-soft)} #screen-skuperf .skp-sz.amber{color:var(--proc);background:var(--proc-soft)} #screen-skuperf .skp-sz.idle{color:var(--ink-faint)}
+#screen-skuperf .skp-szs{display:flex;flex-wrap:wrap;gap:4px}
+#screen-skuperf .skp-sz{font-size:12px;padding:2px 8px;border-radius:6px;white-space:nowrap;color:var(--warn);background:var(--warn-soft)}
+#screen-skuperf .skp-none{color:var(--ink-faint)}
 #screen-skuperf .skp-bar{display:flex;height:26px;border-radius:7px;overflow:hidden;border:1px solid var(--line)}
 #screen-skuperf .skp-bar>span{display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;white-space:nowrap;overflow:hidden;min-width:7px;color:#fff}
 #screen-skuperf .skp-distbar{margin-top:7px}
