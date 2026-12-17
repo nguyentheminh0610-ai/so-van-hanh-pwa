@@ -72,6 +72,7 @@ với task đã có, khách sẽ bị nhắn 2 lần.
 | **Trả lời tin nhắn khách** (tư vấn size, chào chung, hỏi tồn kho, đóng hội thoại, mẫu câu, văn phong) | `.claude/skills/size-consultation/SKILL.md`; nếu là số liệu/bảng/mẫu câu thì sửa thêm `references/size-spec.md` + `references/size-rules.json` cho khớp nhau |
 | Báo cáo kho, đối chiếu sàn | `.claude/skills/daily-warehouse-report/` |
 | Gửi bù hàng thiếu | `.claude/skills/resend-missing-item/` |
+| Dựng clip CapCut, đăng TikTok / Shopee Video, chọn nhạc | `.claude/skills/dang-clip-capcut/` |
 | KOC, flash sale | `.claude/skills/check-koc/`, `tiktok-koc-flashsale/`, `tiktok-live-flashsale/` |
 | Quy tắc chung nhiều skill dùng | `.claude/shared/` |
 
@@ -126,6 +127,7 @@ Nó báo mọi wiki-link và mọi link trỏ tới file không tồn tại. Ph�
   chung lượt tối với task "tổng hợp tin chưa trả lời" trên PC (chốt 31/10/2026).
 - `review-followup-tiktok-dm` — khách đánh giá 1–3★ TikTok im >24h trong chat sàn
   → nhắn qua TikTok cá nhân (xác minh ID + avatar), xử lý tiếp trên chat đó (chốt 04/12/2026).
+- `dang-clip-capcut` — dựng clip từ IMG_xxxx.MOV bằng CapCut, đăng TikTok + Shopee Video, ghép nhạc (chốt 17/12/2026).
 - `check-koc`, `tiktok-koc-flashsale`, `tiktok-live-flashsale`,
   `shopee-promotion-product-management`, `resend-missing-item`,
   `return-item-not-shop-product`, `review-return-check`, `thang-moi`.
