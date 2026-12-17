@@ -9,10 +9,11 @@ Lập 17/12/2026, khi chủ shop bảo "vào setup sao cho tự động xuất" 
 | Tờ khai với thuế (hoá đơn máy tính tiền - MTT, hoá đơn bán hàng) | Thuế đã chấp nhận 22/09/2026 |
 | Mẫu hoá đơn "SOMETIME - Ban hang MTT", ký hiệu `2C26MST` | Đã lưu, đang sử dụng |
 | Tự gửi dữ liệu hoá đơn lên thuế, 20:00 và 23:30, ký Intrust từ xa | Đã lưu, tải lại trang vẫn còn |
-| **Tự tạo + phát hành hoá đơn** | **CHƯA BẬT**: form đã điền, chờ chủ shop đồng ý ô "Tôi đã biết và đồng ý chịu hoàn toàn trách nhiệm" |
+| **Tự tạo + phát hành hoá đơn** | **ĐÃ BẬT 17/12/2026**, đã mở lại cấu hình kiểm tra; lúc bật chưa có hoá đơn nào |
 
-Ô cam kết trên là trách nhiệm pháp lý đứng tên hộ kinh doanh: **không tích thay
-khi chủ shop chưa đồng ý rõ trong chat**. Bật xong thì sửa lại bảng này.
+Chủ shop đồng ý ô cam kết "Tôi đã biết và đồng ý chịu hoàn toàn trách nhiệm"
+trong chat ngày 17/12/2026 ("Đồng ý, bật đi"). Lần sau sửa cấu hình mà Sapo hỏi lại
+ô này thì phải hỏi lại chủ shop, không tự tích.
 
 ## Giá trị điền ở form tự phát hành (mất form thì điền lại y vậy)
 
