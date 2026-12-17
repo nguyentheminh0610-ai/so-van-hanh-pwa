@@ -51,8 +51,10 @@ Chủ shop train bằng 2 case TikTok `587731593815099036` (an.le2k7, phiếu #3
    `customer_note` rồi `reason`, đánh giá `content`). Nhãn suy từ `shop_error_kind`, `case_type`, `action_type`, `stars`, lời khách,
    dòng ⚑. Không có cột mới. → **Task phải ghi `evidence` / `action_note` thành câu cụ thể** (món gì, thiếu mấy, nhầm thành gì),
    vì câu đó hiện nguyên trên thẻ.
-5. **Nút Ghi Sổ Kho trên PHIẾU gửi bù** (3 nút: giao thiếu / giao nhầm / lỗi sản phẩm) cho case lạ không gửi bù được (khách trả
-   cả đơn, khách chọn hoàn tiền). Ghi `warehouse_error_log` theo `orig_tracking` (không có → tra `platform_returns_feed` → hỏi),
+5. **Nút Sổ Kho trên PHIẾU gửi bù** ("Sổ Kho: giao thiếu" + "khác…" để đổi loại) cho case lạ không gửi bù được (khách trả
+   cả đơn, khách chọn hoàn tiền). **Chốt lần 3 (17/12/2026, chủ shop: "thu gọn lại"):** mọi thẻ chỉ 1 nút Sổ Kho = loại web cho
+   là đúng nhất (task đề xuất > nhãn danh mục: giao thiếu / giao nhầm / lỗi sản phẩm) + "khác…"; bỏ "Chi tiết N bước" / "Lịch sử
+   N bước"; bỏ nút Sửa món / Dừng trên phiếu (cần thì nhắn task); bỏ tag "Thiếu: SĐT…" (đã có ✓/✗); hộp nhập khi ghi sổ chỉ 2 dòng. Ghi `warehouse_error_log` theo `orig_tracking` (không có → tra `platform_returns_feed` → hỏi),
    chống trùng theo mã; kết quả ghi dòng `✎ sokho=<loại> id=<id> luc=DD/MM HH:MM` vào `owner_note`. Dòng `✎` không hiện trong
    "ghi chú" (lọc như ▸ ☑ ⚑). Phiếu `done` không có nút (luồng tự ghi lúc xong).
 6. **Ghi chú kho khi khách trả cả đơn giao thiếu:** lệnh trả ghi N SP, hàng về N−M — task ghi vào dòng `▸ [chờ anh]`, web hiện qua `huong=tra_hang`.

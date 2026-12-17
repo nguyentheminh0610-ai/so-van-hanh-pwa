@@ -108,11 +108,23 @@ async function cskhLoadRows(){
 
 // --------------------------------------------------------- gom theo ĐƠN ------
 const CSKH_ERRKIND = {
-  giao_nham:    { etype: 'kho_van',  dreason: 'giao_nham',    label: 'giao nhầm (lỗi kho)' },
-  san_pham_loi: { etype: 'san_pham', dreason: 'san_pham_loi', label: 'lỗi sản phẩm (NCC)' },
+  giao_nham:    { etype: 'kho_van',  dreason: 'giao_nham',    label: 'giao nhầm' },
+  san_pham_loi: { etype: 'san_pham', dreason: 'san_pham_loi', label: 'lỗi sản phẩm' },
   // giao thiếu: bình thường luồng gửi bù tự ghi khi xong; nút trên PHIẾU gửi bù dùng cho case lạ không gửi bù được (17/12/2026)
-  giao_thieu:   { etype: 'kho_van',  dreason: 'giao_thieu',   label: 'giao thiếu (lỗi kho)' },
+  giao_thieu:   { etype: 'kho_van',  dreason: 'giao_thieu',   label: 'giao thiếu' },
 };
+// Nhãn danh mục → loại lỗi Sổ Kho: thẻ chỉ hiện 1 NÚT ghi sổ là loại web cho là đúng nhất (chủ shop chốt 17/12/2026, lần 3:
+// "ghi sổ kho thì hiển thị riêng cái em cho là đúng nhất thôi"), kèm "khác…" nhỏ để đổi loại khi đoán sai.
+const CSKH_CAT_TO_ERR = { kho_thieu: 'giao_thieu', kho_nham: 'giao_nham', kho_goi: 'giao_nham', sp_rach: 'san_pham_loi', sp_ban: 'san_pham_loi', sp_phukien: 'san_pham_loi', sp_khac: 'san_pham_loi' };
+function cskhBestKind(c){
+  if (c.suggest && CSKH_ERRKIND[c.suggest.row.shop_error_kind]) return c.suggest.row.shop_error_kind;
+  for (const k of cskhCatKeys(c)) if (CSKH_CAT_TO_ERR[k]) return CSKH_CAT_TO_ERR[k];
+  return '';
+}
+function cskhAskKind(){
+  const a = window.prompt('Loại lỗi ghi Sổ Kho?\n1 = giao thiếu · 2 = giao nhầm · 3 = lỗi sản phẩm', '');
+  return { 1: 'giao_thieu', 2: 'giao_nham', 3: 'san_pham_loi' }[String(a || '').trim()] || '';
+}
 const CSKH_TBL_LIST = { cskh_returns: 'returns', cskh_reviews: 'reviews', cskh_chat_errors: 'chats' };
 const CSKH_SRC_LABEL = { cskh_returns: 'trả hàng', cskh_reviews: 'đánh giá', cskh_chat_errors: 'chat' };
 
@@ -562,8 +574,7 @@ function cskhIssueDetail(i){
 // mỗi kênh ghi mục + lý do chi tiết theo tin khách). ticketRow: phiếu gửi bù của đơn (nếu có) → thêm dòng kênh "Gửi bù".
 function cskhIssuesHtml(c, ticketRow){
   const NAME = { chat: 'Chat', review: 'Đánh giá', return: 'Trả hàng' };
-  const seen = new Set(), rows = [];
-  if (ticketRow) rows.push('<div class="hm-issue"><span class="hm-src">Gửi bù</span>' + cskhCatChips(['kho_thieu'], []) + '<span class="hm-issue-txt">Thiếu ' + esc(ticketRow.item_summary || '') + (ticketRow.stall_reason && !/^\s*thiếu/i.test(ticketRow.stall_reason) ? ' · ' + esc(ticketRow.stall_reason) : '') + '</span></div>');
+  const seen = new Set(), rows = [];   // ticketRow: không thêm dòng riêng nữa (17/12 lần 3) — chip "Giao thiếu" nằm trên dòng "Thiếu: …" của phiếu
   (c ? c.infos.slice().sort((a, b) => ({ chat: 0, review: 1, return: 2 }[a.kind]) - ({ chat: 0, review: 1, return: 2 }[b.kind]) || String(b.date || '').localeCompare(String(a.date || ''))) : []).forEach(i => {
     const ii = Object.assign({}, i, { reqs: cskhReqParse(i.kind === 'chat' ? i.row.progress_note : i.row.message_note) });
     const keys = cskhCatKeysRow(ii), detail = cskhIssueDetail(i);
@@ -598,6 +609,8 @@ function cskhCatChips(keys, reqs){
     return '<span class="tag cat cat-' + d[0] + '" title="Danh mục vấn đề hậu mãi (đề xuất 17/12/2026, chờ anh duyệt)">' + esc(d[1] + st(k)) + '</span>'; }).join('');
 }
 function cskhHistoryHtml(ev){
+  return '';   // 17/12/2026: chủ shop bỏ phần "Lịch sử N bước" cho thẻ gọn — bước hiện tại là đủ
+  // eslint-disable-next-line no-unreachable
   const seen = new Set();
   const l = ev.filter(e => { const k = e.label + e.state + e.text; return !seen.has(k) && seen.add(k); });
   return l.length > 1 ? '<details class="hm-fold"><summary>Lịch sử ' + l.length + ' bước</summary><div class="rs-sub">'
@@ -687,10 +700,12 @@ function cskhCaseCardHtml(c, asExtra){
   const k = esc(c.key);
   const sugKind = c.suggest ? c.suggest.row.shop_error_kind : '';
   const sugLine = c.suggest
-    ? '<div class="rs-sub"><b>Task đề xuất:</b> ' + esc(CSKH_ERRKIND[sugKind].label) + (c.suggest.row.errlog_reason ? ' — ' + esc(c.suggest.row.errlog_reason) : '') + '</div>' : '';
+    ? '<div class="rs-sub"><b>Đề xuất:</b> ' + esc(CSKH_ERRKIND[sugKind].label) + (c.suggest.row.errlog_reason ? ' — ' + esc(String(c.suggest.row.errlog_reason).slice(0, 160)) : '') + '</div>' : '';
   const decided = cskhIsDecided(c);
-  const wbtn = (kind, label) => `<button class="${sugKind === kind ? 'btn-errlog' : 'btn-errskip'}" data-hm="write" data-kind="${kind}" data-case="${k}">${label}</button>`;
-  const btns = (decided ? '<span class="rs-faint">✓ đã ghi Sổ Kho</span>' : wbtn('giao_nham', 'Ghi Sổ Kho: lỗi kho') + wbtn('san_pham_loi', 'Ghi Sổ Kho: lỗi sản phẩm'))
+  // 17/12/2026 (lần 3): chỉ 1 nút ghi sổ = loại web cho là đúng nhất (task đề xuất > nhãn danh mục), "khác…" để đổi loại
+  const best = cskhBestKind(c);
+  const wbtn = (kind) => `<button class="${sugKind === kind ? 'btn-errlog' : 'btn-errskip'}" data-hm="write" data-kind="${kind}" data-case="${k}">Sổ Kho: ${esc(CSKH_ERRKIND[kind].label)}</button>`;
+  const btns = (decided ? '<span class="rs-faint">✓ Sổ Kho</span>' : (best ? wbtn(best) : '') + `<button class="btn-errskip hm-other" data-hm="writeask" data-case="${k}">${best ? 'khác…' : 'Sổ Kho…'}</button>`)
     + `<button class="btn-ack" data-hm="ack" data-case="${k}">Xong</button>`;
   const noCode = '';
   const code = (c.infos.find(i => i.row.errlog_code) || { row: {} }).row.errlog_code;
@@ -852,7 +867,7 @@ async function cskhResolveCode(c){
       if (f && f[0] && f[0].outbound_tracking) return f[0].outbound_tracking;
     } catch (e){ /* không có bảng / không có dòng → hỏi tay */ }
   }
-  const typed = window.prompt('Sổ Kho ghi lỗi theo MÃ VẬN ĐƠN mà em chưa tìm được mã của đơn ' + (c.order || '') + '.\nAnh dán mã vận đơn (đơn gốc gửi đi) vào đây:', '');
+  const typed = window.prompt('Chưa có mã vận đơn của đơn ' + (c.order || '') + '.\nDán mã vận đơn gốc:', '');
   return typed ? typed.trim() : '';
 }
 
@@ -867,7 +882,7 @@ async function cskhActWrite(c, kindKey){
   const code = await cskhResolveCode(c);
   if (!code) return false;
   const guess = src.row.errlog_reason || src.row.customer_note || src.row.content || src.row.evidence || src.row.reason || '';
-  const reason = window.prompt('Ghi vào Sổ Kho: ' + kind.label + ' · mã vận đơn ' + code + '\n(tính vào thống kê lỗi nhân viên / nhà cung cấp)\n\nMô tả lỗi ngắn gọn:', String(guess).slice(0, 200));
+  const reason = window.prompt('Sổ Kho · ' + kind.label + ' · VĐ ' + code + '\nMô tả ngắn:', String(guess).slice(0, 120));
   if (reason === null) return false;
   const dup = await sbFetch('warehouse_error_log?select=id&code=eq.' + encodeURIComponent(code) + '&limit=1');
   let errId, status = 'written';
@@ -889,7 +904,7 @@ async function cskhActWrite(c, kindKey){
   }
   // các dòng còn lại của đơn (vd đánh giá 3★ cùng đơn) cũng coi là xong
   await cskhActAck(cskhFindCase(c.key) || { infos: [] }, true);
-  if (status === 'dup') alert('Sổ Kho đã có sẵn 1 dòng lỗi cho mã vận đơn ' + code + ' (#' + errId + ') nên em không ghi thêm dòng mới.');
+  if (status === 'dup') alert('Sổ Kho đã có dòng cho VĐ ' + code + ' (#' + errId + ') — không ghi thêm.');
   return true;
 }
 
@@ -908,7 +923,7 @@ async function cskhTicketWrite(row, kindKey){
   const code = await cskhResolveCode({ infos: [{ row: { errlog_code: row.orig_tracking || '' } }], order: row.orig_order_code });
   if (!code) return false;
   const guess = (kindKey === 'giao_thieu' ? 'Giao thiếu ' + (row.item_summary || '') : kind.label) + ' — khách ' + (row.handle || '');
-  const reason = window.prompt('Ghi vào Sổ Kho: ' + kind.label + ' · mã vận đơn ' + code + '\n(tính vào thống kê lỗi nhân viên / nhà cung cấp)\n\nMô tả lỗi ngắn gọn:', guess.slice(0, 200));
+  const reason = window.prompt('Sổ Kho · ' + kind.label + ' · VĐ ' + code + '\nMô tả ngắn:', guess.slice(0, 120));
   if (reason === null) return false;
   const dup = await sbFetch('warehouse_error_log?select=id&code=eq.' + encodeURIComponent(code) + '&limit=1');
   let errId, status = 'written';
@@ -923,27 +938,32 @@ async function cskhTicketWrite(row, kindKey){
   await sbFetch('resend_cases?id=eq.' + encodeURIComponent(row.id), { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ owner_note: note }) });
   row.owner_note = note;
   if (cskhRows && cskhRows.errCodes) cskhRows.errCodes.add(String(code));
-  if (status === 'dup') alert('Sổ Kho đã có sẵn 1 dòng lỗi cho mã vận đơn ' + code + ' (#' + errId + ') nên em không ghi thêm dòng mới.');
+  if (status === 'dup') alert('Sổ Kho đã có dòng cho VĐ ' + code + ' (#' + errId + ') — không ghi thêm.');
   return true;
 }
 
 async function cskhHandleHm(btn){
-  if (btn.dataset.hm === 'tkwrite'){
+  if (btn.dataset.hm === 'tkwrite' || btn.dataset.hm === 'tkwriteask'){
     const row = (cskhRows.resend || []).find(r => String(r.id) === String(btn.dataset.rid));
     if (!row){ alert('Phiếu này vừa đổi. Em tải lại danh sách.'); return refreshCskh(); }
+    const kind = btn.dataset.hm === 'tkwriteask' ? cskhAskKind() : btn.dataset.kind;
+    if (!kind) return;
     btn.disabled = true; const old0 = btn.textContent; btn.textContent = 'Đang lưu…';
-    try { if (await cskhTicketWrite(row, btn.dataset.kind)) cskhRenderMain(); else { btn.disabled = false; btn.textContent = old0; } }
+    try { if (await cskhTicketWrite(row, kind)) cskhRenderMain(); else { btn.disabled = false; btn.textContent = old0; } }
     catch (err){ btn.disabled = false; btn.textContent = old0; alert('Chưa lưu được: ' + err.message); }
     return;
   }
   const c = cskhFindCase(btn.dataset.case);
   if (!c){ alert('Đơn này vừa đổi. Em tải lại danh sách.'); return refreshCskh(); }
   const act = btn.dataset.hm;
-  if (act === 'ack' && c.suggest && !confirm('Đóng thẻ này mà KHÔNG ghi lỗi vào Sổ Kho? (task đang đề xuất: ' + CSKH_ERRKIND[c.suggest.row.shop_error_kind].label + ')')) return;
+  if (act === 'ack' && c.suggest && !confirm('Đóng mà KHÔNG ghi Sổ Kho? (đề xuất: ' + CSKH_ERRKIND[c.suggest.row.shop_error_kind].label + ')')) return;
   btn.disabled = true; const old = btn.textContent; btn.textContent = 'Đang lưu…';
   try {
     if (act === 'ack') await cskhActAck(c);
-    else if (act === 'write'){ if (!(await cskhActWrite(c, btn.dataset.kind))){ btn.disabled = false; btn.textContent = old; return; } }
+    else if (act === 'write' || act === 'writeask'){
+      const kind = act === 'writeask' ? cskhAskKind() : btn.dataset.kind;
+      if (!kind || !(await cskhActWrite(c, kind))){ btn.disabled = false; btn.textContent = old; return; }
+    }
     else if (act === 'reopen') await cskhActReopen(c);
     cskhRenderMain();
   } catch (err){
@@ -961,7 +981,7 @@ function buildCskhScreenHTML(){
   </div>
   <div id="cskh-body"></div>
   <footer>
-    <p><b>Cách dùng:</b> mỗi đơn là 1 thẻ, nằm ở đúng 1 khu (trùng nhiều nguồn thì xếp Chat → Đánh giá → Trả hàng); việc em chưa xử lý được nằm riêng ở đầu trang. Khu <b>Chỉ hoàn tiền</b> gom mọi đơn khách bấm "Chỉ hoàn tiền" trên sàn (đang mở hoặc vừa đóng 7 ngày); mỗi thẻ ghi rõ yêu cầu mở / đóng khi nào, số tiền có khớp thực tế không — <b>còn yêu cầu đang mở thì không duyệt gửi bù</b>, task nhờ khách rút trước. Nhãn màu trên thẻ là <b>danh mục vấn đề</b> (lỗi kho / lỗi SP / khách đổi / yêu cầu sàn / đánh giá — bản đề xuất 17/12, anh duyệt thì chốt). Phiếu gửi bù cũng có nút <b>Ghi Sổ Kho</b> cho case lạ không gửi bù được. Bấm <b>Xong</b> là thẻ rời danh sách ngay (không ghi lỗi). Xác minh thấy lỗi của shop thì bấm <b>Ghi Sổ Kho: lỗi kho</b> hoặc <b>lỗi sản phẩm</b>. Thẻ Chat và Trả hàng tự ẩn sau 3 ngày không có gì mới (trả hàng: tính từ lúc đã nhắn khách); thẻ Đánh giá chỉ ẩn khi anh bấm Xong, hoặc đã ghi Sổ Kho và chăm khách đủ bước. Trả hàng chỉ hiện case liên quan lỗi kho / lỗi sản phẩm. Khách nhắn lại thì thẻ tự quay lại. Bấm nhầm thì mở "Vừa xong" → <b>Mở lại</b>.</p>
+    <p><b>Cách dùng:</b> mỗi đơn là 1 thẻ, nằm ở đúng 1 khu (trùng nhiều nguồn thì xếp Chat → Đánh giá → Trả hàng); việc em chưa xử lý được nằm riêng ở đầu trang. Khu <b>Chỉ hoàn tiền</b> gom mọi đơn khách bấm "Chỉ hoàn tiền" trên sàn (đang mở hoặc vừa đóng 7 ngày); mỗi thẻ ghi rõ yêu cầu mở / đóng khi nào, số tiền có khớp thực tế không — <b>còn yêu cầu đang mở thì không duyệt gửi bù</b>, task nhờ khách rút trước. Nhãn màu trên thẻ là <b>danh mục vấn đề</b> (lỗi kho / lỗi SP / khách đổi / yêu cầu sàn / đánh giá — bản đề xuất 17/12, anh duyệt thì chốt). Phiếu gửi bù cũng có nút <b>Sổ Kho: giao thiếu</b> cho case lạ không gửi bù được. Muốn dừng / sửa món một phiếu thì nhắn em (nút Sửa món / Dừng đã bỏ 17/12 vì gần như không dùng). Bấm <b>Xong</b> là thẻ rời danh sách ngay (không ghi lỗi). Xác minh thấy lỗi của shop thì bấm nút <b>Sổ Kho: …</b> (web đã chọn sẵn loại lỗi hợp nhất; sai thì bấm <b>khác…</b>). Thẻ Chat và Trả hàng tự ẩn sau 3 ngày không có gì mới (trả hàng: tính từ lúc đã nhắn khách); thẻ Đánh giá chỉ ẩn khi anh bấm Xong, hoặc đã ghi Sổ Kho và chăm khách đủ bước. Trả hàng chỉ hiện case liên quan lỗi kho / lỗi sản phẩm. Khách nhắn lại thì thẻ tự quay lại. Bấm nhầm thì mở "Vừa xong" → <b>Mở lại</b>.</p>
     <p><b>Nguồn:</b> skill <code>review-return-check</code> (08:00 &amp; 20:00: đánh giá + trả hàng), task CSKH inbox (chat: lỗi kho / lỗi SP / giao thiếu → gửi bù) chạy trên PC trực. Trang không tự vào sàn; nút "Ghi Sổ Kho" ghi 1 dòng vào <code>warehouse_error_log</code>, chống trùng theo mã vận đơn.</p>
     <p><b>Giao thiếu</b> từ chat / đánh giá / trả hàng đều quy về 1 phiếu gửi bù (2 lần duyệt). Bảng gửi bù không lưu SĐT/địa chỉ đầy đủ — bản đầy đủ ở tin Telegram.</p>
   </footer>`;

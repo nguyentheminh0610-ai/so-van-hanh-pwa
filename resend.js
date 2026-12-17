@@ -63,11 +63,13 @@ function resendInLedger(r){
   return !!resendSoKho(r) || (!!r.orig_tracking && typeof cskhRows !== 'undefined' && !!cskhRows && !!cskhRows.errCodes && cskhRows.errCodes.has(String(r.orig_tracking)));
 }
 // Nút Ghi Sổ Kho trên phiếu gửi bù (chủ shop yêu cầu 17/12/2026: "case lạ không xử lý gửi bù được thì anh vẫn ghi lỗi được")
-const RESEND_ERR_LABEL = { giao_thieu: 'lỗi kho: giao thiếu', giao_nham: 'lỗi kho: giao nhầm', san_pham_loi: 'lỗi sản phẩm' };
+// 17/12 (lần 3): chỉ 1 nút "Sổ Kho: giao thiếu" (phiếu gửi bù = giao thiếu) + "khác…" nhỏ để đổi loại
 function resendErrBtns(r){
-  if (resendInLedger(r)){ const s = resendSoKho(r); return '<span class="rs-faint">✓ đã ghi Sổ Kho' + (s && s.id ? ' #' + s.id : '') + '</span>'; }
+  if (resendInLedger(r)){ const s = resendSoKho(r); return '<span class="rs-faint">✓ Sổ Kho' + (s && s.id ? ' #' + s.id : '') + '</span>'; }
   if (r.status === 'done') return '';   // xong bình thường thì luồng tự ghi lúc kết thúc
-  return Object.entries(RESEND_ERR_LABEL).map(([k, lb]) => '<button class="btn-errskip" data-hm="tkwrite" data-kind="' + k + '" data-rid="' + esc(String(r.id)) + '">Ghi Sổ Kho: ' + lb + '</button>').join('');
+  const id = esc(String(r.id));
+  return '<button class="btn-errskip" data-hm="tkwrite" data-kind="giao_thieu" data-rid="' + id + '">Sổ Kho: giao thiếu</button>'
+    + '<button class="btn-errskip hm-other" data-hm="tkwriteask" data-rid="' + id + '">khác…</button>';
 }
 // Phiếu `collecting` mà bước cuối task ghi là [chờ anh], hoặc stall_reason báo tranh chấp → cần anh, không được chìm vào nhóm "tự động"
 function resendOwnerWait(r){
@@ -263,10 +265,7 @@ function resendProgressHtml(r){
       + (last ? ' <span class="rs-faint">· cập nhật ' + esc(last.label) + '</span>' : '')
       + (stuck ? ' · <b>⚠ đứng ở bước này ' + Math.floor(hrs) + ' giờ — anh vào xử lý</b>' : '') + '</div>';
   }
-  const hist = ev.length
-    ? '<details class="hm-fold"><summary>Chi tiết ' + ev.length + ' bước</summary><div class="rs-sub">'
-      + ev.slice().reverse().map(e => esc(e.label) + ' · [' + esc(e.state) + '] ' + esc(e.text)).join('<br>') + '</div></details>' : '';
-  return resendStepperHtml(r) + head + hist;
+  return resendStepperHtml(r) + head;   // 17/12 (lần 3): bỏ "Chi tiết N bước" — thẻ gọn, lịch sử vẫn nằm trong owner_note
 }
 
 // extraHtml: phần đánh giá / trả hàng / chat CÙNG ĐƠN, gộp vào phiếu để 1 đơn chỉ 1 thẻ (16/12/2026)
@@ -284,16 +283,15 @@ function resendCardHtml(row, extraHtml, why, opts){
   const line1 = '<span class="tag ' + (row.platform === 'shopee' ? 'shopee' : 'tiktok') + '">' + plat + '</span>'
     + '<span class="cust">Khách <b>' + esc(row.handle) + '</b></span>'
     + '<span class="code">' + esc(row.orig_order_code) + '</span>'
-    + (resendRefundFlag(row) ? '<span class="tag why rs-refund">⚠ Khách còn yêu cầu hoàn / trả đang mở trên sàn — không duyệt gửi bù, nhờ khách rút trước</span>' : '')
+    + (resendRefundFlag(row) ? '<span class="tag why rs-refund" title="Còn yêu cầu hoàn tiền / trả hàng đang mở trên sàn — không duyệt gửi bù, task nhờ khách rút trước">⚠ còn yêu cầu mở trên sàn</span>' : '')
     + (row.confirm_slot === 'tomorrow' ? '<span class="tag why">đi ngày mai</span>' : '')
     + (row.approved_override ? '<span class="tag why">duyệt dù khách chưa xác nhận</span>' : '')
     // Trước chỉ hiện khi status==='stalled' nên lúc đang 'collecting' (khách đã gửi 1 phần,
     // ví dụ địa chỉ thiếu phường/xã) thẻ chỉ có ✗ trơn, dễ hiểu nhầm là khách chưa gửi gì
     // (chốt 21/11/2026, case _ciara07_ #7 — chủ shop tưởng khách đã gửi đủ địa chỉ).
-    + (row.stall_reason && !['done', 'cancelled'].includes(row.status) && /^\s*thiếu/i.test(row.stall_reason)
-      ? '<span class="tag why">⚠ ' + esc(row.stall_reason.split(/[·—\n]/)[0].trim()) + '</span>' : '');
+    ;   // 17/12 (lần 3): bỏ tag "⚠ Thiếu: SĐT + địa chỉ" — 3 dấu ✓/✗ bên dưới đã nói đủ
   const body = [
-    '<div class="rs-item">Thiếu: <b>' + esc(row.item_summary) + '</b>'
+    '<div class="rs-item">' + cskhCatChips(['kho_thieu'], []) + ' Thiếu: <b>' + esc(row.item_summary) + '</b>'
       + (conf ? ' <span class="rs-conf ' + conf.cls + '">' + esc(conf.label) + '</span>' : '') + '</div>',
     opts.issues || '',
     resendChecklistHtml(row),
@@ -304,9 +302,8 @@ function resendCardHtml(row, extraHtml, why, opts){
   if (row.status === 'wait_approve_1'){
     // Chốt 17/12/2026 (case an.le2k7 #30): còn yêu cầu hoàn tiền / trả hàng đang mở trên sàn thì KHÔNG duyệt lần 1 —
     // task nhờ khách rút yêu cầu, khách rút xong task ghi tt=dong thì nút Duyệt hiện lại.
-    btns = (reqOpen ? '<span class="rs-bad">⛔ Chưa duyệt được: khách còn yêu cầu đang mở trên sàn — chờ khách rút</span>' : resendBtn('Duyệt', 'ok', 'approve1', row))
-      + resendBtn('Sửa món', 'edit', 'edit', row)
-      + resendBtn('Dừng', 'stop', 'stop', row);
+    // 17/12 (lần 3): bỏ nút Sửa món / Dừng (gần như không dùng) — cần thì chủ shop nhắn task
+    btns = reqOpen ? '<span class="rs-bad">⛔ chờ khách rút yêu cầu trên sàn rồi mới duyệt</span>' : resendBtn('Duyệt', 'ok', 'approve1', row);
   } else if (row.status === 'wait_approve_2'){
     const url = resendPdfUrl(row);
     extra = '<div class="rs-sub">Mã vận đơn mới: <b class="code">' + esc(row.spx_tracking || '—') + '</b>'
@@ -316,22 +313,19 @@ function resendCardHtml(row, extraHtml, why, opts){
     btns = resendBtn('Duyệt lần 2', 'ok', 'approve2', row)
       + resendBtn('Chưa ổn', 'stop', 'block', row);
   } else if (row.status === 'verifying' || row.status === 'stalled'){
-    btns = resendOverrideBtn(row)
-      + resendBtn('Dừng', 'stop', 'stop', row);
+    btns = resendOverrideBtn(row);
   } else if (row.status === 'collecting' || row.status === 'approved'){
-    btns = (resendMissing(row) ? resendOverrideBtn(row) : '')
-      + resendBtn('Dừng', 'stop', 'stop', row);
+    btns = resendMissing(row) ? resendOverrideBtn(row) : '';
   }
   const stateLine = '<span class="rs-state">' + esc(RESEND_STATUS[row.status] || row.status) + '</span>'
     + (row.stall_reason && row.status === 'stalled' ? ' · <b>' + esc(row.stall_reason) + '</b>' : '')
-    + (cskhProgressStripped(row.owner_note) ? ' · ghi chú: ' + esc(cskhProgressStripped(row.owner_note)) : '')
+    + (cskhProgressStripped(row.owner_note) ? ' · <span title="' + esc(cskhProgressStripped(row.owner_note)) + '">ghi chú: ' + esc(cskhProgressStripped(row.owner_note).slice(0, 120)) + (cskhProgressStripped(row.owner_note).length > 120 ? '…' : '') + '</span>' : '')
     + (row.last_error && row.status !== 'done' ? ' · <span class="rs-bad">lỗi gần nhất: ' + esc(row.last_error) + '</span>' : '');
   return '<div class="fi compact rs-card' + (dl.late ? ' rs-late' : '') + '" data-id="' + esc(String(row.id)) + '">'
     + '<div class="fi-line1">' + line1 + '<span class="when">' + esc(fmtDMY(cskhDateKey(new Date(row.created_at))) || '') + '</span></div>'
-    + '<div class="rs-body">' + (why ? '<div class="rs-sub"><b>👉 Em vướng:</b> ' + esc(why) + '</div>' : '') + body + extra + resendProgressHtml(row) + resendSilentHtml(row) + '</div>'
+    + '<div class="rs-body">' + (why ? '<div class="rs-sub" title="' + esc(why) + '"><b>👉 Em vướng:</b> ' + esc(why.length > 260 ? why.slice(0, 257) + '…' : why) + '</div>' : '') + body + extra + resendProgressHtml(row) + resendSilentHtml(row) + '</div>'
     + '<div class="rs-state-line">' + stateLine + (dl.text ? ' · <span class="rs-dl' + (dl.late ? ' late' : '') + '">' + esc(dl.text) + '</span>' : '') + '</div>'
-    + '<div class="err-foot">' + btns + orderLink + '</div>'
-    + '<div class="err-foot">' + resendErrBtns(row) + '</div>' + (extraHtml || '') + '</div>';
+    + '<div class="err-foot">' + btns + resendErrBtns(row) + orderLink + '</div>' + (extraHtml || '') + '</div>';
 }
 
 function resendDoneRowHtml(row){
