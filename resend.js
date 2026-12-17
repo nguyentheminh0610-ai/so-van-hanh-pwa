@@ -271,7 +271,7 @@ function resendProgressHtml(r){
 
 // extraHtml: phần đánh giá / trả hàng / chat CÙNG ĐƠN, gộp vào phiếu để 1 đơn chỉ 1 thẻ (16/12/2026)
 // why: lý do task không tự đi tiếp được (khu "Em chưa xử lý được")
-// opts.chips: nhãn danh mục vấn đề (cskhCatChips) · opts.reqs: các yêu cầu trả hàng/hoàn tiền trên sàn đã gộp (cskhReqMerge)
+// opts.issues: khối "vấn đề theo kênh" (cskhIssuesHtml, gồm cả dòng Gửi bù) · opts.reqs: yêu cầu trả/hoàn trên sàn đã gộp (cskhReqMerge)
 function resendCardHtml(row, extraHtml, why, opts){
   opts = opts || {};
   const plat = cskhPlatName(row.platform);
@@ -283,7 +283,7 @@ function resendCardHtml(row, extraHtml, why, opts){
     ? '<a class="lnk" href="' + CSKH_ORDER_URL[row.platform](row.orig_order_code) + '" target="_blank" rel="noopener">↗ Mở đơn gốc</a>' : '';
   const line1 = '<span class="tag ' + (row.platform === 'shopee' ? 'shopee' : 'tiktok') + '">' + plat + '</span>'
     + '<span class="cust">Khách <b>' + esc(row.handle) + '</b></span>'
-    + '<span class="code">' + esc(row.orig_order_code) + '</span>' + (opts.chips || '')
+    + '<span class="code">' + esc(row.orig_order_code) + '</span>'
     + (resendRefundFlag(row) ? '<span class="tag why rs-refund">⚠ Khách còn yêu cầu hoàn / trả đang mở trên sàn — không duyệt gửi bù, nhờ khách rút trước</span>' : '')
     + (row.confirm_slot === 'tomorrow' ? '<span class="tag why">đi ngày mai</span>' : '')
     + (row.approved_override ? '<span class="tag why">duyệt dù khách chưa xác nhận</span>' : '')
@@ -295,6 +295,7 @@ function resendCardHtml(row, extraHtml, why, opts){
   const body = [
     '<div class="rs-item">Thiếu: <b>' + esc(row.item_summary) + '</b>'
       + (conf ? ' <span class="rs-conf ' + conf.cls + '">' + esc(conf.label) + '</span>' : '') + '</div>',
+    opts.issues || '',
     resendChecklistHtml(row),
     cskhReqHtml(reqs),
   ].join('');

@@ -7,8 +7,14 @@ hiện nhãn theo bảng này (mã nguồn: `CSKH_CATALOG` trong `cskh.js`); anh
 
 ## Nguyên tắc
 
-- **1 thẻ có thể mang NHIỀU nhãn**, mỗi nhãn = `<Nhóm> · <Mục>`. Ví dụ an.le2k7: `Lỗi kho · Giao thiếu` +
-  `Yêu cầu sàn · Chỉ hoàn tiền (đã đóng)` + `Đánh giá · 1–3★`.
+- **Chủ shop chốt 17/12/2026 (lần 2):** nhãn **nằm trong từng kênh của thẻ** (Chat / Đánh giá / Trả hàng, và dòng "Gửi bù" nếu
+  đơn có phiếu), KHÔNG gom chung ở đầu thẻ. Mỗi kênh = 1 dòng: `<Kênh> <ngày> · <Nhóm · Mục> · <lý do chi tiết theo đúng lời khách>`.
+  Ví dụ: `Chat Hôm qua · Lỗi kho · Giao thiếu · Khách nói: thiếu 1 quần Shin 02 M, đã gửi ảnh`.
+- **Lý do chi tiết là bắt buộc** và lấy từ tin nhắn / lời ghi thực tế của khách: chat → `evidence`; trả hàng → `customer_note`
+  (không có thì lý do sàn `reason`); đánh giá → `content`. Task ghi `evidence` / `action_note` thành câu cụ thể
+  ("thiếu 1 quần Shin 02 M", "giao nhầm caro hồng thay vì Shin XXL"), không ghi chung chung "khách khiếu nại".
+- **1 thẻ có thể mang NHIỀU nhãn** (mỗi kênh có nhãn riêng), mỗi nhãn = `<Nhóm> · <Mục>`. Ví dụ an.le2k7: kênh Gửi bù
+  `Lỗi kho · Giao thiếu`, kênh Trả hàng `Yêu cầu sàn · Chỉ hoàn tiền (đã đóng)`, kênh Đánh giá `Đánh giá · 1–3★`.
 - Nhãn **Nhóm 1–2 (lỗi shop)** là thứ quyết định nút Ghi Sổ Kho; Nhóm 3 không ghi lỗi; Nhóm 4 là trạng thái yêu cầu
   trên sàn (đi kèm, không thay cho nhóm lỗi). Thẻ nào không rõ thì để `Khác · Chưa phân loại`, task phải bổ sung.
 - Nhãn lấy từ dữ liệu task đã ghi: `shop_error_kind`, `case_type`, `action_type`, dòng `⚑ yc=` (loại yêu cầu sàn),

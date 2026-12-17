@@ -532,22 +532,52 @@ const CSKH_CAT_REASON = [
 ];
 function cskhCatFromText(t){ for (const [re, k] of CSKH_CAT_REASON) if (re.test(t || '')) return k; return ''; }
 // c: thẻ đơn (có thể null khi chỉ có phiếu gửi bù) · ticket: true nếu đơn có phiếu gửi bù (= giao thiếu)
+// Nhãn của MỘT dòng nguồn (1 kênh): ưu tiên mã task đã gắn, rồi mới đoán từ lý do sàn / lời khách
+function cskhCatKeysRow(i){
+  const ks = new Set(), r = i.row;
+  const K = { giao_thieu: 'kho_thieu', giao_nham: 'kho_nham' };
+  const T = { doi_size: 'khach_size', tra_hang_hoan_tien: 'san_trahang', hoan_tien_giu_hang: 'san_doihoan' };
+  if (K[r.shop_error_kind]) ks.add(K[r.shop_error_kind]);
+  if (r.shop_error_kind === 'san_pham_loi'){ const k = cskhCatFromText([r.errlog_reason, r.evidence, r.customer_note, r.content].join(' ')); ks.add(k && k.startsWith('sp_') ? k : 'sp_khac'); }
+  if (T[r.case_type]) ks.add(T[r.case_type]);
+  if (r.action_type === 'tranh_chap') ks.add('san_tranhchap');
+  if (r.action_type === 'danh_gia_van_de') ks.add('dg_vande');
+  if (i.kind === 'review' && cskhIsBadReview(r)) ks.add('dg_xau');
+  if (i.kind === 'return'){ const a = cskhCatFromText(r.reason), b = cskhCatFromText(r.customer_note); if (a) ks.add(a); if (b) ks.add(b); }
+  if (i.kind === 'chat' && !r.shop_error_kind && !r.case_type){ const a = cskhCatFromText(r.evidence); if (a) ks.add(a); }
+  if (i.kind === 'review' && !ks.size){ const a = cskhCatFromText(r.content); if (a) ks.add(a); }
+  (i.reqs || []).forEach(q => { if (q.yc === 'chi_hoan_tien') ks.add('san_chihoan'); if (q.yc === 'tra_hang_hoan_tien') ks.add('san_trahang'); if (q.huong === 'tra_hang') ks.add('khach_tracadon'); });
+  if (ks.has('sp_khac') && [...ks].some(k => k.startsWith('sp_') && k !== 'sp_khac')) ks.delete('sp_khac');
+  if (!ks.size) ks.add('khac');
+  return [...ks];
+}
+// Lý do chi tiết theo đúng lời khách báo trên kênh đó (chủ shop chốt 17/12/2026: "ghi cụ thể lý do dựa trên tin nhắn thực tế")
+function cskhIssueDetail(i){
+  const r = i.row, cut = (t) => { t = String(t || '').replace(/\s+/g, ' ').trim(); return t.length > 220 ? t.slice(0, 217) + '…' : t; };
+  if (i.kind === 'chat') return cut(r.evidence ? 'Khách nói: ' + r.evidence.replace(/^khách (nói|nhắn|báo)\s*:?\s*/i, '') : r.errlog_reason || '');
+  if (i.kind === 'return') return cut((r.customer_note ? 'Khách ghi: “' + r.customer_note + '”' : '') + (r.reason ? (r.customer_note ? ' · lý do sàn: ' : 'Lý do sàn: ') + r.reason : '') + (r.action_note && !r.customer_note ? ' · ' + r.action_note : ''));
+  return cut((r.stars != null ? r.stars + '★ ' : '') + (r.content ? '“' + r.content + '”' : r.action_note || ''));
+}
+// KHỐI "VẤN ĐỀ THEO KÊNH" trong thẻ (chủ shop chốt 17/12/2026: danh mục nằm trong thẻ của 3 kênh Chat / Đánh giá / Trả hàng,
+// mỗi kênh ghi mục + lý do chi tiết theo tin khách). ticketRow: phiếu gửi bù của đơn (nếu có) → thêm dòng kênh "Gửi bù".
+function cskhIssuesHtml(c, ticketRow){
+  const NAME = { chat: 'Chat', review: 'Đánh giá', return: 'Trả hàng' };
+  const seen = new Set(), rows = [];
+  if (ticketRow) rows.push('<div class="hm-issue"><span class="hm-src">Gửi bù</span>' + cskhCatChips(['kho_thieu'], []) + '<span class="hm-issue-txt">Thiếu ' + esc(ticketRow.item_summary || '') + (ticketRow.stall_reason && !/^\s*thiếu/i.test(ticketRow.stall_reason) ? ' · ' + esc(ticketRow.stall_reason) : '') + '</span></div>');
+  (c ? c.infos.slice().sort((a, b) => ({ chat: 0, review: 1, return: 2 }[a.kind]) - ({ chat: 0, review: 1, return: 2 }[b.kind]) || String(b.date || '').localeCompare(String(a.date || ''))) : []).forEach(i => {
+    const ii = Object.assign({}, i, { reqs: cskhReqParse(i.kind === 'chat' ? i.row.progress_note : i.row.message_note) });
+    const keys = cskhCatKeysRow(ii), detail = cskhIssueDetail(i);
+    const sig = i.kind + '|' + keys.join() + '|' + detail;
+    if (seen.has(sig)) return; seen.add(sig);
+    rows.push('<div class="hm-issue' + (i.open ? '' : ' hm-issue-done') + '"><span class="hm-src">' + NAME[i.kind] + (i.date ? ' ' + esc(cskhWhen(i.date)) : '') + '</span>'
+      + cskhCatChips(keys, ii.reqs) + (detail ? '<span class="hm-issue-txt">' + esc(detail) + '</span>' : '') + '</div>');
+  });
+  return rows.length ? '<div class="hm-issues">' + rows.join('') + '</div>' : '';
+}
 function cskhCatKeys(c, ticket){
   const ks = new Set();
   if (ticket) ks.add('kho_thieu');
-  const K = { giao_thieu: 'kho_thieu', giao_nham: 'kho_nham' };
-  const T = { doi_size: 'khach_size', tra_hang_hoan_tien: 'san_trahang', hoan_tien_giu_hang: 'san_doihoan' };
-  (c ? c.infos : []).forEach(i => {
-    const r = i.row;
-    if (K[r.shop_error_kind]) ks.add(K[r.shop_error_kind]);
-    if (r.shop_error_kind === 'san_pham_loi'){ const k = cskhCatFromText([r.errlog_reason, r.evidence, r.customer_note, r.content].join(' ')); ks.add(k && k.startsWith('sp_') ? k : 'sp_khac'); }
-    if (T[r.case_type]) ks.add(T[r.case_type]);
-    if (r.action_type === 'tranh_chap') ks.add('san_tranhchap');
-    if (r.action_type === 'danh_gia_van_de') ks.add('dg_vande');
-    if (i.kind === 'review' && cskhIsBadReview(r)) ks.add('dg_xau');
-    if (i.kind === 'return'){ const a = cskhCatFromText(r.reason), b = cskhCatFromText(r.customer_note); if (a) ks.add(a); if (b) ks.add(b); }
-    if (i.kind === 'chat' && !r.shop_error_kind && !r.case_type){ const a = cskhCatFromText(r.evidence); if (a) ks.add(a); }
-  });
+  (c ? c.infos : []).forEach(i => cskhCatKeysRow(i).forEach(k => { if (k !== 'khac') ks.add(k); }));
   ((c && c.reqs) || []).forEach(q => {
     if (q.yc === 'chi_hoan_tien') ks.add('san_chihoan');
     if (q.yc === 'tra_hang_hoan_tien') ks.add('san_trahang');
@@ -645,9 +675,10 @@ function cskhIsDecided(c){ return c.infos.some(i => CSKH_ERR_FINAL.has(i.st) && 
 // asExtra=true: đơn này đang có phiếu gửi bù mở → chỉ trả phần ruột + nút để nhét vào thẻ phiếu (1 đơn 1 thẻ)
 function cskhCaseCardHtml(c, asExtra){
   const plat = cskhPlatName(c.platform);
-  const types = cskhCatChips(cskhCatKeys(c), c.reqs);   // nhãn danh mục (đề xuất 17/12/2026) thay cho nhãn loại việc cũ
+  const types = '';   // 17/12/2026: nhãn danh mục không còn ở đầu thẻ — nằm trong khối vấn đề theo kênh (cskhIssuesHtml)
   const snip = cskhCaseSnippet(c);
   const reqHtml = cskhReqHtml(c.reqs);
+  const issues = cskhIssuesHtml(c, null);
   const orphan = c.infos.some(i => i.pendOrphan)
     ? '<div class="rs-sub rs-bad">Giao thiếu nhưng chưa có phiếu gửi bù — để task gửi bù thu thập thông tin, hoặc anh tự xử lý rồi bấm Xong.</div>' : '';
   // NÚT (chốt 22/11/2026 tối): mọi thẻ đều có 2 nút Ghi Sổ Kho để ANH tự chọn loại lỗi sau khi tự xác minh —
@@ -663,13 +694,13 @@ function cskhCaseCardHtml(c, asExtra){
     + `<button class="btn-ack" data-hm="ack" data-case="${k}">Xong</button>`;
   const noCode = '';
   const code = (c.infos.find(i => i.row.errlog_code) || { row: {} }).row.errlog_code;
-  if (asExtra) return `<div class="hm-extra"><div class="rs-sub"><b>Cùng đơn này còn ${esc(cskhCaseSources(c))}:</b> ${esc(snip)}</div>${sugLine}${cskhReplyHtml(c)}<div class="err-foot">${btns}${cskhCaseLinks(c)}</div></div>`;
+  if (asExtra) return `<div class="hm-extra"><div class="rs-sub"><b>Cùng đơn này còn ${esc(cskhCaseSources(c))}:</b></div>${issues}${sugLine}${cskhReplyHtml(c)}<div class="err-foot">${btns}${cskhCaseLinks(c)}</div></div>`;
   return `<div class="fi compact${c.suggest ? ' err' : ''}">
     <div class="fi-line1"><span class="tag ${c.platform === 'shopee' ? 'shopee' : 'tiktok'}">${plat}</span>${types}
       ${c.customer ? '<span class="cust">Khách <b>' + esc(c.customer) + '</b></span>' : ''}
       ${c.order ? '<span class="code">' + esc(c.order) + '</span>' : ''}
       ${code ? '<span class="code" title="mã vận đơn">VĐ ' + esc(code) + '</span>' : ''}${cskhAgeHtml(c)}</div>
-    <div class="fi-line2"><span class="hm-src">${esc(cskhCaseSources(c))}</span>${snip ? '<span class="snippet" title="' + esc(snip) + '">' + esc(snip) + '</span>' : '<span class="snippet"></span>'}</div>
+    ${issues || '<div class="fi-line2"><span class="hm-src">' + esc(cskhCaseSources(c)) + '</span><span class="snippet">' + esc(snip) + '</span></div>'}
     ${reqHtml}${orphan}${noCode}${sugLine}${cskhReplyHtml(c)}
     <div class="err-foot">${btns}${cskhCaseLinks(c)}</div>
   </div>`;
@@ -738,8 +769,8 @@ function cskhRenderMain(){
   const runRefund = rg.running.filter(rsRefundZone), runChat = rg.running.filter(r => !rsRefundZone(r));
   const ticketCard = (r) => { const c = cases.find(x => x.inTicket && x.key === r.platform + '|' + r.orig_order_code); const ev = cskhProgressParse(r.owner_note);
     const reqs = cskhReqMerge([r.owner_note].concat(c ? c.infos.map(i => i.kind === 'chat' ? i.row.progress_note : i.row.message_note) : []));
-    const chips = cskhCatChips(cskhCatKeys(c ? Object.assign({}, c, { reqs }) : { infos: [], reqs }, true), reqs);
-    return resendCardHtml(r, c ? cskhCaseCardHtml(c, true) : '', rsBlocked(r) ? (r.last_error || ev[ev.length - 1].text) : '', { chips, reqs }); };
+    const issues = cskhIssuesHtml(c || null, r);
+    return resendCardHtml(r, c ? cskhCaseCardHtml(c, true) : '', rsBlocked(r) ? (r.last_error || ev[ev.length - 1].text) : '', { issues, reqs }); };
   const open = cases.filter(c => c.open && !c.inTicket);
   const mine = open.filter(c => c.section !== 'theo_doi');           // việc CỦA ANH (task đang theo dõi không tính)
   const nArea = (id) => mine.filter(c => c.area === id).length + (id === 'chat' ? rsChat.length : id === 'need' ? rsNeed.length : id === 'refund' ? rsRefund.length : 0);

@@ -527,6 +527,12 @@
   .tag.cat-dg{ background:#fff1d6; color:#b25e00; }
   .tag.cat-khac{ background:#f0f1f3; color:#5f6672; }
   /* yêu cầu trả hàng / hoàn tiền trên sàn: 1 dòng / yêu cầu, đang mở thì nền vàng (17/12/2026) */
+  /* khối "vấn đề theo kênh" (17/12/2026): mỗi kênh 1 dòng = tên kênh · nhãn danh mục · lý do chi tiết theo lời khách */
+  .hm-issues{ margin-top:6px; display:flex; flex-direction:column; gap:4px; }
+  .hm-issue{ display:flex; flex-wrap:wrap; align-items:center; gap:4px 6px; font-size:12.5px; line-height:1.45; }
+  .hm-issue .hm-src{ min-width:64px; }
+  .hm-issue-txt{ color:var(--ink); }
+  .hm-issue-done .hm-issue-txt{ color:var(--ink-faint); }
   .hm-reqs{ margin-top:6px; display:flex; flex-direction:column; gap:3px; }
   .hm-req{ font-size:12px; line-height:1.45; color:var(--ink-soft); border-left:3px solid var(--line); padding:2px 8px; }
   .hm-req.open{ border-left-color:#f0b45a; background:#fff8ea; color:var(--ink); }

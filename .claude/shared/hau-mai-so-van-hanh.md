@@ -45,9 +45,12 @@ Chủ shop train bằng 2 case TikTok `587731593815099036` (an.le2k7, phiếu #3
    xong trong 7 ngày — kể cả phiếu gửi bù (an.le2k7) và hàng mẫu KOC sàn tự hoàn. Đơn có yêu cầu *Trả hàng và hoàn tiền* mới hơn
    (thaiung000) vẫn xếp Chat → Đánh giá → Trả hàng như thường (chủ shop chốt). Dòng `cskh_returns` có `chi_hoan_tien` luôn thành
    thẻ (không cần là lỗi shop); đang mở thì không tự ẩn.
-4. **Danh mục vấn đề** — nhãn màu trên mọi thẻ, 1 thẻ nhiều nhãn, bản ĐỀ XUẤT chờ chủ shop duyệt:
-   [hau-mai-danh-muc-van-de.md](hau-mai-danh-muc-van-de.md). Nhãn suy từ `shop_error_kind`, `case_type`, `action_type`, `stars`,
-   lý do sàn / lời khách, dòng ⚑. Không có cột mới.
+4. **Danh mục vấn đề** — bản ĐỀ XUẤT chờ chủ shop duyệt: [hau-mai-danh-muc-van-de.md](hau-mai-danh-muc-van-de.md).
+   Chủ shop chốt (17/12/2026, lần 2): nhãn nằm **trong từng kênh của thẻ** (khối `cskhIssuesHtml`: dòng Chat / Đánh giá / Trả hàng /
+   Gửi bù), mỗi dòng = tên kênh + ngày · nhãn `Nhóm · Mục` · **lý do chi tiết theo đúng lời khách** (chat `evidence`, trả hàng
+   `customer_note` rồi `reason`, đánh giá `content`). Nhãn suy từ `shop_error_kind`, `case_type`, `action_type`, `stars`, lời khách,
+   dòng ⚑. Không có cột mới. → **Task phải ghi `evidence` / `action_note` thành câu cụ thể** (món gì, thiếu mấy, nhầm thành gì),
+   vì câu đó hiện nguyên trên thẻ.
 5. **Nút Ghi Sổ Kho trên PHIẾU gửi bù** (3 nút: giao thiếu / giao nhầm / lỗi sản phẩm) cho case lạ không gửi bù được (khách trả
    cả đơn, khách chọn hoàn tiền). Ghi `warehouse_error_log` theo `orig_tracking` (không có → tra `platform_returns_feed` → hỏi),
    chống trùng theo mã; kết quả ghi dòng `✎ sokho=<loại> id=<id> luc=DD/MM HH:MM` vào `owner_note`. Dòng `✎` không hiện trong
