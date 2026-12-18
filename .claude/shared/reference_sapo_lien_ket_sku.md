@@ -259,3 +259,17 @@ CL01 thì phải kéo thêm trang.
    giữ các `changes[]` có `change_type==='on_hand'` và `reason` chứa `correction`.
 3. Gom theo `(ngày, delta)` với delta ≥ 5 và ≥2 mã; trong mỗi nhóm, mã nào **không** có `-delta` ở ngày sau
    = nghi sót. Chỉ báo nhóm nào đã có ít nhất 1 mã được gỡ (chứng tỏ ý định là gỡ cả đợt).
+
+## Tạo phiếu nhập hàng (REI) từ ảnh ghi chú của cô Hà — làm thật 18/12/2026 (REI00153)
+
+- **Đọc ảnh:** "Bao 1 240" = bao 1, tổng 240 cái; số cạnh size là **số cọc, 1 cọc = 5 cái** (S 14 = 70 cái). Cộng lại phải ra đúng
+  tổng ghi trên bao; lệch thì hỏi chủ shop (lần này ra 245, chủ shop cho bỏ 1 cọc L). Ảnh không ghi mẫu thì hỏi mẫu.
+- **Gửi phiếu nháp cho chủ shop duyệt TRƯỚC khi tạo** (mẫu, size, số cái, đơn giá, tổng tiền). Đơn giá lấy theo phiếu cô Hà gần nhất
+  cùng mẫu trên Sapo, không ghi giá vào repo này.
+- **Tạo:** `POST /admin/receive_inventories.json` bằng khoá API, thân `receive_inventory` gồm `supplier_id`, `location_id`, `note`
+  ("Bao N – lô cô Hà dd/mm/yyyy"), `line_items[]` có `variant_id` + **`inventory_item_id` (bắt buộc, thiếu là lỗi 422)** + `quantity` + `price`.
+  Lấy các id từ phiếu cô Hà trước (`GET /admin/receive_inventories.json?limit=5`).
+- **Phiếu vừa tạo là "Chưa nhập kho", tồn CHƯA cộng.** Khoá API gọi `/receive.json` bị 403 → mở `/admin/receive_inventories/<id>` trong
+  Chrome đã đăng nhập Sapo, bấm **"Nhập kho"** (không có hộp xác nhận). ĐỪNG bấm "Xác nhận thanh toán" khi chủ shop nói chưa thanh toán.
+- Danh sách phiếu cập nhật chậm vài giây sau khi tạo: thấy 201 mà chưa hiện thì đọc lại, **không gửi lại** (sẽ nhập trùng).
+- Kiểm cuối: tồn từng size trước + số nhập = tồn sau.
