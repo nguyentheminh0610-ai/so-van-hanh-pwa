@@ -1,6 +1,6 @@
 /* ============================================================================
    Tab "Hiệu suất SKU" — đọc sku-performance.json (sinh bởi tools/sync_sku_performance.py,
-   chạy 2 ngày/lần trên PC trực bằng scripts/setup-sku-perf-task.ps1). Trang CHỈ ĐỌC.
+   chạy mỗi ngày trên PC trực (2 ngày/lần trước 18/12/2026) bằng scripts/setup-sku-perf-task.ps1). Trang CHỈ ĐỌC.
 
    Hai khối (chốt với chủ shop 12–13/11/2026 qua nhiều vòng mô phỏng):
    1. Hiệu suất theo mẫu — gộp theo MÃ GỐC (CL01, CL06…), SP/ngày + thanh tỷ trọng

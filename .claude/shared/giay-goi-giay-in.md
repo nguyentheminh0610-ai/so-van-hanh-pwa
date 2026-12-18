@@ -13,15 +13,18 @@
   thay cho cách cũ có "Vừa đặt mua" + cột "Đang về" — chủ shop đặt hàng xong là nhập luôn số lượng):
   - **Tồn hiện tại** (`kiem`): số đếm thật, thay cho số ước tính.
   - **Nhập thêm** (`nhan`): hàng mua về, cộng vào tồn. Dòng `dat` cũ nếu còn thì bị bỏ qua.
-- Tồn tự trừ theo số đơn trung bình 7 ngày gần nhất của từng màu, lấy từ `stock.packs` trong
-  `sku-performance.json` (`tools/sku_stock.py`).
+- **Cách trừ (chốt 18/12/2026, ý của chủ shop, thay cho cách trừ theo số đơn TB trên Sapo):**
+  giấy dùng = số đơn **tích đi thật** trong Sổ Kho (bảng `warehouse_outbound_checks`, nằm trên Supabase
+  nên PC tắt vẫn trừ đúng) × **tỷ lệ cố định**: 1 SP 81,7% · 2 SP 16% · 3 SP 0,9% · 4 SP trở lên 1,4%
+  (số trên Sổ Vận Hành ngày 18/12/2026). Giấy in = 1 tờ mỗi đơn tích đi.
+  "Còn dùng" = tồn ÷ (đơn tích đi 7 ngày qua ÷ 7 × tỷ lệ). Tỷ lệ đổi nhiều thì sửa `SUP_TYLE` trong Sổ Kho.
 - Chỉ cảnh báo khi còn **5 ngày trở xuống** (mua mất 1–2 ngày), ghi số **kg** cần mua cho đủ 15 ngày,
   không ghi số chiếc.
 
 ## Khi nào số ước tính lệch (giải thích cho chủ shop 18/12/2026)
-- Trừ theo TRUNG BÌNH 7 ngày, không theo đơn đóng thật từng ngày: ngày sale đơn vọt thì tồn thật hết nhanh hơn.
-- Chỉ đếm đơn trên Sapo (2 sàn): đơn gửi bù tạo thẳng trên SPX, gói hỏng/gói lại, in lại tem không được trừ.
+- Đơn đóng mà kho quên tích đi thì không bị trừ. Gói hỏng/gói lại, in lại tem cũng không bị trừ.
+- Tỷ lệ cố định: đợt bán combo nhiều thì giấy xanh hết nhanh hơn số trên sổ.
 - Đếm SP chỉ tính hàng có size: đơn 1 quần + 1 đôi tất/dép vẫn tính là đơn 1 SP (giấy vàng).
 - Kho chọn màu khác quy tắc (vd 2 SP mỏng gói giấy vàng) thì màu đó lệch.
-- Số tờ/kg (70, -10% mỗi cỡ) là ước lượng; số đơn 7 ngày chỉ mới khi task PC 2 ngày/lần chạy được.
+- Số tờ/kg (70, -10% mỗi cỡ) là ước lượng.
 - Cách giữ đúng: kho đếm lại và nhập "Tồn hiện tại" mỗi tuần.

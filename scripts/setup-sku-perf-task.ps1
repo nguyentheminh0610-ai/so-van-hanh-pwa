@@ -1,5 +1,5 @@
 # CAI DAT MOT LAN tren PC truc: tao Task Scheduler tu dong cap nhat tab
-# "Hieu suat SKU" cua So Van Hanh moi 2 NGAY (keo don Hoan thanh tu Sapo ->
+# "Hieu suat SKU" cua So Van Hanh MOI NGAY (doi tu 2 ngay/lan ngay 18/12/2026: tab Vat tu cua So Kho can ty le so SP moi) (keo don Hoan thanh tu Sapo ->
 # sku-performance.json -> push -> Vercel deploy). Khong ton token AI.
 #
 # Dieu kien: ~/.config/sapo/credentials.json da co tren PC (store/api_key/api_secret),
@@ -38,8 +38,8 @@ $action = New-ScheduledTaskAction `
     -Argument "//B //Nologo `"$(Join-Path $PSScriptRoot 'run-hidden.vbs')`" `"$RunFile`"" `
     -WorkingDirectory $RepoDir
 
-# Moi 2 ngay, 07:30 sang (sau khi may da thuc/online).
-$trigger = New-ScheduledTaskTrigger -Daily -DaysInterval 2 -At 7:30AM
+# Moi ngay 07:30 (truoc 18/12/2026 la 2 ngay/lan).
+$trigger = New-ScheduledTaskTrigger -Daily -DaysInterval 1 -At 7:30AM
 
 $settings = New-ScheduledTaskSettingsSet `
     -StartWhenAvailable `
@@ -53,7 +53,7 @@ Register-ScheduledTask `
     -Action $action `
     -Trigger $trigger `
     -Settings $settings `
-    -Description "Tu dong keo don Hoan thanh tu Sapo -> sku-performance.json -> push -> Vercel, moi 2 ngay. 0 token. Xem tools/sync_sku_performance.py." `
+    -Description "Tu dong keo don Hoan thanh tu Sapo -> sku-performance.json -> push -> Vercel, moi ngay. 0 token. Xem tools/sync_sku_performance.py." `
     -Force | Out-Null
 
 Write-Host "[XONG] Da tao task:"
