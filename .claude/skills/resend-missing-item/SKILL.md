@@ -13,6 +13,10 @@ description: Handle a customer report of a missing item from their order ("giao 
 > ảnh tem Shopee đã có sẵn tên + địa chỉ nên chỉ xin SĐT viết bằng chữ; cách đọc SĐT lóng; ảnh mờ thì hỏi lại 1 lần; khách NÓI RÕ
 > mua sàn kia (hiếm, luôn tra đơn trên sàn đang chat trước) thì xin mã đơn "sàn cam" / "sàn đen", không nói tên sàn đối thủ, và nhắn mã vận đơn đúng nơi khách đang chat.
 
+> **Kho gửi TRÙNG / THỪA → tạo đơn SPX cho shipper qua nhà khách lấy hàng về shop (chốt 18/12/2026):** người gửi = khách
+> (thêm qua "Sổ địa chỉ → + Địa chỉ mới", KHÔNG bấm "Chỉnh sửa"), người nhận = kho, "Người nhận thanh toán phí", gửi khách mã
+> để ghi lên túi — [lay-hang-thua-ve-shop.md](references/lay-hang-thua-ve-shop.md).
+
 ## ⛔ BƯỚC 0 — CHỈ CHẠY TRÊN MÁY WINDOWS (bắt buộc, làm trước mọi thứ)
 
 Chạy `hostname`. Nếu kết quả **không phải `DESKTOP-N7T8LNP`** (vd máy Mac)
