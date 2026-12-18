@@ -14,7 +14,19 @@ Cột trái có các bộ đếm: **Chưa trả lời**, **Quá hạn**, **Sắp
 1. Mở `https://seller-vn.tiktok.com/chat/inbox/current?shop_region=VN`, chờ 8 giây, chụp màn hình.
 2. Đọc các bộ đếm "Chưa trả lời" + "Quá hạn" + "Sắp hết hạn". Tổng > 0 → có việc.
 3. Mở từng hội thoại đó (`find` theo tên khách rồi click), chờ 3 giây, `get_page_text`. Đọc hết hội thoại trước khi quyết.
-4. Hội thoại có nhân viên ("Cuộc trò chuyện đã được chỉ định cho Customer Service…", có tin nhân viên sau tin khách) → bỏ qua, không trả lời chồng.
+4. Hội thoại có nhân viên gõ tay **sau tin cuối của khách** → bỏ qua, không trả lời chồng.
+   **Sửa 18/12/2026** (thay dòng cũ "có dòng 'Cuộc trò chuyện đã được chỉ định cho Customer Service…' → bỏ qua"):
+   dòng "Cuộc trò chuyện đã được chỉ định cho Customer Service7682" là **dòng hệ thống TikTok tự gắn**, Customer Service7682
+   chính là tài khoản shop mà task đang dùng → KHÔNG có nghĩa là có nhân viên đang lo. Lời chào tự động (có icon robot,
+   "Câu trả lời tự động từ lời chào mở đầu") cũng không tính là đã trả lời.
+   - Khách nào nằm trong "Chưa trả lời" / "Quá hạn" / "Sắp hết hạn" thì **phải mở hội thoại ra đọc**, không quyết bằng dòng
+     xem trước ngoài danh sách — dòng xem trước hay hiện dòng hệ thống thay vì câu khách hỏi.
+   - Chỉ bỏ qua khi thấy tin **do người gõ** (không phải tin tự động/hệ thống) nằm **sau** tin cuối của khách.
+   - **Lý do (sự cố thật 18/12/2026):** khách `lvu_307` (TikTok) hỏi lúc 10:25 "M60 50kg và m60 57kg sz gì thì quần chạm
+     gót ạ", dòng xem trước chỉ hiện "đã được chỉ định cho Customer Service7682". Lượt 10:42 thấy khách trong "Chưa trả lời"
+     nhưng không mở, không ghi log — bỏ sót ~40 phút, chủ shop phát hiện qua ảnh chụp. Cùng lượt đó `thuy.an1037` có đúng
+     dòng này mà vẫn được trả lời → quy tắc cũ làm task xử lý không nhất quán.
+   - Khách hỏi size cho **nhiều người** trong 1 tin (vd 2 bộ số đo) → trả lời size cho **từng người**, đừng gộp 1 size.
 
 ## 3. Shopee webchat
 
