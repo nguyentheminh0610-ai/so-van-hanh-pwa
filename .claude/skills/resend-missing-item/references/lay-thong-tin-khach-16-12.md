@@ -33,7 +33,10 @@ Tem SPX của đơn Shopee in rõ, không che: **tên người nhận, địa ch
 
    Chưa rõ món thiếu thì hỏi thêm món / size / số lượng như cũ.
 
-Tem bên TikTok (J&T) **chưa kiểm** có in đủ địa chỉ không → chưa áp dụng mục 2 cho TikTok; gặp tem TikTok thì mở xem, ghi kết quả vào đây.
+**Tem TikTok (J&T) — đã kiểm 18/12/2026** (2 tem thật của 2 khách gửi bù / gửi trùng): in rõ **tên người nhận +
+địa chỉ đầy đủ** (phường/xã + tỉnh), mã đơn hàng, món + size + SL; **SĐT che** dạng `(+84)98*****00` (còn 2 số đầu sau 0 và 2 số cuối).
+→ Khách TikTok gửi ảnh tem rõ thì lấy tên + địa chỉ trên tem, đối chiếu thêm phần khách tự gõ; chỉ cần SĐT (khách TikTok vẫn gửi được
+SĐT bằng ảnh chụp màn hình / gõ cách bằng dấu phẩy kiểu `09,12,345,678`). Tem gộp nhiều đơn ghi `Order ID(2)` + `Qty Total` của cả kiện.
 
 **Trên Shopee KHÔNG dùng nữa:** chụp ghi chú có SĐT dạng số, viết SĐT dạng số ra giấy, gõ cách bằng dấu chấm.
 Thay cho câu cũ "Trên Shopee bỏ phần hướng dẫn... (Shopee không chặn số)" — câu đó đã sai.
