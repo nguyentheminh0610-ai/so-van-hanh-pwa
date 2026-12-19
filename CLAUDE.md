@@ -74,6 +74,7 @@ với task đã có, khách sẽ bị nhắn 2 lần.
 | Gửi bù hàng thiếu | `.claude/skills/resend-missing-item/` |
 | Dựng clip CapCut, đăng TikTok / Shopee Video, chọn nhạc | `.claude/skills/dang-clip-capcut/` |
 | KOC, flash sale | `.claude/skills/check-koc/`, `tiktok-koc-flashsale/`, `tiktok-live-flashsale/` |
+| Đơn tồn ở kho, số đơn trên sàn ở Sổ Kho | `.claude/shared/quy-trinh-don-ton-kho.md` |
 | Quy tắc chung nhiều skill dùng | `.claude/shared/` |
 
 Luôn ghi kèm **ngày chốt** + **lý do**, và nếu quy tắc mới ghi đè quy tắc cũ thì

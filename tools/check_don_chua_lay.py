@@ -87,8 +87,9 @@ def la_hoa_toc(o):
     return any('INSTANT' in (x.get('carrier') or '').upper() for x in ds)
 
 
-def tim_don(cred, now):
-    chot = now.replace(hour=GIO_CHOT, minute=0, second=0, microsecond=0)
+def tim_don(cred, now, chot=None):
+    # chot: chỉ xét đơn tạo trước mốc này (mặc định 16:00 hôm nay; sync_live_orders truyền giờ hiện tại)
+    chot = chot or now.replace(hour=GIO_CHOT, minute=0, second=0, microsecond=0)
     tu = chot - datetime.timedelta(days=LUI_NGAY)
     fmt = lambda t: t.astimezone(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
     don, page = [], 1

@@ -77,3 +77,7 @@ thanh cuộn riêng, chỉ hiện ~4 dòng). Chưa khôi phục — chờ anh Mi
 - Khối `.retalert-scroll` (max-height 150px, ~4 dòng, thanh cuộn riêng) bọc `retalert-list` + nút "Xem thêm" + `retalert-list-old`.
 - Lần 26/11 chỉ commit vào `so-van-hanh-pwa`, KHÔNG đẩy lên repo `so-kho-pyjama` nên web thật chưa bao giờ có; rồi bản 30/11 đè mất luôn. Lần này đã đẩy lên cả 2 repo, nhãn bản "04/12/2026 b".
 - Nhớ: sửa Sổ Kho xong phải đẩy `index.html` lên repo `so-kho-pyjama` (file ở gốc repo, xuống dòng CRLF) thì web thật mới đổi.
+
+## Chốt 19/12/2026: số đơn trên sàn + quy trình đơn tồn
+- Khối "ĐƠN TRÊN SÀN" đầu trang (`live-board`), bảng `warehouse_live_orders` (`07-don-tren-san.sql`, đã chạy 19/12), trang in `quy-trinh-kho.html`. Chi tiết: `.claude/shared/quy-trinh-don-ton-kho.md`.
+- Phát hiện: phần "ĐƠN TÍCH TRÙNG" (còi + màn đỏ, 18/12) mới nằm ở bản sao này, CHƯA lên web thật. Bản 19/12 đẩy lên web KHÔNG kèm phần đó, chờ anh Minh gật.
