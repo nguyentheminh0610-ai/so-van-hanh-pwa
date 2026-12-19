@@ -1,0 +1,27 @@
+# Combo 2 cái hàng thun CT01–CT10 + Dài+Short 125k — chủ shop chốt 19/12/2026
+
+**Lý do:** hàng thun bán chậm, bán combo để nhẹ kho.
+
+| Mã | Trước giảm | Giá bán (sau giảm) |
+|---|---|---|
+| `CB2-CT01` … `CB2-CT07` (Màu 01–07) | 140.000 | **100.000** |
+| `CB2-CT08/09/10` (Shin 01/02/04) | 140.000 | **130.000** |
+| `CB-CT08QS01`, `CB-CT09QS02`, `CB-CT10QS04` (Dài+Short) | 210.000 | **125.000** (thay cho 168.000) |
+
+- Mã combo: `CB2-CTxx-<M|L|XL>` = 2 cái `CTxx-<size>` (cùng mẫu, cùng size). Khác quy ước cũ `CB-<mã><mã>-<size>-<size>`: chủ shop duyệt mã ngắn này.
+- Sản phẩm trên sàn: TikTok `1733177740146410642`, Shopee `40459258591`.
+- Tên phân loại: TikTok "Combo 2 - Chất Thun-Màu 01"; Shopee "Combo 2-Thun Màu 01".
+
+## Trạng thái lúc ghi 19/12/2026 (đọc lại trên sàn trước khi làm tiếp, có thể đã đổi)
+- Xong: 30 combo trên Sapo; giá Dài+Short trên Sapo; Giá FS + DM_SKU + sheet Sku gốc; TikTok đã gửi 30 phân loại giá 140k, đang chờ duyệt.
+- Chưa: giá giảm trên TikTok; toàn bộ combo + giá giảm trên Shopee; liên kết 30 mã với Sapo ở cả 2 sàn.
+
+## Bài học khi làm
+- **Shopee tối đa 100 dòng phân loại/sản phẩm** (phân loại × size). Sản phẩm này có 6 size nên chỉ được 16 phân loại; cần 23. Bỏ S/XXL/3XL
+  (39 dòng, tồn 0 lúc kiểm) thì còn 23 × 3 = 69, đủ. Xoá size là sửa thứ đang có → phải được chủ shop đồng ý.
+- Thêm phân loại Shopee **trước**, đưa vào khuyến mãi **sau**: sản phẩm nằm trong khuyến mãi thì phân loại có thể bị khoá.
+- **Khoá API Sapo (kiểm 19/12/2026)** đọc được `/admin/combos/<variantId>.json`, tạo được product + combo và sửa giá biến thể
+  (`PUT /admin/variants/<id>.json`). Tạo combo xong Sapo tự đặt giá = tổng thành phần → phải PUT lại giá rồi đọc lại.
+- Bảng liên kết sàn ↔ Sapo vẫn phải làm trên web Sapo đã đăng nhập, khoá API không thay được.
+- TikTok tải ảnh phân loại dồn dập thì vài ảnh kẹt ("Thêm hình ảnh") → tải từng ảnh, chờ hiện xong mới tải ảnh sau.
+- TikTok hiện hộp kéo mảnh ghép (captcha) ở trang Khuyến mãi → dừng, nhờ chủ shop kéo, không tự giải.

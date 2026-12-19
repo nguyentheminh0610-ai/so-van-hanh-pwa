@@ -17,7 +17,7 @@ vớ, quần 3 sọc thể thao, Polo: đã ngừng bán, KHÔNG cần sửa li�
 1. Sapo → Kênh bán hàng → TikTok Shop (hoặc Shopee) → Sản phẩm → "Thao tác khác" → **Xuất file**
    → chọn gian hàng → "Xuất file" (xlsx). Cột: biến thể sàn, SKU người bán, ID/ mã SKU Sapo đã liên kết.
 2. Đối chiếu tên biến thể sàn với thành phần của SKU Sapo đã liên kết; tìm: chưa liên kết, lệch size, đảo màu.
-- API khóa private của Sapo KHÔNG đọc được thành phần combo/lịch sử kho (403). Trong trình duyệt đã đăng nhập
+- API khóa private của Sapo KHÔNG đọc được thành phần combo/lịch sử kho (403). **Cập nhật 19/12/2026: thành phần combo nay ĐỌC ĐƯỢC bằng khoá API, xem [combo 2 thun](reference_combo2_thun_ct.md).** Trong trình duyệt đã đăng nhập
   Sapo dùng được: `/admin/combos/<variantId>.json` (thành phần), `/admin/inventory_adjustments/inventory_items/<inventoryItemId>.json?page=&limit=250`
   (lịch sử kho). Trang liên kết chạy trong iframe khác miền → không đọc DOM được, phải thao tác bằng chuột.
 
@@ -47,7 +47,7 @@ tooltip tên đầy đủ) → "Xác nhận". Tìm sản phẩm bằng `?query=<
 - Cách tạo combo hàng loạt: trong tab Sapo đã đăng nhập, `fetch` cùng miền: POST `/admin/products.json` (1 biến thể, SKU = mã combo,
   `type:'normal'`, `inventory_management:'bizweb'`) rồi POST `/admin/combos.json` với
   `{combo:{variant_id, combo_items:[{inventory_item_id, variant_id, sku, quantity}]}}`. Cùng size → 1 thành phần quantity 2.
-  Giá = 338.000 nếu có CL01/06/07/08, 310.000 các mã khác (giá so sánh 420.000); Dài+Short = 168.000. Tạo 1 cái thử, kiểm
+  Giá = 338.000 nếu có CL01/06/07/08, 310.000 các mã khác (giá so sánh 420.000); Dài+Short = 168.000 (từ 19/12/2026: 125.000). Tạo 1 cái thử, kiểm
   `/admin/combos/<variantId>.json` rồi mới chạy cả loạt.
 - Shopee: "Liên kết tự động" không có lựa chọn an toàn/rủi ro như TikTok, và chế độ "sản phẩm trên trang này" có thể trả 0
   thành công dù SKU khớp. Phải chọn "Sản phẩm trên gian hàng" (hệ thống hiện cảnh báo SKU trùng, giữ mặc định "Chỉ liên kết

@@ -21,3 +21,5 @@ Hai sheet liên quan tới đặt tên SKU và tính giá (dùng khi thêm SKU/c
 **Why:** Hai sheet này độc lập nhau (không auto-sync), SKU/combo mới phải thêm tay vào cả 2 nơi cho khớp.
 
 **How to apply:** Khi cần thêm SKU/combo mới vào "Giá FS": (1) tra mã + thành phần ở sheet "Sku" gốc, (2) thêm dòng gộp-theo-nhóm vào Giá FS với công thức cộng giá 2 thành phần ở cột Nor day, (3) thêm dòng tương ứng vào DM_SKU. Xem thêm [feedback_gsheet_row_verification](feedback_gsheet_row_verification.md) về cách đọc đúng vị trí dòng trước khi ghi.
+
+**Cập nhật 19/12/2026:** Giá FS nay có thêm cột C = giá trước giảm, nên Nor day ở cột D và 3 mức giảm ở E/F/G. Combo có giá riêng do chủ shop chốt (CB2-CTxx, Dài+Short 125k) thì nhập số thẳng vào Nor day, không dùng công thức cộng. Xem [combo 2 thun](reference_combo2_thun_ct.md).
