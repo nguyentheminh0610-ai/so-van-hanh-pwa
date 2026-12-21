@@ -8,6 +8,7 @@ shop nói rõ là áp dụng. Quy chế đang chốt cho 1/2027 (300đ/đơn) n�
 100đ/đơn cho cả hai; part-time thì mọi khoản thưởng còn một nửa, kể cả gắn bó.
 **Sửa part-time cùng ngày 22/12/2026** (thay mức chia đôi 250k/150k, 150k, 150k, 100k):
 thưởng lỗi kho +150k cả 2 mốc, các thưởng còn lại +50k, phạt lỗi kho giảm còn 20k/đơn vượt.
+Chuyên cần part-time bỏ điều kiện gửi ảnh dọn kho, chỉ cần đi đủ tháng.
 
 ## Hai bản
 
@@ -24,7 +25,7 @@ thưởng lỗi kho +150k cả 2 mốc, các thưởng còn lại +50k, phạt l
 | Trễ đơn đặt trước 16h | < 1% | +200k | +300k |
 | | ≥ 1% và ≤ 3% | 0đ | 0đ |
 | | > 3% | −5k/đơn vượt | −5k/đơn vượt |
-| Chuyên cần | Đi đủ tháng, đủ ảnh dọn kho | +200k | +300k |
+| Chuyên cần | Đi đủ tháng (full-time: kèm đủ ảnh dọn kho) | +200k | +300k |
 | **Tổng thưởng tối đa, gồm gắn bó** | | **950k** | **1,3tr** |
 
 Các quy định khác giữ như quy chế 1/2027: báo nghỉ, nghỉ việc, gói sai màu giấy, trả
