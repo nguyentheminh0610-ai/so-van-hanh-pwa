@@ -35,6 +35,7 @@ khi làm chậm: lương cứng trả cố định, xong việc thì về.
   ~370 đơn thì 2 lỗi đã ≥ 0,5%).
 - Tỷ lệ trễ: tính trên đơn khách đặt trước 16h, theo cách Sổ Kho đang tính
   (`warehouse_cutoff_daily`, điểm trễ). Lỗi: `warehouse_error_log`, tính theo ngày tích đơn.
+- Đơn đóng chung: mỗi người 0,5 đơn, lỗi thì mỗi người trọn 1 lỗi (chủ shop chốt 22/12/2026, xem mục 3).
 - Thay cho: thưởng chất lượng 500k/250k, thưởng 16h quỹ 500k và gắn bó 1tr/6 tháng
   của luật 30/11/2026 (không cộng dồn hai luật). Phương án "hè gộp thưởng vào gắn bó
   300k" bàn trong buổi 21/12/2026 đã bị chủ shop bỏ, không dùng.
@@ -125,8 +126,16 @@ người 2tr/30×15 = 1.000.000đ → **A = 2.500.000đ, B = 1.000.000đ**.
 ## 3. Thưởng
 - **Chất lượng (lỗi kho vận)**, tính riêng từng người: lỗi quy đổi ÷ đơn quy đổi
   — dưới 0,5% = 500k · 0,5–1% = 250k · trên 1% = 0. Đơn chung tính mỗi người 0,5
-  đơn và 0,5 lỗi. **Không có ngưỡng đơn tối thiểu** (chủ shop chốt 30/11/2026:
+  đơn và 0,5 lỗi (**từ 22/12/2026: 0,5 đơn nhưng TRỌN 1 lỗi**, xem ngay dưới). **Không có ngưỡng đơn tối thiểu** (chủ shop chốt 30/11/2026:
   "lỗi cứ tính như thường" dù người mới quét ít đơn).
+  - **Đơn chung bị lỗi: mỗi người chịu TRỌN 1 lỗi, đơn vẫn đếm 0,5** (chủ shop chốt
+    22/12/2026, thay cho "0,5 lỗi", áp dụng cả tháng 12/2026). Tiền đơn chung giữ 150đ/người.
+    Thẻ "Lỗi kho vận" từng bạn ở Tổng quan dùng cùng công thức này (trước đó thẻ chỉ
+    tính cho người đứng tên chính, trọn 1 đơn, nên lệch với bảng lương).
+  - **Lỗi không tra được người vì quên tích đơn**: chủ shop nói chia ai bao nhiêu thì thêm
+    vào cuối cột `reason` của dòng lỗi: `[Chia lỗi: Giáp 0,5; Vinh 0,5]` (tên + phần lỗi, cách
+    nhau dấu `;`). Sổ Kho và `init.js` đọc phần này bằng hàm `errShares`; không cộng đơn cho ai.
+    Ca đầu tiên: SPXVN06634377833C (gửi 3/12, 2 bạn quên tích, chủ shop chốt mỗi bạn nửa lỗi).
   - **Lỗi thuộc tháng nào = ngày bạn kho TÍCH đơn đó, không phải ngày ghi lỗi**
     (chủ shop chốt 04/12/2026, thay cho cách cũ lọc theo ngày ghi lỗi `created_at`).
     Ví dụ chủ shop đưa: hôm nay Giáp tích đơn A, 2 tháng sau mới ghi lỗi cho mã A

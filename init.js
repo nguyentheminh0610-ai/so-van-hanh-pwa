@@ -743,6 +743,14 @@ function payLoyaltyThisMonth(ngayVao, y, m){
   if (d.getDate() > new Date(y, m, 0).getDate()) months -= 1;   // vào ngày 31, tháng này chỉ có 30 ngày
   return (months > 0 && months % 6 === 0) ? PAY_LOYALTY : 0;
 }
+// bản sao errShares của Sổ Kho (sokho-luong-moi/index.html): phần lỗi chia tay ghi trong lý do
+function errShares(reason){
+  const m = /\[Chia lỗi:([^\]]+)\]/i.exec(String(reason || '').normalize('NFC'));
+  if (!m) return null;
+  const out = m[1].split(';').map(t => /^\s*(.+?)\s+(\d+(?:[.,]\d+)?)\s*$/.exec(t)).filter(Boolean)
+    .map(x => ({ name: x[1], w: +x[2].replace(',', '.') }));
+  return out.length ? out : null;
+}
 async function tinhLuongKhoThangMoi(y, m){
   const D = new Date(y, m, 0).getDate();
   const mm = String(m).padStart(2, '0');
@@ -764,7 +772,7 @@ async function tinhLuongKhoThangMoi(y, m){
     all(`warehouse_return_checks?select=staff,scan_date&scan_date=gte.${start}&scan_date=lte.${end}`),
     // Lỗi thuộc tháng TÍCH đơn, không phải tháng ghi lỗi (chốt 04/12/2026): lấy mọi lỗi ghi từ đầu
     // tháng trở đi; bên dưới chỉ lỗi nào khớp mã với đơn đi TRONG tháng (byCode) mới được tính.
-    all(`warehouse_error_log?select=code,error_type&created_at=gte.${start}T00:00:00`),
+    all(`warehouse_error_log?select=code,error_type,reason,created_at&created_at=gte.${start}T00:00:00`),
     safe(`warehouse_staff?select=ten,chuc_vu,ngay_vao_lam,ngay_nghi_viec`),
     safe(`warehouse_cutoff_daily?select=ngay,san,mau_so,tu_so,trang_thai&ngay=gte.${start}&ngay=lte.${end}`),
     safe(`warehouse_special_days?select=ngay&ngay=gte.${start}&ngay=lte.${end}`),
@@ -789,9 +797,11 @@ async function tinhLuongKhoThangMoi(y, m){
   }
   outb.forEach(r => {
     const a = touch(r.staff, r.scan_date), b = r.co_staff ? touch(r.co_staff, r.scan_date) : null;
-    if (a && b){ a.chung++; b.chung++; }
-    else if (a) a.rieng++;
-    else if (b) b.rieng++;
+    // có người đóng cùng là đơn CHUNG, kể cả đóng cùng quản lý (22/12/2026: khớp Sổ Kho — trước đó
+    // đơn đóng cùng quản lý bị tính thành đơn riêng 300đ)
+    const f = r.co_staff ? 'chung' : 'rieng';
+    if (a) a[f]++;
+    if (b) b[f]++;
   });
   rets.forEach(r => { const p = touch(r.staff, r.scan_date); if (p) p.hoan++; });
   // người đã khai nhân sự nhưng tháng này không quét đơn nào VẪN có lương cứng
@@ -806,11 +816,18 @@ async function tinhLuongKhoThangMoi(y, m){
   const byCode = {};
   outb.forEach(r => { const c = K(r.code); if (c) byCode[c] = r; });
   (errs || []).filter(e => e.error_type === 'kho_van').forEach(e => {
+    const shares = errShares(e.reason);               // chia tay "[Chia lỗi: Giáp 0,5; Vinh 0,5]" (quên tích đơn)
+    if (shares){
+      // không tra được ngày tích nên tính theo tháng GHI lỗi, giống Sổ Kho
+      const d = byCode[K(e.code)] ? start : String(e.created_at || '').slice(0, 10);
+      if (d <= end) shares.forEach(x => { const p = people[K(x.name)]; if (p) p.loi2 += 2 * x.w; });
+      return;
+    }
     const r = byCode[K(e.code)];
     if (!r) return;                                   // không tra được người -> không trừ thưởng của ai
     const a = people[K(r.staff)], b = r.co_staff ? people[K(r.co_staff)] : null;
-    if (a && b){ a.loi2 += 1; b.loi2 += 1; }          // đơn chung: mỗi người 0,5 lỗi (quy đổi ×2)
-    else if (a) a.loi2 += 2;
+    if (a) a.loi2 += 2;                               // đơn chung: 0,5 đơn nhưng mỗi người chịu TRỌN 1 lỗi
+    if (b) b.loi2 += 2;                               // (chủ shop chốt 22/12/2026, trước đó 0,5 lỗi; loi2 = lỗi × 2)
   });
   // kỳ làm từng người
   const list = Object.keys(people).map(k => {
