@@ -53,7 +53,7 @@ Ghi chú:
 - Nghỉ việc: báo trước 15 ngày và kèm người mới 3 ngày.
 
 #### 4. Quy định khác
-- Thử việc 3 ngày: 83k/ngày.
+- Thử việc 3 ngày: 41.500đ/ngày (chủ shop chốt 22/12/2026: bằng một nửa, thay cho 83k/ngày).
 - Gói sai màu giấy ([giay-goi-giay-in.md](giay-goi-giay-in.md)): đền theo **giá nhập**
   nếu khách báo thiếu hàng (22/12/2026, thay cho "đền theo giá sản phẩm").
 - Trả lương: **ngày 5 hằng tháng** (22/12/2026, thay cho "ngày 1–5").
