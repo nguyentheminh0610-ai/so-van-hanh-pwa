@@ -9,6 +9,9 @@ shop nói rõ là áp dụng. Quy chế đang chốt cho 1/2027 (300đ/đơn) n�
 **Sửa part-time cùng ngày 22/12/2026** (thay mức chia đôi 250k/150k, 150k, 150k, 100k):
 thưởng lỗi kho +150k cả 2 mốc, các thưởng còn lại +50k, phạt lỗi kho giảm còn 20k/đơn vượt.
 Chuyên cần part-time bỏ điều kiện gửi ảnh dọn kho, chỉ cần đi đủ tháng.
+Thêm cho part-time: **ngày công 27/30 ngày, được nghỉ 3 ngày; tăng ca khi quá nhiều đơn
+25.000đ/giờ**. Tên ghi trong ảnh gửi nhân viên: "Lỗi kho vận" = "Tỉ lệ đóng đơn sai", "Trễ
+đơn đặt trước 16h" = "Tỉ lệ hoàn thành đơn trong ngày (đơn khách đặt trước 4h chiều)".
 
 ## Hai bản
 
@@ -36,6 +39,8 @@ lương ngày 5, đi làm ngày lễ x2 lương cứng ngày đó.
 - Phạt lỗi 20k chỉ áp cho part-time, full-time đang để 30k. Phạt trễ 16h giữ 5k cả hai.
 - Nghỉ từ ngày thứ 4 (lương cứng ÷ 30): part-time −83k/ngày, full-time −167k/ngày.
 - Thử việc (một nửa lương cứng theo ngày): part-time 41.500đ/ngày, full-time khoảng 83k/ngày.
+- Tăng ca: chưa chốt mốc bắt đầu tính, và giờ tăng ca có tính thêm 100đ/đơn không.
+- Chuyên cần: đang để không nghỉ ngày nào, chưa chốt lại sau khi có mức 27 công.
 - Full-time có phải có mặt đủ 8 tiếng không, và có trần 8tr/tháng không.
 
 ## Ước tính lương nhận
