@@ -709,7 +709,7 @@ async function tinhLuongKhoThangCu(y, m){ // m: 1-12
    - Lương cứng: quỹ cả kho tuỳ số người đang làm hôm đó (cao điểm 1 bạn 3tr / từ 2 bạn 4tr;
      thấp điểm 1,5tr / 2tr), mỗi ngày = quỹ ÷ số ngày tháng ÷ số bạn trong kỳ.
      Kỳ làm lấy từ bảng warehouse_staff (ngày vào làm / nghỉ việc); lương cứng tính từ
-     NGÀY HÔM SAU ngày vào làm. Ai chưa khai thì đoán theo ngày quét đầu tiên.
+     NGÀY HÔM SAU ngày vào làm (vào đúng ngày 1 thì tính đủ tháng). Ai chưa khai thì đoán theo ngày quét đầu tiên.
    - Tiền đơn: 300đ/đơn riêng, 150đ/đơn chung mỗi người. Hoàn: 2.000đ mọi kiện đã quét.
    - Thưởng chất lượng: tỷ lệ lỗi kho vận riêng từng người (<0,5% = 500k; 0,5–1% = 250k; >1% = 0).
      Người mới vào giữa tháng: tháng đầu không thưởng. Nghỉ việc giữa tháng: chia 2.
@@ -835,7 +835,7 @@ async function tinhLuongKhoThangMoi(y, m){
     if (r && r.ngay_vao_lam){
       const joinDay = r.ngay_vao_lam >= start ? +r.ngay_vao_lam.slice(8, 10) : 0;
       p.joinDay = joinDay;
-      p.startDay = joinDay ? joinDay + 1 : 1;
+      p.startDay = joinDay > 1 ? joinDay + 1 : 1;     // vào đúng ngày 1 thì tính đủ tháng (chốt 1/12/2026)
       p.endDay = (r.ngay_nghi_viec && r.ngay_nghi_viec <= end) ? +r.ngay_nghi_viec.slice(8, 10) : D;
       p.ngayVao = r.ngay_vao_lam;
       p.khai = true;
