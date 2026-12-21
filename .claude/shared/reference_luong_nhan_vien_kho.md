@@ -49,11 +49,11 @@ Ghi chú:
 
 #### 3. Công việc và ngày nghỉ
 - Giờ làm: không quy định giờ đến, giờ về.
-- Báo nghỉ: ngày thường trước 2 ngày, ngày sale kép (11/11, 12/12…) trước 7 ngày.
-- Nghỉ việc: báo trước 15 ngày và kèm người mới 3 ngày, không lương.
+- Báo nghỉ: trước 1 ngày.
+- Nghỉ việc: báo trước 15 ngày và kèm người mới 3 ngày.
 
 #### 4. Quy định khác
-- Thử việc 3 ngày: 83k/ngày, đủ tiền đơn và tích hoàn, không thưởng, không phạt.
+- Thử việc 3 ngày: 83k/ngày.
 - Gói sai màu giấy ([giay-goi-giay-in.md](giay-goi-giay-in.md)): đền theo **giá nhập**
   nếu khách báo thiếu hàng (22/12/2026, thay cho "đền theo giá sản phẩm").
 - Trả lương: **ngày 5 hằng tháng** (22/12/2026, thay cho "ngày 1–5").
@@ -68,6 +68,10 @@ Ghi chú:
   đơn sau 16h không bắt buộc nhưng khuyến khích đóng luôn; trước khi về tích hoàn, kiểm
   hàng nhập, dọn kho; nên nghỉ Chủ nhật; nghỉ lễ tính vào 3 ngày được nghỉ; ngày bạn
   nghỉ, chủ shop đóng thì tiền đơn tính cho chủ shop. Ảnh dọn kho gửi nhóm Zalo.
+- Báo nghỉ trước 1 ngày cho mọi ngày, kể cả ngày sale kép (chủ shop chốt 22/12/2026,
+  thay cho "ngày thường 2 ngày, sale kép 7 ngày").
+- Cũng bỏ khỏi bản viết 22/12 cho gọn: 3 ngày kèm người mới không lương; thử việc vẫn
+  tính tiền đơn và tích hoàn, không thưởng, không phạt.
 - Nghỉ 1 ngày bất kỳ (kể cả ngày phép, ngày lễ) là mất chuyên cần. Nghỉ ốm, việc nhà
   không châm chước.
 
