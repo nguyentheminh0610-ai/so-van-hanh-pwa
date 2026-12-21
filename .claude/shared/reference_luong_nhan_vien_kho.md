@@ -1,5 +1,82 @@
 # Quy chế lương NV đóng đơn + hệ thống nhân sự kho
 
+## ★ QUY CHẾ MỚI TỪ 1/2027 (chủ shop chốt 21/12/2026) — THAY các mục 1–3 bên dưới
+
+**Áp dụng:** từ tháng 1/2027, cho cả Giáp và Vinh. Kho chỉ cần **1 bạn** đóng đơn.
+**CHƯA sửa code:** Sổ Kho (khối PAYNEW-CORE) và `init.js` (`tinhLuongKhoThangMoi`)
+vẫn tính theo luật cũ (quỹ cứng theo số người, 2.000đ/kiện hoàn, thưởng 500k…) —
+phải sửa trước kỳ lương tháng 1/2027 (trả 1–5/2/2027).
+
+**Vì sao đổi (bối cảnh để phiên sau hiểu):** đơn lệch mùa rất mạnh — hè (T3–T8/2026)
+283–467 đơn gửi/tháng, cao điểm 6.412 (T11/2026). Chủ shop sợ: hè ít việc lương
+không đủ giữ người; nghỉ nhiều phải tự làm; không tích hoàn/kiểm hàng; cố tình
+đóng chậm. Mục tiêu giá thành khoảng **30k/giờ lúc cao điểm, ≤60k/giờ mùa hè**
+(giả định tốc độ chậm nhất chấp nhận 60 đơn/giờ, thực tế 60–100 đơn/giờ, việc phụ
+1h–1h30/ngày). Trần **8tr/bạn/tháng**. Không quy định giờ làm để không ai được lợi
+khi làm chậm: lương cứng trả cố định, xong việc thì về.
+
+### Thu nhập
+| Khoản | Mức |
+|---|---|
+| Lương cứng | 2.500.000đ/tháng |
+| Tiền đóng đơn | 300đ/đơn bạn đó tự đóng + quét Sổ Kho |
+| Tích hàng hoàn | 1.000đ/kiện đã quét |
+
+### Thưởng
+- **Mùa đông (T9–T2), trả cùng lương tháng đó:**
+  - Đúng hạn 16h: tỷ lệ trễ ≤ 3% → **100k**.
+  - Ít lỗi: lỗi kho vận < 0,4% (tháng dưới 1.000 đơn: tối đa 1 lỗi) → **100k**.
+  - Gắn bó: tích **100k/tháng** nếu nghỉ ≤ 3 ngày → trả dồn cùng lương tháng 2.
+- **Mùa hè (T3–T8): KHÔNG có thưởng riêng**, mỗi tháng tích **gắn bó tối đa 300k**:
+  nghỉ ≤ 3 ngày 100k + trễ ≤ 3% 100k + lỗi ≤ 1 đơn 100k.
+  Phần tích T3–T5 trả tối đa **500k** cùng lương tháng 5, phần còn lại (tối đa 1,3tr)
+  trả cùng lương tháng 8. Lý do (chốt 21/12/2026): thưởng riêng mùa hè đẩy giá/giờ
+  lên ~64k; gộp vào gắn bó giữ đúng ~60k/giờ và trả nặng cuối tháng 8 để giữ người
+  qua hè.
+- Phải **còn làm tới ngày trả**; nghỉ việc trước đó thì mất phần gắn bó chưa trả.
+- Tỷ lệ trễ: tính trên đơn khách đặt trước 16h, theo cách Sổ Kho đang tính
+  (`warehouse_cutoff_daily`, điểm trễ). Lỗi: `warehouse_error_log`, tính theo ngày tích đơn.
+- Thay cho: thưởng chất lượng 500k/250k, thưởng 16h quỹ 500k và gắn bó 1tr/6 tháng
+  của luật 30/11/2026 (không cộng dồn hai luật).
+
+### Công việc
+- Không quy định giờ đến/về.
+- Đơn khách đặt trước 16h nên đóng trong ngày — không bắt buộc, nhưng tính vào tỷ lệ
+  trễ để xét thưởng. Đơn sau 16h khuyến khích đóng luôn.
+- Trước khi về: tích hết hàng hoàn, kiểm hàng nhập, dọn kho.
+
+### Ngày nghỉ
+- Được nghỉ **3 ngày/tháng** vẫn đủ lương cứng, khuyến khích nghỉ Chủ nhật.
+- Từ ngày thứ 4 trừ **83.000đ/ngày** (2,5tr ÷ 30). **Không châm chước** (ốm, việc nhà).
+- Lễ/Tết theo lịch Nhà nước, không tính vào 3 ngày.
+- Ngày bạn đó nghỉ, chủ shop đóng → tiền đơn **tính cho chủ shop**, không cho bạn đó.
+
+### Báo nghỉ
+- Ngày thường: báo trước **2 ngày**. Ngày sale kép (11/11, 12/12…): trước **7 ngày**.
+- Nghỉ việc: báo trước **15 ngày** + kèm cặp người mới **3 ngày, không lương**.
+
+### Thử việc 3 ngày
+Lương cứng theo ngày 83k; tiền đơn và tích hoàn tính đủ; không thưởng.
+
+### Đền hàng
+Gói sai màu giấy theo quy định ([giay-goi-giay-in.md](giay-goi-giay-in.md)) mà khách
+báo thiếu hàng → đền theo giá sản phẩm khách báo thiếu, **kể cả khi thực tế đã đóng
+đủ**. Không giới hạn mức đền.
+
+### Trả lương
+Từ ngày 1–5 tháng sau.
+
+### Ước tính (đủ thưởng, 60 đơn/giờ, việc phụ 1h30/ngày)
+| Tháng | Bạn đó nhận | Giá/giờ |
+|---|---|---|
+| Hè (~370 đơn) | ~2,9tr (gồm gắn bó tích) | ~60k |
+| 2.000 đơn | ~3,4tr | ~51k |
+| 6.400 đơn | ~5,1tr | ~32k |
+
+---
+
+## Luật cũ (30/11/2026 – 12/2026), giữ để đối chiếu
+
 Nơi tính: **web Sổ Kho Pyjama**, tab **6. Lương** (repo `so-kho-pyjama`, file
 `index.html`, khối giữa 2 mốc `PAYNEW-CORE-START` / `PAYNEW-CORE-END`).
 Lương NV **live** thì không ở đây — vẫn giữ Google Sheet "Live Somtime-Linh".
