@@ -1,11 +1,11 @@
 # Quy chế lương NV đóng đơn + hệ thống nhân sự kho
 
-## ★ QUY CHẾ MỚI TỪ 1/2027 (chủ shop chốt 21/12/2026) — THAY các mục 1–3 bên dưới
+## ★ QUY CHẾ MỚI TỪ 1/2027 (chủ shop chốt 21/12, sửa 22/12/2026) — THAY các mục 1–3 bên dưới
 
 **Áp dụng:** từ tháng 1/2027, cho cả Giáp và Vinh. Kho chỉ cần **1 bạn** đóng đơn.
 **CHƯA sửa code:** Sổ Kho (khối PAYNEW-CORE) và `init.js` (`tinhLuongKhoThangMoi`)
 vẫn tính theo luật cũ (quỹ cứng theo số người, 2.000đ/kiện hoàn, thưởng 500k…) —
-phải sửa trước kỳ lương tháng 1/2027 (trả 1–5/2/2027).
+phải sửa trước kỳ lương tháng 1/2027 (trả 5/2/2027).
 
 **Vì sao đổi (bối cảnh để phiên sau hiểu):** đơn lệch mùa rất mạnh — hè (T3–T8/2026)
 283–467 đơn gửi/tháng, cao điểm 6.412 (T11/2026). Chủ shop sợ: hè ít việc lương
@@ -15,71 +15,70 @@ không đủ giữ người; nghỉ nhiều phải tự làm; không tích hoàn
 1h–1h30/ngày). Trần **8tr/bạn/tháng**. Không quy định giờ làm để không ai được lợi
 khi làm chậm: lương cứng trả cố định, xong việc thì về.
 
-### Thu nhập
-| Khoản | Mức |
+### BẢN QUY CHẾ (chủ shop duyệt 22/12/2026 — thay bản 21/12/2026)
+
+#### 1. Thu nhập
+| Khoản | Số tiền |
 |---|---|
-| Lương cứng | 2.500.000đ/tháng |
-| Tiền đóng đơn | 300đ/đơn bạn đó tự đóng + quét Sổ Kho |
-| Tích hàng hoàn | 1.000đ/kiện đã quét |
+| Lương cứng | 2,5tr/tháng |
+| Nghỉ từ ngày thứ 4 trong tháng | −83k/ngày |
+| Tiền đơn | 300đ/đơn |
+| Tích hoàn | 1.000đ/kiện |
+| Gắn bó | 200k/tháng |
 
-### Thưởng / phạt (chủ shop chốt 21/12/2026, quanh năm như nhau — tối đa 1,1tr/tháng)
-| Khoản | Thưởng | Không thưởng | Phạt |
+Ghi chú:
+- Gắn bó: cộng dồn 200k mỗi tháng, trả 3 tháng 1 lần. Ví dụ làm đủ tháng 1, 2, 3 thì
+  nhận 600k cùng lương tháng 3. **Nghỉ việc giữa quý thì không trả phần đã cộng dồn**
+  (chủ shop chốt 22/12/2026).
+- Đi làm ngày lễ theo quy định nhà nước: x2 lương cứng ngày đó.
+
+#### 2. Thưởng, phạt
+| Khoản | Mức | Thưởng/phạt | Ví dụ |
 |---|---|---|---|
-| Lỗi kho vận | < 0,3%: **400k** · 0,3–0,4%: **300k** | 0,4–0,5% | ≥ 0,5%: **20k × số đơn lỗi VƯỢT mức 0,5%** |
-| Đơn khách đặt trước 16h | trễ < 2%: **200k** | 2–5% | trễ > 5%: **trừ 200k** |
-| Chuyên cần | **300k** nếu đi đủ MỌI ngày trong tháng (kể cả lễ/Tết) **và** ngày nào cũng chụp ảnh báo cáo dọn kho vào **nhóm Zalo** | nghỉ 1 ngày (kể cả trong 3 ngày phép) hoặc thiếu ảnh 1 ngày | |
-| Gắn bó | **200k/tháng**, trả 3 tháng 1 lần: T1–T3 trả cùng lương T3 (đầu T4), các quý sau tương tự | nghỉ việc trước kỳ trả → mất phần chưa trả | |
+| Lỗi kho vận (ví dụ 2.000 đơn) | < 0,1% | **+500k** | 1 lỗi |
+| | ≥ 0,1% và < 0,3% | **+300k** | 4 lỗi |
+| | ≥ 0,3% và ≤ 0,5% | 0đ | 8 lỗi |
+| | > 0,5% | **−30k/đơn vượt** | 14 lỗi, vượt 4: −120k |
+| Trễ đơn đặt trước 16h (ví dụ 1.800 đơn) | < 1% | **+300k** | Trễ 10 đơn |
+| | ≥ 1% và ≤ 3% | 0đ | Trễ 40 đơn |
+| | > 3% | **−5k/đơn vượt** | Trễ 70 đơn, vượt 16: −80k |
+| Chuyên cần | Đi đủ tháng, ngày nào cũng gửi ảnh dọn kho | **+300k** | Đủ cả tháng |
+| | Nghỉ hoặc thiếu ảnh ≥ 1 ngày | 0đ | Quên ảnh 1 ngày |
 
-- Ví dụ phạt lỗi: 6.400 đơn, 38 lỗi → mức 0,5% = 32 đơn → phạt 6 × 20k = 120k.
-- Tính theo **%** cả tháng ít đơn (chủ shop chốt, không đổi sang đếm số lỗi dù hè
-  ~370 đơn thì 2 lỗi đã ≥ 0,5%).
-- Tỷ lệ trễ: tính trên đơn khách đặt trước 16h, theo cách Sổ Kho đang tính
-  (`warehouse_cutoff_daily`, điểm trễ). Lỗi: `warehouse_error_log`, tính theo ngày tích đơn.
-- Đơn đóng chung: mỗi người 0,5 đơn, lỗi thì mỗi người trọn 1 lỗi (chủ shop chốt 22/12/2026, xem mục 3).
-- Thay cho: thưởng chất lượng 500k/250k, thưởng 16h quỹ 500k và gắn bó 1tr/6 tháng
-  của luật 30/11/2026 (không cộng dồn hai luật). Phương án "hè gộp thưởng vào gắn bó
-  300k" bàn trong buổi 21/12/2026 đã bị chủ shop bỏ, không dùng.
+**Tổng phạt không giới hạn** (chủ shop chốt 22/12/2026, không lấy đề xuất trần 500k/tháng).
 
-### Công việc
-- Không quy định giờ đến/về.
-- Đơn khách đặt trước 16h nên đóng trong ngày — không bắt buộc, nhưng tính vào tỷ lệ
-  trễ để xét thưởng. Đơn sau 16h khuyến khích đóng luôn.
-- Trước khi về: tích hết hàng hoàn, kiểm hàng nhập, dọn kho.
+#### 3. Công việc và ngày nghỉ
+- Giờ làm: không quy định giờ đến, giờ về.
+- Báo nghỉ: ngày thường trước 2 ngày, ngày sale kép (11/11, 12/12…) trước 7 ngày.
+- Nghỉ việc: báo trước 15 ngày và kèm người mới 3 ngày, không lương.
 
-### Ngày nghỉ
-- Được nghỉ **3 ngày/tháng** vẫn đủ lương cứng, khuyến khích nghỉ Chủ nhật.
-- Từ ngày thứ 4 trừ **83.000đ/ngày** (2,5tr ÷ 30). **Không châm chước** (ốm, việc nhà).
-- Lễ/Tết theo lịch Nhà nước: nghỉ thì **không trừ lương cứng**, nhưng ngày nghỉ lễ
-  **tính vào 3 ngày được phép nghỉ** (chủ shop chốt 21/12/2026).
-- **Đi làm vào ngày lễ/Tết → ngày đó x2 lương cứng** (nhận thêm 83.000đ/ngày); tiền
-  đơn và tích hoàn tính như thường.
-- Ngày bạn đó nghỉ, chủ shop đóng → tiền đơn **tính cho chủ shop**, không cho bạn đó.
+#### 4. Quy định khác
+- Thử việc 3 ngày: 83k/ngày, đủ tiền đơn và tích hoàn, không thưởng, không phạt.
+- Gói sai màu giấy ([giay-goi-giay-in.md](giay-goi-giay-in.md)): đền theo **giá nhập**
+  nếu khách báo thiếu hàng (22/12/2026, thay cho "đền theo giá sản phẩm").
+- Trả lương: **ngày 5 hằng tháng** (22/12/2026, thay cho "ngày 1–5").
 
-### Báo nghỉ
-- Ngày thường: báo trước **2 ngày**. Ngày sale kép (11/11, 12/12…): trước **7 ngày**.
-- Nghỉ việc: báo trước **15 ngày** + kèm cặp người mới **3 ngày, không lương**.
+### Ghi chú nội bộ (không nằm trong bản quy chế)
+- Đổi ngày 22/12/2026 so với bản 21/12: lỗi cũ 400k/300k, phạt 20k/đơn vượt; trễ 16h
+  cũ < 2% được 200k, > 5% trừ 200k. Không cộng dồn với luật 30/11/2026.
+- Tính theo % cả tháng ít đơn. Tỷ lệ trễ lấy `warehouse_cutoff_daily` (điểm trễ); lỗi
+  lấy `warehouse_error_log`, tính theo ngày tích đơn.
+- Đơn đóng chung: mỗi người 0,5 đơn, lỗi thì mỗi người trọn 1 lỗi (chốt 22/12/2026, xem mục 3 luật cũ).
+- Các ý chốt 21/12, chủ shop bảo bỏ khỏi bản viết 22/12 cho gọn, không nói là đổi luật:
+  đơn sau 16h không bắt buộc nhưng khuyến khích đóng luôn; trước khi về tích hoàn, kiểm
+  hàng nhập, dọn kho; nên nghỉ Chủ nhật; nghỉ lễ tính vào 3 ngày được nghỉ; ngày bạn
+  nghỉ, chủ shop đóng thì tiền đơn tính cho chủ shop. Ảnh dọn kho gửi nhóm Zalo.
+- Nghỉ 1 ngày bất kỳ (kể cả ngày phép, ngày lễ) là mất chuyên cần. Nghỉ ốm, việc nhà
+  không châm chước.
 
-### Thử việc 3 ngày
-Lương cứng theo ngày 83k; tiền đơn và tích hoàn tính đủ; **không thưởng, không phạt**
-(thường có người kèm nên lỗi không tính cho bạn thử việc).
-
-### Đền hàng
-Gói sai màu giấy theo quy định ([giay-goi-giay-in.md](giay-goi-giay-in.md)) mà khách
-báo thiếu hàng → đền theo giá sản phẩm khách báo thiếu, **kể cả khi thực tế đã đóng
-đủ**. Không giới hạn mức đền.
-
-### Trả lương
-Từ ngày 1–5 tháng sau.
-
-### Ước tính (đủ thưởng, 60 đơn/giờ, việc phụ 1h30/ngày)
+### Ước tính (đủ thưởng 1,3tr gồm cả gắn bó, 60 đơn/giờ, việc phụ 1h30/ngày)
 | Tháng | Bạn đó nhận | Giá/giờ |
 |---|---|---|
-| Hè (~370 đơn) | ~3,7tr | ~76k |
-| 2.000 đơn | ~4,3tr | ~65k |
-| 6.400 đơn | ~5,9tr | ~37k |
+| Hè (~370 đơn) | ~3,9tr | ~80k |
+| 2.000 đơn | ~4,5tr | ~68k |
+| 6.400 đơn | ~6,1tr | ~38k |
 
-Thưởng cố định 1,1tr làm giá/giờ mùa hè vượt mốc 60k đã đặt — chủ shop biết và vẫn
-giữ (21/12/2026).
+Mùa hè vượt mốc 60k/giờ, chủ shop biết và vẫn giữ (21/12/2026).
 
 ---
 
