@@ -49,6 +49,8 @@ khi làm chậm: lương cứng trả cố định, xong việc thì về.
 - Được nghỉ **3 ngày/tháng** vẫn đủ lương cứng, khuyến khích nghỉ Chủ nhật.
 - Từ ngày thứ 4 trừ **83.000đ/ngày** (2,5tr ÷ 30). **Không châm chước** (ốm, việc nhà).
 - Lễ/Tết theo lịch Nhà nước, không tính vào 3 ngày.
+- **Đi làm vào ngày lễ/Tết → ngày đó x2 lương cứng** (nhận thêm 83.000đ/ngày); tiền
+  đơn và tích hoàn tính như thường (chủ shop chốt 21/12/2026).
 - Ngày bạn đó nghỉ, chủ shop đóng → tiền đơn **tính cho chủ shop**, không cho bạn đó.
 
 ### Báo nghỉ
