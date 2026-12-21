@@ -59,6 +59,8 @@ Ghi chú:
 - Trả lương: **ngày 5 hằng tháng** (22/12/2026, thay cho "ngày 1–5").
 
 ### Ghi chú nội bộ (không nằm trong bản quy chế)
+- Có 2 bản part-time / full-time 100đ/đơn lưu để dùng sau, **chưa áp dụng**:
+  [luong-kho-ban-du-phong-part-full.md](luong-kho-ban-du-phong-part-full.md).
 - **Part-time / full-time (chủ shop chốt 22/12/2026):** bản quy chế trên là chuẩn của 1 nhân
   viên **part-time**. **Full-time: lương cứng x2 = 5tr/tháng**, tiền đơn, tích hoàn, thưởng
   phạt, gắn bó giữ nguyên.
