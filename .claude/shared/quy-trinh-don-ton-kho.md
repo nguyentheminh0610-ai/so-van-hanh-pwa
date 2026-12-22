@@ -232,3 +232,34 @@ cho bạn kho không dùng chữ tự đặt như "còn phải đi", mà ghi đ�
   [reference_platform_order_status_definitions.md](../skills/daily-warehouse-report/references/reference_platform_order_status_definitions.md).
 - Đã huỷ = Shopee "Đã hủy" / TikTok "Đã hủy". Báo đã đi = Shopee "Đang giao" / TikTok "Đang vận chuyển".
   Hai dòng này **chủ shop xác nhận tên đúng (23/12/2026)**; em chưa tự mở Seller Center đối chiếu.
+
+## Quét kiện vào "Tích đơn hoàn": kiện này là đơn loại gì (23/12/2026)
+
+**Mục đích (lời chủ shop):** kiện đã tích đi, khi quét vào hoàn thì phải hiện trạng thái trên sàn + Sổ Kho để biết là loại đơn nào.
+
+**[CHỐT 23/12/2026]**
+- Khách huỷ hay sàn tự huỷ vì shop giao trễ đều là **"Huỷ trước giao"**, không tách loại "Huỷ quá hạn".
+- Bản cho nhân viên kho phải **ít trường hợp, gọn phần hành động**; bản chi tiết chỉ để chủ shop và Claude hiểu với nhau.
+
+**Tên đọc được trên Seller Center 23/12/2026 (Claude tự mở xem)**
+
+| Nghĩa | Shopee | TikTok |
+|---|---|---|
+| Hãng đã lấy, đang giao | tab Đang giao, "Đã giao cho ĐVVC" | tab Đã gửi, "Đang trung chuyển" (*) |
+| Giao xong | tab Đã giao | tab Đã hoàn tất, "Đã hoàn thành" |
+| Huỷ | tab Đơn Hủy | tab Đã hủy, "Đã hủy" |
+| Bom | tab Đơn Giao hàng không thành công | tab Giao không thành công |
+| Khách trả | tab Đơn Trả hàng Hoàn tiền | Quản lý trả hàng, "Trả hàng và hoàn tiền" |
+
+(*) Khác tên "Đang vận chuyển" chủ shop xác nhận ở mục trên. Mới xem trang đầu của tab nên chưa sửa mục trên; chờ chủ shop chốt dùng tên nào.
+
+**Bẫy:** TikTok ghi đơn bom là "Đang trung chuyển" lúc đang về, có đơn về xong lại ghi **"Đã hủy"**, trùng chữ với đơn huỷ trước giao.
+Không phân loại chỉ bằng chữ "Đã hủy"; phải xem hãng đã lấy chưa (Sapo `issued_on`) hoặc có phiếu trả `delivery_failed`.
+
+**Đo trên Sapo:** 433 kiện quét hoàn trong 30 ngày: 189 trả hàng, 184 bom, 55 huỷ trước giao (98,8%), 5 kiện còn lại phải xem tay
+(3 mã không ra đơn, 2 kiện Sapo không có phiếu trả). Có 10 kiện bom / trả hàng không thấy lượt tích đi. 30 ngày không có đơn nào
+mang mốc huỷ sau khi hãng đã lấy, nên bỏ nhánh "Huỷ đang giao" (gộp vào Bom). Bom về bằng đúng mã vận đơn lúc đi; trả hàng về bằng
+mã KHÁC, phải tra theo `return_tracking`.
+
+**[ĐỀ XUẤT, chờ chủ shop xem]** Bản nhân viên gom còn 4 việc: LÊN KỆ (huỷ trước giao, bom) / BÓC KIỂM (trả hàng) / TRẢ LẠI KHU CHỜ
+SHIPPER (hãng chưa lấy, không tích hoàn) / ĐỂ RIÊNG, BÁO QUẢN LÝ (mọi trường hợp còn lại).
