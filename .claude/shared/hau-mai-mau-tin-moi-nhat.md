@@ -96,7 +96,8 @@ khách gửi ảnh xong mới xin lỗi + đề xuất, giống giao nhầm / h�
    - Khách đã nói đủ tên mẫu + size + số lượng → bỏ đoạn "và sản phẩm bị thiếu (...)"; nói thiếu phần nào → chỉ hỏi phần đó trong ngoặc.
 5. **Cách 3 (TikTok) — CHỈ khi khách nói không biết gửi ảnh:** Dạ bạn có thể ghi họ tên, SĐT, địa chỉ ra 1 tờ giấy rồi chụp ảnh gửi shop cũng được ạ.
 
-Khách muốn hoàn tiền thay vì gửi bù → hướng dẫn hoàn tiền trên sàn (Shopee "Chưa nhận được hàng hoặc thiếu hàng", TikTok
+Khách muốn hoàn tiền thay vì gửi bù → **mở trang Trả hàng của sàn kiểm trước** (chốt 22/12/2026): khách đã mở yêu cầu rồi thì KHÔNG
+bảo khách đi bấm, dùng câu "Tư vấn trả cả đơn" ở Case 6 (bỏ câu cuối "đặt lại size phù hợp"). Chưa mở → hướng dẫn hoàn tiền trên sàn (Shopee "Chưa nhận được hàng hoặc thiếu hàng", TikTok
 "Tôi không nhận được hàng"), đẩy sổ `[chờ anh] Khách muốn hoàn tiền trên sàn`. Các bước sau (xác minh, duyệt 2 lần, tạo đơn SPX):
 [resend-missing-item/SKILL.md](../skills/resend-missing-item/SKILL.md), [resend-collect-verify.md](../skills/resend-missing-item/references/resend-collect-verify.md).
 
@@ -106,7 +107,8 @@ Khách muốn hoàn tiền thay vì gửi bù → hướng dẫn hoàn tiền tr
 2. **Xin lỗi + lý do:** Dạ, shop xin lỗi vì bên mình vừa có bạn ở kho mới vào làm nên đóng hàng bị nhầm ạ. Về vấn đề này mình chắc chắn sẽ note và báo lại anh quản lý để cải thiện ngay, mình xin phép đề xuất hướng xử lý như sau ạ.
 3. **Hướng xử lý:** Mình sẽ hỗ trợ đổi hàng miễn phí và gửi 1 mã giảm giá khi đặt lại ạ.
 4. **Hướng dẫn đổi hàng** theo sàn (ở trên).
-5. **Thẻ voucher 10k** — đọc chữ "Giảm 10.000₫" trên thẻ trước khi bấm Gửi; Shopee không chắc thì đẩy `[chờ anh]`.
+5. **Thẻ voucher 10k** — đọc chữ "Giảm 10.000₫" trên thẻ trước khi bấm Gửi. Gửi ngay trong lượt đã hứa mã, cả Shopee (chốt 22/12/2026, thay "Shopee không chắc thì đẩy
+   `[chờ anh]`"); chỉ đẩy khi đã mở tab VOUCHER mà không có thẻ 10k. Cách bấm + tên thẻ: file chi tiết ở cuối Case 3.
 6. **Tin báo mã:** Dạ mình gửi bạn mã giảm giá 10k khi đặt lại đơn hàng, 1 lần nữa mình xin lỗi bạn vì trải nghiệm chưa được tốt ạ.
 
 Khách muốn **giữ luôn món giao nhầm** → đồng ý: Dạ được ạ, bạn thích thì cứ giữ lại dùng nhé ạ, 1 lần nữa shop xin lỗi bạn vì sự nhầm lẫn này ạ. *(Claude soạn)* — vẫn gửi mã 10k + tin báo mã nếu chưa gửi.

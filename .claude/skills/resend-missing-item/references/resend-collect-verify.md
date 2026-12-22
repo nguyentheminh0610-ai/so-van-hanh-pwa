@@ -91,6 +91,19 @@ Trước khi mở case, tra `resend_cases` theo `platform`, `handle`, `orig_orde
   Vẫn mở phiếu `resend_cases` để hiện trên Sổ Vận Hành, thêm `⚑ hoantien=1` + dòng
   `▸ [chờ anh] Khách muốn hoàn tiền trên sàn — đã hướng dẫn khách bấm hoàn tiền, anh duyệt trên sàn`. KHÔNG Telegram, KHÔNG tạo
   đơn gửi bù, CS không tự duyệt và không hứa số tiền. Khách đổi ý muốn nhận gửi bù thì bỏ cờ (`⚑ hoantien=0`) và đi tiếp luồng thường.
+- **TRƯỚC khi hướng dẫn khách bấm hoàn tiền / trả hàng: mở trang Trả hàng của sàn tìm theo mã đơn (chốt 22/12/2026).**
+  *Sự cố thật — phiếu #34 `__dphgthao` (Shopee, 19/12/2026):* khách tự mở "Trả hàng & Hoàn tiền" lúc 16:25, 16:30 nhắn "em chọn hoàn hàng
+  rồi mình duyệt cho em nha"; 17:04 shop lại hướng dẫn khách đi bấm Trả hàng/Hoàn tiền vì chưa ai mở trang trả hàng.
+  - Khách **đã mở** yêu cầu → KHÔNG gửi câu hướng dẫn bấm. Gửi câu *Tư vấn trả cả đơn* (Case 6, bỏ câu cuối "đặt lại size phù hợp") nếu
+    yêu cầu là Trả hàng và hoàn tiền: giữ nguyên yêu cầu, đưa món đã nhận cho shipper. "Em chọn/bấm … rồi" = đã làm, không phải hỏi cách làm.
+  - Ghi dòng `⚑` ĐỦ khoá (`yc`, `tt`, `mo` kèm giờ, `tien`, `sl`, `thieu`, `huong`; `han` chỉ ghi khi có hạn SHOP phải phản hồi, đừng lấy hạn khách gửi hàng), không ghi trơn `⚑ hoantien=1`. Đọc cả **mô tả
+    của khách** trong chi tiết yêu cầu (case này khách còn chê "quần cũng bị phai màu") và ghi vào `▸`.
+  - Shopee hiện **"Người mua đang trả hàng"** = đang chờ KHÁCH gửi hàng, shop chưa phải bấm gì. Các nút Hoàn tiền một phần / toàn phần chỉ là
+    tuỳ chọn khi shop không cần nhận lại hàng. Ghi `▸ [chờ khách] Khách đang trả hàng, hạn gửi DD/MM, vận đơn hoàn …`, không ghi "chờ shop
+    xử lý / anh duyệt trên sàn". Hàng về tới kho mới là `[chờ anh]`.
+  - Trả cả đơn mà đơn giao thiếu → ghi chú kho như mục 1k (lệnh trả N món, hàng về N−M món, nêu tên món).
+- **Khách trả lời món thiếu → sửa `item_summary` + `item_confidence=high` NGAY trong lượt đó (chốt 22/12/2026)**, kể cả khi khách không nhận gửi
+  bù nữa. Phiếu #34 khách đã nói "thiếu chất lông caro" mà thẻ vẫn ghi "Chưa rõ món thiếu", và Sổ Kho ghi sai theo.
 - **Khách bực / doạ đánh giá xấu nhưng không đòi hoàn tiền (chốt 22/11/2026):** xử lý như case thường, không khác gì (có tin xin lỗi mở đầu).
 - **Món thiếu đang hết hàng (chốt 22/11/2026):** vẫn tạo đơn gửi bù bình thường, không chặn hay hỏi lại; kho tự thu xếp hàng.
 - **Mốc 15 ngày (chủ shop chốt 23/11/2026, giống đổi trả):** khách báo thiếu khi đã **quá 15 ngày** kể từ ngày "Đã giao" của đơn

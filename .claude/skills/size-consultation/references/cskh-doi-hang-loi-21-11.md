@@ -108,14 +108,23 @@ chat như tin nhắn (ở wdat1504 nó nằm ngay sau tin hướng dẫn đổi 
 hiệu lực/không còn → KHÔNG tự tạo voucher mới, đẩy lên Sổ Vận Hành `[chờ anh]` để chủ shop tạo lại.
 
 **Shopee (chủ shop cho phép CS tự gửi voucher từ 22/11/2026, với điều kiện xác minh đúng mã 10k):**
-nút gửi voucher trong webchat Shopee chưa được xác minh thật. CS được tự gửi, nhưng chỉ khi thấy
-đúng 1 mã **giảm 10.000đ** trong danh sách và đọc rõ chữ trên mã; không thấy nút / không thấy mã 10k /
-không chắc → KHÔNG thử bừa, gửi bước 1–4 + 6 bằng chữ rồi đẩy lên Sổ Vận Hành `[chờ anh] Cần gửi mã giảm 10k
-cho khách (Shopee)`. Lần đầu gửi thành công trên Shopee thì ghi lại cách bấm vào đây.
+~~nút gửi voucher trong webchat Shopee chưa được xác minh thật~~ → **ĐÃ xác minh, gửi được** (29/11 và 19/12/2026), không còn được
+lấy lý do "Shopee chưa chắc gửi được voucher" để đẩy sang chủ shop. CS tự gửi khi đọc rõ trên thẻ là **giảm 10.000đ**.
+
+**Đã hứa mã thì gửi NGAY TRONG LƯỢT ĐÓ (chốt 22/12/2026).** Gửi câu "…gửi 1 mã giảm giá khi đặt lại ạ" xong là phải mở tab VOUCHER
+kiểm rồi gửi thẻ + tin báo mã luôn. Chỉ được đẩy `[chờ anh]` khi ĐÃ mở tab VOUCHER mà không có thẻ 10k nào, và phải ghi rõ
+đã thấy gì: `[chờ anh] Đã mở tab VOUCHER lúc HH:MM, không có thẻ 10k (thấy: …) — anh tạo lại giúp`; khi đó KHÔNG gửi tin báo mã (bước 6).
+*Sự cố thật — `banhmi05122008` (Shopee, giao nhầm màu, 18/12/2026):* 18:24 shop hứa mã nhưng không gửi, ghi "Shopee chưa chắc gửi được
+voucher". 18:27 khách nói giữ luôn món nhầm, muốn đặt thêm 1 cái, chỉ cần mã giảm hoặc quà. Lượt 01:05 đọc thành "đòi thêm ngoài phần đã
+đưa" và bỏ qua, trong khi mã chưa hề được gửi; 18:03 hôm sau khách mới có mã.
+- **Trước khi kết luận khách "đòi thêm"** phải nhìn trong chat có thẻ voucher chưa. Chưa có → khách đang nhắc phần shop ĐÃ HỨA → gửi thẻ
+  10k + tin báo mã. Có rồi mà vẫn xin nữa mới là đòi thêm (`[chờ anh]`).
 
 **Cách bấm trên Shopee (gửi thành công ngày 29/11/2026):** trong khung chat của khách, cột phải bấm tab **"VOUCHER"** →
-mục "Đang Chạy" có thẻ **"10k₫ GIẢM — Mã giảm đặt lại đơn"** (đơn tối thiểu 50k₫, hạn 16/12/2026) → bấm nút **"Gửi"** trên
-thẻ. Không hiện hộp xác nhận; thẻ "10.000₫" hiện ngay trong chat — đọc lại để chắc đúng mức.
+mục "Đang Chạy" có thẻ **"10k₫ GIẢM — 10k-hoàn khách khi lỗi sp"** (đơn tối thiểu 0₫, hạn 19/03/2027; xem thật 19/12/2026, thay thẻ cũ
+"Mã giảm đặt lại đơn" đã hết hạn 16/12/2026) → bấm nút **"Gửi"** trên
+thẻ. Không hiện hộp xác nhận; thẻ "10.000₫" hiện ngay trong chat — đọc lại để chắc đúng mức. Tên thẻ có thể đổi khi chủ shop tạo mã mới:
+nhận theo mức **giảm 10.000₫** và công dụng (hoàn khách / đặt lại đơn), đừng kết luận "hết mã" chỉ vì tên khác ở đây.
 
 ## Vẫn làm sau khi nhắn xong (giữ nguyên từ 17/11)
 
