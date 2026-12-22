@@ -222,3 +222,11 @@ Số trong ngoặc là số dòng ở bảng 16 trường hợp phía trên.
 **Hàng về KHÔNG thuộc nhóm THỪA (chủ shop sửa tối 22/12/2026, thay cho bản đề xuất có dòng 12 trong THỪA).** Khu này chỉ
 lo đơn ĐI còn tồn; hàng về (trả hàng, giao không thành công) đã có "Tích đơn hoàn" + thẻ "Hàng về kho" lo riêng. Lỡ quét
 kiện hoàn ở khu này thì chỉ nhắc "kiện hoàn, quét ở Tích đơn hoàn", không xếp vào nhóm nào, không đếm vào kết quả.
+
+**Trạng thái sàn phải ghi ĐÚNG TÊN TRÊN SÀN (chủ shop chốt 23/12/2026).** Khu "Xử lý đơn tồn" và mọi sơ đồ / tài liệu
+cho bạn kho không dùng chữ tự đặt như "còn phải đi", mà ghi đúng tên bạn kho thấy trên sàn, kèm tên sàn:
+- Còn phải đi = Shopee **"Đã xử lý"** (tab Chờ lấy hàng) / TikTok **"Đang chờ lấy hàng"** (tab Cần gửi). Tên đã đối chiếu
+  trên Seller Center 07/10/2026, xem
+  [reference_platform_order_status_definitions.md](../skills/daily-warehouse-report/references/reference_platform_order_status_definitions.md).
+- Đã huỷ = Shopee "Đã hủy" / TikTok "Đã hủy". Báo đã đi = Shopee "Đang giao" / TikTok "Đang vận chuyển".
+  **Hai dòng này CHƯA đối chiếu trực tiếp trên Seller Center** (23/12/2026), phải kiểm tên thật trước khi đưa lên Sổ Kho.
