@@ -85,6 +85,10 @@ Chủ shop hỏi vì "Đã xử lý" (có mã vận đơn) chưa chắc là đã
 - **Kết quả lúc dò (13h 23/12):** TikTok 4/4 đơn chờ lấy hàng đều "Đã in", Shopee 12/12 đơn đã xử lý đều có chấm Phiếu gửi hàng.
   Tức không có đơn nào "đã xử lý mà chưa in" để so, nên **chưa biết** cờ này bật lúc kho in thật hay bật ngay khi Sapo
   lấy file phiếu về (lúc bấm xử lý). Phải thử: xử lý 1 đơn trên Sapo mà chưa in, rồi xem cờ trên sàn.
+- **Thử thật trên Shopee 23/12/2026 (khoảng 14h):** chủ shop xử lý đơn `261222J9WM8B9N` trên Sapo mà CHƯA in phiếu ->
+  Shopee hiện đơn ở tab "Tạo phiếu" với chấm Phiếu gửi hàng CHƯA có `done`, trong khi 12 đơn còn lại đều `done`.
+  Kết luận: trên Shopee cờ này chỉ bật khi in thật, **tách được "đã xử lý, chưa in"**. Chưa kiểm chiều ngược lại (in xong
+  thì chấm bật sau bao lâu) và chưa thử kiểu này trên TikTok.
 - Vướng: trang Shopee đang hiện hộp "Điều khoản - Điều kiện" đòi tích đồng ý (chủ shop phải tự bấm, Claude không bấm);
   đọc sau hộp vẫn được. Đọc 2 sàn cần Chrome đang đăng nhập, không gọi được bằng API như Sapo.
 
