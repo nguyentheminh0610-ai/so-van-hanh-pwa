@@ -68,7 +68,7 @@ Ghi chú:
   cũ < 2% được 200k, > 5% trừ 200k. Không cộng dồn với luật 30/11/2026.
 - Tính theo % cả tháng ít đơn. Tỷ lệ trễ lấy `warehouse_cutoff_daily` (điểm trễ); lỗi
   lấy `warehouse_error_log`, tính theo ngày tích đơn.
-- Đơn đóng chung: mỗi người 0,5 đơn, lỗi thì mỗi người trọn 1 lỗi (chốt 22/12/2026, xem mục 3 luật cũ).
+- Đơn đóng chung: mỗi người 0,5 đơn, lỗi thì mỗi người 0,5 lỗi (chốt lại 22/12/2026, xem mục 3 luật cũ).
 - Các ý chốt 21/12, chủ shop bảo bỏ khỏi bản viết 22/12 cho gọn, không nói là đổi luật:
   đơn sau 16h không bắt buộc nhưng khuyến khích đóng luôn; trước khi về tích hoàn, kiểm
   hàng nhập, dọn kho; nên nghỉ Chủ nhật; nghỉ lễ tính vào 3 ngày được nghỉ; ngày bạn
@@ -134,10 +134,10 @@ người 2tr/30×15 = 1.000.000đ → **A = 2.500.000đ, B = 1.000.000đ**.
 ## 3. Thưởng
 - **Chất lượng (lỗi kho vận)**, tính riêng từng người: lỗi quy đổi ÷ đơn quy đổi
   — dưới 0,5% = 500k · 0,5–1% = 250k · trên 1% = 0. Đơn chung tính mỗi người 0,5
-  đơn và 0,5 lỗi (**từ 22/12/2026: 0,5 đơn nhưng TRỌN 1 lỗi**, xem ngay dưới). **Không có ngưỡng đơn tối thiểu** (chủ shop chốt 30/11/2026:
+  đơn và 0,5 lỗi. **Không có ngưỡng đơn tối thiểu** (chủ shop chốt 30/11/2026:
   "lỗi cứ tính như thường" dù người mới quét ít đơn).
-  - **Đơn chung bị lỗi: mỗi người chịu TRỌN 1 lỗi, đơn vẫn đếm 0,5** (chủ shop chốt
-    22/12/2026, thay cho "0,5 lỗi", áp dụng cả tháng 12/2026). Tiền đơn chung giữ 150đ/người.
+  - **Đơn chung bị lỗi: mỗi người 0,5 lỗi, đơn cũng đếm 0,5** (chủ shop chốt lại
+    22/12/2026; sáng cùng ngày từng chạy "trọn 1 lỗi" vì Claude hiểu nhầm, đã bỏ). Tiền đơn chung giữ 150đ/người.
     Thẻ "Lỗi kho vận" từng bạn ở Tổng quan dùng cùng công thức này (trước đó thẻ chỉ
     tính cho người đứng tên chính, trọn 1 đơn, nên lệch với bảng lương).
   - **Lỗi không tra được người vì quên tích đơn**: chủ shop nói chia ai bao nhiêu thì thêm

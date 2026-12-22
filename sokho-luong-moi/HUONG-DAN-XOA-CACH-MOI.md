@@ -83,6 +83,6 @@ thanh cuộn riêng, chỉ hiện ~4 dòng). Chưa khôi phục — chờ anh Mi
 - Phát hiện: phần "ĐƠN TÍCH TRÙNG" (còi + màn đỏ, 18/12) mới nằm ở bản sao này, CHƯA lên web thật. Bản 19/12 đẩy lên web KHÔNG kèm phần đó, chờ anh Minh gật.
 
 ## Chốt 22/12/2026: tỷ lệ lỗi đơn đóng chung
-- Mỗi người 0,5 đơn, lỗi thì mỗi người trọn 1 lỗi; áp cả thẻ "Lỗi kho vận" ở Tổng quan (`renderStaffErrorCards`) lẫn thưởng chất lượng (`payNewCompute`).
+- Mỗi người 0,5 đơn, lỗi thì mỗi người 0,5 lỗi (bản sáng 22/12 tính trọn 1 lỗi là hiểu nhầm, đã sửa); áp cả thẻ "Lỗi kho vận" ở Tổng quan (`renderStaffErrorCards`) lẫn thưởng chất lượng (`payNewCompute`).
 - Lỗi quên tích đơn: chia tay bằng `[Chia lỗi: Giáp 0,5; Vinh 0,5]` trong lý do (hàm `errShares`). Chi tiết: `.claude/shared/reference_luong_nhan_vien_kho.md` mục 3.
 - Đã đẩy web thật, vẫn KHÔNG kèm phần "ĐƠN TÍCH TRÙNG" (chờ anh Minh gật).

@@ -826,8 +826,9 @@ async function tinhLuongKhoThangMoi(y, m){
     const r = byCode[K(e.code)];
     if (!r) return;                                   // không tra được người -> không trừ thưởng của ai
     const a = people[K(r.staff)], b = r.co_staff ? people[K(r.co_staff)] : null;
-    if (a) a.loi2 += 2;                               // đơn chung: 0,5 đơn nhưng mỗi người chịu TRỌN 1 lỗi
-    if (b) b.loi2 += 2;                               // (chủ shop chốt 22/12/2026, trước đó 0,5 lỗi; loi2 = lỗi × 2)
+    const w2 = r.co_staff ? 1 : 2;                    // loi2 = lỗi × 2; đơn chung (kể cả với quản lý): mỗi người
+    if (a) a.loi2 += w2;                              // 0,5 lỗi, phần của quản lý bỏ (chủ shop chốt lại 22/12/2026)
+    if (b) b.loi2 += w2;
   });
   // kỳ làm từng người
   const list = Object.keys(people).map(k => {
