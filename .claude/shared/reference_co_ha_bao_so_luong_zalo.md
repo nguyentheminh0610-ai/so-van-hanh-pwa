@@ -97,3 +97,26 @@ Zalo bản Mac là app riêng, không có API. Phải điều khiển qua comput
   System Preferences → Security & Privacy → Privacy → Accessibility → tick Claude.
 - Toạ độ truyền cho computer-use là **hệ ảnh full-res** (2880×1800 trên máy này),
   gấp đôi hệ "logical points" mà `cursor_position` trả về.
+
+## 8. Tin chủ shop nhắn LẠI cho nhà cung cấp sau khi nhập Sapo (chốt 23/12/2026)
+
+Chủ shop kể quy trình thật ngày 23/12/2026: mỗi lần vào Sapo nhập hàng xong,
+chủ shop nhắn Zalo cho cô 2 con số:
+
+1. **Tổng số lượng hôm nay đã kiểm** — để xác nhận hàng về hôm nay khớp với số
+   cô báo giao.
+2. **Tổng số sản phẩm đã kiểm, đã nhập nhưng chưa thanh toán** — "chưa thanh
+   toán" = đơn nhập ở trạng thái **"Đang giao dịch"** trên Sapo (`status ==
+   "active"`, xem mục 5).
+
+**Lý do:** đến kỳ thanh toán, chủ shop **dựa duy nhất vào số tổng chưa thanh
+toán đó** để trả tiền cô. Nên hai bên phải thấy cùng một con số sau mỗi lần nhập.
+
+Tin nhắn **không ghi mã SKU** (cô không cần), có thêm **tổng số chưa kiểm**
+(bao đã về mà kho chưa đếm).
+
+Sổ Kho tab "8. Nhập hàng" được dựng theo đúng quy trình này (đang làm, chưa lên
+web tính đến 23/12/2026): người nhập trước ghi ngày về + nhà cung cấp + bao số
+mấy + số lượng tổng → kho chọn bao để kiểm → chủ shop gõ Sapo → nút "Tin nhắn
+gửi nhà cung cấp" soạn sẵn tin. Tổng "Đang giao dịch" theo từng nhà cung cấp do
+`tools/sync_nhap_hang_sapo.py` đọc từ Sapo (chỉ đọc).
