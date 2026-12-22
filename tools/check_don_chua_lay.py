@@ -110,7 +110,7 @@ def tim_don(cred, now, chot=None, huy=None):
             fs = o.get('fulfillments') or []   # huỷ xong Sapo để phiếu status=cancelled nhưng còn mã vận đơn
             if huy is not None and not any(f.get('issued_on') for f in fs):
                 huy.append({'san': SAN[o['source_name']], 'ma': o.get('source_identifier') or str(o['id']),
-                            'tao': gio_vn(o['created_on']), 'huy_luc': gio_vn(o['cancelled_on']),
+                            'tao': gio_vn(o['created_on']), 'huy_luc': gio_vn(o['cancelled_on']), 'hoa_toc': la_hoa_toc(o),
                             'mvd': next((f.get('tracking_number') for f in fs if f.get('tracking_number')), '')})
             continue
         if gio_vn(o['created_on']) >= chot:

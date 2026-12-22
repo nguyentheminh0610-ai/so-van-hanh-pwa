@@ -25,6 +25,7 @@
       Tích đơn đi = 2 điểm ngay trong ngày, mỗi tối sau còn tồn +2. Đơn bù không có trên Sapo nên lấy mốc
       "chưa tích đi", không phải "hãng chưa lấy". Đơn bù hạn hôm nay cũng cộng vào mẫu. Bấm "Đã xong" mà
       chưa tích đi vẫn tính trễ; phiếu gửi bù đã huỷ thì bỏ. Miễn hết hàng / ngày nghỉ giống đơn sàn.
+      Mọi đơn gửi bù cộng vào dòng SHOPEE (gửi bằng SPX), không tách dòng riêng, không theo sàn đơn gốc.
 - Chạy 20:00 (sau lượt shipper cuối + độ trễ Sapo), chỉ chốt NGÀY HÔM NAY. Không chốt lại ngày cũ vì
   hôm sau hãng lấy bù sẽ làm số tử giảm giả tạo.
 
@@ -213,7 +214,7 @@ def gui_bu(now, nghi):
             continue
         thay.add(ma)
         goc = (r.get('content') or '').split(' - ')[0].strip()   # "<mã đơn gốc> - <SL> Quần ..."
-        san = 'tiktok' if goc.isdigit() else 'shopee'             # mã đơn TikTok toàn số, Shopee có chữ
+        san = 'shopee'   # chủ shop chốt 22/12/2026: đơn gửi bù đi SPX nên cộng hết vào SHOPEE, kể cả khách gốc mua TikTok
         ds.append({'san': san, 'ma_don': 'Bù ' + goc if goc and goc.upper() != ma else ma, 'ma_van_don': ma,
                    'tao_luc': t.isoformat(), 'han': han, 'ngay_tre': ngay_lam_tre(han, hom_nay, nghi)})
     if not ds:

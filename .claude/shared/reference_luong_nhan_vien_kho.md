@@ -331,3 +331,6 @@ theo luật mới (trước khi sửa thì mất 500k vì thiếu 18 ngày).
 
 Dù vậy vẫn nên để job 20:00 chạy đều: càng ít ngày có dữ liệu thì tỷ lệ càng dễ bị một
 ngày xấu kéo lệch.
+
+**Bổ sung tối 22/12/2026 (chủ shop chốt):** đơn gửi bù trễ cộng hết vào dòng **Shopee** của tỉ lệ 16h (gửi bằng
+SPX), không theo sàn của đơn gốc và không tách dòng riêng.

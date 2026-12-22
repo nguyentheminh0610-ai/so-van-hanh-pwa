@@ -95,3 +95,20 @@ Quét kiện vào "Tích đơn hoàn" là dòng tự mất. Số kiện "quá 3 
 trong `warehouse_live_orders.huy`. `scripts/sync_returns_feed.py --nhanh` chạy kèm task "Claude - Don tren san"
 (5 phút/lần, 8h–2h đêm), chỉ hỏi Sapo các phiếu vừa đổi trong 24h; bản đầy đủ + đối chiếu vẫn chạy 1 tiếng/lần.
 Sửa kèm: trước đây ngày về bị cắt theo giờ UTC nên phiếu về lúc 0h–7h sáng ghi lùi 1 ngày, nay tính theo giờ VN.
+
+## Ba điều chỉnh tối 22/12/2026 (chủ shop chốt)
+
+1. **Đơn huỷ đã tích hoàn thì loại khỏi ô "Huỷ trước giao hôm nay".** Ví dụ thật: `862986861956` kho tích đi rồi
+   tích hoàn từ 20/12, đến 22/12 sàn mới báo huỷ -> ô vẫn đếm 1 dù kiện đã nằm trong kho. Nay ô chỉ đếm kiện còn
+   phải đi nhặt lại; số đã về ghi ở dòng phụ "Đã về kho: N".
+2. **Đơn hoả tốc khớp bằng MÃ ĐƠN HÀNG.** Phiếu hoả tốc quét ra mã đơn hàng (vd `261222J5BYKW7K`), không ra mã
+   vận đơn, nên trước đây đơn hoả tốc tích đi rồi vẫn nằm ở "Đã xử lý, chưa đóng". Nay đơn hoả tốc (Sapo
+   `shipment_category = express`) so "Tích đơn đi" / "Tích đơn hoàn" bằng mã đơn hàng; **đơn thường vẫn chỉ khớp
+   bằng mã vận đơn** (chủ shop chốt không khớp cả 2 cho đơn thường: quét nhầm mã đơn trên phiếu thường phải lộ ra
+   khi đối chiếu, không được giấu). Áp dụng cả ở web Sổ Kho lẫn `tools/sync_live_orders.py`.
+3. **Đơn gửi bù ("Việc cần làm") có hạn và cộng vào dòng SHOPEE của tỉ lệ 16h** vì gửi bằng SPX, kể cả khi khách
+   gốc mua TikTok; không tách dòng riêng (thay cho cách cũ chia theo sàn của đơn gốc). Lên sổ trước 16:00 thì hạn
+   trong ngày, từ 16:00 thì hạn hôm sau; căn cứ là mã SPX đã có trong "Tích đơn đi", không phải nút "Đã xong".
+   Sổ Kho hiện nhãn "Hạn hôm nay / Trễ N ngày, chưa tích đi / Đã tích đi" ngay trên dòng việc.
+   Điểm trễ do job 20:00 `tools/sync_cutoff_daily.py` tính, **bắt đầu từ 1/1/2027** theo quy chế lương 2027
+   (xem [reference_luong_nhan_vien_kho.md](reference_luong_nhan_vien_kho.md)).

@@ -11,7 +11,7 @@ Cột huy = đơn HUỶ TRƯỚC KHI GIAO (huỷ mà hãng chưa lấy), chủ s
 ĐÃ IN PHIẾU trong 30 ngày. Đơn huỷ đã tích đi mà chưa quét "Tích đơn hoàn" -> Sổ Kho cảnh báo nhặt lại kiện.
 Kiện huỷ đã quét hoàn thì ghi order_status = "Huỷ trước khi giao" (chỉ điền ô trống, không sửa cột khác).
 
-KHÔNG trừ đơn đã tích ở đây: Sổ Kho tự so MÃ VẬN ĐƠN với "Tích đơn đi" mỗi lần hiện. Trừ theo mã chứ không
+KHÔNG trừ đơn đã tích ở đây: Sổ Kho tự so MÃ QUÉT (mã vận đơn; đơn hoả tốc là mã đơn hàng) với "Tích đơn đi" mỗi lần hiện. Trừ theo mã chứ không
 trừ theo con số, nên kho tích / hãng lấy / job quét trùng giờ nhau cũng không bị trừ 2 lần.
 Sapo lỗi thì KHÔNG ghi gì: Sổ Kho giữ số lần trước và tự báo số cũ.
 
@@ -53,20 +53,22 @@ def main():
         mvd = (d['mvd'] or '').strip().upper()
         if mvd or d['huy_luc'].date() >= hom_qua:
             huy[SAN_KEY[d['san']], d['ma']] = {'ma': d['ma'], 'mvd': mvd, 'san': SAN_KEY[d['san']],
-                                               'tao': d['tao'].isoformat(), 'huy_luc': d['huy_luc'].isoformat()}
+                                               'tao': d['tao'].isoformat(), 'huy_luc': d['huy_luc'].isoformat(), 'hoa_toc': bool(d.get('hoa_toc'))}
     dem = lambda x, s: sum(1 for d in don if d['xu_ly'] == x and d['san'] == s)
     print('%s: chưa xử lý Shopee %d, TikTok %d | đã xử lý Shopee %d, TikTok %d (quét %d đơn)' % (
         now.strftime('%d/%m %H:%M'), dem(False, 'shopee'), dem(False, 'tiktok'),
         dem(True, 'shopee'), dem(True, 'tiktok'), tong))
     # Chủ shop định nghĩa lại 22/12/2026: "huỷ trước giao" = có mã vận đơn + kho ĐÃ TÍCH ĐI + khách huỷ khi hãng chưa lấy.
     # Có mã vận đơn mà chưa tích = "đơn chưa đóng". Chưa có mã vận đơn = không tính.
-    co_ma = sorted({h['mvd'] for h in huy.values() if h['mvd']})
+    # MÃ QUÉT (chủ shop chốt 22/12/2026): phiếu hoả tốc quét ra MÃ ĐƠN HÀNG, đơn thường quét ra mã vận đơn.
+    mq = lambda h: (h['ma'] or '').strip().upper() if h.get('hoa_toc') else h['mvd']
+    co_ma = sorted({mq(h) for h in huy.values() if h['mvd']})
     tich = set()
     for i in range(0, len(co_ma), 80):
         tich |= {r['code'].upper() for r in sb('GET', 'warehouse_outbound_checks?select=code&code=in.(%s)' % ','.join('"%s"' % c for c in co_ma[i:i + 80]))}
     nay = [h for h in huy.values() if h['mvd'] and datetime.datetime.fromisoformat(h['huy_luc']).date() == now.date()]
     print('   huỷ trước giao hôm nay %d (đã tích đi) | huỷ khi chưa đóng %d' % (
-        sum(1 for h in nay if h['mvd'] in tich), sum(1 for h in nay if h['mvd'] not in tich)))
+        sum(1 for h in nay if mq(h) in tich), sum(1 for h in nay if mq(h) not in tich)))
     if '--ghi-so' not in sys.argv:
         return
     han_giu = now - datetime.timedelta(days=GIU_NGAY)
@@ -76,7 +78,7 @@ def main():
     huy = sorted(huy.values(), key=lambda h: h['huy_luc'], reverse=True)
     sb('POST', 'warehouse_live_orders?on_conflict=id', [{'id': 1, 'quet_luc': now.isoformat(), 'don': don, 'huy': huy}],
        prefer='resolution=merge-duplicates,return=minimal')
-    codes = [h['mvd'] for h in huy if h['mvd'] in tich]
+    codes = [mq(h) for h in huy if h['mvd'] and mq(h) in tich]
     for i in range(0, len(codes), 80):
         sb('PATCH', 'warehouse_return_checks?order_status=is.null&code=in.(%s)' % ','.join('"%s"' % c for c in codes[i:i + 80]),
            {'order_status': TT_HUY}, prefer='return=minimal')
