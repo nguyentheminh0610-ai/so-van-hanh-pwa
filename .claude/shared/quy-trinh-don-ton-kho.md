@@ -217,4 +217,8 @@ Số trong ngoặc là số dòng ở bảng 16 trường hợp phía trên.
 | **THIẾU** | Sàn còn phải đi, chưa tích đi, kho KHÔNG có phiếu (4) | In lại 1 phiếu, đóng, tích đi. Sau này thấy phiếu cũ thì xé |
 | **TÌM** | Sàn còn phải đi, đã tích đi, kho KHÔNG có kiện (5). Sàn huỷ, đã tích đi, chưa tích hoàn, kho không có kiện (8) | Tìm khu chờ shipper, hỏi shipper đơn vướng gì. Shipper không cầm thì báo quản lý. Kiện huỷ tìm được thì quét "Tích đơn hoàn" |
 | **TRÙNG** | Sàn còn phải đi, đã tích đi, mà vẫn quét thấy ở kho (3). Cùng 1 mã quét 2 lần trong lượt (16) | Tìm kiện của mã này: có kiện thì giao shipper lượt gần nhất, KHÔNG tích lại, phiếu rời thừa thì xé. Chỉ có phiếu, không có kiện: không tự đóng lại, báo quản lý |
-| **THỪA** | Vật còn ở kho mà sàn không cần đi nữa: sàn đã huỷ (6, 7); sàn báo đã đi (10, 11); hàng về (12); mã không có trên sàn (14, 15) | Huỷ: bỏ phiếu, đã đóng thì bóc cất kệ, đã tích đi thì quét thêm "Tích đơn hoàn". Sàn đã đi: phiếu thì xé, kiện thì để riêng cho quản lý xác nhận. Hàng về: quét "Tích đơn hoàn". Mã lạ: để riêng, chụp ảnh báo quản lý |
+| **THỪA** | Vật còn ở kho mà sàn không cần đi nữa: sàn đã huỷ (6, 7); sàn báo đã đi (10, 11); mã không có trên sàn (14, 15) | Huỷ: bỏ phiếu, đã đóng thì bóc cất kệ, đã tích đi thì quét thêm "Tích đơn hoàn". Sàn đã đi: phiếu thì xé, kiện thì để riêng cho quản lý xác nhận. Mã lạ: để riêng, chụp ảnh báo quản lý |
+
+**Hàng về KHÔNG thuộc nhóm THỪA (chủ shop sửa tối 22/12/2026, thay cho bản đề xuất có dòng 12 trong THỪA).** Khu này chỉ
+lo đơn ĐI còn tồn; hàng về (trả hàng, giao không thành công) đã có "Tích đơn hoàn" + thẻ "Hàng về kho" lo riêng. Lỡ quét
+kiện hoàn ở khu này thì chỉ nhắc "kiện hoàn, quét ở Tích đơn hoàn", không xếp vào nhóm nào, không đếm vào kết quả.
