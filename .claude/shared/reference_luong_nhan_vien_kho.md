@@ -22,8 +22,9 @@ Cách tính chủ shop chốt cùng lúc:
 - Đơn đóng chung: mỗi bạn 0,5 đơn (50đ), lỗi thì mỗi bạn 0,5 lỗi.
 
 **Code đã lên web 22/12/2026** (Sổ Kho + Sổ Vận Hành, hàm `pay27Compute`; job 20:00 tự đổi cách
-đếm trễ từ 1/1/2027). Cần chạy `sokho-luong-moi/08-luong-2027.sql` trong Supabase thì mới ghi được
-ngày nghỉ, tăng ca và chuyên cần. Kiểm trưa 22/12/2026: **chưa chạy**, cột `loai_hd` chưa có.
+đếm trễ từ 1/1/2027). `sokho-luong-moi/08-luong-2027.sql` **ĐÃ CHẠY 23/12/2026** trên Supabase (Claude chạy
+qua Chrome TikTok/Sapo, Chrome này đang đăng nhập Supabase): có cột `loai_hd` (Giáp, Vinh = part) và bảng
+`warehouse_payroll_notes`, đã thử ghi, chặn trùng, xoá.
 
 Claude đề xuất, chủ shop không phản đối (hỏi lại nếu gặp ca thật):
 - Mốc gắn bó cũ (1tr/6 tháng, Giáp tới 4/2027) bỏ, tính mới từ tháng 1/2027.
