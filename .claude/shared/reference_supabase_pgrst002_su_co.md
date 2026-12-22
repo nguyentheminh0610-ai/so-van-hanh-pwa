@@ -171,5 +171,24 @@ tiền tới khi hết thời gian ân hạn, đầu 2027.
   mở cùng lúc, cả đêm vẫn khoảng 5 tab. Tab đang ẩn vẫn tải.
 - Dòng cảnh báo đơn treo 7 ngày: khoảng 24.000 lượt, cỡ 100 MB. Đã bỏ 23/12/2026.
 - Job 5 phút (`sync_returns_feed.py --nhanh`) đọc 161 KB không nén mỗi lượt, khoảng 38 MB/ngày.
-- Chưa sửa (chờ chủ shop duyệt): tab ẩn ngừng hỏi, chỉ tải khi có số mới, gộp các câu hỏi thành 1.
+- Đã sửa 23/12/2026, xem mục "Giảm tải" ngay dưới.
 - Tab đang mở vẫn chạy code cũ cho tới khi tải lại trang.
+
+## Giảm tải: ĐÃ LÀM 23/12/2026 (chủ shop duyệt 12 mục, bản Sổ Kho "s")
+
+**Luật cho mọi phiên sau: KHÔNG thêm `setInterval` tải bảng Supabase vào Sổ Kho.** Thẻ mới cần tự cập nhật thì móc vào nhịp chung.
+
+- **Nhịp chung** (`index.html`, khối "NHỊP CHUNG"): tab đang hiện cứ 15 giây gọi `rpc/kho_nhip` (162 byte), trả "dấu vân tay" từng bảng
+  (số dòng + id lớn nhất). Bảng nào đổi mới tải thẻ dùng bảng đó. Thẻ phụ (việc cần làm, đơn trễ, đơn trên sàn, hàng về kho) tải tối đa
+  30 giây/lần. 10 phút tải lại hết 1 lần cho chắc. Máy vừa tự ghi thì bỏ qua 1 nhịp (đã tự tải lại rồi). Tab bị che: ngừng hẳn, mở lại tải ngay.
+- **Dấu vân tay không thấy được việc SỬA dòng cũ** (số dòng và id không đổi), ví dụ sửa lý do chưa đóng trên máy khác: máy kia thấy sau tối đa 10 phút.
+- **Hàng về kho**: `rpc/kho_hang_ve` so sẵn trên Supabase, khoảng 3 KB thay vì 58 KB. Đã so với cách cũ trên dữ liệu thật: 72 kiện chưa quét và
+  146 kiện đang về, khớp từng kiện. Hàm lỗi thì web tự lùi về cách cũ (`hvkDocCu`).
+- **Đơn trên sàn**: số trên sàn chưa đổi (`quet_luc`) thì dùng lại danh sách đã tải, chỉ tra lại mã đã tích.
+- **Vật tư**: Tổng quan dùng lại bản tải trong 30 phút (mỗi lần tải là khoảng 3.000 dòng giờ tích đi).
+- **Tự nhận bản mới**: 10 phút hỏi GitHub Pages `HEAD index.html` (không tốn Supabase), ETag đổi thì tự tải lại khi yên 90 giây hoặc vừa quay lại
+  tab, và không có ô nào đang gõ dở. Mỗi tab tự tải lại tối đa 1 lần / 30 phút. Nhờ vậy đưa bản mới lên không cần nhắc bạn kho tải lại.
+- **Job PC**: `sync_cutoff_daily.sb` và `sync_returns_feed.http` đọc dạng nén; lượt 5 phút `--nhanh` chỉ hỏi đúng phiếu Sapo vừa đổi.
+- SQL: `sokho-luong-moi/11-giam-tai.sql` (2 hàm chỉ đọc), đã chạy trên Supabase 23/12/2026. Hàm `kho_nhip` lỗi thì web lùi về tải lại hết 60 giây/lần.
+- Đo trên bản thử: lúc yên chỉ còn `kho_nhip` (4 câu/phút); máy khác tích 1 đơn thì tab này hỏi thêm 9 câu nhỏ; mở trang 19 câu (trước 24).
+- Chưa đo lại trên web thật sau 1 ngày chạy. Xem trang Usage và Logs → Explorer để biết số thật.

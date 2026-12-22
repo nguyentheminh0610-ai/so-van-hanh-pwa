@@ -35,6 +35,9 @@ def http(url, headers, data=None, method=None, retries=4):
             req = urllib.request.Request(url, data=data, headers=headers, method=method)
             with urllib.request.urlopen(req, timeout=60) as r:
                 body = r.read()
+                if r.headers.get("Content-Encoding") == "gzip":   # giảm tải Supabase 23/12/2026: đọc dạng nén
+                    import gzip
+                    body = gzip.decompress(body)
                 return r.status, json.loads(body) if body.strip() else None
         except urllib.error.HTTPError as e:
             if e.code == 429 and attempt < retries:
@@ -51,7 +54,7 @@ def sapo_headers():
 
 def sb_headers(extra=None):
     h = {"apikey": SUPABASE_KEY, "Authorization": "Bearer " + SUPABASE_KEY,
-         "Content-Type": "application/json", "User-Agent": UA}
+         "Content-Type": "application/json", "User-Agent": UA, "Accept-Encoding": "gzip"}
     if extra:
         h.update(extra)
     return h
@@ -133,8 +136,17 @@ def main():
     returns = [r for r in returns if r["created_on"][:10] >= cutoff]
 
     # 2. Feed hiện có -> chỉ fetch chi tiết đơn cho phiếu mới / đổi trạng thái / thiếu mã chiều đi
-    existing = {r["sapo_return_id"]: r for r in sb_get_all(
-        FEED_TABLE + "?select=sapo_return_id,shipment_status,outbound_tracking,return_tracking,returned_at")}
+    cot = "?select=sapo_return_id,shipment_status,outbound_tracking,return_tracking,returned_at"
+    if nhanh:
+        # Giảm tải Supabase (23/12/2026): lượt 5 phút chỉ hỏi đúng các phiếu Sapo vừa trả về, không đọc cả bảng
+        # (trước: 161 KB mỗi lượt, ~38 MB/ngày).
+        ids = [str(r["id"]) for r in returns]
+        existing = {}
+        for i in range(0, len(ids), 150):
+            for r in sb_get_all(FEED_TABLE + cot + "&sapo_return_id=in.(%s)" % ",".join(ids[i:i + 150])):
+                existing[r["sapo_return_id"]] = r
+    else:
+        existing = {r["sapo_return_id"]: r for r in sb_get_all(FEED_TABLE + cot)}
 
     upserts, fetched_orders = [], {}
     for r in returns:

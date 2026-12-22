@@ -69,13 +69,18 @@ SAN_KEY = {'tiktokshop': 'tiktok', 'shopee': 'shopee'}
 
 
 def sb(method, path, body=None, prefer=None):
-    h = {'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY, 'Content-Type': 'application/json'}
+    h = {'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY, 'Content-Type': 'application/json',
+         'Accept-Encoding': 'gzip'}   # giảm tải Supabase 23/12/2026: đọc dạng nén
     if prefer:
         h['Prefer'] = prefer
     req = urllib.request.Request(SUPABASE_URL + '/rest/v1/' + path, method=method, headers=h,
                                  data=json.dumps(body).encode('utf-8') if body is not None else None)
     with urllib.request.urlopen(req, timeout=30) as r:
-        raw = r.read().decode('utf-8')
+        raw = r.read()
+        if r.headers.get('Content-Encoding') == 'gzip':
+            import gzip
+            raw = gzip.decompress(raw)
+        raw = raw.decode('utf-8')
         return json.loads(raw) if raw else None
 
 
