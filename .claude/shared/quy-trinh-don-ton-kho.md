@@ -110,6 +110,8 @@ Sửa kèm: trước đây ngày về bị cắt theo giờ UTC nên phiếu v�
    gốc mua TikTok; không tách dòng riêng (thay cho cách cũ chia theo sàn của đơn gốc). Lên sổ trước 16:00 thì hạn
    trong ngày, từ 16:00 thì hạn hôm sau; căn cứ là mã SPX đã có trong "Tích đơn đi", không phải nút "Đã xong".
    Sổ Kho hiện nhãn "Hạn hôm nay / Trễ N ngày, chưa tích đi / Đã tích đi" ngay trên dòng việc.
+   Điểm trễ đơn gửi bù (2 điểm mỗi tối) vào tỉ lệ 16h **từ tối 23/12/2026** (chủ shop chốt 23/12/2026, thay mốc
+   1/1/2027), gồm cả đơn bù lên sổ trước đó còn treo; không cộng bù điểm cho các tối trước 23/12.
    Điểm trễ do job 20:00 `tools/sync_cutoff_daily.py` tính, **bắt đầu từ 1/1/2027** theo quy chế lương 2027
    (xem [reference_luong_nhan_vien_kho.md](reference_luong_nhan_vien_kho.md)).
 

@@ -26,6 +26,9 @@
       "chưa tích đi", không phải "hãng chưa lấy". Đơn bù hạn hôm nay cũng cộng vào mẫu. Bấm "Đã xong" mà
       chưa tích đi vẫn tính trễ; phiếu gửi bù đã huỷ thì bỏ. Miễn hết hàng / ngày nghỉ giống đơn sàn.
       Mọi đơn gửi bù cộng vào dòng SHOPEE (gửi bằng SPX), không tách dòng riêng, không theo sàn đơn gốc.
+      RIÊNG ĐƠN GỬI BÙ TÍNH TỪ 23/12/2026 (chủ shop chốt 23/12/2026: "Tính từ hôm nay", thay mốc 1/1/2027):
+      từ tối 23/12 đơn bù nào 20:00 chưa tích đi là 2 điểm mỗi tối, kể cả đơn lên sổ trước đó còn treo (lùi 7 ngày);
+      không cộng bù điểm cho các tối trước 23/12. Đơn sàn giữ +10 đến hết 31/12/2026.
 - Chạy 20:00 (sau lượt shipper cuối + độ trễ Sapo), chỉ chốt NGÀY HÔM NAY. Không chốt lại ngày cũ vì
   hôm sau hãng lấy bù sẽ làm số tử giảm giả tạo.
 
@@ -58,7 +61,7 @@ LUI_PHAT = 30   # đơn tồn tới 30 ngày vẫn bị phạt mỗi tối (cả
 DIEM_TON = 10   # mỗi tối đơn tồn từ ngày trước vẫn chưa đi: +10 điểm trễ (chốt 04/12/2026), dùng hết 31/12/2026
 if datetime.datetime.now(VN).strftime('%Y-%m-%d') >= '2027-01-01':
     DIEM_TON = 2   # từ 1/1/2027: trễ từ 1 ngày trở lên = 2 điểm mỗi tối còn tồn (chủ shop chốt tối 22/12/2026)
-BU_TU = datetime.date(2027, 1, 1)   # đơn gửi bù chỉ tính từ ngày này
+BU_TU = datetime.date(2026, 12, 23)   # đơn gửi bù chỉ tính từ ngày này (chủ shop chốt 23/12/2026: tính luôn, không chờ 1/1/2027)
 DIEM_BU = 2     # đơn gửi bù trễ ngay trong ngày đã là 2 điểm
 SAN_KEY = {'tiktokshop': 'tiktok', 'shopee': 'shopee'}
 
@@ -210,7 +213,7 @@ def gui_bu(now, nghi):
         ma = (r.get('order_code') or '').strip().upper()
         t = datetime.datetime.fromisoformat(r['created_at'].replace('Z', '+00:00')).astimezone(VN)
         han = han_thuc(t, nghi)
-        if not ma or ma in thay or han > hom_nay or han < BU_TU:
+        if not ma or ma in thay or han > hom_nay:
             continue
         thay.add(ma)
         goc = (r.get('content') or '').split(' - ')[0].strip()   # "<mã đơn gốc> - <SL> Quần ..."

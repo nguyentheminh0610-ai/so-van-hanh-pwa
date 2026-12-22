@@ -334,3 +334,9 @@ ngày xấu kéo lệch.
 
 **Bổ sung tối 22/12/2026 (chủ shop chốt):** đơn gửi bù trễ cộng hết vào dòng **Shopee** của tỉ lệ 16h (gửi bằng
 SPX), không theo sàn của đơn gốc và không tách dòng riêng.
+
+**Bổ sung 23/12/2026 (chủ shop chốt "Tính từ hôm nay", thay mốc 1/1/2027 riêng cho đơn gửi bù):** điểm trễ đơn
+gửi bù vào tỉ lệ 16h **ngay từ tối 23/12/2026**, không chờ quy chế 2027. Vẫn 2 điểm ngay trong ngày, mỗi tối còn
+tồn thêm 2 điểm, cộng vào Shopee. Đơn bù lên sổ trước 23/12 mà còn treo (lùi 7 ngày) cũng bị tính 2 điểm mỗi tối
+từ 23/12, nhưng không cộng bù điểm cho các tối trước đó. Đơn sàn không đổi: +10 mỗi tối đến hết 31/12/2026, từ 1/1/2027 mới về 2 điểm. Lý do: chủ shop muốn đơn
+gửi bù treo trong "Việc cần làm" bị tính trễ luôn. Mốc nằm ở `BU_TU` trong `tools/sync_cutoff_daily.py`.
