@@ -13,6 +13,10 @@ Cách tính chủ shop chốt cùng lúc:
 - **Tháng có 2 bạn: chia đều** cả thưởng lẫn phạt trễ, vì tỷ lệ trễ là số chung cả kho.
 - Đơn đóng chung: mỗi bạn 0,5 đơn (50đ), lỗi thì mỗi bạn 0,5 lỗi.
 
+**Code đã lên web 22/12/2026** (Sổ Kho + Sổ Vận Hành, hàm `pay27Compute`; job 20:00 tự đổi cách
+đếm trễ từ 1/1/2027). Cần chạy `sokho-luong-moi/08-luong-2027.sql` trong Supabase thì mới ghi được
+ngày nghỉ, tăng ca và chuyên cần. Kiểm trưa 22/12/2026: **chưa chạy**, cột `loai_hd` chưa có.
+
 Claude đề xuất, chủ shop không phản đối (hỏi lại nếu gặp ca thật):
 - Mốc gắn bó cũ (1tr/6 tháng, Giáp tới 4/2027) bỏ, tính mới từ tháng 1/2027.
 - Đơn vượt bị lẻ thì làm tròn xuống. Nghỉ Chủ nhật cũng tính là ngày nghỉ.
@@ -23,7 +27,7 @@ Claude đề xuất, chủ shop không phản đối (hỏi lại nếu gặp ca
 ## BẢN 300đ/đơn (chốt 21/12, sửa rạng sáng 22/12/2026) — ĐÃ BỊ THAY, giữ để đối chiếu
 
 **Áp dụng:** từ tháng 1/2027, cho cả Giáp và Vinh. Kho chỉ cần **1 bạn** đóng đơn.
-**CHƯA sửa code:** Sổ Kho (khối PAYNEW-CORE) và `init.js` (`tinhLuongKhoThangMoi`)
+(Ghi lúc đó, nay đã sửa) **CHƯA sửa code:** Sổ Kho (khối PAYNEW-CORE) và `init.js` (`tinhLuongKhoThangMoi`)
 vẫn tính theo luật cũ (quỹ cứng theo số người, 2.000đ/kiện hoàn, thưởng 500k…) —
 phải sửa trước kỳ lương tháng 1/2027 (trả 5/2/2027).
 
