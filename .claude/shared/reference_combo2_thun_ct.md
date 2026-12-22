@@ -29,6 +29,20 @@
   vẫn bình thường (status=1). Shopee chỉ cho đề cử khi tự ghép lại sản phẩm tham chiếu → phải chờ, kiểm lại sau 1–2 ngày.
   **Bài học:** huỷ Rẻ Vô Địch là KHÔNG đăng ký lại ngay được — đừng huỷ dòng đang thắng nếu không thật cần.
 
+## Cập nhật 22/12/2026 tối
+- **Giá giảm Shopee XONG:** thêm sản phẩm 40459258591 vào chương trình Khuyến Mãi "chuẩn" (535510079058365, đến 30/4/2027),
+  CHỈ bật 31 dòng: 24 CB2 (Màu 01–07 → 100.000, Shin → 130.000) + 7 Dài+Short (→ 125.000). Dài+Short Shin 04 M/L hết hàng
+  nên Shopee không cho bật. Các dòng lẻ "Chất Thun" TẮT (giữ giá gốc 110k/150k). Kiểm qua API: promotion_price đúng cả 31 dòng.
+- **Liên kết Sapo XONG cả 2 sàn:** Shopee 63/63, TikTok 69/69 phiên bản đã liên kết (đồng bộ kho "Thành công").
+  Cách làm: Sapo → kênh Shopee/TikTok → Sản phẩm → tìm `?query=<ID sản phẩm sàn>` → tích chọn sản phẩm → Thao tác khác →
+  Liên kết tự động → chọn **"1 sản phẩm (… phiên bản) đã chọn"** (chỉ đụng sản phẩm này) → Sapo báo "Không phát hiện trùng
+  SKU" → Xác nhận liên kết. Shopee cần "Cập nhật ngay" (24h) trước để Sapo thấy phân loại mới.
+- **Còn lại:** giá giảm TikTok (chờ chủ shop kéo captcha ở trang Khuyến mãi); Rẻ Vô Địch kiểm lại sau 1–2 ngày.
+- Mẹo form khuyến mãi Shopee: hàng = `.discount-edit-item-model-component` trong `.discount-item-component`; tắt/bật dòng bằng
+  JS `.eds-switch.click()` được; ô giá vẫn phải JS focus+select rồi gõ bàn phím; nút lưu = `button.confirm-btn`.
+- Khi task CSKH theo lịch đang chạy, Chrome bị chuyển qua lại giữa 2 máy Chrome → lỗi "Tab … is not in Claude's tab group".
+  Cách làm: gọi `select_browser` lại ngay trước MỖI thao tác, batch ngắn.
+
 ## Bài học khi làm
 - **Shopee tối đa 100 dòng phân loại/sản phẩm** (phân loại × size). Sản phẩm này có 6 size nên chỉ được 16 phân loại; cần 23. Bỏ S/XXL/3XL
   (39 dòng, tồn 0 lúc kiểm) thì còn 23 × 3 = 69, đủ. Xoá size là sửa thứ đang có → phải được chủ shop đồng ý.
