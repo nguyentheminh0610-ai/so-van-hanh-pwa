@@ -164,7 +164,9 @@ QUÉT MÃ
 
 ### Các điểm em thấy còn thiếu so với 5 trường hợp chủ shop nêu (ĐỀ XUẤT, chờ chốt)
 1. **Vật trên tay là phiếu rời hay kiện đã đóng.** Máy quét không phân biệt được, mà việc phải làm khác hẳn nhau khi
-   Sổ Kho đã tích đi (phiếu rời = xé, kiện = giao shipper). Chỉ cần hỏi 2 nút ở đúng nhánh này, các nhánh khác không hỏi.
+   Sổ Kho đã tích đi (phiếu rời = xé, kiện = giao shipper). ~~Chỉ cần hỏi 2 nút ở đúng nhánh này.~~ **Chủ shop chốt tối 22/12/2026: KHÔNG hỏi nút, chỉ hiện thêm câu hành động
+   hướng dẫn bạn kho.** Lý do (lời chủ shop): hành động cần làm là mục đích quan trọng nhất của khu này, và phải dựa
+   theo sàn làm gốc.
 2. **Sàn báo đã đi mà kho vẫn còn phiếu / kiện** (nhánh C). Danh sách hiện tại trong `warehouse_live_orders` chỉ có đơn
    chưa lấy + đơn huỷ, nên mã đã đi và mã lạ đang lẫn vào nhau. Muốn tách phải cho job ghi thêm danh sách đơn hãng đã lấy.
 3. **Đơn "Hết hàng"**: sàn còn + chưa tích không phải lúc nào cũng "đóng ngay".
@@ -175,3 +177,30 @@ QUÉT MÃ
    phải làm giống nhau: in, đóng.
 7. **Số liệu sàn đi qua Sapo nên trễ** (5 phút; hãng lấy hàng trễ 10 phút tới 1,5 giờ). Đơn vừa tích đi và shipper vừa
    lấy sẽ bị báo nhầm "tồn ngoài kho". Nên làm lượt quét đầu ca, trước khi shipper tới và trước khi in đơn mới.
+
+### Bảng trường hợp + hành động (bản 2, tối 22/12/2026, ĐỀ XUẤT chờ chủ shop xem; số 1, 4, 5, 6 chủ shop đã nêu)
+
+Đọc theo thứ tự: **sàn** (gốc) → **Sổ Kho** → **kho có vật đó không** (quét thấy / không quét thấy) → hành động.
+Mỗi thẻ chỉ hiện 1 câu hành động, không hỏi thêm nút (chủ shop chốt tối 22/12/2026).
+
+| # | Sàn (gốc) | Sổ Kho | Ở kho | Nghĩa là | Hành động hiện cho bạn kho |
+|---|---|---|---|---|---|
+| 1 | Còn phải đi | Chưa tích đi | Quét thấy | Phiếu chưa đóng | Đóng ngay, tích đi, giao shipper |
+| 2 | Còn phải đi | Chưa tích, đã ghi "Hết hàng" | Quét thấy | Phiếu chờ hàng | Kiểm kệ: có hàng thì đóng, tích đi. Chưa có thì giữ phiếu ở khay chờ hàng; quá 3 ngày báo quản lý |
+| 3 | Còn phải đi | Đã tích đi | Quét thấy | Đã đóng mà chưa đi | Tìm kiện của mã này. Có kiện: đưa ra khu chờ shipper, giao lượt gần nhất, KHÔNG tích lại; phiếu rời thừa thì xé. Chỉ có phiếu, không có kiện: KHÔNG tự đóng lại (sợ gửi 2 lần), giữ phiếu, báo quản lý |
+| 4 | Còn phải đi | Chưa tích đi | Không thấy | Mất phiếu (hoặc chưa in) | In lại 1 phiếu, đóng, tích đi. Sau này thấy phiếu cũ thì xé |
+| 5 | Còn phải đi | Đã tích đi | Không thấy | Kiện tồn ngoài kho | Tìm khu chờ shipper. Không có thì hỏi shipper đơn vướng gì (phiếu nhàu, thiếu QR). Shipper không cầm thì báo quản lý |
+| 6 | Đã huỷ | Chưa tích đi | Quét thấy | Đơn huỷ khi chưa đi | Bỏ phiếu. Đã lỡ đóng thì bóc, cất hàng lên kệ |
+| 7 | Đã huỷ | Đã tích đi | Quét thấy | Kiện huỷ còn trong kho | Bóc, kiểm, cất kệ, quét "Tích đơn hoàn" |
+| 8 | Đã huỷ | Đã tích đi, chưa tích hoàn | Không thấy | Kiện huỷ nằm ngoài kho | Đi nhặt lại (hỏi shipper), về thì quét "Tích đơn hoàn" |
+| 9 | Đã huỷ | Chưa tích đi | Không thấy | Không còn gì ở kho | Không phải làm gì |
+| 10 | Hãng đã lấy / đang giao / đã giao | Đã tích đi | Quét thấy | Vật thừa của đơn đã đi | Phiếu rời: xé. Kiện đã đóng: nghi đóng 2 kiện cho 1 đơn, để riêng, quản lý xác nhận rồi mới bóc cất kệ |
+| 11 | Hãng đã lấy / đang giao / đã giao | Chưa tích đi | Quét thấy | Đơn đã đi mà kho quên tích, còn thừa phiếu / kiện | Như số 10, và báo quản lý vì đơn đi mà không tích |
+| 12 | Hàng về (trả hàng, giao không thành công) | Bất kỳ | Quét thấy | Kiện hoàn | Quét ở "Tích đơn hoàn", bóc kiểm |
+| 13 | Không thấy trên sàn | Có trong "Việc cần làm" (gửi bù) | Quét thấy | Đơn gửi bù SPX | Chưa tích đi thì đóng, tích đi, giao. Đã tích thì giao shipper SPX |
+| 14 | Không thấy trên sàn | Phiếu hoả tốc | Quét thấy | Sàn đã đổi mã vận đơn | Quét mã ĐƠN HÀNG trên phiếu. Vẫn không ra thì tra trên Shopee |
+| 15 | Không thấy trên sàn | Không có gì | Quét thấy | Mã lạ | Để riêng, chụp ảnh báo quản lý |
+| 16 | Bất kỳ | Bất kỳ | Quét lần 2 trong lượt | 2 phiếu cho 1 đơn | Xé 1 phiếu, giữ 1 |
+
+Không nằm trong khu này: đơn sàn **chưa chuẩn bị hàng** (chưa có mã vận đơn) là đơn mới, in sau cùng; đơn sàn đã đi +
+kho đã tích đi + không còn gì ở kho là đơn bình thường, không hiện.
