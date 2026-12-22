@@ -63,3 +63,14 @@ Buổi sáng ô "Huỷ trước khi giao hôm nay" đếm MỌI đơn huỷ khi 
 Đơn Shopee `261221FCC69704` (hoả tốc): Sapo giữ mã `VN268792074999W` (tạo 15:08 21/12), còn Shopee hiện mã `VN264045131061S`,
 "Chờ lấy hàng, lấy ngày 22/12". Shopee đổi mã khi đặt lại tài xế SPX Instant, Sapo không cập nhật theo. Hệ quả: kho quét phiếu
 mới thì Sổ Kho không khớp, đơn nằm mãi ở "Đã xử lý, chưa đóng". Gặp đơn hoả tốc treo ở ô này thì tra mã trên Shopee trước.
+
+### Popup đầu ca + ẩn thẻ "đơn trễ hạn" (chủ shop chốt 22/12/2026, thay màn chặn "đơn trễ hạn" 25/11/2026)
+- **Lý do:** thẻ đỏ "N đơn trễ hạn" lấy danh sách chốt 20:00 tối hôm trước, chỉ để chốt chỉ số đơn trước 16h. Chủ shop cần nhân viên
+  thấy **số đơn gần nhất** (5 phút/lần), nên thẻ đỏ bị ẩn khỏi Sổ Kho. Job 20:00 và chỉ số thưởng 16h vẫn chạy như cũ.
+- **Popup "Đơn cần xử lý":** hiện 1 lần mỗi ngày / mỗi máy / mỗi người (nhớ bằng localStorage, không hỏi Supabase nữa). Ghi tổng
+  đơn cần xử lý = Chưa xử lý + Đã xử lý chưa đóng, kèm số Đã đóng chưa đi và số kiện Nhặt lại. Bấm "Đã xem" vẫn ghi 1 dòng vào
+  `warehouse_late_ack` (so_don = tổng lúc bấm).
+- Vì sao 2 số "Đã xử lý, chưa đóng" (ô trên) và "Đã in phiếu, chưa đóng" (thẻ đỏ cũ) từng lệch: ô trên đếm cả đơn chưa tới hạn,
+  hoả tốc, đơn ghi Hết hàng, đơn dời hạn ngày nghỉ; thẻ đỏ giữ đơn khách huỷ sau 20:00 tới lượt chốt sau. Cùng một loại đơn
+  (có mã vận đơn, kho chưa tích đi). Sapo KHÔNG ghi việc in phiếu (soát 1.140 phiếu giao, `print_jobs` đều rỗng) nên chưa tách được
+  "đã in" với "chưa in".
