@@ -231,4 +231,4 @@ cho bạn kho không dùng chữ tự đặt như "còn phải đi", mà ghi đ�
   trên Seller Center 07/10/2026, xem
   [reference_platform_order_status_definitions.md](../skills/daily-warehouse-report/references/reference_platform_order_status_definitions.md).
 - Đã huỷ = Shopee "Đã hủy" / TikTok "Đã hủy". Báo đã đi = Shopee "Đang giao" / TikTok "Đang vận chuyển".
-  **Hai dòng này CHƯA đối chiếu trực tiếp trên Seller Center** (23/12/2026), phải kiểm tên thật trước khi đưa lên Sổ Kho.
+  Hai dòng này **chủ shop xác nhận tên đúng (23/12/2026)**; em chưa tự mở Seller Center đối chiếu.
