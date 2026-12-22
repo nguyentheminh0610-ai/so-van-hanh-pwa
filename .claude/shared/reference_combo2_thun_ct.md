@@ -16,6 +16,15 @@
 - Xong: 30 combo trên Sapo; giá Dài+Short trên Sapo; Giá FS + DM_SKU + sheet Sku gốc; TikTok đã gửi 30 phân loại giá 140k, đang chờ duyệt.
 - Chưa: giá giảm trên TikTok; toàn bộ combo + giá giảm trên Shopee; liên kết 30 mã với Sapo ở cả 2 sàn.
 
+## Cập nhật 22/12/2026 (chủ shop chốt)
+- Shopee **bỏ combo CT03 và CT05** (gần hết hàng: Sapo 22/12 CT03 0/0/0, CT05 1/0/0). Shopee chỉ có 8 combo: Màu 01, 02, 04,
+  06, 07, Shin 01, 02, 04 = 24 dòng. TikTok vẫn đủ 10 combo / 30 dòng.
+- Shopee **đã xoá size S, XXL, 3XL** của sản phẩm 40459258591 (chủ shop đồng ý 22/12). Còn 21 phân loại × M/L/XL = 63 dòng.
+- Đã lưu Shopee 22/12: 24 dòng CB2 giá gốc 140.000, tồn theo Sapo, có ảnh. Chưa có giá giảm, chưa liên kết Sapo.
+- Đã **rút sản phẩm khỏi Rẻ Vô Địch** (5 dòng giá đề cử 84.995: Màu 02 M/L đang thắng, Màu 07 L, Màu 03 M, Màu 05 XL thua).
+  Lý do rút là e chẩn đoán nhầm (xem bài học dưới), không phải Rẻ Vô Địch khoá form. Muốn tham gia lại thì đăng ký lại ở
+  Kênh Marketing → Rẻ Vô Địch.
+
 ## Bài học khi làm
 - **Shopee tối đa 100 dòng phân loại/sản phẩm** (phân loại × size). Sản phẩm này có 6 size nên chỉ được 16 phân loại; cần 23. Bỏ S/XXL/3XL
   (39 dòng, tồn 0 lúc kiểm) thì còn 23 × 3 = 69, đủ. Xoá size là sửa thứ đang có → phải được chủ shop đồng ý.
@@ -25,3 +34,11 @@
 - Bảng liên kết sàn ↔ Sapo vẫn phải làm trên web Sapo đã đăng nhập, khoá API không thay được.
 - TikTok tải ảnh phân loại dồn dập thì vài ảnh kẹt ("Thêm hình ảnh") → tải từng ảnh, chờ hiện xong mới tải ảnh sau.
 - TikTok hiện hộp kéo mảnh ghép (captcha) ở trang Khuyến mãi → dừng, nhờ chủ shop kéo, không tự giải.
+- **Ô giá Shopee sản phẩm này là `readOnly` — không phải bị khoá** (22/12/2026). Shop có đồng bộ sang MY/PH/SG nên bấm vào ô giá
+  sẽ mở hộp "SKU Shop nội địa + MY/PH/SG Giá". Gõ giá nội địa vào hộp đó, giá nước ngoài tự gợi ý, rồi bấm "Xác nhận".
+  Gõ thẳng vào ô hoặc đặt value bằng JS → lưu báo "Không được để trống ô".
+- Form Shopee (Vue) không nhận value đặt bằng JS. Cách chạy ổn: JS chỉ để cuộn + `focus()` + `select()` ô (hoặc `click()` mở hộp giá,
+  `click()` nút Xác nhận), còn **số/chữ phải gõ bằng bàn phím** (`computer type`). Chờ ~1 giây sau khi gõ giá rồi mới Xác nhận,
+  không thì hộp chưa tính xong giá MY/PH/SG và không đóng.
+- Tab Shopee chạy nền nên click theo toạ độ hay trượt (trang cuộn ~10px khi hộp giá mở). Dùng JS focus thay vì toạ độ.
+- Ảnh phân loại: `find` ra ref tên "Combo 2-Thun …" (vd ref_1363) thì ô file của nó là ref ngay sau (ref_1364) → `file_upload`.
