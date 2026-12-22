@@ -86,3 +86,10 @@ thanh cuộn riêng, chỉ hiện ~4 dòng). Chưa khôi phục — chờ anh Mi
 - Mỗi người 0,5 đơn, lỗi thì mỗi người 0,5 lỗi (bản sáng 22/12 tính trọn 1 lỗi là hiểu nhầm, đã sửa); áp cả thẻ "Lỗi kho vận" ở Tổng quan (`renderStaffErrorCards`) lẫn thưởng chất lượng (`payNewCompute`).
 - Lỗi quên tích đơn: chia tay bằng `[Chia lỗi: Giáp 0,5; Vinh 0,5]` trong lý do (hàm `errShares`). Chi tiết: `.claude/shared/reference_luong_nhan_vien_kho.md` mục 3.
 - Đã đẩy web thật, vẫn KHÔNG kèm phần "ĐƠN TÍCH TRÙNG" (chờ anh Minh gật).
+
+## Chốt 22/12/2026: bố cục thẻ đầu tab Tổng quan (anh Minh duyệt demo 18/12, "làm thật đi" 22/12)
+- Số đơn hoàn nền đỏ nhạt, số đơn đi nền xanh, bỏ chữ "(tháng này)"; dưới số là chấm đen TikTok, chấm cam Shopee.
+- "Lỗi shop trong tháng" gộp tỷ lệ lỗi kho vận: trái là %, phải là tổng số lỗi + Kho vận/Sản phẩm (Khách quan chỉ hiện khi khác 0). Bỏ thanh ngang và dòng mức thưởng.
+- Lỗi kho vận theo nhân viên gộp 1 thẻ, % là số chính (lý do: % mới quyết định thưởng), dưới là số đơn rồi số lỗi thiếu/nhầm. Đơn riêng/chung xem khi rê chuột vào số đơn. Cách tính không đổi.
+- Khiếu nại và Lỗi chưa tra được người không quan trọng: thẻ nhỏ, xếp chồng, để cuối.
+- Thêm thẻ "Cảnh báo vật tư" (`renderDashSup`): chỉ hiện loại còn từ 5 ngày trở xuống, dùng chung số với tab 7.
