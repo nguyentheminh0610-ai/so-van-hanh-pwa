@@ -26,6 +26,22 @@ Cách tính chủ shop chốt cùng lúc:
 qua Chrome TikTok/Sapo, Chrome này đang đăng nhập Supabase): có cột `loai_hd` (Giáp, Vinh = part) và bảng
 `warehouse_payroll_notes`, đã thử ghi, chặn trùng, xoá.
 
+### ★ Chủ shop TỰ SỬA CON SỐ trên Sổ Kho (chốt 23/12/2026)
+
+**Từ 1/2027, số đang áp dụng nằm ở bảng `warehouse_payroll_config`, KHÔNG phải ở file này hay trong code.** Các mức ghi
+trong 2 file quy chế chỉ là số gốc. Cần biết mức hiện tại thì đọc bảng đó (ai cũng đọc được), chưa có dòng nào = số gốc.
+- Lý do: chủ shop muốn đổi tiền mỗi đơn, giờ chốt 16h, điểm trễ, mốc % lỗi, mức phạt mà "đỡ phải nói e mỗi lần thay đổi".
+- Chỗ sửa: Sổ Kho > nút ✎ ở "Đang trực" > Nhân sự > **Cài đặt lương**, nhập PIN 4 số. PIN mã hoá trên Supabase (bảng
+  `payroll_pin`, sai 5 lần khoá 15 phút). **Không bao giờ ghi PIN vào repo**; quên thì đặt lại bằng câu cuối file
+  `sokho-luong-moi/10-cai-dat-luong.sql`.
+- Mỗi lần lưu là 1 dòng mới, áp dụng **từ tháng chủ shop chọn**; tháng đã qua bị khoá. Bộ số của tháng M = dòng có `tu_thang`
+  lớn nhất mà ≤ M, trùng thì lấy dòng lưu sau cùng.
+- 4 nơi đọc chung: Sổ Kho và Sổ Vận Hành (`pay27Cfg` + `pay27Compute`, 2 bản phải giống hệt), job 20:00
+  `tools/sync_cutoff_daily.py` và `tools/sync_late_orders.py` (qua `tools/cau_hinh_luong.py`).
+- Đổi giờ chốt hoặc điểm trễ giữa tháng: chỉ các tối sau đó tính theo số mới, điểm đã ghi không tính lại.
+- Muốn thêm khoản lương mới hoặc đổi kiểu tính thì vẫn phải sửa code. Đừng tự sửa số gốc trong code theo lời chủ shop:
+  bảo chủ shop đổi ở Cài đặt lương.
+
 Claude đề xuất, chủ shop không phản đối (hỏi lại nếu gặp ca thật):
 - Mốc gắn bó cũ (1tr/6 tháng, Giáp tới 4/2027) bỏ, tính mới từ tháng 1/2027.
 - Đơn vượt bị lẻ thì làm tròn xuống. Nghỉ Chủ nhật cũng tính là ngày nghỉ.

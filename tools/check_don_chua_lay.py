@@ -29,10 +29,17 @@ import sys
 import urllib.parse
 import urllib.request
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
 CRED = os.path.expanduser('~/.config/sapo/credentials.json')
 UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) so-van-hanh/check-don-chua-lay'
 VN = datetime.timezone(datetime.timedelta(hours=7))
-GIO_CHOT = 16          # chỉ xét đơn tạo trước 16:00 hôm nay (+07:00)
+GIO_CHOT = 16          # chỉ xét đơn tạo trước 16:00 hôm nay (+07:00); từ 1/2027 lấy ở "Cài đặt lương" trên Sổ Kho
+try:
+    from cau_hinh_luong import gio_chot
+    GIO_CHOT = gio_chot(datetime.datetime.now(VN).date())
+except Exception as _e:
+    print('! Không đọc được giờ chốt ở Cài đặt lương, tạm dùng %d:00 (%s)' % (GIO_CHOT, _e), file=sys.stderr)
 LUI_NGAY = 10          # kể cả đơn tồn từ tối đa 10 ngày trước
 SAN = {'tiktokshop': 'TikTok', 'shopee': 'Shopee'}
 TG_TOKEN = os.environ.get('TELEGRAM_BOT_TOKEN', '')

@@ -759,13 +759,38 @@ var PAY27 = {
   part: { ten: "Part-time", cung: 2500000, ngay: 83000, thuViec: 41500, ganBo: 150000, loi1: 400000, loi2: 300000, phatLoi: 20000, tre: 200000, chuyenCan: 200000, canAnh: false },
   full: { ten: "Full-time", cung: 5000000, ngay: 167000, thuViec: 83000, ganBo: 200000, loi1: 500000, loi2: 300000, phatLoi: 30000, tre: 300000, chuyenCan: 300000, canAnh: true }
 };
-var PAY27_DON = 100, PAY27_HOAN = 1000, PAY27_TANG_CA = 25000, PAY27_PHAT_TRE = 5000, PAY27_PHEP = 3;
+/* Số GỐC theo quy chế 1/2027. Từ 23/12/2026 chủ shop tự sửa ở Nhân sự > Cài đặt lương (bảng warehouse_payroll_config);
+   các mốc loiA/B/C, treA/B là %. Khoá nào không có trong bảng thì lấy số gốc ở đây. */
+var PAY27_CHUNG = { don: 100, hoan: 1000, tangCa: 25000, phatTre: 5000, phep: 3, loiA: 0.1, loiB: 0.3, loiC: 0.5, treA: 1, treB: 3,
+                    gioChot: 16, diem1: 1, diemTon: 2, diemBu: 2 };
+/* Bộ số dùng cho tháng ym: dòng có tu_thang lớn nhất mà <= ym; cùng tu_thang thì dòng lưu sau cùng. tools/cau_hinh_luong.py làm y hệt. */
+function pay27Cfg(rows, ym){
+  var best = null, C = { part: {}, full: {} };
+  (rows || []).forEach(function(r){
+    if(r.tu_thang > ym) return;
+    if(!best || r.tu_thang > best.tu_thang || (r.tu_thang === best.tu_thang && +r.id > +best.id)) best = r;
+  });
+  var v = best && best.cfg || {};
+  function lay(goc, moi, ra){ Object.keys(goc).forEach(function(k){ ra[k] = typeof goc[k] === "number" && typeof (moi || {})[k] === "number" ? moi[k] : goc[k]; }); }
+  lay(PAY27.part, v.part, C.part); lay(PAY27.full, v.full, C.full); lay(PAY27_CHUNG, v, C);
+  C.dongId = best ? best.id : null;
+  return C;
+}
+// "thuong" (dưới mốc 1) · "giua" · "phat" (trên mốc 2) · "" khi chưa có số liệu
+function pay27TreLoai(co, tu, mau, C){
+  if(!co) return "";
+  if(mau === 0 || 100000 * tu < Math.round(C.treA * 1000) * mau) return "thuong";
+  return 100000 * tu <= Math.round(C.treB * 1000) * mau ? "giua" : "phat";
+}
+function pay27Pct(x){ return String(x).replace(".", ",") + "%"; }
 /* c = { ym, D, chuaHet (tháng chưa kết thúc), tu, mau, du16 (có số liệu trễ), le:{ngày:true}, coGhi (đọc được bảng ghi nghỉ/tăng ca),
-         ghi:[{ngay,ten,loai,so,ghi_chu}] }
+         ghi:[{ngay,ten,loai,so,ghi_chu}], cfg: bộ số của tháng (pay27Cfg) }
    P = [{ key (tên chữ thường), loaiHD, ngayVao, joinDay, startDay, endDay, days:{ngày:true}, rieng, chung, hoan, don2, loi2 }]
    Ghi kết quả vào p.p27 và p.total. */
 function pay27Compute(P, c){
-  var y = +c.ym.slice(0, 4), mon = +c.ym.slice(5, 7), D = c.D;
+  var y = +c.ym.slice(0, 4), mon = +c.ym.slice(5, 7), D = c.D, C = c.cfg || pay27Cfg([], c.ym);
+  // mốc % đổi ra phần 100.000 để so bằng số nguyên, tránh sai số lẻ
+  var lA = Math.round(C.loiA * 1000), lB = Math.round(C.loiB * 1000), lC = Math.round(C.loiC * 1000), tB = Math.round(C.treB * 1000);
   function iso(d){ return c.ym + "-" + (d < 10 ? "0" : "") + d; }
   function dayNo(s){ return Date.UTC(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10)) / 86400000; }
   P.forEach(function(p){
@@ -774,9 +799,9 @@ function pay27Compute(P, c){
   });
   var nChia = P.filter(function(p){ return p.heSo > 0; }).length;
   // trễ: tính chung cả kho, chia đều cho các bạn đủ điều kiện
-  var vuotTre = Math.max(0, Math.floor(c.tu - 0.03 * c.mau + 1e-9));
+  var vuotTre = Math.max(0, Math.floor(c.tu - tB / 100000 * c.mau + 1e-9));
   P.forEach(function(p){
-    var L = PAY27[p.loaiHD === "full" ? "full" : "part"], r = { L: L, nChia: nChia }, d;
+    var L = C[p.loaiHD === "full" ? "full" : "part"], r = { L: L, nChia: nChia }, d;
     // lương cứng: đủ tháng thì đúng mức tháng; thử việc 3 ngày đầu tính riêng; vào/nghỉ giữa tháng tính theo ngày
     var from = p.joinDay || p.startDay || 1, thu = 0, thuong = 0;
     for(d = from; d <= p.endDay; d++){
@@ -796,35 +821,36 @@ function pay27Compute(P, c){
       else if(g.loai === "tru") r.tru += so;
     });
     r.nghi = Object.keys(nghi).sort(); r.thieuAnh = Object.keys(anh).sort();
-    r.truNghi = Math.min(r.cung, Math.max(0, r.nghi.length - PAY27_PHEP) * L.ngay);
+    r.truNghi = Math.min(r.cung, Math.max(0, r.nghi.length - C.phep) * L.ngay);
     // ngày lễ có quét đơn: cộng thêm 1 ngày lương cứng (thành x2)
     r.le = Object.keys(c.le || {}).filter(function(ds){
       var dd = +ds.slice(8); return ds.slice(0, 7) === c.ym && dd >= from && dd <= p.endDay && p.days[ds] && !nghi[ds];
     }).sort();
     r.tienLe = r.le.length * L.ngay;
-    r.tienDon = PAY27_DON * p.don2 / 2;                      // đơn chung = 0,5 đơn mỗi bạn
-    r.tienHoan = PAY27_HOAN * p.hoan;
-    r.tangCa = Math.round(r.gio * PAY27_TANG_CA);
-    // lỗi kho vận, so bằng số nguyên: loi2 / don2 với 0,1% · 0,3% · 0,5%
+    r.tienDon = C.don * p.don2 / 2;                      // đơn chung = 0,5 đơn mỗi bạn
+    r.tienHoan = C.hoan * p.hoan;
+    r.tangCa = Math.round(r.gio * C.tangCa);
+    // lỗi kho vận: loi2 / don2 so với 3 mốc loiA · loiB · loiC (gốc 0,1% · 0,3% · 0,5%)
     r.vuotLoi = 0; r.loi = 0; r.loiMuc = "chưa có đơn nào";
     if(p.don2 > 0){
-      if(1000 * p.loi2 < p.don2){ r.loi = L.loi1 * p.heSo; r.loiMuc = "dưới 0,1%"; }
-      else if(1000 * p.loi2 < 3 * p.don2){ r.loi = L.loi2 * p.heSo; r.loiMuc = "từ 0,1% đến dưới 0,3%"; }
-      else if(1000 * p.loi2 <= 5 * p.don2){ r.loiMuc = "từ 0,3% đến 0,5%"; }
-      else {
-        r.vuotLoi = Math.floor((p.loi2 - 0.005 * p.don2) / 2 + 1e-9);
-        r.loi = p.heSo > 0 ? 0 - L.phatLoi * r.vuotLoi : 0; r.loiMuc = "trên 0,5%";
-      }
+      if(100000 * p.loi2 < lA * p.don2){ r.loi = L.loi1 * p.heSo; r.loiMuc = "dưới " + pay27Pct(C.loiA); }
+    else if(100000 * p.loi2 < lB * p.don2){ r.loi = L.loi2 * p.heSo; r.loiMuc = "từ " + pay27Pct(C.loiA) + " đến dưới " + pay27Pct(C.loiB); }
+    else if(100000 * p.loi2 <= lC * p.don2){ r.loiMuc = "từ " + pay27Pct(C.loiB) + " đến " + pay27Pct(C.loiC); }
+    else {
+      r.vuotLoi = Math.floor((p.loi2 - lC / 100000 * p.don2) / 2 + 1e-9);
+      r.loi = p.heSo > 0 ? 0 - L.phatLoi * r.vuotLoi : 0; r.loiMuc = "trên " + pay27Pct(C.loiC);
     }
-    // trễ và chuyên cần chỉ chốt khi hết tháng
+  }
+  // trễ và chuyên cần chỉ chốt khi hết tháng
     r.tre = 0; r.vuotTre = vuotTre;
-    r.treMuc = !c.du16 ? "" : (c.mau === 0 || 100 * c.tu < c.mau) ? "dưới 1%" : (100 * c.tu <= 3 * c.mau ? "từ 1% đến 3%" : "trên 3%");
-    r.treDuKien = 0;
-    if(c.du16 && p.heSo > 0){
-      if(r.treMuc === "dưới 1%") r.treDuKien = L.tre * p.heSo / nChia;
-      else if(r.treMuc === "trên 3%") r.treDuKien = -PAY27_PHAT_TRE * vuotTre / nChia;
-    }
-    if(!c.chuaHet) r.tre = r.treDuKien;
+    r.treLoai = pay27TreLoai(c.du16, c.tu, c.mau, C);
+  r.treMuc = { "": "", thuong: "dưới " + pay27Pct(C.treA), giua: "từ " + pay27Pct(C.treA) + " đến " + pay27Pct(C.treB), phat: "trên " + pay27Pct(C.treB) }[r.treLoai];
+  r.treDuKien = 0;
+  if(c.du16 && p.heSo > 0){
+    if(r.treLoai === "thuong") r.treDuKien = L.tre * p.heSo / nChia;
+    else if(r.treLoai === "phat") r.treDuKien = 0 - C.phatTre * vuotTre / nChia;
+  }
+  if(!c.chuaHet) r.tre = r.treDuKien;
     r.ccDat = p.heSo === 1 && c.coGhi && r.nghi.length === 0 && (!L.canAnh || r.thieuAnh.length === 0);
     r.chuyenCan = r.ccDat && !c.chuaHet ? L.chuyenCan : 0;
     // gắn bó: cộng dồn từng tháng làm đủ trong quý (từ 1/2027), trả cùng lương tháng cuối quý
@@ -859,7 +885,7 @@ async function tinhLuongKhoThangMoi(y, m){
   }
   const safe = (p) => sbFetch(p).then(r => r || []).catch(() => null);
   const co27 = `${y}-${mm}` >= PAY27_FROM;
-  const [outb, rets, errs, nhanSu, cutoff, special, ghi27] = await Promise.all([
+  const [outb, rets, errs, nhanSu, cutoff, special, ghi27, cfg27] = await Promise.all([
     all(`warehouse_outbound_checks?select=code,staff,co_staff,scan_date&scan_date=gte.${start}&scan_date=lte.${end}`),
     all(`warehouse_return_checks?select=staff,scan_date&scan_date=gte.${start}&scan_date=lte.${end}`),
     // Lỗi thuộc tháng TÍCH đơn, không phải tháng ghi lỗi (chốt 04/12/2026): lấy mọi lỗi ghi từ đầu
@@ -869,6 +895,7 @@ async function tinhLuongKhoThangMoi(y, m){
     safe(`warehouse_cutoff_daily?select=ngay,san,mau_so,tu_so,trang_thai&ngay=gte.${start}&ngay=lte.${end}`),
     safe(`warehouse_special_days?select=ngay,loai&ngay=gte.${start}&ngay=lte.${end}`),
     co27 ? safe(`warehouse_payroll_notes?select=*&ngay=gte.${start}&ngay=lte.${end}`) : null,
+    co27 ? safe(`warehouse_payroll_config?select=id,tu_thang,cfg&order=id.asc`) : null,
   ]);
   const K = (st) => String(st || '').trim().toLowerCase();
   const looksCode = (st) => /^(SPX|VTP|GHN|GHTK|JT|VNP)/i.test(String(st || '').replace(/\s+/g, '')) || /^[0-9]{8,}$/.test(String(st || ''));
@@ -986,7 +1013,7 @@ async function tinhLuongKhoThangMoi(y, m){
     const nay = new Date(), chuaHet = `${y}-${mm}` >= `${nay.getFullYear()}-${String(nay.getMonth() + 1).padStart(2, '0')}`;
     const le = {};
     (special || []).forEach(r => { if (r.loai === 'le') le[r.ngay] = true; });
-    pay27Compute(list, { ym: `${y}-${mm}`, D, chuaHet, tu: tu16, mau: mau16, du16: du16 && mau16 > 0, le, coGhi: ghi27 !== null, ghi: ghi27 || [] });
+    pay27Compute(list, { ym: `${y}-${mm}`, D, chuaHet, tu: tu16, mau: mau16, du16: du16 && mau16 > 0, le, coGhi: ghi27 !== null, ghi: ghi27 || [], cfg: pay27Cfg(cfg27, `${y}-${mm}`) });
     const n = v => Math.round(v).toLocaleString('vi-VN');
     const ct = list.map(p => {
       const r = p.p27;
@@ -996,6 +1023,7 @@ async function tinhLuongKhoThangMoi(y, m){
         + (p.khai ? '' : ', CHƯA khai nhân sự') + ')';
     });
     if (chuaHet) ct.push('tháng chưa hết: chưa cộng thưởng/phạt trễ, chuyên cần, gắn bó');
+    if (cfg27 === null) ct.push('⚠️ không đọc được Cài đặt lương của Sổ Kho, đang tính theo số gốc của quy chế');
     if (ghi27 === null) ct.push('⚠️ chưa có bảng warehouse_payroll_notes nên chưa trừ ngày nghỉ, chưa tính chuyên cần và tăng ca');
     ct.push(mau16 ? `trễ cả kho ${tu16}/${mau16} = ${(100 * tu16 / mau16).toFixed(2)}%` + (thieuNgay ? ` (bỏ qua ${thieuNgay}/${soNgayThuong} ngày thiếu dữ liệu)` : '') : '⚠️ chưa có số liệu đơn trễ');
     return { tong: list.reduce((a, p) => a + p.total, 0), chiTiet: ct };

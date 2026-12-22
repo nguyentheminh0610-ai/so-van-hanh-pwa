@@ -50,7 +50,8 @@ import urllib.request
 import urllib.parse
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from check_don_chua_lay import api, gio_vn, la_hoa_toc, CRED, SAN, VN, GIO_CHOT  # noqa: E402
+from check_don_chua_lay import api, gio_vn, la_hoa_toc, CRED, SAN, VN  # noqa: E402
+from cau_hinh_luong import cau_hinh, gio_chot  # noqa: E402
 
 SUPABASE_URL = "https://dyvublxyrldmmnsrfvpz.supabase.co"
 # khoá anon công khai (cùng khoá app Sổ Kho và sync_returns_feed.py đang dùng)
@@ -58,11 +59,12 @@ SUPABASE_KEY = ("eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsIn
                 "ZSI6ImFub24iLCJpYXQiOjE3ODg1MzU4MzMsImV4cCI6MjEwNDExMTgzM30.jM3hD0hNMZ5osaZHDDe5PSm9rQ1Jr6IdWFF0VjT1edI")
 GIU_CHI_TIET_NGAY = 40
 LUI_PHAT = 30   # đơn tồn tới 30 ngày vẫn bị phạt mỗi tối (cảnh báo đơn trễ chỉ lùi LUI_NGAY = 10 ngày)
-DIEM_TON = 10   # mỗi tối đơn tồn từ ngày trước vẫn chưa đi: +10 điểm trễ (chốt 04/12/2026), dùng hết 31/12/2026
-if datetime.datetime.now(VN).strftime('%Y-%m-%d') >= '2027-01-01':
-    DIEM_TON = 2   # từ 1/1/2027: trễ từ 1 ngày trở lên = 2 điểm mỗi tối còn tồn (chủ shop chốt tối 22/12/2026)
+# Giờ chốt + điểm trễ: từ 1/1/2027 chủ shop tự sửa ở Sổ Kho > Nhân sự > Cài đặt lương (chốt 23/12/2026), xem
+# cau_hinh_luong.py. Số gốc: 16h, 1 điểm ngày đầu, 2 điểm mỗi tối còn tồn, đơn bù 2 điểm. Hết 31/12/2026 tồn = +10.
+_CH = cau_hinh(datetime.datetime.now(VN).date())
+GIO_CHOT, DIEM_1, DIEM_TON = _CH['gioChot'], _CH['diem1'], _CH['diemTon']
 BU_TU = datetime.date(2026, 12, 23)   # đơn gửi bù chỉ tính từ ngày này (chủ shop chốt 23/12/2026: tính luôn, không chờ 1/1/2027)
-DIEM_BU = 2     # đơn gửi bù trễ ngay trong ngày đã là 2 điểm
+DIEM_BU = _CH['diemBu']   # đơn gửi bù trễ tính điểm ngay trong ngày (gốc 2 điểm)
 SAN_KEY = {'tiktokshop': 'tiktok', 'shopee': 'shopee'}
 
 
@@ -101,7 +103,7 @@ def ngay_nghi(tu, den):
 def han_thuc(tao, nghi):
     """Hạn phải đi: đặt trước 16:00 -> trong ngày, từ 16:00 -> hôm sau; rơi vào ngày nghỉ thì dời sang
     ngày làm việc kế tiếp (đơn đặt thứ 7 sau 16h / Chủ nhật -> hạn thứ 2)."""
-    h = tao.date() if tao.hour < GIO_CHOT else tao.date() + datetime.timedelta(days=1)
+    h = tao.date() if tao.hour < gio_chot(tao.date()) else tao.date() + datetime.timedelta(days=1)
     while h in nghi:
         h += datetime.timedelta(days=1)
     return h
@@ -249,7 +251,7 @@ def main():
     if now.hour < GIO_CHOT:
         print('! Chưa tới %d:00 — số liệu hôm nay chưa đủ, chỉ để xem thử.' % GIO_CHOT)
         if ghi:
-            print('Không ghi sổ trước 16:00.')
+            print('Không ghi sổ trước %d:00.' % GIO_CHOT)
             sys.exit(0)
     cred = json.load(open(CRED))
     nghi = ngay_nghi(now.date() - datetime.timedelta(days=LUI_PHAT + 7), now.date())
@@ -266,10 +268,10 @@ def main():
     phat = {s: sum(1 for d in ton if d['san'] == s and not d['het_hang']) for s in S}
     hh = {s: sum(1 for d in tre + ton + bu if d['san'] == s and d['het_hang']) for s in S}
     qua = lambda d: d['hh_tu'] and not d['het_hang']   # đã ghi hết hàng nhưng quá 3 ngày miễn
-    tu = {s: moi[s] + DIEM_TON * phat[s] + DIEM_BU * phat_bu[s] for s in S}
+    tu = {s: DIEM_1 * moi[s] + DIEM_TON * phat[s] + DIEM_BU * phat_bu[s] for s in S}
     for s in S:
-        print('%s %s: mẫu %d, điểm trễ %d = %d đơn trễ hôm nay + %d đơn tồn x%d + %d đơn gửi bù x%d (%.1f%%); không tính %d đơn báo hết hàng'
-              % (ngay, s, mau[s], tu[s], moi[s], phat[s], DIEM_TON, phat_bu[s], DIEM_BU, 100.0 * tu[s] / mau[s] if mau[s] else 0, hh[s]))
+        print('%s %s: mẫu %d, điểm trễ %d = %d đơn trễ hôm nay x%d + %d đơn tồn x%d + %d đơn gửi bù x%d (%.1f%%); không tính %d đơn báo hết hàng'
+              % (ngay, s, mau[s], tu[s], moi[s], DIEM_1, phat[s], DIEM_TON, phat_bu[s], DIEM_BU, 100.0 * tu[s] / mau[s] if mau[s] else 0, hh[s]))
     for d in ton:
         print('  tồn: %s | %s | %s | trễ %d ngày%s' % (d['ma_van_don'] or '(chưa có MVĐ)', d['san'], d['ma_don'],
                                                     d['ngay_tre'], ' | HẾT HÀNG (ghi %s), còn miễn' % d['hh_tu'].strftime('%d/%m') if d['het_hang']
@@ -288,8 +290,8 @@ def main():
         if s in khoa:
             print('  %s: ngày đặc biệt, bỏ qua.' % s)
             continue
-        ghi_chu = 'job 20:00 từ Sapo · %d đơn trễ hôm nay + %d đơn tồn x%d%s · không tính %d đơn báo hết hàng' % (
-            moi[s], phat[s], DIEM_TON, ' + %d đơn gửi bù x%d' % (phat_bu[s], DIEM_BU) if phat_bu[s] else '', hh[s])
+        ghi_chu = 'job 20:00 từ Sapo · %d đơn trễ hôm nay%s + %d đơn tồn x%d%s · không tính %d đơn báo hết hàng' % (
+            moi[s], ' x%d' % DIEM_1 if DIEM_1 != 1 else '', phat[s], DIEM_TON, ' + %d đơn gửi bù x%d' % (phat_bu[s], DIEM_BU) if phat_bu[s] else '', hh[s])
         sb('POST', 'warehouse_cutoff_daily?on_conflict=ngay,san',
            [{'ngay': ngay, 'san': s, 'mau_so': mau[s], 'tu_so': tu[s], 'ma_don_tre': [], 'trang_thai': 'ok',
              'ghi_chu': ghi_chu}], prefer='resolution=merge-duplicates,return=minimal')
@@ -303,11 +305,11 @@ def main():
         elif la_ton and d['hh_tu']:
             tt = 'Hết hàng quá %d ngày, trễ %d ngày — phạt +%d điểm' % (MIEN_HET_HANG, d['ngay_tre'], DIEM_TON)
         elif d['hh_tu']:
-            tt = 'Hết hàng quá %d ngày — 1 điểm' % MIEN_HET_HANG
+            tt = 'Hết hàng quá %d ngày — %d điểm' % (MIEN_HET_HANG, DIEM_1)
         elif la_ton:
             tt = 'Tồn, trễ %d ngày — phạt +%d điểm' % (d['ngay_tre'], DIEM_TON)
         else:
-            tt = d['tinh_trang'] + ' — 1 điểm'
+            tt = d['tinh_trang'] + ' — %d điểm' % DIEM_1
         return {'ngay': ngay, 'san': d['san'], 'ma_don': d['ma_don'], 'ma_van_don': d['ma_van_don'],
                 'tao_luc': d['tao_luc'], 'tinh_trang': tt}
     moi_ghi = [dong(d, False) for d in tre if d['san'] not in khoa] + [dong(d, True) for d in ton if d['san'] not in khoa] \

@@ -99,3 +99,8 @@ thanh cuộn riêng, chỉ hiện ~4 dòng). Chưa khôi phục — chờ anh Mi
 - Công thức: hàm `pay27Compute` (khối PAY27-CORE), có 2 bản giống hệt ở `index.html` này và `init.js`; sửa một bên phải chép sang bên kia.
 - Quản lý ghi ngày nghỉ, tăng ca, cộng trừ tay ở tab 6. Lương. Ngày lễ đánh dấu ở "Ngày đặc biệt" thì ngày đó mới được x2.
 - Job 20:00 từ 1/1/2027 tính đơn trễ từ 1 ngày trở lên 2 điểm mỗi tối (thay cho +10), đơn gửi bù chưa tích đi 2 điểm mỗi tối tính ngay từ ngày đầu (chốt tối 22/12/2026). Tháng 12/2026 trở về trước không đổi.
+
+## Cài đặt lương có mã PIN (23/12/2026)
+
+Bỏ thì xoá: khối `CÀI ĐẶT LƯƠNG` trong script, khối HTML `.lcd` trong thẻ Nhân sự, CSS `.lcd*`. Bảng `warehouse_payroll_config`
+phải GIỮ lại (lương các tháng từ 1/2027 tính theo bảng này). SQL: `10-cai-dat-luong.sql`.
