@@ -35,8 +35,8 @@ GIU_NGAY = 30   # đơn huỷ đã in phiếu giữ tối đa 30 ngày (Sapo ch�
 def main():
     sys.stdout.reconfigure(encoding='utf-8')
     now = datetime.datetime.now(VN)
-    ds_huy = []
-    kq, tong, _ = tim_don(json.load(open(CRED)), now, chot=now, huy=ds_huy)
+    ds_huy, ds_lay = [], []
+    kq, tong, _ = tim_don(json.load(open(CRED)), now, chot=now, huy=ds_huy, lay=ds_lay)
     if not tong:   # 10 ngày mà không có đơn nào = Sapo trả thiếu, đừng ghi đè thành 0
         raise RuntimeError('Sapo trả về 0 đơn trong 10 ngày')
     nghi = ngay_nghi(now.date() - datetime.timedelta(days=20), now.date() + datetime.timedelta(days=7))
@@ -69,6 +69,13 @@ def main():
     nay = [h for h in huy.values() if h['mvd'] and datetime.datetime.fromisoformat(h['huy_luc']).date() == now.date()]
     print('   huỷ trước giao hôm nay %d (đã tích đi) | huỷ khi chưa đóng %d' % (
         sum(1 for h in nay if mq(h) in tich), sum(1 for h in nay if mq(h) not in tich)))
+    # ĐƠN HÃNG ĐÃ LẤY trong 10 ngày (tab "Đơn tồn", 23/12/2026): {sàn: {trạng thái Sapo: [mã quét]}}. Để tách "sàn báo đã đi" với "mã lạ".
+    da_di = {}
+    for d in ds_lay:
+        d['mvd'] = (d['mvd'] or '').strip().upper()
+        if mq(d):
+            da_di.setdefault(SAN_KEY[d['san']], {}).setdefault(d['tt'], []).append(mq(d))
+    print('   hãng đã lấy: %s' % {s: {t: len(v) for t, v in x.items()} for s, x in da_di.items()})
     if '--ghi-so' not in sys.argv:
         return
     han_giu = now - datetime.timedelta(days=GIU_NGAY)
@@ -78,6 +85,11 @@ def main():
     huy = sorted(huy.values(), key=lambda h: h['huy_luc'], reverse=True)
     sb('POST', 'warehouse_live_orders?on_conflict=id', [{'id': 1, 'quet_luc': now.isoformat(), 'don': don, 'huy': huy}],
        prefer='resolution=merge-duplicates,return=minimal')
+    # Ghi RIÊNG và nuốt lỗi: chưa chạy 09-don-ton.sql (chưa có cột) thì các số đầu trang vẫn phải chạy bình thường.
+    try:
+        sb('PATCH', 'warehouse_live_orders?id=eq.1', {'da_di': da_di}, prefer='return=minimal')
+    except Exception as e:
+        print('   chưa ghi được da_di (đã chạy 09-don-ton.sql chưa?): %s' % str(e)[:120])
     codes = [mq(h) for h in huy if h['mvd'] and mq(h) in tich]
     for i in range(0, len(codes), 80):
         sb('PATCH', 'warehouse_return_checks?order_status=is.null&code=in.(%s)' % ','.join('"%s"' % c for c in codes[i:i + 80]),

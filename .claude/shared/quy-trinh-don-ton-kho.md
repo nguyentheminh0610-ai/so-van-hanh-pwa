@@ -263,3 +263,18 @@ mã KHÁC, phải tra theo `return_tracking`.
 
 **[ĐỀ XUẤT, chờ chủ shop xem]** Bản nhân viên gom còn 4 việc: LÊN KỆ (huỷ trước giao, bom) / BÓC KIỂM (trả hàng) / TRẢ LẠI KHU CHỜ
 SHIPPER (hãng chưa lấy, không tích hoàn) / ĐỂ RIÊNG, BÁO QUẢN LÝ (mọi trường hợp còn lại).
+
+## Tab "Đơn tồn" trong Sổ Kho: ĐÃ XÂY (chủ shop bảo làm 23/12/2026, chốt cây 10 tình huống)
+
+Thay cho dòng "khu này chưa xây" ở trên. Code: `sokho-luong-moi/don-ton.js` (hàm `xep` = luật lúc quét, `vang` = đơn không quét thấy lúc
+chốt, `xong` = việc tự xong). SQL: `sokho-luong-moi/09-don-ton.sql`. Sửa luật thì sửa cả file này lẫn `quy-trinh-kho.html`.
+
+- **Chỉ hướng dẫn, không tự tích** đi / hoàn, để quét nhầm không làm sai sổ.
+- Danh sách đơn lấy **mốc lúc bấm Bắt đầu lượt**: đơn sàn đã có mã vận đơn mà hãng chưa lấy + kiện huỷ đã tích đi chưa về. Đơn xử lý sau
+  đó không bị tính là Thiếu.
+- **Nhóm giữ theo lúc quét:** quét ra Đóng, tích đi xong thì ghi "đã xong", không nhảy sang Trùng. Việc tự xong khi: đã tích đi (Đóng, Thiếu),
+  hãng đã lấy (Tìm, Trùng), đã quét Tích đơn hoàn (kiện huỷ). Còn lại bạn kho bấm "Đã xử lý".
+- **Đơn gộp:** 2 đơn TikTok có thể chung 1 mã vận đơn (thật: `862957437096`), nên số mã trong lượt có thể ít hơn số đơn ở đầu trang.
+- Đơn hãng đã lấy: job 5 phút ghi thêm cột `da_di` (10 ngày). Chưa chạy SQL thì kiện "Đang giao" hiện thành "Không thấy trên sàn, để riêng
+  báo quản lý" và lượt chỉ lưu trên máy đang quét.
+- Đơn đặt quá 10 ngày không có trong dữ liệu, sẽ hiện "Không thấy trên sàn": tra tay trên sàn.

@@ -87,7 +87,8 @@ def la_hoa_toc(o):
     return any('INSTANT' in (x.get('carrier') or '').upper() for x in ds)
 
 
-def tim_don(cred, now, chot=None, huy=None):
+def tim_don(cred, now, chot=None, huy=None, lay=None):
+    # lay: truyền 1 list vào thì đơn HÃNG ĐÃ LẤY được thêm vào đó (tab Đơn tồn, 23/12/2026)
     # huy: truyền 1 list vào thì đơn HUỶ mà hãng chưa lấy được thêm vào đó (sync_live_orders dùng)
     # chot: chỉ xét đơn tạo trước mốc này (mặc định 16:00 hôm nay; sync_live_orders truyền giờ hiện tại)
     chot = chot or now.replace(hour=GIO_CHOT, minute=0, second=0, microsecond=0)
@@ -121,6 +122,10 @@ def tim_don(cred, now, chot=None, huy=None):
         elif any(not f.get('issued_on') for f in phieu):
             tt = 'Đã xử lý, chờ lấy'
         else:
+            if lay is not None:
+                lay.append({'san': SAN[o['source_name']], 'ma': o.get('source_identifier') or str(o['id']), 'hoa_toc': la_hoa_toc(o),
+                            'mvd': next((f.get('tracking_number') for f in phieu if f.get('tracking_number')), ''),
+                            'tt': next((f.get('shipment_status') for f in phieu if f.get('shipment_status')), '') or 'delivering'})
             continue  # hãng đã lấy
         kq.append({'san': SAN[o['source_name']], 'ma': o.get('source_identifier') or str(o['id']),
                    'tao': gio_vn(o['created_on']), 'tt': tt, 'hoa_toc': la_hoa_toc(o),
