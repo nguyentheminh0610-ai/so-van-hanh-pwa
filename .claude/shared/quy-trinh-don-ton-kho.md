@@ -75,6 +75,19 @@ mới thì Sổ Kho không khớp, đơn nằm mãi ở "Đã xử lý, chưa đ
   (có mã vận đơn, kho chưa tích đi). Sapo KHÔNG ghi việc in phiếu (soát 1.140 phiếu giao, `print_jobs` đều rỗng) nên chưa tách được
   "đã in" với "chưa in".
 
+### Trạng thái in phiếu đọc được trên 2 sàn (dò thử 23/12/2026, CHƯA đưa vào Sổ Kho)
+Chủ shop hỏi vì "Đã xử lý" (có mã vận đơn) chưa chắc là đã in phiếu. Sapo không ghi việc in, nhưng 2 sàn có:
+- **TikTok:** Quản lý đơn hàng → tab "Cần gửi" → bộ lọc **"Trạng thái nhãn"**: Chưa in / Đã in / In không thành công.
+  Trên URL là `label_status[]=2` (Chưa in), `label_status[]=3` (Đã in); `order_status[]=1` = Đang chờ vận chuyển,
+  `order_status[]=2` = Đang chờ lấy hàng. Dòng "Tìm thấy N đơn hàng" cho số đếm.
+- **Shopee:** Giao Hàng Loạt → tab **"Tạo phiếu"** (`/portal/sale/mass/ship?mass_shipment_tab=301`): có bộ lọc "Trạng thái in",
+  mỗi đơn có 3 chấm Phiếu gửi hàng / Phiếu đóng gói / Phiếu xuất hàng; chấm đã in mang class `done`.
+- **Kết quả lúc dò (13h 23/12):** TikTok 4/4 đơn chờ lấy hàng đều "Đã in", Shopee 12/12 đơn đã xử lý đều có chấm Phiếu gửi hàng.
+  Tức không có đơn nào "đã xử lý mà chưa in" để so, nên **chưa biết** cờ này bật lúc kho in thật hay bật ngay khi Sapo
+  lấy file phiếu về (lúc bấm xử lý). Phải thử: xử lý 1 đơn trên Sapo mà chưa in, rồi xem cờ trên sàn.
+- Vướng: trang Shopee đang hiện hộp "Điều khoản - Điều kiện" đòi tích đồng ý (chủ shop phải tự bấm, Claude không bấm);
+  đọc sau hộp vẫn được. Đọc 2 sàn cần Chrome đang đăng nhập, không gọi được bằng API như Sapo.
+
 ## Thẻ "Hàng về kho" (chủ shop chốt 22/12/2026, thay cho khung đỏ "Nhặt lại" + thẻ "Hoàn về chưa nhận")
 
 **Vì sao gộp:** hai khung cũ cùng nói một việc (kiện phải quay về kho mà chưa quét "Tích đơn hoàn") nhưng nằm
