@@ -55,7 +55,9 @@ Buổi sáng ô "Huỷ trước khi giao hôm nay" đếm MỌI đơn huỷ khi 
 - Có mã vận đơn nhưng **chưa tích đi** → chỉ ghi chú là **đơn chưa đóng** (dòng phụ "Huỷ khi chưa đóng", kho bỏ phiếu). Quét hoàn
   đơn này KHÔNG tự ghi `order_status`.
 - Chưa có mã vận đơn → không tính, không hiện.
-- Khách huỷ trước, kho vẫn đóng và tích đi sau → em đang tính là huỷ trước giao (kiện phải nhặt lại); **chủ shop chưa xác nhận điểm này**.
+- Khách huỷ trước (đơn đã có mã vận đơn), vài tiếng sau kho vẫn đóng và tích đi → **vẫn tính là huỷ trước giao** (chủ shop chốt 22/12/2026).
+- **Mục đích (lời chủ shop 22/12/2026):** nhận biết các kiện đã ra khỏi kho mà shipper không quét nhận được vì đơn trên sàn đã huỷ,
+  để tích trở lại kho. Vì vậy điều kiện là "đã tích đi", không phụ thuộc huỷ trước hay sau lúc tích.
 
 ### Đơn hoả tốc: mã vận đơn trên Sapo có thể đã cũ (phát hiện 22/12/2026)
 Đơn Shopee `261221FCC69704` (hoả tốc): Sapo giữ mã `VN268792074999W` (tạo 15:08 21/12), còn Shopee hiện mã `VN264045131061S`,
