@@ -58,8 +58,15 @@ def main():
     print('%s: chưa xử lý Shopee %d, TikTok %d | đã xử lý Shopee %d, TikTok %d (quét %d đơn)' % (
         now.strftime('%d/%m %H:%M'), dem(False, 'shopee'), dem(False, 'tiktok'),
         dem(True, 'shopee'), dem(True, 'tiktok'), tong))
-    nay = [h for h in huy.values() if datetime.datetime.fromisoformat(h['huy_luc']).date() == now.date()]
-    print('   huỷ trước khi giao hôm nay %d (đã in phiếu %d)' % (len(nay), sum(1 for h in nay if h['mvd'])))
+    # Chủ shop định nghĩa lại 22/12/2026: "huỷ trước giao" = có mã vận đơn + kho ĐÃ TÍCH ĐI + khách huỷ khi hãng chưa lấy.
+    # Có mã vận đơn mà chưa tích = "đơn chưa đóng". Chưa có mã vận đơn = không tính.
+    co_ma = sorted({h['mvd'] for h in huy.values() if h['mvd']})
+    tich = set()
+    for i in range(0, len(co_ma), 80):
+        tich |= {r['code'].upper() for r in sb('GET', 'warehouse_outbound_checks?select=code&code=in.(%s)' % ','.join('"%s"' % c for c in co_ma[i:i + 80]))}
+    nay = [h for h in huy.values() if h['mvd'] and datetime.datetime.fromisoformat(h['huy_luc']).date() == now.date()]
+    print('   huỷ trước giao hôm nay %d (đã tích đi) | huỷ khi chưa đóng %d' % (
+        sum(1 for h in nay if h['mvd'] in tich), sum(1 for h in nay if h['mvd'] not in tich)))
     if '--ghi-so' not in sys.argv:
         return
     han_giu = now - datetime.timedelta(days=GIU_NGAY)
@@ -69,7 +76,7 @@ def main():
     huy = sorted(huy.values(), key=lambda h: h['huy_luc'], reverse=True)
     sb('POST', 'warehouse_live_orders?on_conflict=id', [{'id': 1, 'quet_luc': now.isoformat(), 'don': don, 'huy': huy}],
        prefer='resolution=merge-duplicates,return=minimal')
-    codes = [h['mvd'] for h in huy if h['mvd']]
+    codes = [h['mvd'] for h in huy if h['mvd'] in tich]
     for i in range(0, len(codes), 80):
         sb('PATCH', 'warehouse_return_checks?order_status=is.null&code=in.(%s)' % ','.join('"%s"' % c for c in codes[i:i + 80]),
            {'order_status': TT_HUY}, prefer='return=minimal')

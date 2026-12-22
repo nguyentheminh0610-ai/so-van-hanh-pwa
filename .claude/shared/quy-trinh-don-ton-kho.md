@@ -26,6 +26,7 @@ kiểm lại thì sàn + Sổ Kho là đủ).
 Không tra ra: để riêng, chụp ảnh báo quản lý.
 
 ## Khối số đơn đầu trang Sổ Kho (chốt 19/12/2026)
+- (22/12/2026: thêm ô thứ 3 **Đã đóng, chưa đi** = kho đã tích đi, hãng chưa lấy; chủ shop yêu cầu để thấy kiện còn nằm ở kho.)
 - 2 ô **Chưa xử lý** / **Đã xử lý, chưa đóng**: tổng 2 sàn + từng sàn (chấm cam Shopee, đen TikTok). Để bạn kho ở xa vẫn
   biết sắp phải xử lý bao nhiêu đơn.
 - `tools/sync_live_orders.py` đọc Sapo **5 phút/lần, 8h sáng–2h đêm** (chốt 22/12/2026, thay cho
@@ -47,3 +48,16 @@ Không tra ra: để riêng, chụp ảnh báo quản lý.
 - **Quét kiện vào Tích đơn hoàn** → tự ghi loại Huỷ và `order_status = "Huỷ trước khi giao"`, khung đỏ tự bỏ kiện đó. Job
   cũng điền trạng thái này cho kiện đã quét từ trước (chỉ điền ô trống, giữ nguyên loại bạn kho đã chọn).
 - Đơn huỷ đã in phiếu được giữ 30 ngày trong cảnh báo.
+
+### Định nghĩa lại (chủ shop chốt 22/12/2026, thay cho cách đếm buổi sáng cùng ngày)
+Buổi sáng ô "Huỷ trước khi giao hôm nay" đếm MỌI đơn huỷ khi hãng chưa lấy (ra 50 đơn/ngày) → chủ shop bảo sai.
+**Huỷ trước giao** chỉ tính khi đủ: đã xác nhận trên sàn (**có mã vận đơn**) + kho **đã tích đi** + khách huỷ + hãng chưa lấy.
+- Có mã vận đơn nhưng **chưa tích đi** → chỉ ghi chú là **đơn chưa đóng** (dòng phụ "Huỷ khi chưa đóng", kho bỏ phiếu). Quét hoàn
+  đơn này KHÔNG tự ghi `order_status`.
+- Chưa có mã vận đơn → không tính, không hiện.
+- Khách huỷ trước, kho vẫn đóng và tích đi sau → em đang tính là huỷ trước giao (kiện phải nhặt lại); **chủ shop chưa xác nhận điểm này**.
+
+### Đơn hoả tốc: mã vận đơn trên Sapo có thể đã cũ (phát hiện 22/12/2026)
+Đơn Shopee `261221FCC69704` (hoả tốc): Sapo giữ mã `VN268792074999W` (tạo 15:08 21/12), còn Shopee hiện mã `VN264045131061S`,
+"Chờ lấy hàng, lấy ngày 22/12". Shopee đổi mã khi đặt lại tài xế SPX Instant, Sapo không cập nhật theo. Hệ quả: kho quét phiếu
+mới thì Sổ Kho không khớp, đơn nằm mãi ở "Đã xử lý, chưa đóng". Gặp đơn hoả tốc treo ở ô này thì tra mã trên Shopee trước.
