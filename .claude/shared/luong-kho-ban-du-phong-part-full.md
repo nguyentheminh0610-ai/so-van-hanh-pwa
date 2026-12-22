@@ -33,11 +33,14 @@ shop yêu cầu). Ảnh ở máy PC, thư mục `quy-che-luong-kho/` (chưa đư
 | | ≥ 0,1% và < 0,3% | +300k | +300k |
 | | ≥ 0,3% và ≤ 0,5% | 0đ | 0đ |
 | | > 0,5% | −20k/đơn vượt | −30k/đơn vượt |
-| Trễ đơn đặt trước 16h | < 1% | +200k | +300k |
+| Trễ đơn đặt trước 16h (điểm trễ ÷ đơn đến hạn) | < 1% | +200k | +300k |
 | | ≥ 1% và ≤ 3% | 0đ | 0đ |
-| | > 3% | −5k/đơn vượt | −5k/đơn vượt |
+| | > 3% | −5k/điểm vượt | −5k/điểm vượt |
 | Chuyên cần | Đi đủ tháng (full-time: kèm đủ ảnh dọn kho) | +200k | +300k |
 | **Tổng thưởng tối đa, gồm gắn bó** | | **950k** | **1,3tr** |
+
+**Điểm trễ** (chốt tối 22/12/2026): trễ trong ngày 1 điểm/đơn; trễ từ 1 ngày trở lên 2 điểm/đơn mỗi ngày;
+đơn gửi bù trễ trong ngày 2 điểm/đơn, mỗi ngày sau thêm 2. Ảnh 2 bản quy chế đã sửa theo.
 
 Các quy định khác giữ như quy chế 1/2027: báo nghỉ, nghỉ việc, gói sai màu giấy, trả
 lương ngày 5, đi làm ngày lễ x2 lương cứng ngày đó.

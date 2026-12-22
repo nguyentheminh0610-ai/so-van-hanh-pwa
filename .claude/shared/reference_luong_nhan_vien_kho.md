@@ -7,9 +7,17 @@
 biết mức. **Giáp và Vinh đều part-time** từ tháng 1/2027. Tháng 12/2026 vẫn trả theo luật cũ.
 
 Cách tính chủ shop chốt cùng lúc:
-- **Trễ đơn đặt trước 16h đếm theo ĐƠN, mỗi ngày còn tồn tính lại 1 lần** (từ 1/1/2027, thay
-  cho "+10 điểm mỗi tối"): đơn A tồn ngày 1 = 1 đơn trễ, sang ngày 2 vẫn chưa đi = thêm 1 đơn
-  trễ. Miễn 3 ngày "Hết hàng", bỏ hoả tốc, Chủ nhật, ngày lễ giữ như cũ.
+- **Trễ đơn đặt trước 16h đếm theo ĐIỂM TRỄ** (từ 1/1/2027; chủ shop chốt tối 22/12/2026, thay cho
+  "mỗi ngày còn tồn tính thêm 1 đơn" chốt trưa cùng ngày, và "+10 điểm mỗi tối" của tháng 12/2026).
+  Lời chủ shop: "các đơn bị trễ từ 1 ngày trở lên và các đơn gửi bù bị trễ trong ngày sẽ tính là 2 điểm trễ".
+  - Đơn sàn, 20:00 ngày đến hạn hãng chưa lấy: **1 điểm**. Trễ từ 1 ngày trở lên: **2 điểm mỗi ngày** còn tồn
+    (cộng dồn 1, 3, 5...).
+  - **Đơn gửi bù** (việc "Gửi đơn bù" trên Sổ Kho) lên sổ trước 16h mà 20:00 kho chưa tích đi: **2 điểm ngay
+    trong ngày**, mỗi ngày sau còn tồn thêm 2 điểm. Lên sổ sau 16h thì hạn là hôm sau. Đơn bù cũng cộng vào mẫu.
+  - Miễn 3 ngày "Hết hàng", bỏ hoả tốc, Chủ nhật, ngày lễ giữ như cũ. Mức 1% / 3% và 5.000đ giữ nguyên, tính
+    trên điểm trễ (5.000đ mỗi điểm vượt).
+  - Claude tự hiểu, đã nói lại với chủ shop, chờ xác nhận nếu khác: 2 điểm là **cho mỗi ngày** còn tồn (không phải
+    2 điểm 1 lần); đơn bù lấy mốc **kho tích đi** vì đơn bù tạo thẳng trên SPX, Sapo không có; tháng 12/2026 không đổi.
 - **Tháng có 2 bạn: chia đều** cả thưởng lẫn phạt trễ, vì tỷ lệ trễ là số chung cả kho.
 - Đơn đóng chung: mỗi bạn 0,5 đơn (50đ), lỗi thì mỗi bạn 0,5 lỗi.
 
