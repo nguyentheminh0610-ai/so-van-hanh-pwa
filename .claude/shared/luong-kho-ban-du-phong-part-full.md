@@ -12,6 +12,10 @@ Chuyên cần part-time bỏ điều kiện gửi ảnh dọn kho, chỉ cần �
 Thêm cho part-time: **ngày công 27/30 ngày, được nghỉ 3 ngày; tăng ca khi quá nhiều đơn
 25.000đ/giờ**. Tên ghi trong ảnh gửi nhân viên: "Lỗi kho vận" = "Tỉ lệ đóng đơn sai", "Trễ
 đơn đặt trước 16h" = "Tỉ lệ hoàn thành đơn trong ngày (đơn khách đặt trước 4h chiều)".
+**Bản full-time làm lại sáng 22/12/2026** theo mẫu ảnh part-time: thêm ngày công 27/30 và tăng
+ca 25.000đ/giờ như part-time. Ví dụ trong ảnh full-time dùng số đơn gấp đôi part-time (chủ
+shop yêu cầu). Ảnh ở máy PC, thư mục `quy-che-luong-kho/` (chưa đưa lên git):
+`ban-part-time-du-phong.png`, `ban-full-time-du-phong.png`.
 
 ## Hai bản
 
@@ -20,6 +24,10 @@ Thêm cho part-time: **ngày công 27/30 ngày, được nghỉ 3 ngày; tăng c
 | Lương cứng | | 2,5tr/tháng | 5tr/tháng |
 | Tiền đơn | | 100đ/đơn | 100đ/đơn |
 | Tích hoàn | | 1.000đ/kiện | 1.000đ/kiện |
+| Tăng ca khi quá nhiều đơn | | 25.000đ/giờ | 25.000đ/giờ |
+| Ngày công | | 27/30, nghỉ 3 ngày | 27/30, nghỉ 3 ngày |
+| Nghỉ từ ngày thứ 4 | | −83k/ngày | −167k/ngày |
+| Thử việc 3 ngày | | 41.500đ/ngày | 83.000đ/ngày |
 | Gắn bó (trả 3 tháng 1 lần) | | 150k/tháng | 200k/tháng |
 | Lỗi kho vận | < 0,1% | +400k | +500k |
 | | ≥ 0,1% và < 0,3% | +300k | +300k |
@@ -37,11 +45,16 @@ lương ngày 5, đi làm ngày lễ x2 lương cứng ngày đó.
 ## Claude suy ra, chủ shop CHƯA xác nhận (hỏi lại khi áp dụng)
 - Gắn bó part-time: "thưởng còn lại tăng 50k" đang hiểu là gồm cả gắn bó (100k lên 150k).
 - Phạt lỗi 20k chỉ áp cho part-time, full-time đang để 30k. Phạt trễ 16h giữ 5k cả hai.
-- Nghỉ từ ngày thứ 4 (lương cứng ÷ 30): part-time −83k/ngày, full-time −167k/ngày.
-- Thử việc (một nửa lương cứng theo ngày): part-time 41.500đ/ngày, full-time khoảng 83k/ngày.
+- Full-time: trừ 167k/ngày nghỉ (5tr ÷ 30), thử việc 83k/ngày (một nửa lương ngày), tăng ca
+  25k/giờ, chuyên cần còn điều kiện gửi ảnh dọn kho đều do Claude điền theo part-time.
 - Tăng ca: chưa chốt mốc bắt đầu tính, và giờ tăng ca có tính thêm 100đ/đơn không.
 - Chuyên cần: đang để không nghỉ ngày nào, chưa chốt lại sau khi có mức 27 công.
 - Full-time có phải có mặt đủ 8 tiếng không, và có trần 8tr/tháng không.
+
+## Ví dụ trong ảnh (không nghỉ ngày nào, chưa gồm gắn bó và tăng ca)
+- Part-time: 5.000 đơn, 300 kiện hoàn, sai 10 đơn (0,2%), trễ 30 đơn (0,6%) → **4.000.000đ**.
+- Full-time: 10.000 đơn, 600 kiện hoàn, sai 20 đơn (0,2%), trễ 60 đơn (0,6%), đủ ảnh dọn kho
+  → **7.500.000đ**.
 
 ## Ước tính lương nhận
 Hoàn bằng 6% số đơn, chưa trừ phạt. "Không thưởng" vẫn gồm gắn bó.
