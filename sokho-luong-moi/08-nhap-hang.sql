@@ -76,7 +76,7 @@ begin
   if not exists (select 1 from warehouse_inbound_cfg where k = 'sapo_khoa' and v = encode(sha256(convert_to(coalesce(p_khoa,''), 'UTF8')), 'hex'))
     then return '{"loi":"Sai khoá."}'; end if;
   if p_ds is null or jsonb_typeof(p_ds) <> 'array' then return '{"loi":"Thiếu danh sách."}'; end if;
-  update warehouse_inbound_sapo set so_don = 0, sl = 0, cap_nhat_luc = now();   -- nha cung cap da tra het tien: ve 0, van giu ten de chon
+  update warehouse_inbound_sapo set so_don = 0, sl = 0, cap_nhat_luc = now() where true;   -- nha cung cap da tra het tien: ve 0, van giu ten de chon
   insert into warehouse_inbound_sapo(ncc_id, ten, so_don, sl)
     select (d->>'id')::bigint, d->>'ten', (d->>'so_don')::int, (d->>'sl')::int from jsonb_array_elements(p_ds) d
   on conflict (ncc_id) do update set ten = excluded.ten, so_don = excluded.so_don, sl = excluded.sl, cap_nhat_luc = now();
