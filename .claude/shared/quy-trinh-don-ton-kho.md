@@ -112,3 +112,66 @@ Sửa kèm: trước đây ngày về bị cắt theo giờ UTC nên phiếu v�
    Sổ Kho hiện nhãn "Hạn hôm nay / Trễ N ngày, chưa tích đi / Đã tích đi" ngay trên dòng việc.
    Điểm trễ do job 20:00 `tools/sync_cutoff_daily.py` tính, **bắt đầu từ 1/1/2027** theo quy chế lương 2027
    (xem [reference_luong_nhan_vien_kho.md](reference_luong_nhan_vien_kho.md)).
+
+## Khu "Xử lý đơn tồn": cây quyết định (chủ shop nêu 22/12/2026; phần ghi "ĐỀ XUẤT" chưa chốt)
+
+**Mục đích (lời chủ shop):** hỗ trợ các bạn kho biết đơn nào cần xử lý và xử lý thế nào. **Trạng thái trên sàn là
+gốc, rồi mới đến Sổ Kho.** Cách làm: bạn kho cầm máy quét, quét hết phiếu / kiện còn tồn trong kho; mỗi lần quét màn
+hình hiện (1) trạng thái trên sàn, (2) trạng thái trong Sổ Kho, (3) việc phải làm. Quét xong thì hệ thống tự tìm các
+đơn sàn còn mà chưa quét thấy.
+
+Trạng thái: khu này **chưa xây** (22/12/2026). 5 trường hợp chủ shop nêu đánh dấu **[CHỐT]**; phần em bổ sung đánh
+dấu **[ĐỀ XUẤT]**, chờ chủ shop chốt rồi mới coi là quy tắc.
+
+### Cây 1: lúc quét (đi từ vật đang cầm trên tay lên sàn)
+
+```
+QUÉT MÃ
+├─ A. SÀN: CÒN PHẢI ĐI (chờ lấy hàng)
+│   ├─ Sổ Kho CHƯA tích đi
+│   │   ├─ chưa ghi lý do ............ ĐÓNG NGAY, tích đi, giao shipper            [CHỐT]
+│   │   └─ đã ghi "Hết hàng" ......... kho có hàng lại thì đóng; chưa có thì giữ   [ĐỀ XUẤT]
+│   │                                  phiếu ở khay chờ hàng, quá 3 ngày báo quản lý
+│   └─ Sổ Kho ĐÃ tích đi ............. ĐƠN TRÙNG                                   [CHỐT]
+│       ├─ trên tay là PHIẾU RỜI ..... phiếu in trùng, xé bỏ                       [ĐỀ XUẤT]
+│       └─ trên tay là KIỆN ĐÃ ĐÓNG .. kiện sót, giao shipper, KHÔNG tích lại      [ĐỀ XUẤT]
+├─ B. SÀN: ĐÃ HUỶ
+│   ├─ Sổ Kho CHƯA tích đi ........... BỎ PHIẾU (đã đóng rồi thì bóc, cất kệ)      [CHỐT]
+│   └─ Sổ Kho ĐÃ tích đi ............. bóc, kiểm, cất kệ, quét "Tích đơn hoàn"     [ĐỀ XUẤT, theo quy tắc huỷ trước giao 22/12]
+├─ C. SÀN: ĐÃ ĐI (hãng đã lấy / đang giao / đã giao) mà vật còn ở kho              [ĐỀ XUẤT]
+│   ├─ PHIẾU RỜI ..................... phiếu in trùng, xé bỏ
+│   └─ KIỆN ĐÃ ĐÓNG .................. nghi đóng 2 kiện cho 1 đơn: để riêng, quản lý xác nhận rồi mới bóc cất kệ
+├─ D. SÀN: HÀNG VỀ (trả hàng / giao không thành công) ... quét ở "Tích đơn hoàn"   [ĐỀ XUẤT]
+├─ E. KHÔNG THẤY TRÊN SÀN                                                          [ĐỀ XUẤT]
+│   ├─ có trong "Việc cần làm" (đơn gửi bù SPX) ... đóng, tích đi, giao
+│   ├─ phiếu hoả tốc ................. quét mã ĐƠN HÀNG; vẫn không ra thì tra trên Shopee (mã vận đơn hay bị đổi)
+│   └─ còn lại ....................... để riêng, chụp ảnh báo quản lý
+└─ F. MÃ NÀY ĐÃ QUÉT TRONG LƯỢT ..... 2 phiếu cho 1 đơn, xé 1 phiếu                [ĐỀ XUẤT]
+```
+
+### Cây 2: lúc chốt lượt (đi từ sàn xuống kho, các đơn sàn còn mà chưa quét thấy)
+
+```
+ĐƠN SÀN CÒN, CHƯA QUÉT THẤY
+├─ Sổ Kho CHƯA tích đi ............... MẤT PHIẾU: in lại 1 phiếu, đóng;            [CHỐT]
+│                                      thấy phiếu cũ thì xé, tránh gửi 2 lần
+├─ Sổ Kho ĐÃ tích đi ................. ĐƠN TỒN NGOÀI KHO: tìm khu chờ shipper,     [CHỐT]
+│                                      không có thì hỏi shipper đơn vướng gì
+│                                      (phiếu nhàu / thiếu QR)
+└─ SÀN HUỶ + đã tích đi + chưa tích hoàn + không quét thấy
+                                       kiện huỷ còn nằm ngoài, đi nhặt lại         [ĐÃ CÓ: thẻ "Hàng về kho"]
+```
+
+### Các điểm em thấy còn thiếu so với 5 trường hợp chủ shop nêu (ĐỀ XUẤT, chờ chốt)
+1. **Vật trên tay là phiếu rời hay kiện đã đóng.** Máy quét không phân biệt được, mà việc phải làm khác hẳn nhau khi
+   Sổ Kho đã tích đi (phiếu rời = xé, kiện = giao shipper). Chỉ cần hỏi 2 nút ở đúng nhánh này, các nhánh khác không hỏi.
+2. **Sàn báo đã đi mà kho vẫn còn phiếu / kiện** (nhánh C). Danh sách hiện tại trong `warehouse_live_orders` chỉ có đơn
+   chưa lấy + đơn huỷ, nên mã đã đi và mã lạ đang lẫn vào nhau. Muốn tách phải cho job ghi thêm danh sách đơn hãng đã lấy.
+3. **Đơn "Hết hàng"**: sàn còn + chưa tích không phải lúc nào cũng "đóng ngay".
+4. **Đơn không có trên sàn**: gửi bù SPX, đơn KOC tạo tay trên Sapo, hoả tốc đổi mã, đơn quá 10 ngày.
+5. **Quét trùng trong cùng lượt** = có 2 phiếu cho 1 đơn.
+6. **Chốt danh sách lúc bắt đầu lượt.** Đơn mới xử lý trong lúc đang quét không được tính là "mất phiếu". Sapo không ghi
+   việc in phiếu, nên "mất phiếu" thật ra là "có mã vận đơn mà kho không có phiếu" (mất, hoặc chưa in bao giờ); việc
+   phải làm giống nhau: in, đóng.
+7. **Số liệu sàn đi qua Sapo nên trễ** (5 phút; hãng lấy hàng trễ 10 phút tới 1,5 giờ). Đơn vừa tích đi và shipper vừa
+   lấy sẽ bị báo nhầm "tồn ngoài kho". Nên làm lượt quét đầu ca, trước khi shipper tới và trước khi in đơn mới.
