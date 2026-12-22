@@ -157,3 +157,19 @@ PHÉP dùng nhiều hơn, chứ không phải nó rảnh). Điều này khớp v
 3. **KHÔNG dọn bảng/index** — schema đã nhỏ, không phải nguyên nhân.
 4. **Làm quét offline cho Sổ Kho** — chủ shop muốn xử lý gốc trước, nhưng chừng
    nào chưa có thì mỗi lần server trục trặc là kho dừng hẳn. 2 lần trong 7 ngày.
+
+---
+
+# Vượt hạn mức gói miễn phí (đo 23/12/2026, KHÁC 2 sự cố trên)
+
+Kỳ 04/12–04/01: Egress 5,12/5 GB, Log Ingestion 1,014/1 GB. Hết gói thì reset dự án không giúp gì. Trang Usage ghi phần Log chưa tính
+tiền tới khi hết thời gian ân hạn, đầu 2027.
+
+- Theo ngày: egress 04–15/12 khoảng 155 MB/ngày, 22/12 là 734 MB; log từ khoảng 20 MB lên 242 MB/ngày.
+- Nhật ký 24 giờ (Logs → Explorer, bảng `logs`, `source = 'edge_logs'`): khoảng 93% lượt hỏi (135.232) từ web Sổ Kho thật, job PC khoảng 3.300.
+- **Nặng nhất là thẻ "Hàng về kho"** (`loadReturnAlerts`): 10.478 lượt x khoảng 45 KB, cỡ 2/3 egress. Mỗi tab tải 1 lần/phút, nên suy ra 4–14 tab
+  mở cùng lúc, cả đêm vẫn khoảng 5 tab. Tab đang ẩn vẫn tải.
+- Dòng cảnh báo đơn treo 7 ngày: khoảng 24.000 lượt, cỡ 100 MB. Đã bỏ 23/12/2026.
+- Job 5 phút (`sync_returns_feed.py --nhanh`) đọc 161 KB không nén mỗi lượt, khoảng 38 MB/ngày.
+- Chưa sửa (chờ chủ shop duyệt): tab ẩn ngừng hỏi, chỉ tải khi có số mới, gộp các câu hỏi thành 1.
+- Tab đang mở vẫn chạy code cũ cho tới khi tải lại trang.
