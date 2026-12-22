@@ -1,6 +1,26 @@
 # Quy chế lương NV đóng đơn + hệ thống nhân sự kho
 
-## ★ QUY CHẾ MỚI TỪ 1/2027 (chủ shop chốt 21/12, sửa 22/12/2026) — THAY các mục 1–3 bên dưới
+## ★★ ĐANG DÙNG TỪ 1/2027: hai bản part-time / full-time 100đ/đơn (chủ shop chốt trưa 22/12/2026)
+
+**Thay hẳn bản 300đ/đơn** (chốt 21–22/12, ngay dưới). Bảng tiền từng khoản nằm ở
+[luong-kho-ban-du-phong-part-full.md](luong-kho-ban-du-phong-part-full.md), đọc file đó để
+biết mức. **Giáp và Vinh đều part-time** từ tháng 1/2027. Tháng 12/2026 vẫn trả theo luật cũ.
+
+Cách tính chủ shop chốt cùng lúc:
+- **Trễ đơn đặt trước 16h đếm theo ĐƠN, mỗi ngày còn tồn tính lại 1 lần** (từ 1/1/2027, thay
+  cho "+10 điểm mỗi tối"): đơn A tồn ngày 1 = 1 đơn trễ, sang ngày 2 vẫn chưa đi = thêm 1 đơn
+  trễ. Miễn 3 ngày "Hết hàng", bỏ hoả tốc, Chủ nhật, ngày lễ giữ như cũ.
+- **Tháng có 2 bạn: chia đều** cả thưởng lẫn phạt trễ, vì tỷ lệ trễ là số chung cả kho.
+- Đơn đóng chung: mỗi bạn 0,5 đơn (50đ), lỗi thì mỗi bạn 0,5 lỗi.
+
+Claude đề xuất, chủ shop không phản đối (hỏi lại nếu gặp ca thật):
+- Mốc gắn bó cũ (1tr/6 tháng, Giáp tới 4/2027) bỏ, tính mới từ tháng 1/2027.
+- Đơn vượt bị lẻ thì làm tròn xuống. Nghỉ Chủ nhật cũng tính là ngày nghỉ.
+- Vào làm giữa tháng: tháng đầu chưa thưởng, chưa phạt. Nghỉ việc giữa tháng: thưởng chia 2,
+  không có chuyên cần và gắn bó.
+- Ngày lễ x2: cộng thêm đúng 1 ngày lương cứng (part 83k, full 167k) nếu hôm đó có quét đơn.
+
+## BẢN 300đ/đơn (chốt 21/12, sửa rạng sáng 22/12/2026) — ĐÃ BỊ THAY, giữ để đối chiếu
 
 **Áp dụng:** từ tháng 1/2027, cho cả Giáp và Vinh. Kho chỉ cần **1 bạn** đóng đơn.
 **CHƯA sửa code:** Sổ Kho (khối PAYNEW-CORE) và `init.js` (`tinhLuongKhoThangMoi`)
@@ -59,7 +79,7 @@ Ghi chú:
 - Trả lương: **ngày 5 hằng tháng** (22/12/2026, thay cho "ngày 1–5").
 
 ### Ghi chú nội bộ (không nằm trong bản quy chế)
-- Có 2 bản part-time / full-time 100đ/đơn lưu để dùng sau, **chưa áp dụng**:
+- Có 2 bản part-time / full-time 100đ/đơn, **đã áp dụng thay bản này** từ trưa 22/12/2026:
   [luong-kho-ban-du-phong-part-full.md](luong-kho-ban-du-phong-part-full.md).
 - **Part-time / full-time (chủ shop chốt 22/12/2026):** bản quy chế trên là chuẩn của 1 nhân
   viên **part-time**. **Full-time: lương cứng x2 = 5tr/tháng**, tiền đơn, tích hoàn, thưởng

@@ -1,8 +1,8 @@
-# Lương kho: 2 bản dự phòng part-time và full-time
+# Lương kho từ 1/2027: 2 bản part-time và full-time
 
-**CHƯA ÁP DỤNG.** Chủ shop bảo lưu lại ngày 22/12/2026 để dùng sau này. Chỉ dùng khi chủ
-shop nói rõ là áp dụng. Quy chế đang chốt cho 1/2027 (300đ/đơn) nằm ở
-[reference_luong_nhan_vien_kho.md](reference_luong_nhan_vien_kho.md).
+**ÁP DỤNG TỪ 1/2027** (chủ shop chốt trưa 22/12/2026, thay bản 300đ/đơn; trước đó 2 bản này
+chỉ là dự phòng). Giáp và Vinh đều **part-time**. Cách đếm đơn trễ, chia khi có 2 bạn và các
+quy ước khác nằm ở mục đầu của [reference_luong_nhan_vien_kho.md](reference_luong_nhan_vien_kho.md).
 
 **Vì sao có 2 bản này:** chủ shop thử nhiều mức để giảm chi phí mùa cao điểm, rồi chọn
 100đ/đơn cho cả hai; part-time thì mọi khoản thưởng còn một nửa, kể cả gắn bó.
@@ -42,7 +42,7 @@ shop yêu cầu). Ảnh ở máy PC, thư mục `quy-che-luong-kho/` (chưa đư
 Các quy định khác giữ như quy chế 1/2027: báo nghỉ, nghỉ việc, gói sai màu giấy, trả
 lương ngày 5, đi làm ngày lễ x2 lương cứng ngày đó.
 
-## Claude suy ra, chủ shop CHƯA xác nhận (hỏi lại khi áp dụng)
+## Claude suy ra, chủ shop CHƯA xác nhận riêng (đang chạy theo số này)
 - Gắn bó part-time: "thưởng còn lại tăng 50k" đang hiểu là gồm cả gắn bó (100k lên 150k).
 - Phạt lỗi 20k chỉ áp cho part-time, full-time đang để 30k. Phạt trễ 16h giữ 5k cả hai.
 - Full-time: trừ 167k/ngày nghỉ (5tr ÷ 30), thử việc 83k/ngày (một nửa lương ngày), tăng ca
