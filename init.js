@@ -751,6 +751,97 @@ function errShares(reason){
     .map(x => ({ name: x[1], w: +x[2].replace(',', '.') }));
   return out.length ? out : null;
 }
+/* PAY27-CORE-START — LƯƠNG KHO TỪ 1/2027 (chủ shop chốt 22/12/2026). Hàm thuần, có 2 BẢN GIỐNG HỆT:
+   sokho-luong-moi/index.html và init.js (Sổ Vận Hành). Sửa bản này thì chép sang bản kia.
+   Quy chế: .claude/shared/reference_luong_nhan_vien_kho.md + luong-kho-ban-du-phong-part-full.md */
+var PAY27_FROM = "2027-01";
+var PAY27 = {
+  part: { ten: "Part-time", cung: 2500000, ngay: 83000, thuViec: 41500, ganBo: 150000, loi1: 400000, loi2: 300000, phatLoi: 20000, tre: 200000, chuyenCan: 200000, canAnh: false },
+  full: { ten: "Full-time", cung: 5000000, ngay: 167000, thuViec: 83000, ganBo: 200000, loi1: 500000, loi2: 300000, phatLoi: 30000, tre: 300000, chuyenCan: 300000, canAnh: true }
+};
+var PAY27_DON = 100, PAY27_HOAN = 1000, PAY27_TANG_CA = 25000, PAY27_PHAT_TRE = 5000, PAY27_PHEP = 3;
+/* c = { ym, D, chuaHet (tháng chưa kết thúc), tu, mau, du16 (có số liệu trễ), le:{ngày:true}, coGhi (đọc được bảng ghi nghỉ/tăng ca),
+         ghi:[{ngay,ten,loai,so,ghi_chu}] }
+   P = [{ key (tên chữ thường), loaiHD, ngayVao, joinDay, startDay, endDay, days:{ngày:true}, rieng, chung, hoan, don2, loi2 }]
+   Ghi kết quả vào p.p27 và p.total. */
+function pay27Compute(P, c){
+  var y = +c.ym.slice(0, 4), mon = +c.ym.slice(5, 7), D = c.D;
+  function iso(d){ return c.ym + "-" + (d < 10 ? "0" : "") + d; }
+  function dayNo(s){ return Date.UTC(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10)) / 86400000; }
+  P.forEach(function(p){
+    var f = (!p.joinDay || p.joinDay <= 1) ? 1 : 0;          // vào giữa tháng: tháng đầu chưa thưởng, chưa phạt
+    p.heSo = f && p.endDay < D ? 0.5 : f;                    // nghỉ việc giữa tháng: thưởng chia 2
+  });
+  var nChia = P.filter(function(p){ return p.heSo > 0; }).length;
+  // trễ: tính chung cả kho, chia đều cho các bạn đủ điều kiện
+  var vuotTre = Math.max(0, Math.floor(c.tu - 0.03 * c.mau + 1e-9));
+  P.forEach(function(p){
+    var L = PAY27[p.loaiHD === "full" ? "full" : "part"], r = { L: L, nChia: nChia }, d;
+    // lương cứng: đủ tháng thì đúng mức tháng; thử việc 3 ngày đầu tính riêng; vào/nghỉ giữa tháng tính theo ngày
+    var from = p.joinDay || p.startDay || 1, thu = 0, thuong = 0;
+    for(d = from; d <= p.endDay; d++){
+      if(p.ngayVao && dayNo(iso(d)) - dayNo(p.ngayVao) < 3) thu++; else thuong++;
+    }
+    r.ngayThu = thu; r.ngayThuong = thuong;
+    r.cung = L.cung * thuong / D + L.thuViec * thu;
+    // phần quản lý ghi tay
+    var nghi = {}, anh = {}; r.gio = 0; r.cong = 0; r.tru = 0;
+    (c.ghi || []).forEach(function(g){
+      if(String(g.ten || "").trim().toLowerCase() !== p.key) return;
+      var so = +g.so || 0;
+      if(g.loai === "nghi") nghi[g.ngay] = true;
+      else if(g.loai === "thieu_anh") anh[g.ngay] = true;
+      else if(g.loai === "tang_ca") r.gio += so;
+      else if(g.loai === "cong") r.cong += so;
+      else if(g.loai === "tru") r.tru += so;
+    });
+    r.nghi = Object.keys(nghi).sort(); r.thieuAnh = Object.keys(anh).sort();
+    r.truNghi = Math.min(r.cung, Math.max(0, r.nghi.length - PAY27_PHEP) * L.ngay);
+    // ngày lễ có quét đơn: cộng thêm 1 ngày lương cứng (thành x2)
+    r.le = Object.keys(c.le || {}).filter(function(ds){
+      var dd = +ds.slice(8); return ds.slice(0, 7) === c.ym && dd >= from && dd <= p.endDay && p.days[ds] && !nghi[ds];
+    }).sort();
+    r.tienLe = r.le.length * L.ngay;
+    r.tienDon = PAY27_DON * p.don2 / 2;                      // đơn chung = 0,5 đơn mỗi bạn
+    r.tienHoan = PAY27_HOAN * p.hoan;
+    r.tangCa = Math.round(r.gio * PAY27_TANG_CA);
+    // lỗi kho vận, so bằng số nguyên: loi2 / don2 với 0,1% · 0,3% · 0,5%
+    r.vuotLoi = 0; r.loi = 0; r.loiMuc = "chưa có đơn nào";
+    if(p.don2 > 0){
+      if(1000 * p.loi2 < p.don2){ r.loi = L.loi1 * p.heSo; r.loiMuc = "dưới 0,1%"; }
+      else if(1000 * p.loi2 < 3 * p.don2){ r.loi = L.loi2 * p.heSo; r.loiMuc = "từ 0,1% đến dưới 0,3%"; }
+      else if(1000 * p.loi2 <= 5 * p.don2){ r.loiMuc = "từ 0,3% đến 0,5%"; }
+      else {
+        r.vuotLoi = Math.floor((p.loi2 - 0.005 * p.don2) / 2 + 1e-9);
+        r.loi = p.heSo > 0 ? 0 - L.phatLoi * r.vuotLoi : 0; r.loiMuc = "trên 0,5%";
+      }
+    }
+    // trễ và chuyên cần chỉ chốt khi hết tháng
+    r.tre = 0; r.vuotTre = vuotTre;
+    r.treMuc = !c.du16 ? "" : (c.mau === 0 || 100 * c.tu < c.mau) ? "dưới 1%" : (100 * c.tu <= 3 * c.mau ? "từ 1% đến 3%" : "trên 3%");
+    r.treDuKien = 0;
+    if(c.du16 && p.heSo > 0){
+      if(r.treMuc === "dưới 1%") r.treDuKien = L.tre * p.heSo / nChia;
+      else if(r.treMuc === "trên 3%") r.treDuKien = -PAY27_PHAT_TRE * vuotTre / nChia;
+    }
+    if(!c.chuaHet) r.tre = r.treDuKien;
+    r.ccDat = p.heSo === 1 && c.coGhi && r.nghi.length === 0 && (!L.canAnh || r.thieuAnh.length === 0);
+    r.chuyenCan = r.ccDat && !c.chuaHet ? L.chuyenCan : 0;
+    // gắn bó: cộng dồn từng tháng làm đủ trong quý (từ 1/2027), trả cùng lương tháng cuối quý
+    var cuoiQuy = Math.ceil(mon / 3) * 3; r.gbThang = 0; r.cuoiQuy = cuoiQuy;
+    if(p.ngayVao && p.endDay >= D){
+      for(d = cuoiQuy - 2; d <= mon; d++){
+        if(p.ngayVao <= y + "-" + (d < 10 ? "0" : "") + d + "-01") r.gbThang++;
+      }
+    }
+    r.gbDon = r.gbThang * L.ganBo;
+    r.ganBo = mon === cuoiQuy && !c.chuaHet ? r.gbDon : 0;
+    p.p27 = r;
+    p.total = Math.round(r.cung - r.truNghi + r.tienLe + r.tienDon + r.tienHoan + r.tangCa + r.loi + r.tre + r.chuyenCan + r.ganBo + r.cong - r.tru);
+  });
+  return P;
+}
+/* PAY27-CORE-END */
 async function tinhLuongKhoThangMoi(y, m){
   const D = new Date(y, m, 0).getDate();
   const mm = String(m).padStart(2, '0');
@@ -767,15 +858,17 @@ async function tinhLuongKhoThangMoi(y, m){
     return out;
   }
   const safe = (p) => sbFetch(p).then(r => r || []).catch(() => null);
-  const [outb, rets, errs, nhanSu, cutoff, special] = await Promise.all([
+  const co27 = `${y}-${mm}` >= PAY27_FROM;
+  const [outb, rets, errs, nhanSu, cutoff, special, ghi27] = await Promise.all([
     all(`warehouse_outbound_checks?select=code,staff,co_staff,scan_date&scan_date=gte.${start}&scan_date=lte.${end}`),
     all(`warehouse_return_checks?select=staff,scan_date&scan_date=gte.${start}&scan_date=lte.${end}`),
     // Lỗi thuộc tháng TÍCH đơn, không phải tháng ghi lỗi (chốt 04/12/2026): lấy mọi lỗi ghi từ đầu
     // tháng trở đi; bên dưới chỉ lỗi nào khớp mã với đơn đi TRONG tháng (byCode) mới được tính.
     all(`warehouse_error_log?select=code,error_type,reason,created_at&created_at=gte.${start}T00:00:00`),
-    safe(`warehouse_staff?select=ten,chuc_vu,ngay_vao_lam,ngay_nghi_viec`),
+    safe(`warehouse_staff?select=*`),
     safe(`warehouse_cutoff_daily?select=ngay,san,mau_so,tu_so,trang_thai&ngay=gte.${start}&ngay=lte.${end}`),
-    safe(`warehouse_special_days?select=ngay&ngay=gte.${start}&ngay=lte.${end}`),
+    safe(`warehouse_special_days?select=ngay,loai&ngay=gte.${start}&ngay=lte.${end}`),
+    co27 ? safe(`warehouse_payroll_notes?select=*&ngay=gte.${start}&ngay=lte.${end}`) : null,
   ]);
   const K = (st) => String(st || '').trim().toLowerCase();
   const looksCode = (st) => /^(SPX|VTP|GHN|GHTK|JT|VNP)/i.test(String(st || '').replace(/\s+/g, '')) || /^[0-9]{8,}$/.test(String(st || ''));
@@ -787,11 +880,12 @@ async function tinhLuongKhoThangMoi(y, m){
     return PAYROLL_MANAGERS.includes(K(st));
   };
   // ngày quét đầu tiên của từng người (dùng cho ai chưa khai nhân sự)
-  const firstScan = {}, people = {};
+  const firstScan = {}, people = {}, days27 = {};
   function touch(st, date){
     const k = K(st);
     if (!k || looksCode(st) || isManager(st)) return null;
     if (!people[k]) people[k] = { name: String(st).trim(), rieng: 0, chung: 0, hoan: 0, loi2: 0 };
+    if (date) (days27[k] = days27[k] || {})[date] = true;
     if (date && (!firstScan[k] || date < firstScan[k])) firstScan[k] = date;
     return people[k];
   }
@@ -848,6 +942,7 @@ async function tinhLuongKhoThangMoi(y, m){
       p.khai = false;
     }
     p.don2 = 2 * p.rieng + p.chung;
+    p.key = k; p.days = days27[k] || {}; p.loaiHD = r && r.loai_hd;   // dùng cho quy chế từ 1/2027
     return p;
   });
   // lương cứng: chia theo số người trong kỳ từng ngày
@@ -886,6 +981,25 @@ async function tinhLuongKhoThangMoi(y, m){
   // liệu (anh Minh chốt 30/11/2026, phương án b). Chỉ khi KHÔNG có ngày nào thì mới chưa tính.
   const du16 = cutoff !== null && soNgayThuong > 0 && thieuNgay < soNgayThuong;
   const pass16 = du16 && (mau16 === 0 || 100 * tu16 < 5 * mau16);   // dưới 5% (chốt 04/12/2026)
+  if (co27) return ketQua27();
+  function ketQua27(){
+    const nay = new Date(), chuaHet = `${y}-${mm}` >= `${nay.getFullYear()}-${String(nay.getMonth() + 1).padStart(2, '0')}`;
+    const le = {};
+    (special || []).forEach(r => { if (r.loai === 'le') le[r.ngay] = true; });
+    pay27Compute(list, { ym: `${y}-${mm}`, D, chuaHet, tu: tu16, mau: mau16, du16: du16 && mau16 > 0, le, coGhi: ghi27 !== null, ghi: ghi27 || [] });
+    const n = v => Math.round(v).toLocaleString('vi-VN');
+    const ct = list.map(p => {
+      const r = p.p27;
+      return `${p.name} (${r.L.ten.toLowerCase()}): ${n(p.total)}đ (cứng ${n(r.cung - r.truNghi)}, đơn ${n(r.tienDon)}, hoàn ${n(r.tienHoan)}`
+        + `, đóng sai ${n(r.loi)}, trễ ${n(r.tre)}, chuyên cần ${n(r.chuyenCan)}`
+        + [['lễ', r.tienLe], ['tăng ca', r.tangCa], ['gắn bó', r.ganBo], ['cộng', r.cong], ['trừ', -r.tru]].filter(x => x[1]).map(x => `, ${x[0]} ${n(x[1])}`).join('')
+        + (p.khai ? '' : ', CHƯA khai nhân sự') + ')';
+    });
+    if (chuaHet) ct.push('tháng chưa hết: chưa cộng thưởng/phạt trễ, chuyên cần, gắn bó');
+    if (ghi27 === null) ct.push('⚠️ chưa có bảng warehouse_payroll_notes nên chưa trừ ngày nghỉ, chưa tính chuyên cần và tăng ca');
+    ct.push(mau16 ? `trễ cả kho ${tu16}/${mau16} = ${(100 * tu16 / mau16).toFixed(2)}%` + (thieuNgay ? ` (bỏ qua ${thieuNgay}/${soNgayThuong} ngày thiếu dữ liệu)` : '') : '⚠️ chưa có số liệu đơn trễ');
+    return { tong: list.reduce((a, p) => a + p.total, 0), chiTiet: ct };
+  }
   const nElig = list.filter(p => p.factor > 0).length;
   list.forEach(p => { p.bonus16 = (pass16 && p.factor > 0 && nElig) ? PAY_FUND_16H / nElig : 0; });
   let tong = 0;

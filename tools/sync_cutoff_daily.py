@@ -19,6 +19,7 @@
       hết hàng đầu tiên (chốt 04/12/2026), sau đó tính như thường (tồn thì +10 mỗi tối). Vẫn nằm trong mẫu. Quản lý sửa/xoá dòng đó ở Sổ Kho (Danh sách → Đã in nhưng chưa đóng được) khi
       kho thật ra còn hàng -> từ tối đó đơn bị tính lại.
   tu_so vì vậy là ĐIỂM, có thể lớn hơn số đơn trễ. Chi tiết từng đơn + lý do ghi ở warehouse_cutoff_orders.tinh_trang.
+- TỪ 1/1/2027 (chủ shop chốt 22/12/2026): bỏ +10, đơn tồn mỗi tối chỉ tính thêm 1 (tồn 3 ngày = 3).
 - Chạy 20:00 (sau lượt shipper cuối + độ trễ Sapo), chỉ chốt NGÀY HÔM NAY. Không chốt lại ngày cũ vì
   hôm sau hãng lấy bù sẽ làm số tử giảm giả tạo.
 
@@ -48,7 +49,9 @@ SUPABASE_KEY = ("eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsIn
                 "ZSI6ImFub24iLCJpYXQiOjE3ODg1MzU4MzMsImV4cCI6MjEwNDExMTgzM30.jM3hD0hNMZ5osaZHDDe5PSm9rQ1Jr6IdWFF0VjT1edI")
 GIU_CHI_TIET_NGAY = 40
 LUI_PHAT = 30   # đơn tồn tới 30 ngày vẫn bị phạt mỗi tối (cảnh báo đơn trễ chỉ lùi LUI_NGAY = 10 ngày)
-DIEM_TON = 10   # mỗi tối đơn tồn từ ngày trước vẫn chưa đi: +10 điểm trễ (chốt 04/12/2026)
+DIEM_TON = 10   # mỗi tối đơn tồn từ ngày trước vẫn chưa đi: +10 điểm trễ (chốt 04/12/2026), dùng hết 31/12/2026
+if datetime.datetime.now(VN).strftime('%Y-%m-%d') >= '2027-01-01':
+    DIEM_TON = 1   # từ 1/1/2027: đếm theo đơn, mỗi ngày còn tồn tính lại 1 lần (chủ shop chốt 22/12/2026)
 SAN_KEY = {'tiktokshop': 'tiktok', 'shopee': 'shopee'}
 
 

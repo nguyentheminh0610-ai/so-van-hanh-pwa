@@ -86,3 +86,9 @@ thanh cuộn riêng, chỉ hiện ~4 dòng). Chưa khôi phục — chờ anh Mi
 - Mỗi người 0,5 đơn, lỗi thì mỗi người 0,5 lỗi (bản sáng 22/12 tính trọn 1 lỗi là hiểu nhầm, đã sửa); áp cả thẻ "Lỗi kho vận" ở Tổng quan (`renderStaffErrorCards`) lẫn thưởng chất lượng (`payNewCompute`).
 - Lỗi quên tích đơn: chia tay bằng `[Chia lỗi: Giáp 0,5; Vinh 0,5]` trong lý do (hàm `errShares`). Chi tiết: `.claude/shared/reference_luong_nhan_vien_kho.md` mục 3.
 - Đã đẩy web thật, vẫn KHÔNG kèm phần "ĐƠN TÍCH TRÙNG" (chờ anh Minh gật).
+
+## Chốt 22/12/2026: lương từ 1/2027 theo 2 bản part-time / full-time
+- Trước khi đưa web lên: chạy `08-luong-2027.sql` trong Supabase (cột `loai_hd` ở Nhân sự + bảng `warehouse_payroll_notes`).
+- Công thức: hàm `pay27Compute` (khối PAY27-CORE), có 2 bản giống hệt ở `index.html` này và `init.js`; sửa một bên phải chép sang bên kia.
+- Quản lý ghi ngày nghỉ, tăng ca, cộng trừ tay ở tab 6. Lương. Ngày lễ đánh dấu ở "Ngày đặc biệt" thì ngày đó mới được x2.
+- Job 20:00 từ 1/1/2027 tính đơn tồn +1 mỗi tối thay cho +10. Tháng 12/2026 trở về trước không đổi.
