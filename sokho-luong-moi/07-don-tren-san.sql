@@ -10,3 +10,7 @@ create table if not exists public.warehouse_live_orders (
 );
 alter table public.warehouse_live_orders disable row level security;
 grant select, insert, update, delete on public.warehouse_live_orders to anon, authenticated;
+
+-- 22/12/2026: don HUY TRUOC KHI GIAO [{ma, mvd, san, tao, huy_luc}] (chay them 1 lan).
+alter table public.warehouse_live_orders add column if not exists huy jsonb not null default '[]'::jsonb;
+notify pgrst, 'reload schema';

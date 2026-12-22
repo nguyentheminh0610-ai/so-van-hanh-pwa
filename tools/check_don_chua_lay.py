@@ -87,7 +87,8 @@ def la_hoa_toc(o):
     return any('INSTANT' in (x.get('carrier') or '').upper() for x in ds)
 
 
-def tim_don(cred, now, chot=None):
+def tim_don(cred, now, chot=None, huy=None):
+    # huy: truyền 1 list vào thì đơn HUỶ mà hãng chưa lấy được thêm vào đó (sync_live_orders dùng)
     # chot: chỉ xét đơn tạo trước mốc này (mặc định 16:00 hôm nay; sync_live_orders truyền giờ hiện tại)
     chot = chot or now.replace(hour=GIO_CHOT, minute=0, second=0, microsecond=0)
     tu = chot - datetime.timedelta(days=LUI_NGAY)
@@ -103,7 +104,14 @@ def tim_don(cred, now, chot=None):
         page += 1
     kq = []
     for o in don:
-        if o.get('cancelled_on') or o.get('source_name') not in SAN:
+        if o.get('source_name') not in SAN:
+            continue
+        if o.get('cancelled_on'):
+            fs = o.get('fulfillments') or []   # huỷ xong Sapo để phiếu status=cancelled nhưng còn mã vận đơn
+            if huy is not None and not any(f.get('issued_on') for f in fs):
+                huy.append({'san': SAN[o['source_name']], 'ma': o.get('source_identifier') or str(o['id']),
+                            'tao': gio_vn(o['created_on']), 'huy_luc': gio_vn(o['cancelled_on']),
+                            'mvd': next((f.get('tracking_number') for f in fs if f.get('tracking_number')), '')})
             continue
         if gio_vn(o['created_on']) >= chot:
             continue

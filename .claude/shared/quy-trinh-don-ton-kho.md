@@ -28,10 +28,22 @@ Không tra ra: để riêng, chụp ảnh báo quản lý.
 ## Khối số đơn đầu trang Sổ Kho (chốt 19/12/2026)
 - 2 ô **Chưa xử lý** / **Đã xử lý, chưa đóng**: tổng 2 sàn + từng sàn (chấm cam Shopee, đen TikTok). Để bạn kho ở xa vẫn
   biết sắp phải xử lý bao nhiêu đơn.
-- `tools/sync_live_orders.py` đọc Sapo 15 phút/lần, 8h–20h (Task Scheduler "Claude - Don tren san", log
+- `tools/sync_live_orders.py` đọc Sapo **5 phút/lần, 8h sáng–2h đêm** (chốt 22/12/2026, thay cho
+  15 phút, 8h–20h, vì chủ shop dùng chủ yếu trong khung giờ đó) (Task Scheduler "Claude - Don tren san", log
   `logs/don-tren-san.log`), ghi đè 1 dòng bảng `warehouse_live_orders` (SQL `sokho-luong-moi/07-don-tren-san.sql`).
 - **Trừ đơn đã tích theo MÃ VẬN ĐƠN, không trừ theo con số**, nên kho tích / shipper quét / job chạy cùng lúc không trừ 2 lần.
   Đơn đã tích mà sàn chưa báo lấy hiện riêng "Đã tích, hãng chưa lấy", để kiện bỏ sót không bị giấu.
-- Lệch tạm thời đã biết: đơn vừa in + tích giữa 2 lượt quét vẫn nằm ở "Chưa xử lý" tối đa 15 phút (Sapo chưa trả mã vận
+- Lệch tạm thời đã biết: đơn vừa in + tích giữa 2 lượt quét vẫn nằm ở "Chưa xử lý" tối đa 5 phút (Sapo chưa trả mã vận
   đơn); hãng lấy hàng thì Sapo trễ thêm thường ~10 phút, ngày sale có thể hơn 1,5 giờ.
-- Quá 40 phút không có số mới (trong giờ chạy) → chữ đỏ "số liệu cũ, xem trên sàn".
+- Quá 20 phút không có số mới (trong giờ chạy) → chữ đỏ "số liệu cũ, xem trên sàn".
+
+## Đơn huỷ trước khi giao (chủ shop chốt 22/12/2026)
+- **Là đơn nào:** khách huỷ mà hãng chưa lấy = Sapo có `cancelled_on`, phiếu giao không có `issued_on`. Huỷ xong Sapo để
+  phiếu `status=cancelled` nhưng vẫn giữ mã vận đơn, nên biết được đơn nào đã in phiếu.
+- **Kiểm thật 22/12:** 37 đơn huỷ có mã vận đơn trong 10 ngày; tra spx.vn các đơn SPX, không đơn nào có mốc hãng lấy (`F100`). Đơn J&T chưa tra
+  được hành trình. 35/37 đơn kho đã tích đi, nhiều đơn khách huỷ trước đó mấy tiếng mà kho vẫn đóng.
+- **Sổ Kho:** ô thứ 3 "Huỷ trước khi giao hôm nay" (kèm số đã in phiếu và số hôm qua). Đơn huỷ **đã tích đi mà chưa quét
+  Tích đơn hoàn** → khung đỏ "Nhặt lại N kiện" ở mọi tab. Quét Tích đơn đi trúng đơn đã huỷ → còi + báo đỏ ngay.
+- **Quét kiện vào Tích đơn hoàn** → tự ghi loại Huỷ và `order_status = "Huỷ trước khi giao"`, khung đỏ tự bỏ kiện đó. Job
+  cũng điền trạng thái này cho kiện đã quét từ trước (chỉ điền ô trống, giữ nguyên loại bạn kho đã chọn).
+- Đơn huỷ đã in phiếu được giữ 30 ngày trong cảnh báo.
