@@ -204,3 +204,17 @@ Mỗi thẻ chỉ hiện 1 câu hành động, không hỏi thêm nút (chủ sh
 
 Không nằm trong khu này: đơn sàn **chưa chuẩn bị hàng** (chưa có mã vận đơn) là đơn mới, in sau cùng; đơn sàn đã đi +
 kho đã tích đi + không còn gì ở kho là đơn bình thường, không hiện.
+
+### Kết quả gom theo 5 NHÓM VIỆC (chủ shop chốt cách gom tối 22/12/2026; nội dung từng nhóm là ĐỀ XUẤT chờ xem)
+
+Lời chủ shop: kết quả phải cho biết "thiếu đơn nào, trùng đơn nào, thừa đơn nào, đóng đơn nào, tìm đơn nào". Vì vậy khu
+"Xử lý đơn tồn" **không liệt kê theo tổ hợp trạng thái** mà xếp mỗi đơn vào 1 nhóm việc; vẫn lấy sàn làm gốc để xếp.
+Số trong ngoặc là số dòng ở bảng 16 trường hợp phía trên.
+
+| Nhóm | Đơn nào rơi vào (sàn → Sổ Kho → kho) | Hành động |
+|---|---|---|
+| **ĐÓNG** | Sàn còn phải đi, chưa tích đi, kho có phiếu (1). Đơn gửi bù chưa tích đi (13). Đơn "Hết hàng" mà kệ đã có hàng lại (2) | Đóng ngay, tích đi, giao shipper. Hết hàng mà chưa có hàng: giữ phiếu ở khay chờ, quá 3 ngày báo quản lý |
+| **THIẾU** | Sàn còn phải đi, chưa tích đi, kho KHÔNG có phiếu (4) | In lại 1 phiếu, đóng, tích đi. Sau này thấy phiếu cũ thì xé |
+| **TÌM** | Sàn còn phải đi, đã tích đi, kho KHÔNG có kiện (5). Sàn huỷ, đã tích đi, chưa tích hoàn, kho không có kiện (8) | Tìm khu chờ shipper, hỏi shipper đơn vướng gì. Shipper không cầm thì báo quản lý. Kiện huỷ tìm được thì quét "Tích đơn hoàn" |
+| **TRÙNG** | Sàn còn phải đi, đã tích đi, mà vẫn quét thấy ở kho (3). Cùng 1 mã quét 2 lần trong lượt (16) | Tìm kiện của mã này: có kiện thì giao shipper lượt gần nhất, KHÔNG tích lại, phiếu rời thừa thì xé. Chỉ có phiếu, không có kiện: không tự đóng lại, báo quản lý |
+| **THỪA** | Vật còn ở kho mà sàn không cần đi nữa: sàn đã huỷ (6, 7); sàn báo đã đi (10, 11); hàng về (12); mã không có trên sàn (14, 15) | Huỷ: bỏ phiếu, đã đóng thì bóc cất kệ, đã tích đi thì quét thêm "Tích đơn hoàn". Sàn đã đi: phiếu thì xé, kiện thì để riêng cho quản lý xác nhận. Hàng về: quét "Tích đơn hoàn". Mã lạ: để riêng, chụp ảnh báo quản lý |
