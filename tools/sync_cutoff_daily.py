@@ -19,7 +19,12 @@
       hết hàng đầu tiên (chốt 04/12/2026), sau đó tính như thường (tồn thì +10 mỗi tối). Vẫn nằm trong mẫu. Quản lý sửa/xoá dòng đó ở Sổ Kho (Danh sách → Đã in nhưng chưa đóng được) khi
       kho thật ra còn hàng -> từ tối đó đơn bị tính lại.
   tu_so vì vậy là ĐIỂM, có thể lớn hơn số đơn trễ. Chi tiết từng đơn + lý do ghi ở warehouse_cutoff_orders.tinh_trang.
-- TỪ 1/1/2027 (chủ shop chốt 22/12/2026): bỏ +10, đơn tồn mỗi tối chỉ tính thêm 1 (tồn 3 ngày = 3).
+- TỪ 1/1/2027 (chủ shop chốt tối 22/12/2026, thay mức "+1 mỗi tối" chốt trưa cùng ngày): bỏ +10;
+    · đơn sàn trễ trong ngày = 1 điểm; trễ từ 1 ngày trở lên = 2 điểm MỖI TỐI còn tồn (1, 3, 5...);
+    · ĐƠN GỬI BÙ (việc "Gửi đơn bù" trên Sổ Kho, warehouse_notices) lên sổ trước 16:00 mà 20:00 kho chưa
+      Tích đơn đi = 2 điểm ngay trong ngày, mỗi tối sau còn tồn +2. Đơn bù không có trên Sapo nên lấy mốc
+      "chưa tích đi", không phải "hãng chưa lấy". Đơn bù hạn hôm nay cũng cộng vào mẫu. Bấm "Đã xong" mà
+      chưa tích đi vẫn tính trễ; phiếu gửi bù đã huỷ thì bỏ. Miễn hết hàng / ngày nghỉ giống đơn sàn.
 - Chạy 20:00 (sau lượt shipper cuối + độ trễ Sapo), chỉ chốt NGÀY HÔM NAY. Không chốt lại ngày cũ vì
   hôm sau hãng lấy bù sẽ làm số tử giảm giả tạo.
 
@@ -51,7 +56,9 @@ GIU_CHI_TIET_NGAY = 40
 LUI_PHAT = 30   # đơn tồn tới 30 ngày vẫn bị phạt mỗi tối (cảnh báo đơn trễ chỉ lùi LUI_NGAY = 10 ngày)
 DIEM_TON = 10   # mỗi tối đơn tồn từ ngày trước vẫn chưa đi: +10 điểm trễ (chốt 04/12/2026), dùng hết 31/12/2026
 if datetime.datetime.now(VN).strftime('%Y-%m-%d') >= '2027-01-01':
-    DIEM_TON = 1   # từ 1/1/2027: đếm theo đơn, mỗi ngày còn tồn tính lại 1 lần (chủ shop chốt 22/12/2026)
+    DIEM_TON = 2   # từ 1/1/2027: trễ từ 1 ngày trở lên = 2 điểm mỗi tối còn tồn (chủ shop chốt tối 22/12/2026)
+BU_TU = datetime.date(2027, 1, 1)   # đơn gửi bù chỉ tính từ ngày này
+DIEM_BU = 2     # đơn gửi bù trễ ngay trong ngày đã là 2 điểm
 SAN_KEY = {'tiktokshop': 'tiktok', 'shopee': 'shopee'}
 
 
@@ -190,6 +197,43 @@ def dem(cred, now, nghi):
     return mau, tre, ton, bo, len(don)
 
 
+def gui_bu(now, nghi):
+    """Đơn gửi bù chưa tích đi -> (mau theo sàn, danh sách trễ). Xem định nghĩa ở đầu file."""
+    hom_nay = now.date()
+    tu_xa = max(datetime.datetime.combine(BU_TU, datetime.time(), VN) - datetime.timedelta(days=7),
+                now - datetime.timedelta(days=LUI_PHAT))
+    rows = sb('GET', 'warehouse_notices?category=eq.gui_don_bu&created_at=gte.%s&select=order_code,content,created_at'
+              % urllib.parse.quote(tu_xa.isoformat())) or []
+    mau, ds, thay = {'tiktok': 0, 'shopee': 0}, [], set()
+    for r in rows:
+        ma = (r.get('order_code') or '').strip().upper()
+        t = datetime.datetime.fromisoformat(r['created_at'].replace('Z', '+00:00')).astimezone(VN)
+        han = han_thuc(t, nghi)
+        if not ma or ma in thay or han > hom_nay or han < BU_TU:
+            continue
+        thay.add(ma)
+        goc = (r.get('content') or '').split(' - ')[0].strip()   # "<mã đơn gốc> - <SL> Quần ..."
+        san = 'tiktok' if goc.isdigit() else 'shopee'             # mã đơn TikTok toàn số, Shopee có chữ
+        ds.append({'san': san, 'ma_don': 'Bù ' + goc if goc and goc.upper() != ma else ma, 'ma_van_don': ma,
+                   'tao_luc': t.isoformat(), 'han': han, 'ngay_tre': ngay_lam_tre(han, hom_nay, nghi)})
+    if not ds:
+        return mau, []
+    lo = urllib.parse.quote(','.join('"%s"' % d['ma_van_don'] for d in ds))
+    huy = {r['spx_tracking'].strip().upper() for r in
+           sb('GET', 'resend_cases?status=eq.cancelled&spx_tracking=in.(%s)&select=spx_tracking' % lo) or []}
+    tich = {r['code'].strip().upper() for r in
+            sb('GET', 'warehouse_outbound_checks?code=in.(%s)&select=code' % lo) or []}
+    ds = [d for d in ds if d['ma_van_don'] not in huy]
+    for d in ds:
+        mau[d['san']] += 1 if d['han'] == hom_nay else 0
+    tre = [d for d in ds if d['ma_van_don'] not in tich]
+    hh = het_hang([d['ma_van_don'] for d in tre])
+    for d in tre:
+        d['hh_tu'] = hh.get(d['ma_van_don'])
+        d['het_hang'] = bool(d['hh_tu']) and (hom_nay - d['hh_tu']).days < MIEN_HET_HANG
+    return mau, tre
+
+
 def main():
     try:
         sys.stdout.reconfigure(encoding='utf-8')
@@ -210,19 +254,25 @@ def main():
               'Đơn hạn hôm nay được dời sang ngày làm việc kế tiếp.' % ngay)
         return
     mau, tre, ton, bo, tong = dem(cred, now, nghi)
+    mau_bu, bu = gui_bu(now, nghi) if now.date() >= BU_TU else ({}, [])
     S = ('tiktok', 'shopee')
+    mau = {s: mau[s] + mau_bu.get(s, 0) for s in S}
+    phat_bu = {s: sum(1 for d in bu if d['san'] == s and not d['het_hang']) for s in S}
     moi = {s: sum(1 for d in tre if d['san'] == s and not d['het_hang']) for s in S}
     phat = {s: sum(1 for d in ton if d['san'] == s and not d['het_hang']) for s in S}
-    hh = {s: sum(1 for d in tre + ton if d['san'] == s and d['het_hang']) for s in S}
+    hh = {s: sum(1 for d in tre + ton + bu if d['san'] == s and d['het_hang']) for s in S}
     qua = lambda d: d['hh_tu'] and not d['het_hang']   # đã ghi hết hàng nhưng quá 3 ngày miễn
-    tu = {s: moi[s] + DIEM_TON * phat[s] for s in S}
+    tu = {s: moi[s] + DIEM_TON * phat[s] + DIEM_BU * phat_bu[s] for s in S}
     for s in S:
-        print('%s %s: mẫu %d, điểm trễ %d = %d đơn trễ hôm nay + %d đơn tồn x%d (%.1f%%); không tính %d đơn báo hết hàng'
-              % (ngay, s, mau[s], tu[s], moi[s], phat[s], DIEM_TON, 100.0 * tu[s] / mau[s] if mau[s] else 0, hh[s]))
+        print('%s %s: mẫu %d, điểm trễ %d = %d đơn trễ hôm nay + %d đơn tồn x%d + %d đơn gửi bù x%d (%.1f%%); không tính %d đơn báo hết hàng'
+              % (ngay, s, mau[s], tu[s], moi[s], phat[s], DIEM_TON, phat_bu[s], DIEM_BU, 100.0 * tu[s] / mau[s] if mau[s] else 0, hh[s]))
     for d in ton:
         print('  tồn: %s | %s | %s | trễ %d ngày%s' % (d['ma_van_don'] or '(chưa có MVĐ)', d['san'], d['ma_don'],
                                                     d['ngay_tre'], ' | HẾT HÀNG (ghi %s), còn miễn' % d['hh_tu'].strftime('%d/%m') if d['het_hang']
                                                     else ' | hết hàng QUÁ %d NGÀY, tính lại' % MIEN_HET_HANG if qua(d) else ''))
+    for d in bu:
+        print('  gửi bù chưa tích đi: %s | %s | %s | trễ %d ngày%s' % (d['ma_van_don'], d['san'], d['ma_don'], d['ngay_tre'],
+                                                              ' | HẾT HÀNG, còn miễn' if d['het_hang'] else ''))
     print('[đã quét %d đơn Sapo; bỏ %d đơn hoả tốc hôm nay]' % (tong, bo))
     if not ghi:
         print('(chạy thử — thêm --ghi-so để ghi vào Sổ Kho)')
@@ -234,16 +284,18 @@ def main():
         if s in khoa:
             print('  %s: ngày đặc biệt, bỏ qua.' % s)
             continue
-        ghi_chu = 'job 20:00 từ Sapo · %d đơn trễ hôm nay + %d đơn tồn x%d · không tính %d đơn báo hết hàng' % (
-            moi[s], phat[s], DIEM_TON, hh[s])
+        ghi_chu = 'job 20:00 từ Sapo · %d đơn trễ hôm nay + %d đơn tồn x%d%s · không tính %d đơn báo hết hàng' % (
+            moi[s], phat[s], DIEM_TON, ' + %d đơn gửi bù x%d' % (phat_bu[s], DIEM_BU) if phat_bu[s] else '', hh[s])
         sb('POST', 'warehouse_cutoff_daily?on_conflict=ngay,san',
            [{'ngay': ngay, 'san': s, 'mau_so': mau[s], 'tu_so': tu[s], 'ma_don_tre': [], 'trang_thai': 'ok',
              'ghi_chu': ghi_chu}], prefer='resolution=merge-duplicates,return=minimal')
         sb('DELETE', 'warehouse_cutoff_orders?ngay=eq.%s&san=eq.%s' % (ngay, s))
 
-    def dong(d, la_ton):
+    def dong(d, la_ton, la_bu=False):
         if d['het_hang']:
             tt = 'Báo hết hàng %s — miễn %d ngày, không tính' % (d['hh_tu'].strftime('%d/%m'), MIEN_HET_HANG)
+        elif la_bu:
+            tt = 'Gửi bù, chưa tích đi%s — %d điểm' % (', trễ %d ngày' % d['ngay_tre'] if d['ngay_tre'] else '', DIEM_BU)
         elif la_ton and d['hh_tu']:
             tt = 'Hết hàng quá %d ngày, trễ %d ngày — phạt +%d điểm' % (MIEN_HET_HANG, d['ngay_tre'], DIEM_TON)
         elif d['hh_tu']:
@@ -254,7 +306,8 @@ def main():
             tt = d['tinh_trang'] + ' — 1 điểm'
         return {'ngay': ngay, 'san': d['san'], 'ma_don': d['ma_don'], 'ma_van_don': d['ma_van_don'],
                 'tao_luc': d['tao_luc'], 'tinh_trang': tt}
-    moi_ghi = [dong(d, False) for d in tre if d['san'] not in khoa] + [dong(d, True) for d in ton if d['san'] not in khoa]
+    moi_ghi = [dong(d, False) for d in tre if d['san'] not in khoa] + [dong(d, True) for d in ton if d['san'] not in khoa] \
+        + [dong(d, True, True) for d in bu if d['san'] not in khoa]
     for i in range(0, len(moi_ghi), 200):
         sb('POST', 'warehouse_cutoff_orders?on_conflict=ngay,san,ma_don', moi_ghi[i:i + 200],
            prefer='resolution=merge-duplicates,return=minimal')
