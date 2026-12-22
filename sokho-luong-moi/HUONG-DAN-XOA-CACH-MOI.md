@@ -80,7 +80,7 @@ thanh cuộn riêng, chỉ hiện ~4 dòng). Chưa khôi phục — chờ anh Mi
 
 ## Chốt 19/12/2026: số đơn trên sàn + quy trình đơn tồn
 - Khối "ĐƠN TRÊN SÀN" đầu trang (`live-board`), bảng `warehouse_live_orders` (`07-don-tren-san.sql`, đã chạy 19/12), trang in `quy-trinh-kho.html`. Chi tiết: `.claude/shared/quy-trinh-don-ton-kho.md`.
-- Phát hiện: phần "ĐƠN TÍCH TRÙNG" (còi + màn đỏ, 18/12) mới nằm ở bản sao này, CHƯA lên web thật. Bản 19/12 đẩy lên web KHÔNG kèm phần đó, chờ anh Minh gật.
+- Phần "ĐƠN TÍCH TRÙNG" (còi + màn đỏ, làm 18/12) tới 22/12/2026 mới lên web thật (anh Minh gật). Trước đó chỉ nằm ở bản sao này.
 
 ## Chốt 22/12/2026: tỷ lệ lỗi đơn đóng chung
 - Mỗi người 0,5 đơn, lỗi thì mỗi người 0,5 lỗi (bản sáng 22/12 tính trọn 1 lỗi là hiểu nhầm, đã sửa); áp cả thẻ "Lỗi kho vận" ở Tổng quan (`renderStaffErrorCards`) lẫn thưởng chất lượng (`payNewCompute`).
