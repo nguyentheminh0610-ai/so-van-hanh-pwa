@@ -37,7 +37,20 @@
   Cách làm: Sapo → kênh Shopee/TikTok → Sản phẩm → tìm `?query=<ID sản phẩm sàn>` → tích chọn sản phẩm → Thao tác khác →
   Liên kết tự động → chọn **"1 sản phẩm (… phiên bản) đã chọn"** (chỉ đụng sản phẩm này) → Sapo báo "Không phát hiện trùng
   SKU" → Xác nhận liên kết. Shopee cần "Cập nhật ngay" (24h) trước để Sapo thấy phân loại mới.
-- **Còn lại:** giá giảm TikTok (chờ chủ shop kéo captcha ở trang Khuyến mãi); Rẻ Vô Địch kiểm lại sau 1–2 ngày.
+- **Còn lại:** ~~giá giảm TikTok~~ (xong 23/12, xem dưới); Rẻ Vô Địch kiểm lại sau 1–2 ngày.
+
+## Cập nhật 23/12/2026 — giá giảm TikTok XONG
+- Sản phẩm TikTok 1733177740146410642 đã nằm sẵn trong "Giảm giá 14/10/2026 16:55:05" (id 7696462936614553352, Giá cố định,
+  cấp biến thể, đến 12/4/2027) → KHÔNG tạo chương trình mới (TikTok báo "Khuyến mãi trùng lặp"), mà sửa chương trình đó
+  (URL `/promotion/marketing-tools/discount/edit/7696462936614553352`).
+- 30 dòng combo được TikTok tự thêm vào nhưng TẮT → bật công tắc rồi điền: Combo Màu 01–07 → 100.000 (21 dòng, gồm cả Màu 03/05
+  vì TikTok vẫn giữ đủ 10 combo), Combo Shin → 130.000 (9), Dài+Short 168.000 → 125.000 (9). Dòng lẻ giữ nguyên
+  (Màu 75.000, Shin 119.000). Đã đăng và đọc lại trang xem: đúng cả 69 dòng.
+- Mẹo form TikTok: bảng ảo `.theme-arco-table-body` (chỉ render dòng đang thấy) → JS cuộn từng 300px; ô giá
+  `.theme-m4b-currency-input input` nhận value đặt bằng native setter + event input/change/blur (khác Shopee); công tắc dòng
+  = `.theme-arco-switch` click được. Script cuộn quá ~40 giây bị timeout → chia nhỏ.
+- Captcha TikTok hiện lại khi lọc danh sách khuyến mãi; vào thẳng URL edit/create thì không bị.
+
 - Mẹo form khuyến mãi Shopee: hàng = `.discount-edit-item-model-component` trong `.discount-item-component`; tắt/bật dòng bằng
   JS `.eds-switch.click()` được; ô giá vẫn phải JS focus+select rồi gõ bàn phím; nút lưu = `button.confirm-btn`.
 - Khi task CSKH theo lịch đang chạy, Chrome bị chuyển qua lại giữa 2 máy Chrome → lỗi "Tab … is not in Claude's tab group".
