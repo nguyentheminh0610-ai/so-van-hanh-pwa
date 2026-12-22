@@ -1,0 +1,99 @@
+# Cô Hà báo số lượng hàng trên Zalo — ở ĐÂU và gộp thế nào
+
+Chốt **22/12/2026**. Lý do có file này: chủ shop cần tổng số lượng cô Hà đã
+giao để đối chiếu với đơn nhập "Đang giao dịch" trên Sapo, nhưng cô báo ở **2
+nơi khác nhau**, ngày có ngày không, nên nhìn 1 bên là hụt số.
+
+## 1. Hai kênh cô Hà báo số
+
+| Kênh | Tên trên Zalo | Ghi chú |
+|---|---|---|
+| Chat riêng | **Cô Hằng Hà Tam Hiệp** | kênh chính, vẫn đang dùng |
+| Nhóm | **Nhóm Thế Minh** (3 thành viên) | lập 05/12/2026 riêng để cô báo số lượng; **cô ngừng báo nhóm từ 19/12/2026** |
+
+Ngày 05/12/2026 chủ shop nhắn trong nhóm: "Cô ơi giờ giao hàng báo cháu số
+lượng vào đây cô nhé @Hằng Hà" — đó là lý do nhóm tồn tại.
+
+## 2. Quy tắc gộp (chủ shop chốt 22/12/2026)
+
+- Cùng một ngày **cả 2 bên đều báo** → chỉ lấy **1 lần** (thực tế kiểm 08→22/12:
+  mọi ngày trùng đều khớp số y hệt, chưa từng lệch).
+- Ngày **chỉ 1 bên báo** → lấy bên đó.
+- Ngày **2 bên báo khác số** → KHÔNG tự chọn, phải hỏi chủ shop.
+
+## 3. Mẫu câu cô hay dùng (để biết đường tìm)
+
+- `Nay 4 bao 960` / `Nay 4 bao tổng 960` / `Nay 2 bao 480`
+- `Nay 480 q lông` / `Nay 440q lông` / `Nay 140 qu long 170kẻ thô đỏ`
+- `Qua 4 bao 960` ← **báo bù cho HÔM TRƯỚC**, không phải hôm gửi. Phải mở tin
+  nhắn xem giờ gửi rồi lùi 1 ngày.
+- `Cô cat dc 475` = **cắt vải**, KHÔNG phải hàng giao — đừng cộng vào.
+
+**1 bao ≈ 240 cái** (4 bao = 960, 2 bao = 480), nhưng có bao lẻ (08/12: 1 bao
+240 + 1 bao 270) nên luôn lấy con số cô ghi, đừng nhân 240.
+
+## 4. Cách đọc nhanh (không phải cuộn cả tháng)
+
+Dùng **"Tìm kiếm trong trò chuyện"** (kính lúp ở đầu khung chat), lọc
+`Người gửi = Cô Hằng Hà Tam Hiệp`, rồi tra lần lượt các từ khoá: `bao`, `nay`,
+`qua`, `cat`. Kết quả hiện ngày (tin cũ hơn ~7 ngày hiện ngày tuyệt đối, mới
+hơn hiện "N ngày"/"Hôm qua"). Bấm vào 1 kết quả là nhảy thẳng tới chỗ đó trong
+chat để xem giờ gửi + mốc ngày.
+
+Bẫy: cuộn nhanh qua một đoạn có thể **không render** tin của ngày đó (đã gặp
+với 08/12 trong nhóm) → tưởng ngày đó không có tin. Luôn kiểm lại bằng search
+rồi bấm nhảy tới, đừng tin mỗi mắt nhìn khi cuộn.
+
+## 5. Đối chiếu với Sapo
+
+Đơn nhập Cô Hà = `/admin/receive_inventories.json`, lọc `status == "active"`
+(= "Đang giao dịch" trên giao diện Sapo, tức **chưa thanh toán**). Mốc thanh
+toán gần nhất: ngày 12/12/2026 chủ shop ghi "cháu tt 5331 quần, tức tính hết
+ngày 7/12" → vì vậy mọi đơn từ **08/12/2026** trở đi còn đang giao dịch.
+
+**Sapo luôn TRỄ hơn Zalo** vì phải kiểm hàng xong mới lên đơn nhập. Hàng cô báo
+ngày X thường vào Sapo ngày X+1 hoặc X+2, và 1 ngày Zalo có thể tách thành 2
+đơn Sapo. Ví dụ đã khớp tay 22/12/2026:
+
+| Zalo | Sapo |
+|---|---|
+| 08/12 = 510 | REI00135 (08/12, 270) + REI00136 (10/12, 240) |
+| 09/12 = 310 | REI00137 (10/12, 310) |
+| 11/12 = 440 | REI00146 (12/12, 200) + REI00147 (12/12, 240) |
+
+→ Lệch Zalo−Sapo **không mặc nhiên là cô báo sai**, phần lớn là hàng về rồi mà
+kho chưa kiểm. Số chốt 22/12/2026: Zalo 7.663 vs Sapo 4.581, lệch 3.082.
+
+## 6. Số đã chốt 08→22/12/2026
+
+| Ngày | Riêng | Nhóm | Chốt |
+|---|---|---|---|
+| 08/12 | — | 510 | 510 |
+| 09/12 | — | 310 | 310 |
+| 10/12 | — | — | 0 (⚠️ không ai báo) |
+| 11/12 | 440 | 440 | 440 |
+| 12/12 | 480 | 480 | 480 |
+| 13/12 | 440 | 440 | 440 |
+| 14/12 | 480 | 480 | 480 |
+| 15/12 | — | — | 0 (⚠️ không ai báo) |
+| 16/12 | 480 | 480 | 480 |
+| 17/12 | 203 (dạ kẻ) | — | 203 |
+| 18/12 | 960 | 960 | 960 |
+| 19/12 | 960 | 960 | 960 |
+| 20/12 | 960 | — | 960 |
+| 21/12 | 960 | — | 960 |
+| 22/12 | 480 | — | 480 |
+| **Tổng** | 6.843 | 5.060 | **7.663** |
+
+Hai ngày 10/12 và 15/12 chưa rõ cô nghỉ hay quên báo — chủ shop cần hỏi lại cô.
+
+## 7. Máy Mac đọc Zalo bằng cách nào
+
+Zalo bản Mac là app riêng, không có API. Phải điều khiển qua computer-use:
+- macOS 12 trên máy Mac này **không chụp được màn hình bằng computer-use**
+  (ScreenCaptureKit đòi macOS 14) → chụp bằng `screencapture -x` qua Bash, rồi
+  đọc file ảnh. Bấm/cuộn/gõ vẫn dùng computer-use bình thường.
+- Phải cấp **Accessibility** cho Claude một lần:
+  System Preferences → Security & Privacy → Privacy → Accessibility → tick Claude.
+- Toạ độ truyền cho computer-use là **hệ ảnh full-res** (2880×1800 trên máy này),
+  gấp đôi hệ "logical points" mà `cursor_position` trả về.
