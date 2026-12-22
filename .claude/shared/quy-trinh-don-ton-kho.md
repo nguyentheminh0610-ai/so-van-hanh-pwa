@@ -290,4 +290,6 @@ chốt, `xong` = việc tự xong). SQL: `sokho-luong-moi/09-don-ton.sql`. Sửa
 - **Đơn gộp:** 2 đơn TikTok có thể chung 1 mã vận đơn (thật: `862957437096`), nên số mã trong lượt có thể ít hơn số đơn ở đầu trang.
 - Đơn hãng đã lấy: job 5 phút ghi thêm cột `da_di` (10 ngày). Chưa chạy SQL thì kiện "Đang giao" hiện thành "Không thấy trên sàn, để riêng
   báo quản lý" và lượt chỉ lưu trên máy đang quét.
+- **Đã bỏ dòng "đơn ghi chưa đóng được quá 7 ngày" ở tab Tích đơn đi (chủ shop chốt 23/12/2026), tab Đơn tồn thay cho nó.** Lý do: dòng đó chỉ
+  nhìn Sổ Kho, tra thật 6 đơn nó báo thì 5 đơn sàn đã huỷ, 1 đơn đã giao; lại tải mã đơn đi 60 ngày mỗi 6 giây làm Supabase vượt gói. Đừng dựng lại.
 - Đơn đặt quá 10 ngày không có trong dữ liệu, sẽ hiện "Không thấy trên sàn": tra tay trên sàn.
