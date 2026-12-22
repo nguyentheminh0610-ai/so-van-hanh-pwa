@@ -24,6 +24,10 @@
 - Đã **rút sản phẩm khỏi Rẻ Vô Địch** (5 dòng giá đề cử 84.995: Màu 02 M/L đang thắng, Màu 07 L, Màu 03 M, Màu 05 XL thua).
   Lý do rút là e chẩn đoán nhầm (xem bài học dưới), không phải Rẻ Vô Địch khoá form. Muốn tham gia lại thì đăng ký lại ở
   Kênh Marketing → Rẻ Vô Địch.
+  **Thử đăng ký lại 22/12/2026 (chủ shop đồng ý):** KHÔNG được. Sau khi huỷ, sản phẩm 40459258591 biến mất khỏi cả
+  "Shopee đề xuất tham gia" lẫn "Shop đề cử sản phẩm" (tìm theo Mã sản phẩm vẫn "Không có sản phẩm nào"), sản phẩm
+  vẫn bình thường (status=1). Shopee chỉ cho đề cử khi tự ghép lại sản phẩm tham chiếu → phải chờ, kiểm lại sau 1–2 ngày.
+  **Bài học:** huỷ Rẻ Vô Địch là KHÔNG đăng ký lại ngay được — đừng huỷ dòng đang thắng nếu không thật cần.
 
 ## Bài học khi làm
 - **Shopee tối đa 100 dòng phân loại/sản phẩm** (phân loại × size). Sản phẩm này có 6 size nên chỉ được 16 phân loại; cần 23. Bỏ S/XXL/3XL

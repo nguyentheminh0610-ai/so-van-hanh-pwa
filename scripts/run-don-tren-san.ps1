@@ -10,4 +10,7 @@ if (-not (Test-Path $LogDir)) { New-Item -ItemType Directory -Force $LogDir | Ou
 $Log = Join-Path $LogDir "don-tren-san.log"
 if ((Test-Path $Log) -and (Get-Item $Log).Length -gt 1MB) { Move-Item -Force $Log "$Log.cu" }
 cmd /c "`"$($py.Source)`" tools\sync_live_orders.py --ghi-so >> `"$Log`" 2>&1"
-exit $LASTEXITCODE
+$ma = $LASTEXITCODE
+# Chot 22/12/2026: cung luot 5 phut, cap nhat phieu tra hang Sapo vua doi (the "Hang ve kho" tren So Kho). ~1 giay, 0 token.
+cmd /c "`"$($py.Source)`" -W ignore scripts\sync_returns_feed.py --nhanh >> `"$Log`" 2>&1"
+exit $ma

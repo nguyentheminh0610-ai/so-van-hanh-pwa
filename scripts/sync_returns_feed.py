@@ -3,7 +3,10 @@
 """Đồng bộ phiếu trả hàng Sapo -> bảng Supabase platform_returns_feed,
 rồi in danh sách "hoàn về chưa nhận" (đối chiếu với lượt quét Sổ Kho).
 
-Chạy: python3 scripts/sync_returns_feed.py
+Chạy: python3 scripts/sync_returns_feed.py            (đủ: 60 ngày + đối chiếu, task 1 tiếng/lần)
+      python3 scripts/sync_returns_feed.py --nhanh    (chỉ phiếu Sapo vừa đổi trong 24h, ~1 giây; chạy kèm
+                                                       task "Claude - Don tren san" 5 phút/lần — chốt 22/12/2026
+                                                       để thẻ "Hàng về kho" trên Sổ Kho sát với Sapo)
 Cần: ~/.config/sapo/credentials.json (store, api_key, api_secret).
 
 Dùng cho: khối "Hoàn về chưa nhận" trên web Sổ Kho (đọc bảng feed này)
@@ -97,18 +100,33 @@ def norm_code(raw):
     return "".join(out).replace(" ", "")
 
 
+def gio_vn(iso):
+    """Sapo trả giờ UTC ("...Z") -> giờ Việt Nam. Trước 22/12/2026 code cắt thẳng 10 ký tự đầu nên phiếu về
+    lúc 0h-7h sáng bị ghi lùi 1 ngày."""
+    if not iso:
+        return None
+    d = datetime.datetime.fromisoformat(iso.replace("Z", "+00:00"))
+    return d.astimezone(datetime.timezone(datetime.timedelta(hours=7)))
+
+
 def main():
+    nhanh = "--nhanh" in sys.argv
     today = date.today()
     cutoff = (today - timedelta(days=SYNC_WINDOW_DAYS)).isoformat()
     store, sh = sapo_headers()
 
     # 1. Kéo phiếu trả từ Sapo (mới -> cũ, dừng khi qua cutoff)
+    # --nhanh: chỉ hỏi phiếu vừa thay đổi trong 24h (modified_on_min là tham số lọc duy nhất Sapo chịu nhận).
+    loc = ""
+    if nhanh:
+        loc = "&modified_on_min=" + urllib.parse.quote(
+            (datetime.datetime.utcnow() - timedelta(days=1)).strftime("%Y-%m-%dT%H:%M:%SZ"))
     returns, page = [], 1
     while page <= 20:
-        _, d = http("https://%s/admin/order_returns.json?limit=250&page=%d" % (store, page), sh)
+        _, d = http("https://%s/admin/order_returns.json?limit=250&page=%d%s" % (store, page, loc), sh)
         batch = d.get("order_returns") or []
         returns.extend(batch)
-        if len(batch) < 250 or batch[-1]["created_on"][:10] < cutoff:
+        if len(batch) < 250 or (not nhanh and batch[-1]["created_on"][:10] < cutoff):
             break
         page += 1
     cutoff = max(cutoff, MIN_FEED_DATE)
@@ -116,7 +134,7 @@ def main():
 
     # 2. Feed hiện có -> chỉ fetch chi tiết đơn cho phiếu mới / đổi trạng thái / thiếu mã chiều đi
     existing = {r["sapo_return_id"]: r for r in sb_get_all(
-        FEED_TABLE + "?select=sapo_return_id,shipment_status,outbound_tracking,return_tracking")}
+        FEED_TABLE + "?select=sapo_return_id,shipment_status,outbound_tracking,return_tracking,returned_at")}
 
     upserts, fetched_orders = [], {}
     for r in returns:
@@ -126,7 +144,8 @@ def main():
         old = existing.get(rid)
         need = (old is None or old.get("shipment_status") != ship
                 or (old.get("return_tracking") or "") != (rtrk or "")
-                or not old.get("outbound_tracking"))
+                or not old.get("outbound_tracking")
+                or (r.get("returned_on") and not old.get("returned_at")))
         if not need:
             continue
         oid = r["order_id"]
@@ -153,7 +172,9 @@ def main():
             "platform": "tiktok" if src == "tiktokshop" else ("shopee" if src == "shopee" else src),
             "return_type": r.get("return_type"),
             "shipment_status": ship,
-            "returned_on": (r.get("returned_on") or "")[:10] or None,
+            "returned_on": gio_vn(r.get("returned_on")).date().isoformat() if r.get("returned_on") else None,
+            # giờ sàn báo "đã về kho" (thẻ "Hàng về kho" trên Sổ Kho hiện giờ cho kiện về hôm nay — chốt 22/12/2026)
+            "returned_at": gio_vn(r.get("returned_on")).isoformat() if r.get("returned_on") else None,
             "created_on": r["created_on"][:10],
             "return_tracking": rtrk,
             "outbound_tracking": out_trk or None,
@@ -167,6 +188,10 @@ def main():
         http(SUPABASE_URL + "/rest/v1/" + FEED_TABLE + "?on_conflict=sapo_return_id",
              sb_headers({"Prefer": "resolution=merge-duplicates,return=minimal"}),
              data=json.dumps(chunk).encode(), method="POST")
+
+    if nhanh:
+        print(json.dumps({"synced": len(upserts), "feed_total": 0, "nhanh": True}))
+        return
 
     # 4. Dọn dòng quá cũ
     purge_before = max((today - timedelta(days=PURGE_AFTER_DAYS)).isoformat(), MIN_FEED_DATE)

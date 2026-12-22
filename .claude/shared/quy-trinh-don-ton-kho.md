@@ -74,3 +74,24 @@ mới thì Sổ Kho không khớp, đơn nằm mãi ở "Đã xử lý, chưa đ
   hoả tốc, đơn ghi Hết hàng, đơn dời hạn ngày nghỉ; thẻ đỏ giữ đơn khách huỷ sau 20:00 tới lượt chốt sau. Cùng một loại đơn
   (có mã vận đơn, kho chưa tích đi). Sapo KHÔNG ghi việc in phiếu (soát 1.140 phiếu giao, `print_jobs` đều rỗng) nên chưa tách được
   "đã in" với "chưa in".
+
+## Thẻ "Hàng về kho" (chủ shop chốt 22/12/2026, thay cho khung đỏ "Nhặt lại" + thẻ "Hoàn về chưa nhận")
+
+**Vì sao gộp:** hai khung cũ cùng nói một việc (kiện phải quay về kho mà chưa quét "Tích đơn hoàn") nhưng nằm
+2 chỗ, và thẻ cũ chỉ hiện kiện đã quá 3 ngày nên chủ shop không thấy được "hôm nay sàn báo kiện nào về" để
+đối chiếu kịp. Chủ shop yêu cầu: 1 thẻ, gọn, chia 2 cột TikTok | Shopee.
+
+**Trong mỗi cột (theo thứ tự):**
+1. 🔴 **Quá 3 ngày, check ngay** — sàn báo về (hoặc đơn huỷ) từ 3 đến 7 ngày mà chưa quét. Có nút "Đã xử lý"
+   (bắt buộc ghi lý do) cho kiện không thể về nữa: mất hàng, đã khiếu nại sàn, sàn báo sai.
+2. **Sàn báo về hôm nay** — có GIỜ sàn báo; kiện kho đã quét thì hiện mờ kèm giờ quét.
+3. **Các ngày trước, chưa về** — trễ 1–2 ngày, chỉ ghi ngày.
+4. Kiện trễ hơn 7 ngày gập sau nút "Xem thêm" (giữ mốc 7 ngày chốt 18/11/2026).
+
+Nhãn từng dòng: *Trả hàng*, *Bom*, *Huỷ trước giao* (đơn huỷ kho đã tích đi — chỉ ghi NGÀY huỷ, không ghi giờ).
+Quét kiện vào "Tích đơn hoàn" là dòng tự mất. Số kiện "quá 3 ngày" hiện trên tiêu đề thẻ và trong popup đầu ca.
+
+**Dữ liệu:** bảng `platform_returns_feed` (thêm cột `returned_at` = giờ sàn báo về, giờ VN) + danh sách đơn huỷ
+trong `warehouse_live_orders.huy`. `scripts/sync_returns_feed.py --nhanh` chạy kèm task "Claude - Don tren san"
+(5 phút/lần, 8h–2h đêm), chỉ hỏi Sapo các phiếu vừa đổi trong 24h; bản đầy đủ + đối chiếu vẫn chạy 1 tiếng/lần.
+Sửa kèm: trước đây ngày về bị cắt theo giờ UTC nên phiếu về lúc 0h–7h sáng ghi lùi 1 ngày, nay tính theo giờ VN.
