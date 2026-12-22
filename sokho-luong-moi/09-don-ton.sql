@@ -15,6 +15,15 @@ create table if not exists public.warehouse_ton_luot (
   updated_at timestamptz not null default now()
 );
 create index if not exists warehouse_ton_luot_bat_dau on public.warehouse_ton_luot (bat_dau desc);
-alter table public.warehouse_ton_luot disable row level security;
+-- Bat RLS, chi mo dung quyen web So Kho can: xem / them / sua, KHONG cho xoa.
+alter table public.warehouse_ton_luot enable row level security;
+do $$ begin
+  if not exists (select 1 from pg_policies where schemaname = 'public' and tablename = 'warehouse_ton_luot') then
+    create policy ton_luot_xem on public.warehouse_ton_luot for select to anon, authenticated using (true);
+    create policy ton_luot_them on public.warehouse_ton_luot for insert to anon, authenticated with check (true);
+    create policy ton_luot_sua on public.warehouse_ton_luot for update to anon, authenticated using (true) with check (true);
+  end if;
+end $$;
+revoke delete, truncate on public.warehouse_ton_luot from anon, authenticated;
 grant select, insert, update on public.warehouse_ton_luot to anon, authenticated;
 notify pgrst, 'reload schema';
