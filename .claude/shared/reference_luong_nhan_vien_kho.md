@@ -16,8 +16,9 @@ Cách tính chủ shop chốt cùng lúc:
     trong ngày**, mỗi ngày sau còn tồn thêm 2 điểm. Lên sổ sau 16h thì hạn là hôm sau. Đơn bù cũng cộng vào mẫu.
   - Miễn 3 ngày "Hết hàng", bỏ hoả tốc, Chủ nhật, ngày lễ giữ như cũ. Mức 1% / 3% và 5.000đ giữ nguyên, tính
     trên điểm trễ (5.000đ mỗi điểm vượt).
-  - Claude tự hiểu, đã nói lại với chủ shop, chờ xác nhận nếu khác: 2 điểm là **cho mỗi ngày** còn tồn (không phải
-    2 điểm 1 lần); đơn bù lấy mốc **kho tích đi** vì đơn bù tạo thẳng trên SPX, Sapo không có; tháng 12/2026 không đổi.
+  - 2 điểm là **cho mỗi ngày** còn tồn, không phải 2 điểm 1 lần (chủ shop xác nhận 24/12/2026: "Đúng, mỗi ngày").
+  - Đơn bù lấy mốc **kho tích đi** vì đơn bù tạo thẳng trên SPX, Sapo không có (Claude chọn, đã nói với chủ shop).
+  - Tháng 12/2026: đơn sàn giữ +10 mỗi tối; riêng đơn gửi bù tính từ 23/12/2026 (xem "Bổ sung 23/12/2026" cuối file).
 - **Tháng có 2 bạn: chia đều** cả thưởng lẫn phạt trễ, vì tỷ lệ trễ là số chung cả kho.
 - Đơn đóng chung: mỗi bạn 0,5 đơn (50đ), lỗi thì mỗi bạn 0,5 lỗi.
 
