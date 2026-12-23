@@ -92,6 +92,10 @@ Chủ shop hỏi vì "Đã xử lý" (có mã vận đơn) chưa chắc là đã
 - **Thử thật trên TikTok 24/12/2026:** chủ shop xử lý đơn `587963654538953856` trên Sapo mà CHƯA in -> TikTok xếp đơn vào
   "Đang chờ lấy hàng + Chưa in" (1 đơn, đúng đơn này); 5 đơn chờ lấy hàng khác nằm ở "Đã in". Kết luận: TikTok cũng
   **tách được "đã xử lý, chưa in"**. Chưa kiểm chiều in xong thì đổi sang "Đã in" trên TikTok.
+- **API Sapo KHÔNG cho biết in hay chưa (kiểm lại 24/12/2026, chủ shop hỏi):** tra 3 đơn `261222J9WM8B9N` (Shopee, đã in),
+  `587963616876332667` (TikTok, sàn báo Đã in), `587963654538953856` (TikTok, sàn báo Chưa in): cả 3 đều `print_count = 0`,
+  `packed_status = packing`, `shipping_label_slip_url` rỗng, không trường nào khác nhau. Muốn biết in hay chưa phải đọc trên sàn.
+- **Tình trạng:** chủ shop bảo LƯU LẠI để dùng sau (24/12/2026), chưa làm ô "Đã xử lý, chưa in phiếu" trên Sổ Kho.
 - Vướng: trang Shopee đang hiện hộp "Điều khoản - Điều kiện" đòi tích đồng ý (chủ shop phải tự bấm, Claude không bấm);
   đọc sau hộp vẫn được. Đọc 2 sàn cần Chrome đang đăng nhập, không gọi được bằng API như Sapo.
 
