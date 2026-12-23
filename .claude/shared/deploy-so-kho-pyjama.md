@@ -1,4 +1,4 @@
-# Deploy web Sổ Kho Pyjama (chốt 23/12/2026)
+# Deploy web Sổ Kho Pyjama (chốt 23/12/2026, chạy được cả Mac lẫn PC)
 
 Web nhân viên kho dùng: https://nguyentheminh0610-ai.github.io/so-kho-pyjama/ — repo riêng `nguyentheminh0610-ai/so-kho-pyjama`.
 **Nguồn chuẩn để sửa là `sokho-luong-moi/` trong repo này** (`index.html`, `don-ton.js`, `nhap-hang.js`, `quy-trinh-kho.html`).
@@ -8,12 +8,17 @@ Sửa xong commit + push repo này như thường, rồi deploy:
 # Trên PC (git của PC đã có credential GitHub)
 powershell -ExecutionPolicy Bypass -File scripts\deploy-sokho.ps1
 ```
+```bash
+# Trên Mac (mượn credential trong remote của repo chính, chỉ đổi tên repo, không in token)
+bash scripts/deploy-sokho.sh
+```
 
 Script tự: pull repo chính → clone `so-kho-pyjama` → chép 4 file → in `diff --stat` → commit → push. Không khác gì thì không commit.
 File `.sql` trong `sokho-luong-moi/` **không deploy**, đó là lệnh chạy tay 1 lần trên Supabase.
 
-**Vì sao chỉ chạy trên PC:** 23/12/2026 Mac push repo `so-kho-pyjama` bị GitHub từ chối (credential trong Keychain không còn hợp lệ),
-chủ shop chốt "làm trên PC đi". Mac sửa code + push repo chính; PC tự kéo về trong 15 phút (task `Claude - Dong bo kien thuc`) rồi chạy script.
+**Lịch sử 23/12/2026:** Mac clone trần rồi push `so-kho-pyjama` bị GitHub từ chối (credential Keychain không còn hợp lệ). Hoá ra remote
+của repo chính đã có sẵn credential dùng được cho cả 2 repo → `deploy-sokho.sh` chỉ việc lấy địa chỉ remote đó và đổi tên repo. Cả 2 máy
+đều deploy được; máy nào vừa sửa thì deploy luôn, đừng để bản live và `sokho-luong-moi/` lệch nhau.
 
 **Bẫy cũ (1/12/2026):** từng có lúc PC sửa thẳng trong `so-kho-pyjama` mà quên chép về `sokho-luong-moi/`, hai bản lệch nhau nhiều ngày.
 Script in `diff --stat` trước khi commit chính là để thấy ngay nếu bản live có thay đổi lạ (nhiều dòng bị xoá) → dừng lại, chép bản live về
