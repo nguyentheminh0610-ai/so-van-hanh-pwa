@@ -39,10 +39,10 @@ create table if not exists public.resend_cases (
   -- --- Trạng thái ---
   --  collecting     task đang hỏi khách thông tin
   --  verifying      đã gửi tin xác minh, chờ khách trả lời "đúng"
-  --  wait_approve_1 khách đã xác nhận, CHỜ ANH duyệt lần 1
-  --  approved       anh duyệt lần 1, chờ phiên tạo đơn (run_date, 15h)
+  --  wait_approve_1 dự phòng: lượt tự động bị chặn, chờ anh cho tạo đơn (24/12/2026 bỏ duyệt lần 1)
+  --  approved       đủ thông tin, lượt CSKH kế tiếp tạo đơn SPX
   --  creating       phiên tạo đơn đang chạy (khoá chống chạy trùng)
-  --  wait_approve_2 đã tạo đơn + PDF, CHỜ ANH duyệt lần 2
+  --  wait_approve_2 đã tạo đơn + PDF, CHỜ ANH duyệt (lần duy nhất)
   --  finalizing     anh duyệt lần 2, task đang ghi Sổ Kho + nhắn khách
   --  done           xong hết
   --  stalled        treo (khách im > 72h, lỗi lặp...) — xem stall_reason

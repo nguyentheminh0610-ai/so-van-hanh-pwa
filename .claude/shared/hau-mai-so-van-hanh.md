@@ -43,7 +43,7 @@ Chủ shop xem lại tab và duyệt 4 điểm (code ở `cskh.js`, hàm `cskhCa
    đang mở thì phần đánh giá / trả hàng / chat của đơn đó gộp vào thẻ phiếu. Chat xong mà đánh giá chưa chăm xong → thẻ sang khu Đánh giá.
 4. **Khu riêng đầu trang "Em chưa xử lý được, cần anh"** (chủ shop: "cần tách 1 số case em chưa xử lý được ra", ví dụ Shopee
    `2611246P4UX9N2`: khách báo ví chưa có tiền hoàn, chưa có mẫu trả lời). Vào khu này khi **dòng `▸` cuối là `[chờ anh]`**,
-   `action_type` = `tranh_chap` / `lien_he_khach`, hoặc phiếu gửi bù có `last_error` / bước cuối `[chờ anh]`. Phiếu chờ duyệt lần 1/2
+   `action_type` = `tranh_chap` / `lien_he_khach`, hoặc phiếu gửi bù có `last_error` / bước cuối `[chờ anh]`. Phiếu chờ duyệt
    vẫn ở khu Chat. Riêng "không nhắn được TikTok cá nhân" thì ở lại khu Đánh giá (khách chưa hỏi gì).
    → **Task gặp câu không có mẫu / không đủ quyền thì BẮT BUỘC ghi `▸ … · [chờ anh] <khách cần gì + em vướng gì>`**, không để `[chờ khách]`.
 
@@ -87,7 +87,7 @@ Chủ shop train bằng 2 case TikTok `587731593815099036` (an.le2k7, phiếu #3
 | Nhóm | Điều kiện web dùng | Nút |
 |---|---|---|
 | Ghi lỗi Sổ Kho | `errlog_status='suggest'` + `shop_error_kind` ∈ {giao_nham, san_pham_loi} + `errlog_code` (mã vận đơn) | Ghi Sổ Kho / Không phải lỗi shop |
-| Duyệt gửi bù | `resend_cases.status` ∈ wait_approve_1/2, verifying, stalled | Duyệt / Sửa / Dừng... (như cũ) |
+| Duyệt gửi bù | `resend_cases.status` ∈ wait_approve_2 (từ 24/12/2026 chỉ duyệt 1 lần, `wait_approve_1` chỉ khi lượt tự động bị chặn), verifying, stalled | Duyệt → vào Sổ Kho / Chưa ổn |
 | Anh xử lý với khách | `needs_action=true` và `acked_at` rỗng, `action_type` khác 2 loại "chỉ xem" | Đã xử lý |
 | Chỉ cần xem | `needs_action=true`, `action_type` ∈ {danh_gia_van_de, tra_hang_noi_dung_sp_kho} | Đã xem |
 

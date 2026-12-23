@@ -1,3 +1,7 @@
+> **⭐ CHỐT 24/12/2026 — CÒN 1 LẦN DUYỆT:** phiếu `approved` = đủ 5 điều kiện ở mục 1h [resend-collect-verify.md](resend-collect-verify.md), task tạo đơn
+> luôn, KHÔNG chờ chủ shop. Chủ shop duyệt 1 lần ở `wait_approve_2`; bấm Duyệt là **web tự ghi Sổ Kho** (`warehouse_notices`), Pha B chỉ dò lại, ghi
+> sổ lỗi và nhắn khách. "duyệt lần 2" bên dưới = lần duyệt duy nhất này.
+>
 > **Cập nhật 18/11/2026:** bước tạo đơn / hoàn tất nay do CHÍNH lượt CSKH làm ngay sau khi
 > chủ shop duyệt (đầu mỗi lượt chạy cổng rẻ bên dưới; có việc mới mở Chrome vàng). Hai
 > task 15h/15h45/18h45 giữ làm dự phòng. Thêm: sau A1 gửi **Tin "đang tạo đơn"** (cờ
@@ -29,6 +33,10 @@ Không có việc → kết thúc im lặng, 1 dòng, KHÔNG báo Telegram.
 
 ## Pha A — tạo đơn (mỗi case lần lượt, trong 1 phiên Chrome)
 
+**A0. Kiểm lại trước khi tạo (chốt 24/12/2026, vì không còn người nhìn trước bước này).** Đọc `item_evidence`, dòng `☑` và `⚑` cuối: đủ 5 điều kiện mục
+1h.1 mới làm tiếp. Còn yêu cầu `tt=mo`, `anh=0` (trừ khi `approved_override=true`, chủ shop đã bấm "Duyệt dù thiếu ảnh") hoặc món chưa chắc → trả về
+`collecting`, ghi `▸` nêu thiếu gì, không tạo đơn. Riêng phiếu có `approved_at` (chủ shop tự bấm) thì chỉ kiểm yêu cầu `tt=mo`.
+
 **A1. Khoá case.** PATCH `status=creating`, `creating_since=now`, `attempts=attempts+1`
 với điều kiện `&status=eq.approved`. Không có dòng trả về → bỏ qua case này.
 
@@ -51,7 +59,7 @@ Chỉ dừng + báo `[chờ anh]` khi không đọc ra được giá từ đơn 
 `.claude/shared/reference_chrome_browsers.md`) theo Step 3 của SKILL.md với dữ liệu
 trong file. Khung giờ lấy hàng: chọn theo giờ hiện tại — phiên 15h thì chọn khung
 hôm nay nếu SPX còn cho, không thì sáng hôm sau; **không bao giờ chọn khung đã qua**.
-Không cần xin "ok" lần nữa: chủ shop đã duyệt lần 1 trên web (thay Hard rule cũ).
+Không cần xin "ok" lần nữa: chủ shop uỷ quyền tạo đơn khi đủ điều kiện (chốt 24/12/2026, mục 1h.1; thay "duyệt lần 1").
 
 **Địa chỉ trên SPX — chọn "Địa chỉ MỚI (2 cấp)", KHÔNG dừng vì "không có phường" (chốt 21/11/2026, phiếu #9 ntt1072006):**
 sau sáp nhập, SPX chỉ có Tỉnh / Phường-Xã mới (2 cấp), phường cũ (vd "Gia Cẩm") không còn trong danh sách riêng — bị gộp vào phường mới
@@ -81,8 +89,12 @@ kiểm file mở được và kích thước hợp lý; **upload ngay lên bucke
 - khung giờ lấy hàng không nằm trong quá khứ.
 PATCH `check_result` (các dòng nối bằng `\n`), `check_ok` (true nếu không có ✗).
 
+**A6b. Soạn sẵn dòng Sổ Kho (BẮT BUỘC, chốt 24/12/2026).** Thêm vào `owner_note` 1 dòng riêng `✚ viec=<nội dung>`, nội dung đúng chuẩn
+`.claude/shared/notice_naming.md`, vd `✚ viec=587934219268621897 - 1 Quần Chất Lông-Shin 03 L` (nhiều món ngăn bằng `; `). Nút Duyệt trên web lấy
+nguyên dòng này + `spx_tracking` + `label_pdf` để ghi Sổ Kho ngay lúc bấm; thiếu dòng này thì đơn phải chờ lượt sau mới vào Sổ Kho.
+
 **A7. Báo chủ shop.** PATCH `status=wait_approve_2` (điều kiện `status=eq.creating`).
-Gửi Telegram: mã vận đơn mới, kết quả đối chiếu, hạn "duyệt lần 2 trước 15h40", và
+Gửi Telegram: mã vận đơn mới, kết quả đối chiếu, hạn "duyệt trước 15h10 để đi hôm nay", và
 gửi kèm file PDF (Bot API `sendDocument`). Chủ shop duyệt trên tab "Gửi bù".
 
 **Lỗi trong pha A:**
@@ -103,6 +115,8 @@ Thứ tự: **Sổ Kho trước** (kho cần ghi chú để đóng hàng), nhắ
 
 **B1. Sổ Kho** (Step 4 của SKILL.md; `.claude/shared/notice_naming.md`):
 - `orig_tracking` còn trống → `scripts/order_to_tracking.sh <mã đơn gốc>`.
+- Bình thường web đã ghi `warehouse_notices` lúc chủ shop bấm Duyệt (`sokho_notice_id` có số) → bỏ qua phần notice, chỉ ghi `warehouse_error_log`.
+  Giờ vào Sổ Kho để chọn dòng ngày đi = `created_at` của notice đó.
 - Dò trước: `warehouse_notices?order_code=eq.<spx_tracking>` và
   `warehouse_error_log?code=eq.<orig_tracking>` — đã có thì KHÔNG insert lại,
   chỉ ghi lại id vào `sokho_notice_id` / `sokho_errlog_id`.
@@ -123,6 +137,11 @@ Nhắn trên Shopee: ảnh đơn che SĐT chỉ để 2 số cuối, bỏ thẻ 
 Lỗi ở B2 (không vào được chat...) → giữ `finalizing`, `last_error`, lượt 18:45 thử
 lại; 2 lượt vẫn lỗi → Telegram nhờ chủ shop nhắn tay. Sổ Kho đã ghi rồi nên kho vẫn
 đóng được hàng.
+
+## Chủ shop bấm "Chưa ổn" (`blocked`)
+
+Đơn SPX đã tạo nhưng chưa vào Sổ Kho nên kho không đóng. KHÔNG tự huỷ, KHÔNG tạo lại; ghi `▸ [chờ anh] Đơn <mã> cần huỷ trên spx.vn` và chờ chủ shop
+quyết (24/12/2026: đơn nay tạo trước khi chủ shop xem nên case này sẽ gặp nhiều hơn).
 
 ## Việc nhân viên kho
 

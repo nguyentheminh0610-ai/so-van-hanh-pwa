@@ -169,7 +169,7 @@ rồi **báo Telegram**, KHÔNG tự đề xuất số tiền/hướng xử lý 
 5. **Telegram** (kiểm cờ `escalated-<ngày>.flag` trước để không báo trùng): sàn, tên
    khách, mã đơn, loại lỗi + mức đề xuất, đã gửi tin gì, ảnh đã có chưa, link hội thoại.
 6. Không hứa hoàn tiền/đổi/gửi lại, không nêu % hay số tiền, không tự ghi Sổ Kho.
-7. Giao thiếu vẫn theo `resend-missing-item` (thu thập → duyệt lần 1/2) như cũ.
+7. Giao thiếu vẫn theo `resend-missing-item` (thu thập → tự tạo đơn → chủ shop duyệt 1 lần, 24/12/2026).
 8. **Khách đến từ luồng trả hàng/đánh giá (chốt 19/11/2026):** review-return-check đã nhắn
    Tin 3a+3b (liên hệ hỗ trợ + xin bằng chứng) và ghi dòng `cskh_returns`/`cskh_reviews` với
    `action_type='khieu_nai_cho_bang_chung'`, `needs_action=false`. Khi khách trả lời trong chat:

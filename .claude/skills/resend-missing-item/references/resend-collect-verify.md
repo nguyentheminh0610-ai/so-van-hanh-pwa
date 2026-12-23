@@ -126,7 +126,7 @@ Quy tắc, áp dụng MỌI lượt quét (cả 4 task CSKH), TRƯỚC khi phân
 1. **Tra `resend_cases` theo `platform` + `handle` của khách** (status `collecting` /
    `verifying` / `wait_approve_*`). Có phiếu mở → tin mới của khách (SĐT, địa chỉ, họ tên,
    ảnh, "đúng rồi", "ok", tên món...) là CÂU TRẢ LỜI cho phiếu đó. **Cấm** xếp vào `khac` /
-   "không rõ ngữ cảnh" / bỏ qua. Làm tiếp từ mục 2 (đang `collecting`) hoặc mục 4 (đang `wait_approve_1`, khách trả lời xác minh).
+   "không rõ ngữ cảnh" / bỏ qua. Làm tiếp từ mục 2 (đang `collecting`) hoặc mục 4 (đã gửi tin xác minh, khách trả lời).
 2. **Tin chỉ có SĐT / địa chỉ rời** vẫn đọc và ghi nhận. Chưa đủ thì chỉ hỏi phần còn thiếu
    bằng 1 tin ngắn, không hỏi lại phần khách đã gửi.
 3. **Món thiếu chưa rõ** (vd đơn có 2 cái cùng phân loại): đừng treo. Hỏi khách 1 câu ngắn
@@ -185,7 +185,7 @@ cho chủ shop" về phiếu thiếu thông tin. Chủ shop: "không cần báo 
 Ảnh chụp màn hình có SĐT/địa chỉ = đã gửi (xem mục cuối file). Sàn che tên/SĐT trong đơn nên KHÔNG tra từ đơn.
 
 **Quy trình (theo mục 1h, chốt 21/11/2026 — chạy SONG SONG, không tuần tự như bản cũ):** hỏi khách phần thiếu → có đủ SĐT + địa chỉ →
-GỬI TIN XÁC MINH cho khách + ĐỒNG THỜI `wait_approve_1` để chủ shop duyệt → bên nào đến trước (chủ shop duyệt / khách nói "đúng") thì tạo đơn luôn → duyệt lần 2.
+GỬI TIN XÁC MINH cho khách + tạo đơn SPX luôn (`approved` → Pha A) → chủ shop duyệt 1 lần duy nhất khi đã có PDF (chốt 24/12/2026, mục 1h).
 
 1. **Thiếu SĐT hoặc địa chỉ:** KHÔNG có đường tắt, chủ shop KHÔNG duyệt dù thiếu được (không có gì để tạo đơn).
    Gửi NGAY 1 tin hỏi đúng thứ thiếu, ghi `stall_reason` = `Thiếu: SĐT` / `Thiếu: địa chỉ` (kèm ảnh nếu thiếu cả ảnh), giữ `collecting`.
@@ -196,7 +196,7 @@ GỬI TIN XÁC MINH cho khách + ĐỒNG THỜI `wait_approve_1` để chủ sho
 3. **Khách im ≥ 4 giờ** (tính từ tin hỏi của shop hoặc tin cuối của khách; lượt quét nào tới trước trong khoảng 4–6 giờ):
    nhắc khách **1 lần duy nhất** (cờ `msg_remind_at` lên trước khi gửi): "Dạ shop nhắc nhẹ, bạn gửi giúp shop <thứ còn thiếu> để
    shop kịp gửi bù cho bạn nhé ạ". Web tự hiện cảnh báo "khách chưa phản hồi" — KHÔNG Telegram, KHÔNG đổi sang `stalled`.
-4. Đủ ảnh + SĐT + địa chỉ → set `stall_reason` null → mục 3 (gửi tin xác minh + `wait_approve_1` cùng lúc, mục 1h).
+4. Đủ ảnh + SĐT + địa chỉ → set `stall_reason` null → mục 3 (gửi tin xác minh + `approved` rồi tạo đơn luôn, mục 1h).
 5. Mọi lượt quét (kể cả ban đêm) đều áp dụng — không bỏ qua phiếu `collecting` vì "đang ngoài giờ".
 
 **Đánh giá xấu (1–3★) đã nhắn khách:** web hiện "đã nhắn khách lúc X, khách chưa phản hồi sau N giờ" khi ≥ 4 giờ, dựa vào
@@ -212,7 +212,7 @@ Chủ shop: "hệ thống phải chạy tới cùng, không dừng giữa chừn
 
 1. **Món thiếu không khớp đơn → TRƯỚC HẾT mở đủ MỌI món của đơn gốc** (kể cả mặt hàng bị gập/ẩn) rồi so lại. Vẫn không khớp thì
    HỎI KHÁCH 1 câu kèm danh sách món để khách chọn (mục 1c). KHÔNG chuyển sang `[chờ anh]` chỉ vì "chưa rõ món".
-2. `[chờ anh]` chỉ dùng cho việc đúng là quyền chủ shop: 2 lần duyệt, hoàn tiền/tranh chấp, đọc ảnh không ra. Phiếu `collecting` mà
+2. `[chờ anh]` chỉ dùng cho việc đúng là quyền chủ shop: lần duyệt sau khi có đơn SPX, hoàn tiền/tranh chấp, đọc ảnh không ra. Phiếu `collecting` mà
    dòng cuối là `[chờ anh]` thì web đưa vào nhóm "Duyệt gửi bù" (đừng ghi `stall_reason` không dấu: phải là `Thiếu: ...` có dấu).
 3. **Dòng dấu tích cho web:** mỗi lần cập nhật phiếu, thêm/ghi lại dòng riêng trong `owner_note` (dòng CUỐI thắng):
    `☑ sdt=1 diachi=1 anh=0` (1 = đã có, 0 = chưa). SĐT/địa chỉ chỉ tính 1 khi ĐỦ dùng để tạo đơn (địa chỉ có phường/xã + tỉnh).
@@ -256,7 +256,7 @@ dòng `▸ [chờ anh]`:
 6. Gửi bù qua SPX khi khách đã được sàn hoàn tiền = mất cả tiền lẫn hàng → trước khi tạo đơn SPX (pha A 15h) cho phiếu từng
    có `hoantien=1` cũng kiểm lại bước 1 một lần nữa.
 
-## 1j. Khách còn YÊU CẦU TRẢ HÀNG / HOÀN TIỀN ĐANG MỞ trên sàn → nhờ khách RÚT, KHÔNG duyệt lần 1 (chủ shop chốt 17/12/2026)
+## 1j. Khách còn YÊU CẦU TRẢ HÀNG / HOÀN TIỀN ĐANG MỞ trên sàn → nhờ khách RÚT, KHÔNG tạo đơn (chủ shop chốt 17/12/2026)
 
 *Lý do (2 case thật, chủ shop xem lại trên Sổ Vận Hành 17/12/2026):*
 - **#30 an.le2k7** (TikTok `587731593815099036`, đặt 2 × Chất Lông-Shin 03 M, kho gửi 1): khách gửi đủ SĐT + địa chỉ từ 22:10 16/12
@@ -274,18 +274,18 @@ dòng `▸ [chờ anh]`:
    rồi ghi **1 dòng `⚑` cho MỖI yêu cầu** vào `owner_note` theo "Định dạng dòng ⚑" dưới đây. Yêu cầu đã có dòng (cùng `yc` + `mo`)
    mà trạng thái đổi → ghi THÊM dòng mới (web lấy dòng có trạng thái muộn hơn), không sửa dòng cũ.
 2. **Còn bất kỳ yêu cầu nào `tt=mo`** (Chỉ hoàn tiền hay Trả hàng và hoàn tiền):
-   - **KHÔNG** chuyển phiếu sang `wait_approve_1`, **KHÔNG** gửi tin xác minh, **KHÔNG** tạo đơn SPX. Web tự giấu nút Duyệt khi
+   - **KHÔNG** chuyển phiếu sang `approved`, **KHÔNG** gửi tin xác minh, **KHÔNG** tạo đơn SPX. Web tự giấu nút Duyệt khi
      thấy `tt=mo` (chốt 17/12/2026) — không được lách bằng cách bỏ ghi dòng ⚑.
    - Khách **đã gửi đủ SĐT + địa chỉ + ảnh** (☑ đủ) → gửi **1 lần** tin *Nhờ khách rút yêu cầu* (Case 5 trong
      [hau-mai-mau-tin-moi-nhat.md](../../../shared/hau-mai-mau-tin-moi-nhat.md)), ghi `▸ [chờ khách] Đã nhờ khách rút yêu cầu <loại>
-     <số tiền> (mở <giờ>) — rút xong mới duyệt lần 1`. Khách nói không biết rút → gửi câu hướng dẫn rút (cùng Case 5). Không nhắc
+     <số tiền> (mở <giờ>) — rút xong mới tạo đơn`. Khách nói không biết rút → gửi câu hướng dẫn rút (cùng Case 5). Không nhắc
      quá 1 lần / 4 giờ.
    - Khách còn thiếu thông tin → hỏi như 1c/1e, **ghép luôn** câu nhờ rút yêu cầu vào cùng tin.
    - Khách trả lời **muốn hoàn tiền / trả hàng chứ không nhận gửi bù** → giữ `tt=mo`, ghi `▸ [chờ anh] Khách chọn hoàn tiền thay vì
      gửi bù — anh quyết (duyệt yêu cầu trên sàn / thương lượng)`, Telegram theo mục 1i.
 3. **Yêu cầu đã đóng / rút** (TikTok "Đã đóng yêu cầu", Shopee "Yêu cầu bị huỷ") và không còn yêu cầu nào mở → ghi dòng ⚑
    `tt=dong dong=<giờ đọc được, không có thì giờ lượt quét>` + `hoantien=0`, rồi **chạy tiếp luồng nhanh 1h ngay trong lượt đó**
-   (gửi xác minh + `wait_approve_1`) — đừng để khách chờ thêm 1 lượt như case #30.
+   (gửi xác minh + tạo đơn) — đừng để khách chờ thêm 1 lượt như case #30.
 4. **Số tiền / số lượng sai với thực tế** (yêu cầu ghi N sản phẩm, thực thiếu M, N≠M; hoặc số tiền = cả đơn): vẫn làm bước 2, ghi
    `sl=N thieu=M` để web hiện "⚠ SAI VỚI THỰC TẾ"; trong tin nhờ rút nói rõ shop gửi bù đúng M sản phẩm thiếu.
 5. **Hạn sàn tự duyệt** (TikTok hiện "còn X giờ" cạnh trạng thái): ghi `han=DD/MM HH:MM`. Còn < 12 giờ mà khách chưa rút →
@@ -331,20 +331,30 @@ Cùng định dạng này cũng ghi vào `cskh_returns.message_note` (skill revi
 
 *Lý do:* chủ shop: "chờ khách xác nhận rồi mới sang a duyệt là bị chậm". Hai việc chạy SONG SONG, bên nào xong trước thì đi tiếp.
 
-1. **Ngay khi đủ 3 thứ (ảnh + SĐT + địa chỉ) + biết món thiếu**, trong CÙNG lượt: ghi file dữ liệu chốt + `data_hash` (như mục 3), gửi tin xác minh cho
-   khách, và PATCH **thẳng `status=wait_approve_1`** (KHÔNG qua `verifying` nữa) kèm `msg_verify_at`, `run_date` = hôm nay, `customer_confirmed_at` = null.
-   Ghi `▸ [chờ anh] Đã gửi khách xác minh — chờ anh duyệt lần 1 (khách trả lời đúng thì tự chạy)`. Không Telegram.
-2. **Duyệt lần 1 = BÊN NÀO ĐẾN TRƯỚC:**
-   - Chủ shop bấm "Duyệt" trên web (`approved`) → đi tạo đơn luôn (lượt CSKH làm ngay, như mục 18/11), KHÔNG chờ khách trả lời.
-   - Chủ shop chưa kịp duyệt mà khách trả lời "đúng/ok" → task tự PATCH `status=approved` (điều kiện `status=eq.wait_approve_1`),
-     `customer_confirmed_at`, gửi tin ghi nhận (cờ `msg_ack_at` lên trước), rồi tạo đơn luôn. Không chờ anh.
-   - Anh đã duyệt rồi khách mới trả lời "đúng" → chỉ ghi `customer_confirmed_at` + gửi tin ghi nhận, không đổi trạng thái.
-3. **Khách SỬA thông tin sau khi đã gửi xác minh:** ghi lại file dữ liệu + `data_hash`, gửi tin xác minh mới, đặt lại `wait_approve_1`
-   (đang `approved` mà chưa `creating` cũng đặt lại được). Đã `creating` trở đi thì KHÔNG đụng: ghi `▸ [chờ anh] Khách sửa thông tin sau khi đã tạo đơn — anh kiểm`.
-4. Duyệt lần 2 (sau khi tạo đơn SPX + PDF) vẫn là quyền chủ shop, không đổi.
-5. Mục 3, 4, 5 bên dưới đã viết lại theo luồng này (không còn `verifying`, không còn Telegram duyệt lần 1).
-   Nhắc khách im ≥ 4 giờ (mục 1e) vẫn áp dụng cho tin xác minh chưa được trả lời.
-6. **Bắt kịp phiếu đã vào `wait_approve_1` mà CHƯA có tin xác minh** (`msg_verify_at` null — vd #9 ntt1072006 sang chờ duyệt lúc 14:06 khi bước xác minh đang bị bỏ): mỗi lượt quét tra các phiếu này, gửi tin xác minh NGAY (đọc dòng `☑` + file dữ liệu, cờ `msg_verify_at` lên trước), không đổi trạng thái, ghi `▸ [chờ anh] Đã gửi khách xác minh (bù)`.
+> **⭐ CHỐT 24/12/2026 — CÒN 1 LẦN DUYỆT (thay "duyệt lần 1 + lần 2").** Chủ shop: "phần duyệt gửi bù giờ làm khá đúng, sửa thành chỉ
+> duyệt duy nhất 1 lần thứ 2 thôi là sẽ đẩy đơn vào sổ kho luôn". Task **tự tạo đơn SPX khi đủ điều kiện**, chủ shop chỉ duyệt khi đã có
+> PDF + kết quả đối chiếu; bấm Duyệt là web ghi đơn vào Sổ Kho ngay. Đây là uỷ quyền thường trực của chủ shop cho việc tạo đơn SPX gửi bù.
+> Chỗ nào trong skill còn ghi "duyệt lần 1" / `wait_approve_1` là bước bình thường → hiểu theo mục này.
+
+1. **Điều kiện tự tạo đơn — ĐỦ CẢ 5, thiếu 1 là giữ `collecting`:** (a) khách đã gửi ảnh, và ảnh/lời khách **khớp với đơn gốc** (đúng đơn,
+   số món nhận ít hơn số món đặt) — trước đây chủ shop nhìn ảnh ở lần 1, nay task phải tự đối chiếu và ghi rõ vào `item_evidence`;
+   (b) SĐT + địa chỉ đủ dùng; (c) món thiếu chắc chắn `item_confidence=high` (medium/low → hỏi khách chọn món, mục 1c);
+   (d) không còn yêu cầu nào `tt=mo` trên sàn (mục 1j); (e) đã ghi file dữ liệu chốt + `data_hash`.
+   Ảnh mâu thuẫn với lời khách, hoặc khách nhắn từ nick khác chưa chắc là cùng người → `▸ [chờ anh]`, KHÔNG tạo đơn.
+2. **Đủ 5 điều kiện**, trong CÙNG lượt: gửi tin xác minh cho khách rồi PATCH **thẳng `status=approved`** kèm `msg_verify_at`, `run_date` = hôm nay,
+   `customer_confirmed_at` = null, để `approved_at` trống (không ai bấm). Ghi `▸ [đang làm] Đủ thông tin, đã gửi khách xác minh — đang tạo đơn SPX`.
+   Làm luôn Pha A trong [resend-run-1500.md](resend-run-1500.md), **không chờ khách trả lời, không chờ chủ shop** (hàng chưa đi đâu cho tới khi chủ shop duyệt).
+3. **Khách trả lời "đúng/ok"** lúc nào cũng được → chỉ ghi `customer_confirmed_at` + gửi tin ghi nhận (cờ `msg_ack_at` lên trước), không đổi trạng thái.
+   Web hiện "✓ Khách đã xác nhận" / "Khách chưa trả lời tin xác minh" ngay trên thẻ chờ duyệt.
+4. **Khách SỬA thông tin sau tin xác minh:**
+   - Chưa `creating` → ghi lại file + `data_hash`, gửi tin xác minh mới, giữ `approved`.
+   - Đã có đơn SPX, đang `wait_approve_2` → KHÔNG tạo đơn mới. PATCH `check_ok=false`, thêm vào `check_result` 1 dòng
+     `✗ Khách sửa <mục> lúc HH:MM sau khi đã tạo đơn, đơn SPX đang sai`, ghi `▸ [chờ anh] Khách sửa thông tin sau khi tạo đơn — anh đừng duyệt, cần huỷ đơn SPX cũ`.
+   - Đã `finalizing`/`done` → `▸ [chờ anh]` như trên + Telegram 1 dòng (hàng có thể sắp đi sai địa chỉ).
+5. **Lượt chạy bị chặn không tạo được đơn** (chế độ quyền từ chối — từng gặp phiếu #36, #37 ngày 21/12/2026): KHÔNG tìm cách lách. PATCH
+   `status=wait_approve_1` (điều kiện `status=in.(collecting,approved)`), ghi `▸ [chờ anh] Đủ thông tin nhưng lượt tự động bị chặn tạo đơn — anh bấm "Cho tạo đơn"`.
+   Đây là chỗ DUY NHẤT còn dùng `wait_approve_1`.
+6. **Phiếu cũ đang `wait_approve_1`:** đủ 5 điều kiện → chuyển `approved` rồi tạo đơn; `msg_verify_at` còn trống thì gửi tin xác minh trước (cờ lên trước).
 
 ## 1g. SỔ KIỂM "KHÁCH ĐÃ GỬI GÌ" = dòng `☑` — CẤM hỏi lại thứ khách đã gửi (chốt 21/11/2026, case #9)
 
@@ -387,7 +397,8 @@ Quy tắc, áp dụng MỌI lượt quét có phiếu `collecting`:
 
 ### ⚠️ Ảnh bằng chứng — BẮT BUỘC (chủ shop chốt lại 18/11/2026)
 
-Lý do: chủ shop **duyệt lần 1 bằng cách mở chat khách, xem ảnh bằng mắt** xem có đúng
+*(24/12/2026: không còn duyệt lần 1; task tự đối chiếu ảnh trước khi tạo đơn, chủ shop xem lại ảnh ở lần duyệt duy nhất. Ảnh vẫn BẮT BUỘC.)*
+Lý do: chủ shop **mở chat khách, xem ảnh bằng mắt** xem có đúng
 là thiếu / giao sai không, rồi mới duyệt. Không có ảnh = chủ shop không có gì để
 đối chiếu. Hôm 17/11 case `vlbd_aivri` (Shopee) bị bỏ qua bước này vì file flow mới
 làm rơi mất mẫu xin ảnh (lệch giữa các file) — không được lặp lại, kể cả khi đơn Shopee
@@ -407,7 +418,7 @@ tự tra được món/mã vận đơn.
   [resend-flow-batch-2026-11-17.md](resend-flow-batch-2026-11-17.md)) gửi 1 lần/case, ghi `xl@HH:MM` vào `hoi=` trước khi gửi.
 - Chưa có ảnh nào → gửi **Tin xin ảnh vỏ đơn** (mẫu ở [resend-flow-batch-2026-11-17.md](resend-flow-batch-2026-11-17.md))
   ĐẦU TIÊN (trước tin xin lỗi — 23/11/2026); khách gửi ảnh rồi mới tới tin xin lỗi, hướng xử lý, xin họ tên/SĐT/địa chỉ. Cờ `msg_photo_at` lên trước khi gửi (quy tắc chung).
-- **Chưa có ảnh khách gửi trong chat → KHÔNG gửi tin xác minh, KHÔNG chuyển `wait_approve_1`,
+- **Chưa có ảnh khách gửi trong chat → KHÔNG gửi tin xác minh, KHÔNG chuyển `approved`,
   KHÔNG đưa chủ shop duyệt** (trừ khi anh bấm "Duyệt dù thiếu ảnh"). Giữ `collecting`; nhắc khách theo mục 1e (4h, 1 lần).
   Cột `msg_photo_at` chưa có trên DB (chủ shop chưa chạy SQL) thì kiểm lịch sử chat
   xem đã xin ảnh chưa, đừng xin lại.
@@ -427,7 +438,7 @@ Xác định món thiếu: từ lời khách + danh sách món của đơn gốc
 hoặc đơn có nhiều món cùng loại; low = đoán), `item_evidence` (1-2 câu),
 `order_items`.
 
-## 3. Gửi tin xác minh + ĐỒNG THỜI → `wait_approve_1` (mục 1h; KHÔNG còn `verifying`)
+## 3. Gửi tin xác minh → `approved` → tạo đơn luôn (mục 1h, chốt 24/12/2026; KHÔNG còn `verifying`, `wait_approve_1`)
 
 1. Ghi **file dữ liệu chốt** cục bộ (NGOÀI git): `C:\sokho\resend-data\<platform>_<handle>_<mã đơn gốc>.json`
    với `name`, `phone` (dạng liền, vd `0900000000`), `address`, `item_name`
@@ -444,30 +455,28 @@ hoặc đơn có nhiều món cùng loại; low = đoán), `item_evidence` (1-2 
    `price` là giá 1 chiếc của món đó. `item_name` / `qty` cũ chỉ còn để đọc file cũ: `item_name` = tên phần tử đầu, `qty` = tổng số chiếc.
    Trong tin xác minh, mỗi món ghi 1 dòng `- Sản phẩm gửi bù: ...` riêng.
 2. Gửi tin xác minh (mẫu duy nhất ở `SKILL.md` Step 2b; gửi thành 1 tin, xuống dòng bằng Shift+Enter, không Enter từng dòng) — các trường lấy từ **chính file này**.
-3. PATCH: `status=wait_approve_1`, `run_date` = hôm nay, `customer_confirmed_at` = null, `msg_verify_at`, `item_*`, `recipient_masked`,
+3. PATCH: `status=approved`, `run_date` = hôm nay, `customer_confirmed_at` = null, `msg_verify_at`, `item_*`, `recipient_masked`,
    `orig_tracking`, `data_hash` = SHA-256 của file
    (`python -c "import hashlib,sys;print(hashlib.sha256(open(sys.argv[1],'rb').read()).hexdigest())" <file>`).
 
 Khách sửa thông tin → ghi lại file, gửi tin xác minh mới, cập nhật `data_hash`
 (đặt `msg_verify_at` mới). Cờ lên trước khi gửi như quy tắc chung.
 
-## 4. Khách trả lời "đúng" khi phiếu đang `wait_approve_1`
+## 4. Khách trả lời "đúng" tin xác minh (phiếu ở bất kỳ bước nào sau `msg_verify_at`)
 
-Khách trả lời đúng ("đúng rồi", "ok"...). Gửi **Tin ghi nhận** (không hứa giờ, mẫu ở
-[resend-flow-batch-2026-11-17.md](resend-flow-batch-2026-11-17.md); chốt 18/11/2026).
-PATCH `customer_confirmed_at`, `msg_ack_at` (cờ lên trước khi gửi) và, nếu chủ shop CHƯA duyệt, `status=approved`
-(điều kiện `status=eq.wait_approve_1`) để tạo đơn luôn (mục 1h.2). KHÔNG Telegram duyệt lần 1 — chủ shop thấy phiếu "chờ duyệt" ngay trên Sổ Vận Hành
-(hạn duyệt trước ~14h40 để đơn kịp đi hôm nay, web tự hiện).
+Khách trả lời đúng ("đúng rồi", "ok"...) → gửi **Tin ghi nhận** (không hứa giờ, mẫu ở
+[resend-flow-batch-2026-11-17.md](resend-flow-batch-2026-11-17.md); chốt 18/11/2026), PATCH `customer_confirmed_at`, `msg_ack_at` (cờ lên trước
+khi gửi). KHÔNG đổi `status` (mục 1h.3, chốt 24/12/2026). Đơn đã xong, khách đã nhận mã vận đơn → chỉ ghi `customer_confirmed_at`, không gửi tin ghi nhận nữa.
 
 Khách trả lời mà không rõ có xác nhận không → không đoán, đọc lại cả hội thoại;
 vẫn không rõ thì hỏi lại 1 câu ngắn "Thông tin trên đã đúng chưa bạn nhỉ ạ?".
 
 ## 5. Nhắc / treo
 
-- `collecting` im ≥ 4 giờ → nhắc 1 lần theo mục 1e (chỉ nêu mục còn `=0`). Phiếu `wait_approve_1` mà khách chưa trả lời xác minh thì KHÔNG
-  nhắc khách (đã gửi đủ rồi; chủ shop duyệt là đi được, không cần khách).
+- `collecting` im ≥ 4 giờ → nhắc 1 lần theo mục 1e (chỉ nêu mục còn `=0`). Khách chưa trả lời tin xác minh thì KHÔNG
+  nhắc (đã gửi đủ rồi; đơn đi tiếp, không cần khách).
 - Quá 72h vẫn im ở `collecting` → `status=stalled`, `stall_reason='Khách im > 72h'`. Chủ shop xử lý trên web.
-- Chờ duyệt lần 1 gần 14h40: web tự hiện hạn + cảnh báo (KHÔNG Telegram, chốt 21/11/2026 thay cho Telegram nhắc 14h30/14h50). Duyệt muộn vẫn được,
+- Phiếu chờ duyệt (`wait_approve_2`) gần 15h10: web tự hiện hạn + cảnh báo (KHÔNG Telegram, chốt 21/11/2026 thay cho Telegram nhắc 14h30/14h50). Duyệt muộn vẫn được,
   chỉ đi ngày mai; không còn "trượt phiên" hay tin xin lỗi riêng (chốt 18/11/2026).
 
 ## Telegram ngoài ý muốn

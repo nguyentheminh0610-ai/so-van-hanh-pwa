@@ -61,12 +61,10 @@ việc `[chờ anh]` tạm báo Telegram 1 dòng. Thế nào là xong + khi nào
 1. `[đang làm]` Phát hiện khách báo thiếu (nguồn: chat/đánh giá/trả hàng) — đang xin ảnh + SĐT + địa chỉ
 2. `[chờ khách]` Đã hỏi <thứ thiếu> lúc HH:MM — đang chờ khách (cập nhật mỗi lần khách gửi thêm 1 phần: "đã có SĐT, đang xin nốt địa chỉ")
 3. `[chờ khách]` Đã nhắc khách lần 2 (sau 4 giờ) — vẫn thiếu <...>
-4. `[chờ anh]` Đã gửi khách xác minh — chờ anh duyệt lần 1 (khách trả lời "đúng" trước thì tự chạy; chốt 21/11/2026, xem 1g resend-collect-verify.md)
-5. `[đang làm]` Khách đã xác nhận (hoặc anh đã duyệt) — đang tạo đơn SPX
-6. `[đang làm]` Đã duyệt lần 1 — chờ phiên 15h tạo đơn SPX
-7. `[chờ anh]` Đã tạo đơn <mã vận đơn> — chờ anh duyệt lần 2
-8. `[đang làm]` Đã duyệt lần 2 — đang ghi Sổ Kho + nhắn khách mã vận đơn
-9. `[xong]` Đã nhắn khách mã vận đơn <mã>
+4. `[đang làm]` Đủ thông tin, đã gửi khách xác minh — đang tạo đơn SPX (24/12/2026: bỏ duyệt lần 1, xem 1h resend-collect-verify.md)
+5. `[chờ anh]` Đã tạo đơn <mã vận đơn> — chờ anh duyệt
+6. `[đang làm]` Anh đã duyệt, đơn đã vào Sổ Kho — đang nhắn khách mã vận đơn
+7. `[xong]` Đã nhắn khách mã vận đơn <mã>
 
 **Đánh giá xấu (1–3★)** (ghi vào `cskh_reviews.message_note`):
 *(Chốt 16/12/2026: web theo dõi 2 bước — bước 1 chat sàn, bước 2 `Đã nhắn TikTok cá nhân @ID`, xem
@@ -93,7 +91,7 @@ trạng thái `[chờ ...]` để web đo thời gian kẹt, (4) thêm bảng b�
 | Quét không chạy (PC tắt điện 20/11, Claude lỗi) | phiếu #8 đứng 57 giờ | watchdog 30 phút vẫn báo Telegram riêng việc "quét đánh giá/trả hàng > 14 giờ" |
 | Hiểu sai tin khách (ảnh chụp màn hình SĐT) | #9 ghi nhầm "từ chối gửi SĐT" | luôn mở ảnh phóng to đọc; không đọc ra thì ghi rõ "không đọc được" |
 | Quy tắc trong tài liệu mâu thuẫn | 2 mục "1c" khác nhau | mục 1e của resend-collect-verify.md là bản chốt |
-| Thiếu file dữ liệu chốt khi tạo đơn 15h | phiên 15h đặt phiếu `stalled` | chỉ chuyển `wait_approve_1` khi đã ghi file + `data_hash` |
+| Thiếu file dữ liệu chốt khi tạo đơn 15h | phiên 15h đặt phiếu `stalled` | chỉ chuyển `approved` khi đã ghi file + `data_hash` |
 | Chat Shopee hiện dữ liệu cũ | gửi trùng 3 lần 17/11 | đọc chat xong phải chụp đáy khung chat trước khi gõ |
 
 ## Có vấn đề / dừng giữa chừng → ĐẨY LÊN SỔ NGAY (chốt 21/11/2026, phiếu #9)

@@ -48,26 +48,27 @@ Trigger:
 > **Phiếu có khách bấm hoàn tiền (`⚑ hoantien=1`):** mỗi lượt phải mở trang Trả hàng/Hoàn tiền của sàn (Shopee + TikTok) kiểm
 > trạng thái, đã hoàn xong thì đóng phiếu, không gửi bù (chốt 25/11/2026) — [resend-collect-verify.md](references/resend-collect-verify.md) mục 1i.
 >
-> **Khách còn yêu cầu hoàn tiền / trả hàng ĐANG MỞ (chốt 17/12/2026, case #30 an.le2k7):** KHÔNG `wait_approve_1`, KHÔNG xác minh,
+> **Khách còn yêu cầu hoàn tiền / trả hàng ĐANG MỞ (chốt 17/12/2026, case #30 an.le2k7):** KHÔNG tạo đơn, KHÔNG xác minh,
 > nhờ khách RÚT yêu cầu trước (Case 5 mẫu tin); ghi mỗi yêu cầu 1 dòng `⚑ yc=… tt=mo|dong mo=… dong=… tien=… sl=… thieu=…` để sổ
 > hiện mở/đóng khi nào + "sai với thực tế" khi số SP yêu cầu ≠ số thiếu — mục 1j. **Khách muốn trả CẢ ĐƠN** (case #27 thaiung000):
 > tư vấn trả hàng, không tư vấn đổi, vẫn là lỗi kho giao thiếu, ghi chú kho "hàng về thiếu" — mục 1k.
 
 ## ✅ LUỒNG HIỆN HÀNH (từ 17/11/2026) — đọc trước, thay cho phần "Hard rule" và Step 0 dưới đây
 
-Chủ shop chốt: **duyệt 2 lần trên tab "Gửi bù" của Sổ Vận Hành** (bảng Supabase
-`resend_cases`) và **tạo đơn SPX gom 1 phiên/ngày lúc 15h**. Chi tiết:
+**⭐ CHỐT 24/12/2026: chỉ còn 1 LẦN DUYỆT** (thay "duyệt 2 lần" 17/11). Đủ ảnh + SĐT + địa chỉ + món thiếu, không còn yêu cầu mở trên sàn → task tự
+tạo đơn SPX ngay trong lượt; chủ shop duyệt 1 lần trên tab "Hậu mãi" của Sổ Vận Hành (bảng `resend_cases`) khi đã có PDF + đối chiếu, bấm là
+đơn vào Sổ Kho luôn. Điều kiện đầy đủ: mục 1h [resend-collect-verify.md](references/resend-collect-verify.md). Chi tiết:
 
 | Việc | Ai làm | Tài liệu |
 |---|---|---|
 | Phát hiện, hỏi thông tin, gửi tin xác minh, chốt dữ liệu, ping Telegram | task **CSKH inbox** (4 task) | [resend-collect-verify.md](references/resend-collect-verify.md) |
-| Tạo đơn SPX, tải PDF, tự đối chiếu (15h, thử lại 15h20) | task `resend-create-1500` | [resend-run-1500.md](references/resend-run-1500.md) pha A |
-| Ghi Sổ Kho + nhắn khách sau khi chủ shop duyệt lần 2 (15h45, 18h45) | task `resend-finalize-1545` | [resend-run-1500.md](references/resend-run-1500.md) pha B |
+| Tạo đơn SPX, tải PDF, tự đối chiếu | lượt CSKH làm ngay; task `resend-create-1500` (15h, 15h20) dự phòng | [resend-run-1500.md](references/resend-run-1500.md) pha A |
+| Ghi Sổ Kho (web tự ghi lúc bấm Duyệt) + nhắn khách | lượt CSKH; task `resend-finalize-1545` (15h45, 18h45) dự phòng | [resend-run-1500.md](references/resend-run-1500.md) pha B |
 | Tổng quan, mẫu tin khách, quy tắc chống trùng | — | [resend-flow-batch-2026-11-17.md](references/resend-flow-batch-2026-11-17.md) |
 
 Hệ quả cần nhớ:
-- **Task CSKH KHÔNG tạo đơn SPX**, không xin "ok" qua Telegram/PushNotification nữa
-  (cơ chế "ok <mã đơn>" cũ bị bỏ). Sự đồng ý của chủ shop = nút Duyệt trên web.
+- Task CSKH **tự tạo đơn SPX** khi đủ điều kiện mục 1h.1 (chốt 24/12/2026, thay "task CSKH KHÔNG tạo đơn"), không xin "ok" qua
+  Telegram/PushNotification. Hàng chỉ đi khi chủ shop bấm nút Duyệt trên web.
 - Các Step 1b/2/2b/3/4/5 bên dưới vẫn là **hướng dẫn thao tác chi tiết** (tìm đơn,
   ghép SĐT, form SPX, Sổ Kho, ảnh chụp đơn), nhưng mẫu tin xin thông tin / xác minh
   / sau xác nhận lấy ở file flow-batch (đã đổi giọng văn 17/11/2026).

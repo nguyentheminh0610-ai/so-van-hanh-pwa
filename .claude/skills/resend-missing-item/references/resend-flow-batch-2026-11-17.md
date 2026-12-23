@@ -1,4 +1,8 @@
-# Luồng gửi bù mới: duyệt 2 lần + tạo đơn gom 1 phiên/ngày (chốt 17/11/2026)
+# Luồng gửi bù (chốt 17/11/2026; từ 24/12/2026 còn 1 LẦN DUYỆT)
+
+> **⭐ CHỐT 24/12/2026:** bỏ duyệt lần 1. Đủ thông tin là task gửi tin xác minh + tự tạo đơn SPX; chủ shop duyệt 1 lần khi đã có PDF + đối chiếu, bấm là đơn
+> vào Sổ Kho luôn. Điều kiện tự tạo đơn + xử lý khi khách sửa thông tin: mục 1h [resend-collect-verify.md](resend-collect-verify.md). *Lý do:* chủ shop thấy
+> phần gửi bù đã làm đúng, duyệt 2 lần là thừa.
 
 **Trạng thái (17/11/2026): ĐÃ TRIỂN KHAI, CHƯA CHẠY THẬT CASE NÀO.** Có: SQL
 `scripts/resend-tables.sql` (chủ shop đã chạy trên Supabase), tab "Gửi bù"
@@ -17,16 +21,15 @@ Lý do làm: hôm 16/11/2026 chủ shop và Claude làm tay 2 case (`q.a.n.h_`,
 | Bước | Ai | Việc |
 |---|---|---|
 | 1 | Task CSKH (sẵn có) | Phát hiện khách báo thiếu, mở dòng `resend_cases`, hỏi thông tin |
-| 2 | Task CSKH | Gửi **tin xác minh**. Khách xác nhận "đúng" thì **chốt dữ liệu**, gửi **Tin ghi nhận** (không hứa giờ), ping Telegram |
-| 3 | Chủ shop | **Duyệt lần 1**: xác nhận đơn này thiếu thật + đồng ý tạo đơn (tab "Gửi bù" hoặc Telegram) |
-| 4 | Lượt CSKH kế tiếp (kiểm `resend_cases` đầu lượt) | Gửi **Tin "đang tạo đơn"** (không nói ngày đi), tạo đơn SPX, tải PDF, tự đối chiếu với dữ liệu đã chốt, ping chủ shop |
-| 5 | Chủ shop | **Duyệt lần 2**: xem PDF + kết quả đối chiếu |
-| 6 | Lượt CSKH kế tiếp | Ghi Sổ Kho (notice + error_log + upload PDF) TRƯỚC, rồi nhắn khách ảnh chụp + mã vận đơn + **ngày đi** (hôm nay/ngày mai) |
+| 2 | Task CSKH | Đủ ảnh + SĐT + địa chỉ + món thiếu, không còn yêu cầu mở trên sàn → **chốt dữ liệu**, gửi **tin xác minh** |
+| 3 | Task CSKH, cùng lượt | Tạo đơn SPX, tải PDF, tự đối chiếu với dữ liệu đã chốt, soạn sẵn dòng Sổ Kho, báo chủ shop |
+| 4 | Chủ shop | **Duyệt (1 lần duy nhất)**: xem ảnh khách gửi, PDF, kết quả đối chiếu. Bấm xong đơn **vào Sổ Kho ngay** |
+| 5 | Lượt CSKH kế tiếp | Ghi sổ lỗi, nhắn khách ảnh chụp + mã vận đơn + **ngày đi** (hôm nay/ngày mai) |
 
 Kho đóng hàng muộn nhất **16h**, nên đơn muốn đi trong ngày phải có **PDF trong Sổ Kho
 trước 15h30** để kho kịp in (chốt 18/11/2026, thay cho mốc cũ "xong trước 16h").
 
-**Chốt 18/11/2026 — thay cho "phiên tạo đơn cố định 15h":** tạo đơn NGAY sau duyệt lần 1,
+**Chốt 18/11/2026 — thay cho "phiên tạo đơn cố định 15h":** tạo đơn NGAY khi đủ thông tin (24/12/2026, trước là "sau duyệt lần 1"),
 do lượt CSKH phát hiện. Hai task `resend-create-1500` / `resend-finalize-1545` giữ làm
 dự phòng (cổng rẻ nên không tốn).
 
@@ -38,8 +41,7 @@ dự phòng (cổng rẻ nên không tốn).
 - Dữ liệu đầy đủ (SĐT, địa chỉ) **không đưa vào Supabase hay git** (khóa nằm
   trong repo public). Bảng chỉ giữ SĐT che + tỉnh/phường. Bản đầy đủ nằm ở file
   cục bộ trên PC (ngoài git) và trong Telegram gửi chủ shop.
-- Khách chưa xác nhận thì không tạo đơn, trừ khi chủ shop bấm riêng "Duyệt dù
-  khách chưa xác nhận".
+- Khách chưa trả lời tin xác minh vẫn tạo đơn (24/12/2026, thay "chưa xác nhận thì không tạo"); khách sửa sau đó → mục 1h.4 collect-verify.
 - **Chống trùng:** khóa duy nhất (sàn, handle khách, mã đơn gốc) ngay ở database;
   trước khi mở case mới kiểm `resend_cases`, Sổ Kho (`gui_don_bu`), SPX theo SĐT
   trong 7 ngày, lịch sử chat. Khách hỏi lại thì trả lời theo trạng thái hiện tại
@@ -61,13 +63,12 @@ dự phòng (cổng rẻ nên không tốn).
 
 ## Mốc giờ (chốt 18/11/2026)
 
-- Khách KHÔNG được báo ngày đi cho tới khi biết chắc: **Tin "đang tạo đơn"** (sau duyệt
-  lần 1) không nói ngày; **ngày đi chỉ báo ở tin sau duyệt lần 2**.
+- Khách KHÔNG được báo ngày đi cho tới khi biết chắc: **Tin "đang tạo đơn"**
+  không nói ngày; **ngày đi chỉ báo ở tin sau khi chủ shop duyệt**.
 - Quy tắc chọn ngày đi: ghi Sổ Kho xong (PDF đã có trong Sổ Kho) **trước 15h30** ->
-  "đơn đi hôm nay"; sau 15h30 -> "đơn đi ngày mai". Nên chủ shop duyệt lần 2 muộn vẫn
+  "đơn đi hôm nay"; sau 15h30 -> "đơn đi ngày mai". Nên chủ shop duyệt muộn vẫn
   không sao, tin vẫn đúng sự thật; chỉ ngày đi lùi sang mai.
-- Để kịp "hôm nay", gợi ý hạn: duyệt lần 1 trước ~14h40, duyệt lần 2 trước ~15h10.
-  Telegram nhắc chủ shop lúc 14h30 / 14h50 nếu còn case chờ duyệt lần 1.
+- Để kịp "hôm nay", gợi ý hạn: chủ shop duyệt trước ~15h10.
 - Khung giờ lấy hàng SPX chọn theo giờ hiện tại (không chọn khung đã qua).
 - Bỏ phân biệt Tin 2a / 2b theo giờ khách xác nhận (cũ, 17/11/2026: trước/sau 14h).
   Cột `confirm_slot` không còn dùng để chọn tin; ngày đi do giờ ghi Sổ Kho quyết định.
@@ -151,13 +152,14 @@ chép lại ở đây nữa để khỏi lệch). Gửi thành 1 tin, xuống d�
 Dạ shop đã ghi nhận ạ, shop xử lý ngay cho bạn nhé ạ.
 ```
 
-**Tin "đang tạo đơn"** (sau chủ shop duyệt lần 1, cờ `msg_creating_at`; KHÔNG nói ngày đi, KHÔNG nhắc chuyện duyệt):
+**Tin "đang tạo đơn"** (cờ `msg_creating_at`; KHÔNG nói ngày đi, KHÔNG nhắc chuyện duyệt. Từ 24/12/2026 KHÔNG gửi ngay sau tin xác minh —
+2 tin liền nhau khách thấy rối; chỉ gửi khi khách đã trả lời xác minh mà chưa nhận Tin ghi nhận):
 
 ```
 Dạ ok ạ. Bạn yên tâm các đơn gửi bù bên mình sẽ ưu tiên trước hết ạ, shop đang tạo đơn cho bạn, có mã vận đơn shop gửi bạn liền nhé ạ.
 ```
 
-**Dòng ngày đi** (thêm vào tin mã vận đơn sau duyệt lần 2, chọn theo giờ ghi Sổ Kho):
+**Dòng ngày đi** (thêm vào tin mã vận đơn sau khi chủ shop duyệt, chọn theo giờ ghi Sổ Kho):
 
 - Trước 15h30: `Đơn của bạn sẽ được gửi đi trong hôm nay ạ.`
 - Sau 15h30: `Hôm nay đơn vị vận chuyển đã qua giờ lấy hàng nên đơn sẽ được gửi đi vào ngày mai ạ, mong bạn thông cảm giúp shop nhé ạ.`
