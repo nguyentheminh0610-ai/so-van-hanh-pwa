@@ -141,6 +141,17 @@
         "cd '/private/tmp/claude-502/-Users-apple-Documents-App-c-a-Minh-so-van-hanh-pwa/5e8ffb17-5c37-4f98-9220-d4ba5e96eeec/scratchpad/sokho' && exec python3 -m http.server 8893"
       ],
       "port": 8893
+    },
+    {
+      "name": "hieu-qua-san-test",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "C:\\Users\\Admin\\AppData\\Local\\Temp\\claude\\s\\485704847766\\scratchpad\\work\\serve.py",
+        "C:\\sokho\\so-van-hanh-pwa",
+        "C:\\Users\\Admin\\AppData\\Local\\Temp\\claude\\s\\485704847766\\scratchpad\\work\\serve",
+        "8876"
+      ],
+      "port": 8876
     }
   ]
 }
