@@ -276,7 +276,7 @@ Không phân loại chỉ bằng chữ "Đã hủy"; phải xem hãng đã lấy
 mang mốc huỷ sau khi hãng đã lấy.
 
 **Đo 433 kiện quét hoàn trong 30 ngày** (đã tra tay 5 kiện Sapo không phân loại được): 189 trả hàng, 186 bom, 56 huỷ trước giao, 1 nghi đơn
-trùng, 1 chưa rõ. Có 10 kiện bom / trả hàng không thấy lượt tích đi. Bom về bằng đúng mã vận đơn lúc đi; trả hàng về bằng mã KHÁC, phải tra
+trùng, 1 nghi kiện của shop khác. Có 10 kiện bom / trả hàng không thấy lượt tích đi. Bom về bằng đúng mã vận đơn lúc đi; trả hàng về bằng mã KHÁC, phải tra
 theo `return_tracking`.
 - `861197017672` = bom TikTok, đơn `582111435547248562` từ 14/01/2026, giao thất bại 18/01, tới 01/12 kho mới quét hoàn. Bom có thể về rất muộn,
   chỉ tra đơn 60 ngày gần đây là sót.
@@ -284,8 +284,9 @@ theo `return_tracking`.
   Chuẩn bị hàng) nên tra Sapo theo mã vận đơn không ra; phải tìm trên Shopee → Tất cả → Mã vận đơn.
 - `261203V99VF82Q` = bom Shopee hoả tốc (Shopee ghi "Giao hàng không thành công"), Sapo không có phiếu trả.
 - `862852095824` = nghi đơn trùng: tích đi 02/12, hãng lấy 04/12 và giao xong, vậy mà 05/12 kho vẫn quét hoàn một kiện cùng mã.
-- `SPXVN06441945152C` = chưa rõ: không có trên Shopee (đơn lẫn trả hàng), không có trong gửi bù, không do tài khoản SPX của shop tạo. SPX ghi giao
-  thành công 09/12 qua kho Hoài Đức, nên có vẻ là kiện người khác gửi tới shop.
+- `SPXVN06441945152C` = nhiều khả năng **kiện của shop khác, kho tích nhầm vào hoàn** (chủ shop nhận định 23/12/2026, chưa có bằng chứng chắc
+  chắn). Không có trên Shopee, Sapo (đơn từ 01/08 + phiếu trả), gửi bù, tài khoản SPX của shop; SPX ghi đã giao 09/12, kho quét 20/12.
+  Mã không ra đơn ở đâu cả thì nghĩ tới trường hợp này: để riêng, báo quản lý, không lên kệ.
 
 **Sàn báo đang giao / đã giao, không có yêu cầu trả, mà kiện ở kho** (chủ shop 23/12/2026: đây là ĐƠN TRÙNG). Claude rà thêm, **[ĐỀ XUẤT]**:
 - Sàn **đã giao** → đơn trùng (in 2 phiếu, đóng 2 kiện).
