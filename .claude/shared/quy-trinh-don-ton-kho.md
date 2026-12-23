@@ -90,7 +90,8 @@ mới thì Sổ Kho không khớp, đơn nằm mãi ở "Đã xử lý, chưa đ
 - **Trên Sổ Kho:** mục 4. Danh sách → Tích đơn hoàn, cột "Sàn · trạng thái đơn"; gõ "⚠" vào ô tìm để lọc kiện cần xem.
 - Chạy thử 20/12 (160 kiện): 81 giao không thành công, 66 khách trả, 12 huỷ trước khi giao, 1 không tìm thấy. Đã ghi cho 166 dòng.
 - Giới hạn trạng thái sàn 10 ngày của ô tìm / tab Đơn tồn GIỮ NGUYÊN (chủ shop chốt 23/12/2026; tăng 15 ngày làm mọi máy tải nặng thêm).
-- Chưa làm (chủ shop chưa chốt): chặn đỏ ngay lúc quét nhầm đơn đang chờ đi; đánh dấu "Nghi rơi phiếu"; báo Telegram kiện ⚠.
+- **Chủ shop chốt KHÔNG làm (24/12/2026), đừng đề xuất lại:** chặn đỏ ngay lúc quét nhầm đơn đang chờ đi vào tích hoàn; đánh dấu
+  "Nghi rơi phiếu"; đổi tên ô "Đã xử lý, chưa đóng" thành "Đã in phiếu, chưa đóng"; gửi Telegram danh sách kiện ⚠ (xem trên Sổ Kho là đủ).
 
 ### Trạng thái in phiếu đọc được trên 2 sàn (dò thử 23/12/2026, CHƯA đưa vào Sổ Kho)
 Chủ shop hỏi vì "Đã xử lý" (có mã vận đơn) chưa chắc là đã in phiếu. Sapo không ghi việc in, nhưng 2 sàn có:
