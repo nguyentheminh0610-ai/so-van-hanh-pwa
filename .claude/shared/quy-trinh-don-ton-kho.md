@@ -211,7 +211,7 @@ Mỗi thẻ chỉ hiện 1 câu hành động, không hỏi thêm nút (chủ sh
 | 5 | Còn phải đi | Đã tích đi | Không thấy | Kiện tồn ngoài kho | Tìm khu chờ shipper. Không có thì hỏi shipper đơn vướng gì (phiếu nhàu, thiếu QR). Shipper không cầm thì báo quản lý |
 | 6 | Đã huỷ | Chưa tích đi | Quét thấy | Đơn huỷ khi chưa đi | Bỏ phiếu. Đã lỡ đóng thì bóc, cất hàng lên kệ |
 | 7 | Đã huỷ | Đã tích đi | Quét thấy | Kiện huỷ còn trong kho | Bóc, kiểm, cất kệ, quét "Tích đơn hoàn" |
-| 8 | Đã huỷ | Đã tích đi, chưa tích hoàn | Không thấy | Kiện huỷ nằm ngoài kho | Đi nhặt lại (hỏi shipper), về thì quét "Tích đơn hoàn" |
+| 8 | Đã huỷ | Đã tích đi, chưa tích hoàn | Không thấy | Kiện huỷ nằm ngoài kho | Không thuộc tab Đơn tồn (chốt 23/12/2026): thẻ "Hàng về kho" / "Nhặt lại N kiện" đã báo, về thì quét "Tích đơn hoàn" |
 | 9 | Đã huỷ | Chưa tích đi | Không thấy | Không còn gì ở kho | Không phải làm gì |
 | 10 | Hãng đã lấy / đang giao / đã giao | Đã tích đi | Quét thấy | Vật thừa của đơn đã đi | Phiếu rời: xé. Kiện đã đóng: nghi đóng 2 kiện cho 1 đơn, để riêng, quản lý xác nhận rồi mới bóc cất kệ |
 | 11 | Hãng đã lấy / đang giao / đã giao | Chưa tích đi | Quét thấy | Đơn đã đi mà kho quên tích, còn thừa phiếu / kiện | Như số 10, và báo quản lý vì đơn đi mà không tích |
@@ -234,7 +234,7 @@ Số trong ngoặc là số dòng ở bảng 16 trường hợp phía trên.
 |---|---|---|
 | **ĐÓNG** | Sàn còn phải đi, chưa tích đi, kho có phiếu (1). Đơn gửi bù chưa tích đi (13). Đơn "Hết hàng" mà kệ đã có hàng lại (2) | Đóng ngay, tích đi, giao shipper. Hết hàng mà chưa có hàng: giữ phiếu ở khay chờ, quá 3 ngày báo quản lý |
 | **THIẾU** | Sàn còn phải đi, chưa tích đi, kho KHÔNG có phiếu (4) | In lại 1 phiếu, đóng, tích đi. Sau này thấy phiếu cũ thì xé |
-| **TÌM** | Sàn còn phải đi, đã tích đi, kho KHÔNG có kiện (5). Sàn huỷ, đã tích đi, chưa tích hoàn, kho không có kiện (8) | Tìm khu chờ shipper, hỏi shipper đơn vướng gì. Shipper không cầm thì báo quản lý. Kiện huỷ tìm được thì quét "Tích đơn hoàn" |
+| **TÌM** | Sàn còn phải đi, đã tích đi, kho KHÔNG có kiện (5). (Trước 23/12/2026 có cả kiện huỷ đã tích đi chưa về (8), nay bỏ: phần đó thẻ "Hàng về kho" lo) | Tìm khu chờ shipper, hỏi shipper đơn vướng gì. Shipper không cầm thì báo quản lý |
 | **TRÙNG** | Sàn còn phải đi, đã tích đi, mà vẫn quét thấy ở kho (3). Cùng 1 mã quét 2 lần trong lượt (16) | Tìm kiện của mã này: có kiện thì giao shipper lượt gần nhất, KHÔNG tích lại, phiếu rời thừa thì xé. Chỉ có phiếu, không có kiện: không tự đóng lại, báo quản lý |
 | **THỪA** | Vật còn ở kho mà sàn không cần đi nữa: sàn đã huỷ (6, 7); sàn báo đã đi (10, 11); mã không có trên sàn (14, 15) | Huỷ: bỏ phiếu, đã đóng thì bóc cất kệ, đã tích đi thì quét thêm "Tích đơn hoàn". Sàn đã đi: phiếu thì xé, kiện thì để riêng cho quản lý xác nhận. Mã lạ: để riêng, chụp ảnh báo quản lý |
 
@@ -287,8 +287,12 @@ Thay cho dòng "khu này chưa xây" ở trên. Code: `sokho-luong-moi/don-ton.j
 chốt, `xong` = việc tự xong). SQL: `sokho-luong-moi/09-don-ton.sql`. Sửa luật thì sửa cả file này lẫn `quy-trinh-kho.html`.
 
 - **Chỉ hướng dẫn, không tự tích** đi / hoàn, để quét nhầm không làm sai sổ.
-- Danh sách đơn lấy **mốc lúc bấm Bắt đầu lượt**: đơn sàn đã có mã vận đơn mà hãng chưa lấy + kiện huỷ đã tích đi chưa về. Đơn xử lý sau
-  đó không bị tính là Thiếu.
+- Danh sách đơn lấy **mốc lúc bấm Bắt đầu lượt**: **chỉ** đơn sàn đã chuẩn bị hàng mà hãng chưa lấy (Shopee "Đã xử lý", TikTok "Đang chờ
+  lấy hàng"). Đơn xử lý sau đó không bị tính là Thiếu.
+  - **Chốt 23/12/2026, thay cho bản 22/12** (bản cũ cộng thêm kiện huỷ đã tích đi mà chưa quét hoàn): trưa 23/12 lượt hiện 21 mã thì 14 mã
+    là kiện huỷ cũ từ 13 đến 21/12, chỉ 7 mã là đơn thật đang chờ lấy. Chủ shop: "a chỉ cần 7 đơn chờ lấy hàng thôi, còn đơn huỷ trước giao
+    thì để sang bên hàng hoàn và hàng về kho". Kiện huỷ vẫn do thẻ "Hàng về kho" / "Nhặt lại N kiện" + tab Tích đơn hoàn lo; trong lượt mà
+    quét trúng kiện huỷ thì vẫn xếp Thừa (bóc, cất kệ, quét hoàn).
 - **Nhóm giữ theo lúc quét:** quét ra Đóng, tích đi xong thì ghi "đã xong", không nhảy sang Trùng. Việc tự xong khi: đã tích đi (Đóng, Thiếu),
   hãng đã lấy (Tìm, Trùng), đã quét Tích đơn hoàn (kiện huỷ). Còn lại bạn kho bấm "Đã xử lý".
 - **Đơn gộp:** 2 đơn TikTok có thể chung 1 mã vận đơn (thật: `862957437096`), nên số mã trong lượt có thể ít hơn số đơn ở đầu trang.
