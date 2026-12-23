@@ -224,9 +224,12 @@ Chủ shop hỏi "các dự án khác có ảnh hưởng không". Có: Sổ Vậ
 - **Job `Claude - Doi soat chat hau mai` (30 phút/lần, cả đêm) là chỗ tốn nhất còn lại: ~1,1 MB/lượt
   không nén ≈ 1,6 GB/tháng** (gần 1/3 hạn mức 5 GB). `scripts/doi_soat_chat.py` đọc `select=*` 60 ngày
   của `cskh_chat_errors`/`cskh_returns`/`cskh_reviews` (hàm `known()`), rồi đọc lại 45 ngày lần nữa
-  (`fill_codes()`), `sb()` không gửi `Accept-Encoding: gzip`. **CHƯA SỬA** (chủ shop đang cân nhắc,
-  24/12/2026). Hướng đề xuất: giữ 60 ngày nhưng chỉ `select` cột cần + gzip (còn ~0,02 GB/tháng).
-  Đừng hạ số ngày: khách trả hàng 20 ngày trước rồi hôm nay chat báo lỗi sẽ bị tạo thẻ trùng.
+  (`fill_codes()`), `sb()` không gửi `Accept-Encoding: gzip`. **ĐÃ SỬA 24/12/2026** (chủ shop chốt: "hạ xuống 30 ngày,
+  tên khách + mã đơn + vận đơn vẫn cần, nội dung chat không cần"): cả 2 hàm chỉ nhìn 30 ngày, chỉ
+  `select` tên khách, mã đơn và vài cờ nhỏ (không lấy nội dung chat), đọc nén. Đo sau sửa: 32,5 KB/lượt
+  (trước ~1.125 KB) ≈ 47 MB/tháng; chạy thử `--dry-run` kết quả giống hệt bản cũ. Đánh đổi đã nói với
+  chủ shop: khách có thẻ cũ hơn 30 ngày mà chat báo lỗi lại thì có thể bị tạo thêm thẻ. ĐỪNG đổi lại
+  `select=*`.
 - `Claude - Watchdog` (30 phút/lần): 16 KB/lượt. **Đã bật gzip 24/12/2026** (chủ shop duyệt).
 - `Claude - KOC cap nhat ngay` (hỏi `koc_sync_requests` MỖI PHÚT = 43.000 câu/tháng, tính vào Log):
   **chủ shop chốt "bỏ hẳn" 24/12/2026** → task đã Disable (không xoá), nút "Cập nhật ngay" ở tab KOC

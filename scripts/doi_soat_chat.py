@@ -20,7 +20,7 @@ Chi tiết: .claude/shared/hau-mai-so-van-hanh.md
 Phần 2 - TỰ ĐIỀN MÃ (chốt 04/12/2026): thẻ nào trên sổ thiếu mã đơn / mã vận đơn thì script tự tra
 (nhật ký chat + Sapo) rồi điền, để chủ shop không phải tự đi tìm mã. Xem fill_codes() bên dưới.
 """
-import argparse, datetime as dt, glob, io, json, os, re, subprocess, sys, urllib.error, urllib.parse, urllib.request
+import argparse, datetime as dt, glob, gzip, io, json, os, re, subprocess, sys, urllib.error, urllib.parse, urllib.request
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LOG_DIR = os.environ.get('CSKH_LOG_DIR', r'C:\sokho\cskh-log')
@@ -57,17 +57,24 @@ def sb_conf():
 
 def sb(method, path, body=None):
     url, key = sb_conf()
-    h = {'apikey': key, 'Authorization': 'Bearer ' + key, 'Content-Type': 'application/json'}
+    # Accept-Encoding gzip (24/12/2026): giảm dung lượng tải từ Supabase, kết quả không đổi
+    h = {'apikey': key, 'Authorization': 'Bearer ' + key, 'Content-Type': 'application/json', 'Accept-Encoding': 'gzip'}
     if method == 'POST':
         h['Prefer'] = 'return=representation'
     data = json.dumps(body).encode('utf-8') if body is not None else None
     req = urllib.request.Request(url + path, data=data, headers=h, method=method)
     try:
         with urllib.request.urlopen(req, timeout=30) as r:
-            t = r.read().decode('utf-8')
+            b = r.read()
+            if r.headers.get('Content-Encoding') == 'gzip':
+                b = gzip.decompress(b)
+            t = b.decode('utf-8')
             return json.loads(t) if t else None
     except urllib.error.HTTPError as e:
-        raise RuntimeError('%s %s' % (e.code, e.read().decode('utf-8', 'replace')[:400]))
+        b = e.read()
+        if e.headers.get('Content-Encoding') == 'gzip':
+            b = gzip.decompress(b)
+        raise RuntimeError('%s %s' % (e.code, b.decode('utf-8', 'replace')[:400]))
 
 
 def norm(u):
@@ -119,13 +126,20 @@ def read_log(days):
 
 def known():
     """Khách / đơn đã có mặt trên sổ (cả 3 nguồn + gửi bù) -> không thêm lần nữa, tránh 1 việc hiện 2 nơi."""
-    since = (dt.date.today() - dt.timedelta(days=60)).isoformat()
+    # GIẢM TẢI SUPABASE (chủ shop chốt 24/12/2026): trước đây đọc select=* của 60 ngày, 30 phút/lần
+    # -> ~1,1 MB/lượt ≈ 1,6 GB/tháng (1/3 hạn mức gói miễn phí). Giờ chỉ nhìn 30 ngày và chỉ lấy
+    # tên khách + mã đơn + vài cờ nhỏ để biết dòng đó có thành thẻ trên web không (KHÔNG lấy nội dung chat).
+    # ĐỪNG đổi lại select=*.
+    since = (dt.date.today() - dt.timedelta(days=30)).isoformat()
     users, orders, quiet = set(), set(), {}
+    cot = {'cskh_chat_errors': 'platform,customer,order_code',
+           'cskh_returns': 'platform,customer,order_code,needs_action,acked_at,errlog_status',
+           'cskh_reviews': 'platform,customer,order_code,needs_action,acked_at,errlog_status'}
     for tbl, col, datecol in (('cskh_chat_errors', 'customer', 'chat_date'),
                               ('cskh_returns', 'customer', 'request_date'),
                               ('cskh_reviews', 'customer', 'review_date')):
         try:
-            rows = sb('GET', '%s?select=*&%s=gte.%s&limit=2000' % (tbl, datecol, since))
+            rows = sb('GET', '%s?select=%s&%s=gte.%s&limit=2000' % (tbl, cot[tbl], datecol, since))
         except RuntimeError as e:
             raise RuntimeError('không đọc được %s: %s' % (tbl, e))
         for r in rows:
@@ -261,10 +275,12 @@ def log_orders(days=60):
 
 
 def fill_codes(dry):
-    since = (dt.date.today() - dt.timedelta(days=45)).isoformat()
+    since = (dt.date.today() - dt.timedelta(days=30)).isoformat()   # 30 ngày + ít cột: giảm tải Supabase 24/12/2026
     logmap, calls, filled, left = None, 0, 0, 0
+    cot = 'id,platform,customer,order_code,errlog_status,shop_error_kind,needs_action'
     for tbl, datecol in (('cskh_chat_errors', 'chat_date'), ('cskh_returns', 'request_date'), ('cskh_reviews', 'review_date')):
-        rows = sb('GET', '%s?select=*&%s=gte.%s&acked_at=is.null&errlog_code=is.null&order=id.desc&limit=500' % (tbl, datecol, since))
+        rows = sb('GET', '%s?select=%s,%s%s&%s=gte.%s&acked_at=is.null&errlog_code=is.null&order=id.desc&limit=500' % (
+            tbl, cot, datecol, ',progress_note' if tbl == 'cskh_chat_errors' else '', datecol, since))
         for r in rows or []:
             if (r.get('errlog_status') or 'none') == 'dismissed':
                 continue
