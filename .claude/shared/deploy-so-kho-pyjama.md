@@ -27,3 +27,10 @@ Script in `diff --stat` trước khi commit chính là để thấy ngay nếu b
 **Sự cố 23/12/2026 (lý do chép mọi file thay vì liệt kê):** bản script đầu liệt kê cứng 4 file; PC vừa thêm `tra-cuu.js` mới cùng ngày,
 deploy xong index.html live gọi `tra-cuu.js` mà file không có (404), ô Tra cứu không hiện. Giờ chép hết `*.html *.js`; thêm file mới
 trong `sokho-luong-moi/` thì tự theo.
+
+
+**Bẫy khi THÊM FILE MỚI vào `sokho-luong-moi/` (gặp thật 23/12/2026 với `tra-cuu.js`):** script
+`deploy-sokho.ps1` đọc danh sách `$Files` lúc khởi động rồi mới `git pull`, nên lượt deploy đầu tiên
+sau khi thêm file vào danh sách vẫn dùng danh sách cũ → file mới không được chép (index.html lên trước,
+file .js mới chưa lên, trang báo lỗi 404 cho tới lượt sau). Thêm file mới thì: (a) chạy script 2 lần,
+hoặc (b) push thẳng từ Mac bằng token nhúng trong remote repo chính (xem memory máy Mac).
