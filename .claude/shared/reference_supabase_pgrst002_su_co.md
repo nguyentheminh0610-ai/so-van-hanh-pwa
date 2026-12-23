@@ -215,3 +215,24 @@ Thay cách cũ "đếm lượt tích đi ở Sổ Kho × tỷ lệ đơn 1/2/3/4
 - Chưa có dòng `sapo` nào thì web tự lùi về cách cũ.
 - So 6 ngày 17–22/12: Sapo 2.774 đơn, Sổ Kho tích đi 2.764 đơn; tồn ước tính 2 cách lệch dưới 0,3 kg.
 - **Chỗ dễ sai:** job hỏng nhiều ngày thì số tồn chỉ còn là ước theo trung bình (dòng chú thích ở tab 7 ghi rõ "tới hết ngày nào"); đơn gộp nhiều đơn vào 1 túi và túi hỏng/dùng việc khác Sapo không biết; đơn gửi bù tạo ngoài sàn (SPX) không được đếm. Lệch thì kho điền lại "Tồn hiện tại".
+
+## Rà ngoài Sổ Kho: Sổ Vận Hành + job PC cũng dùng chung Supabase (đo 24/12/2026)
+
+Chủ shop hỏi "các dự án khác có ảnh hưởng không". Có: Sổ Vận Hành (`init.js`, `cskh.js`, `koc.js`,
+`resend.js`) và mọi job PC đều gọi cùng project Supabase với Sổ Kho. Số đo (KB thô / KB nén):
+
+- **Job `Claude - Doi soat chat hau mai` (30 phút/lần, cả đêm) là chỗ tốn nhất còn lại: ~1,1 MB/lượt
+  không nén ≈ 1,6 GB/tháng** (gần 1/3 hạn mức 5 GB). `scripts/doi_soat_chat.py` đọc `select=*` 60 ngày
+  của `cskh_chat_errors`/`cskh_returns`/`cskh_reviews` (hàm `known()`), rồi đọc lại 45 ngày lần nữa
+  (`fill_codes()`), `sb()` không gửi `Accept-Encoding: gzip`. **CHƯA SỬA** (chủ shop đang cân nhắc,
+  24/12/2026). Hướng đề xuất: giữ 60 ngày nhưng chỉ `select` cột cần + gzip (còn ~0,02 GB/tháng).
+  Đừng hạ số ngày: khách trả hàng 20 ngày trước rồi hôm nay chat báo lỗi sẽ bị tạo thẻ trùng.
+- `Claude - Watchdog` (30 phút/lần): 16 KB/lượt. **Đã bật gzip 24/12/2026** (chủ shop duyệt).
+- `Claude - KOC cap nhat ngay` (hỏi `koc_sync_requests` MỖI PHÚT = 43.000 câu/tháng, tính vào Log):
+  **chủ shop chốt "bỏ hẳn" 24/12/2026** → task đã Disable (không xoá), nút "Cập nhật ngay" ở tab KOC
+  đã ẩn (`hidden` trong `koc.js`). Số KOC vẫn tự kéo theo task `Claude - Dong bo KOC` lúc 09:00.
+  KHÔNG chạy lại `scripts/setup-koc-sync-task.ps1` nếu chưa hỏi chủ shop (nó cài lại task mỗi phút).
+- `Claude - Dong bo hoan ve` (1 giờ/lần): ~57 KB nén/lượt ≈ 40 MB/tháng. Chưa cho nghỉ đêm.
+- Sổ Vận Hành tab Hậu mãi: mỗi lần mở tab tải lại ~145 KB nén. Tab KOC ~38 KB, lương ~26 KB/tháng tính.
+- Trong Sổ Kho, từng thao tác rất nhẹ (tìm đơn 1–2 KB, tích đơn ~1 KB, mở trang ~40 KB). Cái tốn là
+  SỐ TAB MỞ CẢ NGÀY: mỗi tab ~0,2–0,3 GB/tháng (câu nhịp 15 giây + tải lại khi máy khác tích đơn).

@@ -315,7 +315,7 @@ function kocRender(){
   if (kyEl) kyEl.textContent = channels.length ? 'đến ' + (fmtDMY(channels[0].ky_den) || channels[0].ky_den) : 'chưa có số kỳ này';
 
   bodyEl.innerHTML = `
-    ${channels.length ? '' : '<p class="cskh-quiet">Chưa có số liệu kỳ ' + kocKy + ' ngày — bấm "Cập nhật ngay" hoặc chờ lượt tự động kế tiếp.</p>'}
+    ${channels.length ? '' : '<p class="cskh-quiet">Chưa có số liệu kỳ ' + kocKy + ' ngày — chờ lượt tự động kế tiếp.</p>'}
     ${kocCardSanHtml(channels, truoc)}
     ${kocHangSheetHtml(scores, samples)}
     <div class="zone"><span class="z-num">1</span><span class="z-title">Top KOC theo GMV</span><span class="z-note">top ${KOC_TOP_KENH} mỗi kênh${ky ? ' · ' + esc(ky) : ''}</span></div>
@@ -333,13 +333,13 @@ function buildKocScreenHTML(){
       `<button type="button" data-ky="${k}">${k} ngày</button>`).join('')}</span><span id="koc-ky" class="koc-kyden"></span></div>
     <div class="koc-capnhat">
       <span class="up-status" id="koc-updated">Đang tải…</span>
-      <button type="button" class="btn-rs" id="koc-sync-btn">↻ Cập nhật ngay</button>
+      <button type="button" class="btn-rs" id="koc-sync-btn" hidden>↻ Cập nhật ngay</button>
     </div>
   </div>
   <div id="koc-body"></div>
   <footer>
     <p><b>Nguồn:</b> số liệu kênh lấy từ TikTok Affiliate Center (API của chính trang Phân tích). Phần % duyệt / đã lên bài lấy từ Google Sheet "Bảng Chấm Điểm KOC". Trang này chỉ đọc.</p>
-    <p><b>Cập nhật:</b> PC trực tự kéo số từ TikTok 2 ngày/lần lúc 09:00, mỗi lượt kéo cả kỳ 7 ngày và 30 ngày (tính lùi từ lúc kéo), kèm số kỳ liền trước để so sánh (▲/▼ = thay đổi so với 7 hoặc 30 ngày ngay trước đó). Bấm "Cập nhật ngay" để PC kéo luôn (mất khoảng 1–3 phút, PC phải đang bật).</p>
+    <p><b>Cập nhật:</b> PC trực tự kéo số từ TikTok 2 ngày/lần lúc 09:00, mỗi lượt kéo cả kỳ 7 ngày và 30 ngày (tính lùi từ lúc kéo), kèm số kỳ liền trước để so sánh (▲/▼ = thay đổi so với 7 hoặc 30 ngày ngay trước đó).</p>
   </footer>`;
 }
 
@@ -355,7 +355,7 @@ function kocHienGioCapNhat(){
   const cuNgay = kenh.length ? Math.floor((Date.now() - new Date(kenh[kenh.length - 1])) / 864e5) : 0;
   statusEl.classList.toggle('err', cuNgay >= KOC_CU_NGAY);
   statusEl.textContent = !last ? 'Chưa có dữ liệu'
-    : cuNgay >= KOC_CU_NGAY ? '⚠ Số từ sàn đã cũ ' + cuNgay + ' ngày — PC trực chưa kéo được, bấm Cập nhật ngay'
+    : cuNgay >= KOC_CU_NGAY ? '⚠ Số từ sàn đã cũ ' + cuNgay + ' ngày — PC trực chưa kéo được, báo em kiểm tra'
     : 'Cập nhật ' + last.toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' });
 }
 
@@ -375,7 +375,10 @@ async function refreshKoc(){
   }
 }
 
-/* ------------------------- nút "Cập nhật ngay" (23/11/2026) ----------------
+/* TẮT 24/12/2026 (chủ shop chốt "bỏ hẳn"): task `Claude - KOC cap nhat ngay` hỏi Supabase MỖI PHÚT
+   (43.000 câu/tháng, tính vào hạn mức Log đang vượt) nên đã Disable trên PC; nút bị ẩn (hidden).
+   Muốn bật lại: Enable task + bỏ chữ hidden ở nút. Code dưới giữ nguyên để bật lại được.
+   ------------------------- nút "Cập nhật ngay" (23/11/2026) ----------------
    Web KHÔNG tự vào TikTok được (cần Chrome đã đăng nhập trên PC trực). Nút chỉ
    ghi 1 dòng 'pending' vào koc_sync_requests; task `Claude - KOC cap nhat ngay`
    trên PC dò bảng này mỗi phút, thấy lệnh thì chạy tools/koc_auto_sync.py rồi
