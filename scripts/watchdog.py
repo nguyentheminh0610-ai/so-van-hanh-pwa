@@ -21,7 +21,7 @@ Kiem:
 Telegram: ~/.config/telegram/credentials.json (ngoai repo). Chua co -> chi ghi log.
 Trang thai chong bao trung: C:/sokho/resend-data\watchdog_state.json (ngoai git).
 """
-import glob, json, os, re, sys, urllib.request, urllib.parse, datetime as dt
+import glob, gzip, json, os, re, sys, urllib.request, urllib.parse, datetime as dt
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SB = 'https://dyvublxyrldmmnsrfvpz.supabase.co/rest/v1'
@@ -31,8 +31,14 @@ NOW = dt.datetime.now(dt.timezone.utc)
 
 
 def get(path):
-    req = urllib.request.Request(SB + '/' + path, headers={'apikey': KEY, 'Authorization': 'Bearer ' + KEY})
-    return json.load(urllib.request.urlopen(req, timeout=30))
+    # doc nen (24/12/2026): giam dung luong tai tu Supabase, ket qua khong doi
+    req = urllib.request.Request(SB + '/' + path, headers={'apikey': KEY, 'Authorization': 'Bearer ' + KEY,
+                                                           'Accept-Encoding': 'gzip'})
+    with urllib.request.urlopen(req, timeout=30) as r:
+        b = r.read()
+        if r.headers.get('Content-Encoding') == 'gzip':
+            b = gzip.decompress(b)
+    return json.loads(b.decode('utf-8'))
 
 
 def ts(s):
