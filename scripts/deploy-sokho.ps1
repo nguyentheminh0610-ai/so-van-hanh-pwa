@@ -7,7 +7,7 @@
 $ErrorActionPreference = "Stop"
 $RepoDir = Split-Path -Parent $PSScriptRoot
 $Src = Join-Path $RepoDir "sokho-luong-moi"
-$Files = @("index.html", "don-ton.js", "nhap-hang.js", "quy-trinh-kho.html")
+$Files = @("index.html", "don-ton.js", "nhap-hang.js", "tra-cuu.js", "quy-trinh-kho.html")
 $Tmp = Join-Path $env:TEMP ("skpj-" + (Get-Date -Format "yyyyMMdd-HHmmss"))
 
 Write-Host "[1/4] Keo ban moi nhat cua repo chinh..."

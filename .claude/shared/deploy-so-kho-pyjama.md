@@ -1,7 +1,7 @@
 # Deploy web Sổ Kho Pyjama (chốt 23/12/2026, chạy được cả Mac lẫn PC)
 
 Web nhân viên kho dùng: https://nguyentheminh0610-ai.github.io/so-kho-pyjama/ — repo riêng `nguyentheminh0610-ai/so-kho-pyjama`.
-**Nguồn chuẩn để sửa là `sokho-luong-moi/` trong repo này** (`index.html`, `don-ton.js`, `nhap-hang.js`, `quy-trinh-kho.html`).
+**Nguồn chuẩn để sửa là `sokho-luong-moi/` trong repo này** (`index.html`, `don-ton.js`, `nhap-hang.js`, `tra-cuu.js` (ô Tra cứu 1 mã, thêm 23/12/2026), `quy-trinh-kho.html`).
 Sửa xong commit + push repo này như thường, rồi deploy:
 
 ```powershell
