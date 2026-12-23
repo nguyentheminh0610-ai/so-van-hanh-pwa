@@ -10,6 +10,11 @@ lượt mở thread; **nhóm 2** (không ảnh hưởng) → chỉ **Tin 2**. Ph
 [bảng chốt](reference_return_reason_fault_classification.md). Chỉ gửi khi thread
 chưa có người nhắn (Hard rule 3).
 
+**Ngoại lệ (chốt 24/12/2026):** nhóm 1 mà thread đã có shop nhắn nhưng **chưa đề cập xử lý trả hàng /
+đổi hàng / đổi lý do** (chỉ nói chuyện khác) → vẫn gửi **Tin 1** (riêng Tin 1). Shop đã đề cập xử lý
+trả hàng (vd luồng chat hàng lỗi đã hướng dẫn đổi "Đổi ý" + mã 10k) → không nhắn. Chi tiết ở Hard rule 3
+của `review-return-check/SKILL.md`. Lý do: ca nguywnvanduongg 01/12/2026.
+
 ---
 
 ## HƯỚNG DẪN KHÁCH ĐỔI HÀNG / TRẢ HÀNG / HOÀN TIỀN (chốt 19/11/2026)

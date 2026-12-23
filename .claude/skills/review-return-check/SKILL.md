@@ -68,6 +68,23 @@ version) but go reconcile the doc, the shop owner corrects this often.
    already being handled. Only message genuinely untouched threads (the
    system's auto shipping-tracking card with no human reply yet counts as
    untouched).
+   - **Ngoại lệ cho Tin 1 "nhờ đổi lý do" (chốt 24/12/2026, thay cho việc bỏ qua cả thread):**
+     **Sự cố 01/12/2026** (nguywnvanduongg, đơn 587465224665138717): luồng chat đã xin lỗi + hướng
+     dẫn đổi + gửi mã 10k lúc 12:25, khách vẫn tạo yêu cầu trả hàng lý do "Chất lượng kém"; lượt quét
+     tối thấy thread có shop nhắn nên bỏ qua hết → không ai nhờ khách đổi lý do, shop bị tính lỗi.
+     Vì vậy với yêu cầu trả hàng **nhóm 1** mà thread đã có shop nhắn, **ĐỌC NỘI DUNG tin shop đã gửi**
+     rồi quyết:
+     - Shop đã **đề cập việc xử lý trả hàng / đổi hàng** (hướng dẫn đổi/trả, nhờ đổi lý do sang "Đổi ý",
+       gửi mã đặt lại đơn, hỏi khách muốn đổi hay trả...) → **KHÔNG nhắn thêm**, vẫn báo sổ như cũ.
+     - Shop chỉ nói **chuyện khác không liên quan** đến xử lý trả hàng / đổi lý do (hỏi size, báo giờ
+       giao, trả lời câu hỏi sản phẩm, chào hỏi, xin ảnh bằng chứng nhưng chưa nói hướng xử lý...) →
+       **VẪN gửi Tin 1** (chỉ Tin 1, không gửi Tin 2 / 3a / 3b, vì shop đã đang trò chuyện). Ghi
+       `message_note` "thread có shop nhắn về <việc khác>, chưa đề cập xử lý trả hàng → đã nhắn Tin 1".
+     - Không chắc nội dung đã đề cập xử lý trả hàng hay chưa → coi là đã đề cập (không nhắn), ghi
+       `action_note` để chủ shop xem.
+     - Khách **đang tranh chấp** (Hard rule 4) → vẫn không tự nhắn.
+     Nhóm 2 (lý do không ảnh hưởng shop) và đánh giá: giữ nguyên quy tắc cũ (thread đã có người nhắn
+     thì bỏ qua).
 4. A case where the **customer is disputing something** (e.g. "mình chưa
    nhận được tiền" after an auto-refund) is not a first-contact case — it's
    a live dispute. Don't reply to it yourself; flag it to the shop owner in
@@ -91,7 +108,8 @@ Với mỗi yêu cầu **trả hàng/hoàn tiền** (cả TikTok lẫn Shopee) t
   gửi Tin 3 thay Tin 2 — xem mục B2 ngay dưới.
 - Đơn **huỷ trước khi lấy hàng / giao không thành công / hoàn do không giao được**
   không phải khách yêu cầu trả hàng → chỉ ghi sổ, không nhắn, không báo.
-- Hard rule 3 giữ nguyên (thread đã có người nhắn → không nhắn thêm), nhưng
+- Hard rule 3 giữ nguyên (thread đã có người nhắn → không nhắn thêm), **trừ ngoại lệ Tin 1 cho
+  nhóm 1 (24/12/2026): shop nhắn chuyện khác chưa đề cập xử lý trả hàng thì vẫn gửi Tin 1**, nhưng
   **việc BÁO SỔ bên dưới vẫn làm đủ**, không phụ thuộc có nhắn hay không.
 
 **Báo lên Sổ Vận Hành** (`needs_action = true`, luôn kèm `order_code` + `action_note`
