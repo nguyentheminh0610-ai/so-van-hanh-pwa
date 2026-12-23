@@ -75,6 +75,23 @@ mới thì Sổ Kho không khớp, đơn nằm mãi ở "Đã xử lý, chưa đ
   (có mã vận đơn, kho chưa tích đi). Sapo KHÔNG ghi việc in phiếu (soát 1.140 phiếu giao, `print_jobs` đều rỗng) nên chưa tách được
   "đã in" với "chưa in".
 
+### Trạng thái thật của kiện tích hoàn: tra 1 lượt lúc 20:00 (chủ shop chốt 23/12/2026)
+- **Vì sao:** lúc quét "Tích đơn hoàn" bạn kho chỉ chọn Hoàn trả / Huỷ-bom, không biết kiện đó trên sàn là gì; có lúc quét nhầm
+  đơn đang chờ đi hoặc đơn không thuộc diện hoàn / huỷ / trả. Chủ shop cân 2 cách và chọn: **ban ngày cứ quét như cũ, không tra
+  lúc quét** (Supabase tháng 12 đã vượt 5 GB egress, tra từng lượt quét kiểu ô tìm đầu trang tải ~127 KB/lượt), **20:00 PC tra hết**.
+- **Job:** `tools/sync_return_status.py --ghi-so`, chạy trong task Windows "Claude - Don chua lay" (`scripts/run-don-chua-lay.ps1`),
+  sau job chốt 16h. Không tốn token. Ghi vào cột `order_status` của `warehouse_return_checks`, không đụng `return_type`.
+- **Nguồn tra:** bảng phiếu trả `platform_returns_feed` trước (khớp mã hoàn hoặc mã chiều đi), không có thì hỏi thẳng Sapo
+  `/admin/orders.json?query=<mã>` (không bị giới hạn 10 ngày), rồi tới việc "Gửi đơn bù".
+- **Nhãn:** Giao không thành công · Khách trả hàng · Huỷ trước khi giao · Huỷ khi đang giao · Đơn gửi bù quay về. Nhãn bất thường
+  bắt đầu bằng "⚠": Đang chờ đi · Đã tích đi, chờ hãng lấy · Đang giao, sàn chưa báo hoàn · Đã giao thành công · Huỷ khi chưa rời kho ·
+  Hoàn tiền, khách không phải trả hàng · Không tìm thấy đơn · Không thấy trên Sapo, kho có tích đi.
+- Mỗi tối tra lại cả kiện 7 ngày gần đây còn trống hoặc đang "⚠" (sàn báo hoàn chậm, hôm sau tự hết ⚠).
+- **Trên Sổ Kho:** mục 4. Danh sách → Tích đơn hoàn, cột "Sàn · trạng thái đơn"; gõ "⚠" vào ô tìm để lọc kiện cần xem.
+- Chạy thử 20/12 (160 kiện): 81 giao không thành công, 66 khách trả, 12 huỷ trước khi giao, 1 không tìm thấy. Đã ghi cho 166 dòng.
+- Giới hạn trạng thái sàn 10 ngày của ô tìm / tab Đơn tồn GIỮ NGUYÊN (chủ shop chốt 23/12/2026; tăng 15 ngày làm mọi máy tải nặng thêm).
+- Chưa làm (chủ shop chưa chốt): chặn đỏ ngay lúc quét nhầm đơn đang chờ đi; đánh dấu "Nghi rơi phiếu"; báo Telegram kiện ⚠.
+
 ### Trạng thái in phiếu đọc được trên 2 sàn (dò thử 23/12/2026, CHƯA đưa vào Sổ Kho)
 Chủ shop hỏi vì "Đã xử lý" (có mã vận đơn) chưa chắc là đã in phiếu. Sapo không ghi việc in, nhưng 2 sàn có:
 - **TikTok:** Quản lý đơn hàng → tab "Cần gửi" → bộ lọc **"Trạng thái nhãn"**: Chưa in / Đã in / In không thành công.
