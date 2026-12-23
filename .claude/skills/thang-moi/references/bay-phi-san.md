@@ -84,6 +84,15 @@ Kiểm 5 tháng (03, 06, 07, 08, 09/2026): phần các khoản đã biết vư�
 
 → Phí sàn TikTok = `|Tổng phí| − |thuế| + |phí VC trả hàng|`.
 
+> ⚠️ **Nghi vấn 24/12/2026 — CHƯA sửa code, chờ chủ shop quyết.** Soi từng dòng
+> file T11/2026: cột `Phí vận chuyển của người bán` **đã gồm** `Phí vận chuyển
+> trả hàng thực tế` (16/16 dòng khớp tới từng đồng), và "Tổng phí" gồm cột "người
+> bán". Tức là hiện tượng "các khoản đã biết vượt Tổng phí đúng bằng ship trả
+> hàng" ở trên có thể do bảng chi tiết liệt kê ship trả hàng 2 lần, chứ không
+> phải "Tổng phí" thiếu nó. Nếu đúng thì công thức trên đang cộng dư ship trả
+> hàng (T11/2026: 245.700đ = 0,09% phí sàn TikTok). Chi tiết ở
+> [goi-hoan-phi-van-chuyen.md](../../../shared/goi-hoan-phi-van-chuyen.md) mục 7.
+
 Lỗi 4 + 5 cộng lại làm phí sàn TikTok lệch **1.223.096đ** trong 12 tháng.
 
 ## 6. Đừng kẹp phần dư về 0
@@ -113,6 +122,18 @@ phí vận chuyển của nền tảng − phí vận chuyển của khách hàn
 là số ròng** shop chịu, không cần cộng thêm 2 cột kia.
 
 ---
+
+## 9. Khu "Hiệu quả sàn" (Slove / Tlove / Voucher extra / gói ship) — chuẩn lại 24/12/2026
+
+Ý nghĩa từng thẻ, công thức, giá + điều khoản 2 gói hoàn phí vận chuyển và 3 bẫy
+của file tài chính TikTok (ship "người bán" đã gồm ship trả hàng; đơn giao không
+thành công tách 2 dòng; đơn 0đ hàng mẫu KOC không phải ship hoàn) nằm ở
+[goi-hoan-phi-van-chuyen.md](../../../shared/goi-hoan-phi-van-chuyen.md). Đọc file
+đó trước khi sửa mục 5, 5b, 7b, 8, 9b của `calc.js`.
+
+Tóm tắt: Slove/Tlove = sàn chi ra ÷ tổng phí sàn, **cả tử và mẫu trên đơn quyết
+toán trong kỳ** (áp đúng quy tắc số 1 ở trên — bản cũ của Slove lấy tử từ đơn
+đặt trong kỳ nên T11/2026 ra 1,04 thay vì 0,93).
 
 ## Số nền để đối chiếu (sau khi vá hết, tính tới 28/10/2026)
 
