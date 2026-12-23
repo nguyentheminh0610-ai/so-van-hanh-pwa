@@ -13,7 +13,7 @@ powershell -ExecutionPolicy Bypass -File scripts\deploy-sokho.ps1
 bash scripts/deploy-sokho.sh
 ```
 
-Script tự: pull repo chính → clone `so-kho-pyjama` → chép 4 file → in `diff --stat` → commit → push. Không khác gì thì không commit.
+Script tự: pull repo chính → clone `so-kho-pyjama` → chép **mọi file .html/.js** → in `diff --stat` → commit → push. Không khác gì thì không commit.
 File `.sql` trong `sokho-luong-moi/` **không deploy**, đó là lệnh chạy tay 1 lần trên Supabase.
 
 **Lịch sử 23/12/2026:** Mac clone trần rồi push `so-kho-pyjama` bị GitHub từ chối (credential Keychain không còn hợp lệ). Hoá ra remote
@@ -23,3 +23,7 @@ của repo chính đã có sẵn credential dùng được cho cả 2 repo → `
 **Bẫy cũ (1/12/2026):** từng có lúc PC sửa thẳng trong `so-kho-pyjama` mà quên chép về `sokho-luong-moi/`, hai bản lệch nhau nhiều ngày.
 Script in `diff --stat` trước khi commit chính là để thấy ngay nếu bản live có thay đổi lạ (nhiều dòng bị xoá) → dừng lại, chép bản live về
 `sokho-luong-moi/` trước rồi mới sửa tiếp.
+
+**Sự cố 23/12/2026 (lý do chép mọi file thay vì liệt kê):** bản script đầu liệt kê cứng 4 file; PC vừa thêm `tra-cuu.js` mới cùng ngày,
+deploy xong index.html live gọi `tra-cuu.js` mà file không có (404), ô Tra cứu không hiện. Giờ chép hết `*.html *.js`; thêm file mới
+trong `sokho-luong-moi/` thì tự theo.

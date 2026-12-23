@@ -2,7 +2,7 @@
 # GitHub Pages build xong sau ~30 giay: https://nguyentheminh0610-ai.github.io/so-kho-pyjama/
 # Chay tren PC (git tren PC da co credential GitHub). Dung: powershell -ExecutionPolicy Bypass -File scripts\deploy-sokho.ps1
 # Viet 23/12/2026 vi Mac khong push duoc repo so-kho-pyjama (keychain bi GitHub tu choi).
-# CHI chep cac file duoi day; SQL trong sokho-luong-moi/ la de chay tay tren Supabase, khong deploy.
+# Chep moi file .html/.js; SQL trong sokho-luong-moi/ la de chay tay tren Supabase, khong deploy.
 
 $ErrorActionPreference = "Stop"
 $RepoDir = Split-Path -Parent $PSScriptRoot
