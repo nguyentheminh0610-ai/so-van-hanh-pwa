@@ -1,0 +1,39 @@
+# Deploy web So Kho Pyjama (nhan vien kho dung): chep file tu sokho-luong-moi/ sang repo so-kho-pyjama roi push.
+# GitHub Pages build xong sau ~30 giay: https://nguyentheminh0610-ai.github.io/so-kho-pyjama/
+# Chay tren PC (git tren PC da co credential GitHub). Dung: powershell -ExecutionPolicy Bypass -File scripts\deploy-sokho.ps1
+# Viet 23/12/2026 vi Mac khong push duoc repo so-kho-pyjama (keychain bi GitHub tu choi).
+# CHI chep cac file duoi day; SQL trong sokho-luong-moi/ la de chay tay tren Supabase, khong deploy.
+
+$ErrorActionPreference = "Stop"
+$RepoDir = Split-Path -Parent $PSScriptRoot
+$Src = Join-Path $RepoDir "sokho-luong-moi"
+$Files = @("index.html", "don-ton.js", "nhap-hang.js", "quy-trinh-kho.html")
+$Tmp = Join-Path $env:TEMP ("skpj-" + (Get-Date -Format "yyyyMMdd-HHmmss"))
+
+Write-Host "[1/4] Keo ban moi nhat cua repo chinh..."
+Set-Location $RepoDir
+git pull --rebase -q origin main
+
+Write-Host "[2/4] Clone repo so-kho-pyjama (ban dang chay)..."
+git clone -q --depth 1 https://github.com/nguyentheminh0610-ai/so-kho-pyjama.git $Tmp
+if ($LASTEXITCODE -ne 0) { Write-Host "[LOI] Khong clone duoc."; exit 1 }
+
+Write-Host "[3/4] Chep file va xem khac gi..."
+foreach ($f in $Files) {
+    $p = Join-Path $Src $f
+    if (Test-Path $p) { Copy-Item $p (Join-Path $Tmp $f) -Force } else { Write-Host "  (bo qua, khong co) $f" }
+}
+Set-Location $Tmp
+git -c core.autocrlf=false add -A
+git diff --cached --stat
+git diff --cached --quiet
+if ($LASTEXITCODE -eq 0) { Write-Host "Ban live da giong het, khong co gi de deploy."; Set-Location $RepoDir; Remove-Item -Recurse -Force $Tmp; exit 0 }
+
+Write-Host "[4/4] Commit + push..."
+$msg = if ($args.Count -gt 0) { $args -join " " } else { "Deploy So Kho tu so-van-hanh-pwa " + (Get-Date -Format "dd/MM/yyyy HH:mm") }
+git -c user.name=nguyentheminh0610-ai -c user.email=nguyentheminh0610@gmail.com commit -q -m $msg
+git push -q origin HEAD:main
+if ($LASTEXITCODE -ne 0) { Write-Host "[LOI] Push that bai. Thu mo GitHub Desktop / kiem tra credential."; exit 1 }
+Write-Host "DA DEPLOY. Cho ~30 giay roi tai lai So Kho (Ctrl+F5)."
+Set-Location $RepoDir
+Remove-Item -Recurse -Force $Tmp
