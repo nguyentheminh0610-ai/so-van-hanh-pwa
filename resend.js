@@ -4,23 +4,27 @@
    cskh.js (tab "Hậu mãi", nhóm "Duyệt gửi bù"). Luồng + mẫu tin:
    .claude/skills/resend-missing-item/references/resend-flow-batch-2026-11-17.md
 
-   Trang này ghi vào DB ĐÚNG MỘT VIỆC: đổi status khi anh bấm nút. Mọi lần đổi
+   CÒN 1 LẦN DUYỆT (chủ shop chốt 24/12/2026, thay "duyệt 2 lần" 17/11): đủ thông tin là task tự
+   tạo đơn SPX; anh chỉ duyệt khi đã có PDF + kết quả đối chiếu. Bấm Duyệt là trang ghi luôn
+   đơn vào Sổ Kho (resendPushSoKho), lượt CSKH kế tiếp nhắn khách mã vận đơn.
+
+   Ngoài việc đó, trang chỉ đổi status khi anh bấm nút. Mọi lần đổi
    đều CÓ ĐIỀU KIỆN (PATCH ...&status=eq.<cũ>) nên bấm 2 lần / 2 máy cùng bấm
    không làm hỏng trạng thái. Không có SĐT/địa chỉ đầy đủ trong bảng.
 ============================================================================ */
 const RESEND_RUN_HOUR = 15;      // mốc kho: PDF vào Sổ Kho trước 15h30 (chốt 18/11/2026)
-const RESEND_CHECK2_MIN = 10;    // duyệt lần 2 trước 15h10 để kịp 15h30 (kho đóng hàng muộn nhất 16h)
+const RESEND_CHECK2_MIN = 10;    // duyệt trước 15h10 để kịp 15h30 (kho đóng hàng muộn nhất 16h)
 const RESEND_LOOKBACK_DAYS = 14; // case đã xong chỉ hiện trong 14 ngày
 let resendRows = null;
 
 const RESEND_STATUS = {
   collecting:     'Đang hỏi thông tin khách',
   verifying:      'Chờ khách xác nhận thông tin',
-  wait_approve_1: 'Đã gửi khách xác minh · chờ anh duyệt lần 1 (khách trả lời "đúng" trước thì tự chạy)',
-  approved:       'Đã duyệt lần 1 — đang tạo đơn',
+  wait_approve_1: 'Đủ thông tin nhưng em chưa tự tạo được đơn',
+  approved:       'Đủ thông tin — lượt CSKH kế tiếp tạo đơn SPX',
   creating:       'Đang tạo đơn SPX',
-  wait_approve_2: 'Chờ anh duyệt lần 2',
-  finalizing:     'Đang ghi Sổ Kho + nhắn khách',
+  wait_approve_2: 'Đã tạo đơn SPX — chờ anh duyệt',
+  finalizing:     'Anh đã duyệt — đang ghi Sổ Kho + nhắn khách',
   done:           'Xong',
   stalled:        'Treo / thiếu thông tin',
   blocked:        'Anh đã chặn',
@@ -71,15 +75,24 @@ function resendErrBtns(r){
   return '<button class="btn-errskip" data-hm="tkwrite" data-kind="giao_thieu" data-rid="' + id + '">Sổ Kho: giao thiếu</button>'
     + '<button class="btn-errskip hm-other" data-hm="tkwriteask" data-rid="' + id + '">khác…</button>';
 }
+// Bước cuối của phiếu. Anh bấm duyệt SAU dòng [chờ anh] thì dòng đó hết hiệu lực: tính là task đang làm từ lúc anh bấm
+// (24/12/2026: duyệt xong thẻ vẫn báo "Em vướng: Đã tạo đơn — chờ anh duyệt" cho tới lượt CSKH sau).
+function resendLastEv(r){
+  const ev = cskhProgressParse(r.owner_note), last = ev.length ? ev[ev.length - 1] : null;
+  const okAt = r.status === 'finalizing' ? r.approved2_at : ['approved', 'creating'].includes(r.status) ? r.approved_at : null;
+  if (last && last.state === 'chờ anh' && okAt && new Date(okAt) >= last.at)
+    return Object.assign({}, last, { state: 'đang làm', at: new Date(okAt), label: cskhStamp(new Date(okAt).getTime()) });
+  return last;
+}
 // Phiếu `collecting` mà bước cuối task ghi là [chờ anh], hoặc stall_reason báo tranh chấp → cần anh, không được chìm vào nhóm "tự động"
 function resendOwnerWait(r){
   // Phiếu chưa xong mà CÓ VẤN ĐỀ phải luôn nằm ở nhóm "cần anh" (chốt 21/11/2026, phiếu #9 dừng ở approved vì thiếu giá/phường
   // nhưng bị chìm vào khung "tự động"): bước cuối [chờ anh], có lỗi gần nhất, hoặc đứng quá mốc (đang làm ≥ 1h, chờ khách ≥ 4h).
   if (!['collecting', 'approved', 'creating', 'finalizing'].includes(r.status)) return false;
   if (r.last_error) return true;
-  const ev = cskhProgressParse(r.owner_note);
-  if (ev.length){
-    const last = ev[ev.length - 1], hrs = (Date.now() - last.at.getTime()) / 3600000;
+  const last = resendLastEv(r);
+  if (last){
+    const hrs = (Date.now() - last.at.getTime()) / 3600000;
     if (last.state === 'chờ anh') return true;
     if (last.state === 'đang làm' && hrs >= 1) return true;
     if (last.state === 'chờ khách' && hrs >= 4) return true;
@@ -117,15 +130,7 @@ function resendMinText(m){
 // case này; task ghi lúc khách xác nhận: trước 14h = hôm nay, sau 14h = ngày mai).
 function resendDeadline(row){
   const now = new Date();
-  const todayKey = cskhDateKey(cskhToday());
-  if (row.status === 'wait_approve_1' || row.status === 'approved'){
-    if (!row.run_date) return { text: 'Chưa có ngày chạy — task sẽ ghi sau', late: false };
-    const run = new Date(row.run_date + 'T' + String(RESEND_RUN_HOUR).padStart(2, '0') + ':00:00');
-    const mins = Math.round((run - now) / 60000);
-    if (row.status === 'approved') return { text: 'Phiên tạo đơn ' + RESEND_RUN_HOUR + 'h ' + (row.run_date === todayKey ? 'hôm nay' : fmtDMY(row.run_date)), late: false };
-    if (mins > 0) return { text: 'Duyệt trước ' + RESEND_RUN_HOUR + 'h ' + (row.run_date === todayKey ? 'hôm nay' : fmtDMY(row.run_date)) + ' (còn ' + resendMinText(mins) + ')', late: mins <= 30 };
-    return { text: 'Đã quá ' + RESEND_RUN_HOUR + 'h — case này sẽ trượt sang phiên ngày mai, cần tin xin lỗi khách', late: true };
-  }
+  if (row.status === 'approved') return { text: '', late: false };
   if (row.status === 'wait_approve_2'){
     const lim = new Date(now.getFullYear(), now.getMonth(), now.getDate(), RESEND_RUN_HOUR, RESEND_CHECK2_MIN);
     const mins = Math.round((lim - now) / 60000);
@@ -219,26 +224,26 @@ function resendChecklistHtml(r){
     '<span class="rs-chk ' + (c.ok ? 'y' : 'n') + '">' + (c.ok ? '✓' : '✗') + ' ' + c.label + '</span>').join('') + '</div>';
 }
 
-// ---- THANH TIẾN ĐỘ 6 BƯỚC (chốt 21/11/2026, thay cho đoạn "Tiến độ:" dài) -----------------------------
+// ---- THANH TIẾN ĐỘ 5 BƯỚC (chốt 21/11/2026; 24/12/2026 bỏ duyệt lần 1) -----------------------------
 // Bước hiện tại suy từ status + cột có sẵn, KHÔNG phụ thuộc câu chữ task ghi → không sai khi task đổi cách viết.
-const RESEND_STEPS = ['Hỏi thông tin', 'Xác minh + duyệt 1', 'Tạo đơn SPX', 'Duyệt lần 2', 'Ghi sổ + nhắn khách', 'Xong'];
+const RESEND_STEPS = ['Hỏi thông tin', 'Xác minh + tạo đơn SPX', 'Anh duyệt', 'Ghi sổ + nhắn khách', 'Xong'];
 function resendStepIndex(r){
   switch (r.status){
     case 'collecting': return 0;
-    case 'verifying': case 'wait_approve_1': return 1;
-    case 'approved': case 'creating': return 2;
-    case 'wait_approve_2': case 'blocked': return 3;
-    case 'finalizing': return 4;
-    case 'done': return 5;
-    default: return r.spx_tracking ? 3 : (r.msg_verify_at ? 1 : 0);   // stalled / cancelled: dừng ở bước đã tới
+    case 'verifying': case 'wait_approve_1': case 'approved': case 'creating': return 1;
+    case 'wait_approve_2': case 'blocked': return 2;
+    case 'finalizing': return 3;
+    case 'done': return 4;
+    default: return r.spx_tracking ? 2 : (r.msg_verify_at ? 1 : 0);   // stalled / cancelled: dừng ở bước đã tới
   }
 }
 function resendHolder(r){
   if (['done', 'cancelled'].includes(r.status)) return '';
-  if (r.status === 'wait_approve_1' || r.status === 'verifying') return 'anh duyệt hoặc khách xác nhận';
+  if (r.status === 'wait_approve_1') return 'anh bấm cho tạo đơn';
+  if (r.status === 'verifying') return 'chờ khách';
   if (r.status === 'wait_approve_2') return 'anh duyệt';
   if (r.status === 'stalled' || r.status === 'blocked') return 'anh xử lý';
-  const ev = cskhProgressParse(r.owner_note), st = ev.length ? ev[ev.length - 1].state : '';
+  const last = resendLastEv(r), st = last ? last.state : '';
   return st === 'chờ khách' ? 'chờ khách' : st === 'chờ anh' ? 'anh xử lý' : 'hệ thống đang làm';
 }
 function resendStepperHtml(r){
@@ -253,11 +258,10 @@ function resendStepperHtml(r){
 // Dòng ngắn "đang ở đâu / ai cầm / kẹt bao lâu" + lịch sử gập (câu chữ dài của task nằm trong lịch sử)
 function resendProgressHtml(r){
   const closed = ['done', 'cancelled', 'blocked'].includes(r.status);
-  const ev = cskhProgressParse(r.owner_note);
   const who = resendHolder(r);
   let head = '';
   if (!closed){
-    const last = ev.length ? ev[ev.length - 1] : null;
+    const last = resendLastEv(r);
     const hrs = last ? (Date.now() - last.at.getTime()) / 3600000 : 0;
     const limit = last ? (last.state === 'chờ khách' ? 4 : last.state === 'đang làm' ? 1 : 0) : 0;
     const stuck = !!limit && hrs >= limit;
@@ -300,17 +304,21 @@ function resendCardHtml(row, extraHtml, why, opts){
 
   let extra = '', btns = '';
   if (row.status === 'wait_approve_1'){
-    // Chốt 17/12/2026 (case an.le2k7 #30): còn yêu cầu hoàn tiền / trả hàng đang mở trên sàn thì KHÔNG duyệt lần 1 —
+    // Từ 24/12/2026 chỉ còn là đường dự phòng: phiếu cũ, hoặc lượt chạy tự động bị chặn không tạo được đơn.
+    // Chốt 17/12/2026 (case an.le2k7 #30): còn yêu cầu hoàn tiền / trả hàng đang mở trên sàn thì KHÔNG tạo đơn / KHÔNG duyệt —
     // task nhờ khách rút yêu cầu, khách rút xong task ghi tt=dong thì nút Duyệt hiện lại.
     // 17/12 (lần 3): bỏ nút Sửa món / Dừng (gần như không dùng) — cần thì chủ shop nhắn task
-    btns = reqOpen ? '<span class="rs-bad">⛔ chờ khách rút yêu cầu trên sàn rồi mới duyệt</span>' : resendBtn('Duyệt', 'ok', 'approve1', row);
+    btns = reqOpen ? '<span class="rs-bad">⛔ chờ khách rút yêu cầu trên sàn rồi mới tạo đơn</span>' : resendBtn('Cho tạo đơn', 'ok', 'approve1', row);
   } else if (row.status === 'wait_approve_2'){
     const url = resendPdfUrl(row);
-    extra = '<div class="rs-sub">Mã vận đơn mới: <b class="code">' + esc(row.spx_tracking || '—') + '</b>'
+    // Lần duyệt duy nhất: anh kiểm cả 2 việc ở đây — có thiếu thật không (ảnh khách gửi) và đơn tạo đúng không.
+    extra = (row.item_evidence ? '<div class="rs-sub">Bằng chứng: ' + esc(row.item_evidence) + '</div>' : '')
+      + '<div class="rs-sub">' + (row.customer_confirmed_at ? '✓ Khách đã xác nhận thông tin' : 'Khách chưa trả lời tin xác minh') + '</div>'
+      + '<div class="rs-sub">Mã vận đơn mới: <b class="code">' + esc(row.spx_tracking || '—') + '</b>'
       + (url ? ' <a class="lnk" href="' + esc(url) + '" target="_blank" rel="noopener">Xem PDF</a>' : ' <span class="rs-bad">(chưa có PDF)</span>') + '</div>'
       + resendCheckHtml(row.check_result)
       + (row.check_ok === false ? '<div class="rs-bad">Tự đối chiếu phát hiện chỗ KHÔNG khớp — xem kỹ trước khi duyệt</div>' : '');
-    btns = resendBtn('Duyệt lần 2', 'ok', 'approve2', row)
+    btns = (reqOpen ? '<span class="rs-bad">⛔ chờ khách rút yêu cầu trên sàn rồi mới duyệt</span>' : resendBtn('Duyệt → vào Sổ Kho', 'ok', 'approve2', row))
       + resendBtn('Chưa ổn', 'stop', 'block', row);
   } else if (row.status === 'verifying' || row.status === 'stalled'){
     btns = resendOverrideBtn(row);
@@ -340,7 +348,7 @@ function resendDoneRowHtml(row){
 // Hiển thị nằm ở cskh.js (tab "Hậu mãi", 19/11/2026) — file này giữ dữ liệu, thẻ và hành động.
 function resendGroups(rows){
   return {
-    // cần anh làm: 2 lần duyệt + case treo (duyệt dù khách chưa xác nhận / dừng)
+    // cần anh làm: 1 lần duyệt (sau khi có đơn SPX) + case treo (duyệt dù khách chưa xác nhận / dừng)
     // collecting mà đang THIẾU thông tin (stall_reason bắt đầu bằng "Thiếu") cũng hiện ở đây để anh thấy ngay thiếu gì
     need: rows.filter(r => ['wait_approve_1', 'wait_approve_2', 'verifying', 'stalled'].includes(r.status) || resendMissing(r) || resendOwnerWait(r)),
     running: rows.filter(r => ['collecting', 'approved', 'creating', 'finalizing'].includes(r.status) && !resendMissing(r) && !resendOwnerWait(r)),
@@ -362,9 +370,27 @@ const RESEND_ACTIONS = {
               body: (note) => ({ status: 'collecting', item_summary: note, item_confidence: 'high', owner_note: 'Anh sửa món → gửi lại tin xác minh', data_hash: null,
                                  customer_confirmed_at: null, confirm_slot: null, run_date: null, msg_verify_at: null, msg_ack_at: null }) },
   approve2: { from: ['wait_approve_2'], body: () => ({ status: 'finalizing', approved2_at: new Date().toISOString() }) },
-  block:    { from: ['wait_approve_2'], ask: 'Chỗ nào chưa ổn? (em sẽ không ghi Sổ Kho / không nhắn khách)', required: true,
+  block:    { from: ['wait_approve_2'], ask: 'Chỗ nào chưa ổn? (em sẽ không ghi Sổ Kho / không nhắn khách; đơn SPX đã tạo thì cần huỷ trên spx.vn)', required: true,
               body: (note) => ({ status: 'blocked', owner_note: note }) },
 };
+
+// Bấm Duyệt là đơn vào Sổ Kho ngay, không chờ lượt CSKH (chủ shop chốt 24/12/2026: "duyệt là đẩy đơn vào sổ kho luôn").
+// Nội dung dòng do task soạn sẵn lúc tạo đơn, ghi trong owner_note: `✚ viec=<mã đơn gốc> - 1 Quần Chất Lông-Shin 03 L`
+// (chuẩn tên ở .claude/shared/notice_naming.md). Thiếu dòng này / thiếu PDF → trả về false, lượt CSKH ghi như cũ (pha B).
+function resendNoticeText(r){
+  const l = String(r.owner_note || '').split('\n').filter(x => /^\s*✚\s*viec=/.test(x)).pop();
+  return l ? l.replace(/^\s*✚\s*viec=/, '').trim() : '';
+}
+async function resendPushSoKho(r){
+  const content = resendNoticeText(r);
+  if (r.sokho_notice_id) return true;
+  if (!content || !r.spx_tracking || !r.label_pdf) return false;
+  const had = await sbFetch('warehouse_notices?select=id&order_code=eq.' + encodeURIComponent(r.spx_tracking) + '&limit=1');
+  const rows = had && had.length ? had : await sbFetch('warehouse_notices', { method: 'POST', headers: { Prefer: 'return=representation' },
+    body: JSON.stringify({ category: 'gui_don_bu', order_code: r.spx_tracking, content: content, pdf_path: r.label_pdf, done: false }) });
+  await sbFetch('resend_cases?id=eq.' + encodeURIComponent(r.id), { method: 'PATCH', body: JSON.stringify({ sokho_notice_id: rows[0].id }) });
+  return true;
+}
 
 async function resendAct(btn){
   const def = RESEND_ACTIONS[btn.dataset.act];
@@ -379,16 +405,21 @@ async function resendAct(btn){
   }
   const id = btn.dataset.id;
   const cur = (resendRows || []).find(x => String(x.id) === String(id));
-  if (btn.dataset.act === 'approve1' && cur && cskhReqOpen(cskhReqMerge([cur.owner_note]))){
+  if (['approve1', 'approve2'].includes(btn.dataset.act) && cur && cskhReqOpen(cskhReqMerge([cur.owner_note]))){
     alert('Chưa duyệt được: khách còn yêu cầu hoàn tiền / trả hàng đang mở trên sàn (chốt 17/12/2026). Chờ khách rút yêu cầu rồi mới duyệt.');
     return;
   }
+  if (btn.dataset.act === 'approve2' && cur && cur.check_ok === false && !window.confirm('Kết quả đối chiếu có dòng KHÔNG khớp (✗). Vẫn duyệt và đẩy vào Sổ Kho?')) return;
   btn.disabled = true; const old = btn.textContent; btn.textContent = 'Đang lưu…';
   try {
     const res = await sbFetch('resend_cases?id=eq.' + encodeURIComponent(id) + '&status=in.(' + def.from.join(',') + ')',
       { method: 'PATCH', headers: { Prefer: 'return=representation' }, body: JSON.stringify(def.body(note, (resendRows || []).find(x => String(x.id) === String(id)))) });
     if (!res || !res.length){
       alert('Case này vừa đổi trạng thái (task hoặc máy khác đã xử lý). Em tải lại danh sách.');
+    } else if (btn.dataset.act === 'approve2'){
+      let pushed = false;
+      try { pushed = await resendPushSoKho(res[0]); } catch (e){ console.warn('[resend] chưa ghi được Sổ Kho', e); }
+      if (!pushed) alert('Đã duyệt. Trang chưa tự ghi được vào Sổ Kho, lượt CSKH kế tiếp sẽ ghi.');
     }
     await refreshCskh();
   } catch (err){
