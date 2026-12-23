@@ -65,7 +65,9 @@ file Order, cột "Mã giảm giá của Shop" + "Mã giảm giá của Shopee")
 - **70 đơn: shop chịu 30%** (mã OPCBOMSW…, DYNAMICPDP… và các mã ký tự ngẫu nhiên).
 - 20 đơn còn lại 11–38%: đơn lớn chạm trần tiền của từng mã (vd shop chỉ chịu
   tối đa 50.000đ).
-- **Trần: phần shop chịu không vượt 10% giá bán** (đơn mã 25% → shop chịu đúng 10%).
+- **Trần chính thức: 50.000đ/sản phẩm** (xem mục "Tài liệu chính thức của Shopee"
+  bên dưới). Trên đơn T11 phần shop chịu chưa bao giờ vượt 10% giá bán, nhưng đó
+  chỉ là vì mã lớn nhất gặp phải là 25% (40% × 25% = 10%), không phải quy định.
 - Mã trung bình 18% giá bán → shop chịu trung bình 6,5% giá trên đơn có mã; 66%
   doanh thu T11 có mã → bình quân 4,29% giá trên toàn bộ đơn.
 - Còn 159 đơn chỉ có mã do Shopee chịu hết (shop 0đ).
@@ -82,6 +84,46 @@ mã 33.800đ: shop chịu 13.520 → N = 155.480 → tiền về 115.165 (đơn 
 | TikTok SFR, Voucher Xtra | chưa từng phát sinh | File T3, T6, T8, T10, T11/2026 không có dòng nào → không có số thật của shop, muốn bật phải tự nhập mức sàn công bố |
 | TikTok giảm phí giao dịch GMV Max | 6% → 5,3% (đơn 18/12/2026) | Xem bảng TikTok ở trên |
 
+### Tài liệu chính thức của Shopee (đọc 24/12/2026 trên banhang.shopee.vn/edu)
+
+Chủ shop yêu cầu "check lại thêm trên tài liệu của Shopee". Kết quả: mọi mức đo
+trên đơn thật đều trùng số Shopee công bố.
+
+| Khoản | Shopee công bố (người bán không thuộc Mall) | Bài |
+|---|---|---|
+| Phí cố định thời trang | 13,5%–16,5% từ 23/05/2026 (trước đó 12,5%–13,5%), tính trên giá trị mỗi sản phẩm | article/27540, 2139 |
+| Phí xử lý giao dịch | 6% mọi phương thức thanh toán. Công thức: (giá sản phẩm trước Shopee trợ giá + phí ship người mua trả − khuyến mãi người bán đã áp dụng − khuyến mãi ngân hàng) × mức phí | article/2150 |
+| Phí hạ tầng | 3.000đ/đơn | article/29056 |
+| PiShip | 2.700đ/đơn từ 23/05/2026 (trước 1.620đ) | article/27540 |
+| Voucher Xtra | 5,5% giá trị mỗi sản phẩm, tối đa 50.000đ/sản phẩm, từ 23/05/2026 (trước 4%) | article/27540 |
+| Mã đồng tài trợ | Người bán **40%**, Shopee 60% từ 23/05/2026 (trước 30/70). Người bán chịu = 40% × giá trị mã, **tối đa 50.000đ/sản phẩm** | article/26053 |
+
+Chi tiết chính sách đồng tài trợ (article/26053):
+- Áp dụng **mặc định**, không cần đăng ký, không có nút tắt.
+- Chỉ tính với mã do Shopee phát hành. KHÔNG tính: mã hoàn xu, mã quà tặng, mã
+  miễn phí vận chuyển, mã hợp tác với đối tác (ngân hàng…), mã của người bán →
+  giải thích 159 đơn T11 có mã Shopee mà shop chịu 0đ.
+- Đơn hoàn tiền toàn bộ: shop không phải chịu. Hoàn một phần: chịu theo tỷ lệ
+  tiền giữ lại.
+- Mức 30% đo được ở 70 đơn T11 **không có trong tài liệu** (30% là mức cũ trước
+  23/05/2026; tài liệu chỉ ghi "một số chương trình có thể áp dụng khác"). Khi
+  tính cứ lấy 40%, đơn 30% thì shop lợi hơn dự tính.
+
+**⚠️ Từ 01/01/2027 phí Shopee tăng** vì thuế GTGT trên phí về lại 10% (bài
+article/29056, đăng 23/12/2026). Áp cho đơn **hoàn thành** từ 01/01/2027, kể cả
+đơn đặt trước đó:
+
+| Khoản | Tới 31/12/2026 | Từ 01/01/2027 |
+|---|---|---|
+| Phí xử lý giao dịch | 6% | **6,11%** |
+| Phí hạ tầng | 3.000đ/đơn | **3.056đ/đơn** |
+| PiShip | 2.700đ/đơn | 2.750đ/đơn |
+| Voucher Xtra | 5,5% | 5,6% (trần vẫn 50.000đ/sp) |
+| Phí cố định | 16,5% / 15,5% | theo file PDF "Shopee non-Mall - Phí Cố Định - 01.01.2027" — **chưa mở file**; tính theo thuế suất thì ≈ 16,81% / 15,79% (Shopee ghi mức thấp nhất 1,50% → 1,53%, đúng tỷ lệ ×1,10/1,08) |
+
+Mã đồng tài trợ 40% không phải phí dịch vụ nên không đổi theo thuế. Chưa kiểm
+TikTok có đổi tương tự từ 01/01/2027 hay không.
+
 ## Máy tính lãi lỗ (chủ shop yêu cầu 24/12/2026 — đang ở bước phương án)
 
 Chủ shop muốn 1 khu trong Sổ Vận Hành để tính lãi lỗ linh hoạt: SKU hiện có +
@@ -92,7 +134,7 @@ Cách tính 1 sản phẩm đã chạy thử trên đơn thật T11/2026:
 
 ```
 P  = giá bán (sau giảm giá của shop)
-V  = mã shop chịu; Shopee: min(40% × mã của sàn, 10% × P)
+V  = mã shop chịu; Shopee: min(40% × mã của sàn, 50.000đ mỗi sản phẩm)
 N  = P − V
 phí % = (phí sàn + phí giao dịch + thuế 1,5% + Voucher Xtra nếu bật
          + tỷ lệ đơn có KOC × mức KOC + tỷ lệ đơn có QC liên kết × 3%) × N
@@ -102,7 +144,7 @@ lãi = tiền về − giá vốn − đóng gói − quảng cáo − dự phò
 ```
 
 3 kịch bản: đơn đẹp nhất (không KOC, không mã), bình quân (nhân theo tỷ lệ đơn),
-đơn xấu nhất (có KOC; Shopee thêm mã chạm trần 10%).
+đơn xấu nhất (có KOC; Shopee thêm mã lớn nhất từng gặp 25% → shop chịu 10% giá).
 
 Tham số bình quân đo T11/2026:
 - TikTok: 74,8% doanh thu có KOC, mức 8,94%; 11,2% có QC liên kết 3%; 1,115 sp/đơn.
@@ -128,7 +170,7 @@ Shopee : N − c×N − 6%×(N+Sk) − 3.000 − 1,5%×N − hoa hồng liên k�
 
 ## Khi nào phải đo lại
 
-- Sàn thông báo đổi biểu phí (lần gần nhất: Shopee 23/05/2026, TikTok 03/07/2026).
+- Sàn thông báo đổi biểu phí (lần gần nhất: Shopee 23/05/2026, TikTok 03/07/2026; Shopee đổi tiếp 01/01/2027 do thuế GTGT).
 - Mức giảm phí giao dịch GMV Max của TikTok đổi theo từng đợt — mở chi tiết 1 đơn
   mới quyết toán, xem dòng "Phí giao dịch trước khi giảm" và "GMV Max tiết kiệm được".
 - Đăng sản phẩm ở ngành hàng mới (mức hoa hồng / phí cố định theo ngành cấp 3).
