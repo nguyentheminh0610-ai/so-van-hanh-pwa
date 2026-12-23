@@ -192,3 +192,14 @@ tiền tới khi hết thời gian ân hạn, đầu 2027.
 - SQL: `sokho-luong-moi/11-giam-tai.sql` (2 hàm chỉ đọc), đã chạy trên Supabase 23/12/2026. Hàm `kho_nhip` lỗi thì web lùi về tải lại hết 60 giây/lần.
 - Đo trên bản thử: lúc yên chỉ còn `kho_nhip` (4 câu/phút); máy khác tích 1 đơn thì tab này hỏi thêm 9 câu nhỏ; mở trang 19 câu (trước 24).
 - Chưa đo lại trên web thật sau 1 ngày chạy. Xem trang Usage và Logs → Explorer để biết số thật.
+
+## Giảm tải lượt 2: theo giờ dùng thật (chủ shop chốt 23/12/2026, bản Sổ Kho "t")
+
+Chủ shop nói rõ cách dùng, các phiên sau cứ theo đây mà giữ nhịp thưa, đừng tăng lại:
+
+- **Sổ Kho chỉ dùng 8h sáng đến 2h đêm.** 2h–8h sáng web không tự hỏi Supabase gì (kể cả tab Nhập hàng). Mở trang giờ đó vẫn tải 1 lần.
+- **Thẻ Hàng về kho** chỉ để kho xem hôm nay kiện hoàn nào về để ra kiểm; kho làm tối đa tới 18h. Tự cập nhật **2 tiếng/lần, chỉ trong 8h–18h**.
+  Máy tự quét hoàn hoặc bấm "Đã xử lý" thì vẫn cập nhật ngay. Kho tích trước 1 đơn chưa có trong danh sách cũng không sao, hôm sau hệ thống tự trừ bù.
+  Job PC: lượt `sync_returns_feed.py --nhanh` trong `scripts/run-don-tren-san.ps1` chỉ chạy 8h–18h, 30 phút/lần (trước 5 phút/lần); task đồng bộ đầy đủ mỗi giờ giữ nguyên.
+- **Tab 3 Tổng quan, 5 Thống kê lỗi, 6 Lương, 7 Vật tư** ít dùng, không quan trọng: chỉ tải khi bấm vào tab, không tự tải lại. Số đỏ tab 7 mỗi máy tính lại tối đa 6 tiếng/lần (nhớ trong `localStorage kho_vattu_so`).
+- **Nhập hàng, tổng chưa thanh toán từ Sapo**: không cần thường xuyên, chỉ dùng lúc có phiếu kiểm và nhập kho lên Sapo rồi gửi tin nhà cung cấp. Đo 23/12: job 15 phút/lần chỉ 1 câu ghi, `nh_doc` khoảng 0,5 KB, **không đáng kể nên giữ nguyên**. Nếu sau này phải cắt thì cắt được.
