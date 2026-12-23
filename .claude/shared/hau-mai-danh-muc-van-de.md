@@ -36,7 +36,7 @@ hiện nhãn theo bảng này (mã nguồn: `CSKH_CATALOG` trong `cskh.js`); anh
 | | Đổi mẫu / màu | `case_type=doi_size` (ghi chú "đổi mẫu") | không |
 | | Đổi ý / đặt nhầm | lý do sàn "Đổi ý", "Đặt sai kích cỡ" | không |
 | | Trả cả đơn để đặt lại | `⚑ huong=tra_hang` | không (nhưng vẫn giữ nhãn lỗi kho nếu có) |
-| **4. Yêu cầu trên sàn** | Chỉ hoàn tiền (giữ hàng, đòi tiền) | `⚑ yc=chi_hoan_tien` | — |
+| **4. Yêu cầu trên sàn** | Chỉ hoàn tiền (giữ hàng, đòi tiền; không tính mẫu KOC sàn tự hoàn và đơn khách huỷ trước khi nhận, chốt 24/12/2026) | `⚑ yc=chi_hoan_tien`, trừ `ghi=hang-mau-KOC` / `ghi=huy-giao` | — |
 | | Trả hàng và hoàn tiền | `⚑ yc=tra_hang_hoan_tien` | — |
 | | Đòi hoàn tiền giữ hàng (qua chat) | `case_type=hoan_tien_giu_hang` | — |
 | | Tranh chấp / khiếu nại | `action_type=tranh_chap` | — |

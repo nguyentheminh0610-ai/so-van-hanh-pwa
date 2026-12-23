@@ -5,6 +5,25 @@ Code web: `cskh.js` (tab Hậu mãi + tab Thống kê), `resend.js` (thẻ + nú
 Mục này chỉ nói **web đọc gì** để các skill CSKH ghi đúng. Cách CSKH nhắn khách, đánh
 giá mức lỗi Nhẹ/Vừa/Nặng, đề xuất % hoàn... là việc riêng của CSKH, web không đụng.
 
+## CHỐT 24/12/2026 — khu "Chỉ hoàn tiền" chỉ dành cho khách GIỮ HÀNG ĐÒI TIỀN
+
+Chủ shop chỉ ra khu này đang gom nhầm 2 loại. Đã mở Seller Center đối chiếu cả 7 thẻ lúc đó: 7/7 không phải khách giữ hàng đòi tiền.
+Thay cho mục 17/12 điểm 3 chỗ "kể cả hàng mẫu KOC sàn tự hoàn" và "dòng có `chi_hoan_tien` luôn thành thẻ". Code: `cskhReqAuto` (`cskh.js`).
+
+| Loại | Dấu hiệu trên sàn | Ghi dòng ⚑ | Web |
+|---|---|---|---|
+| Mẫu KOC đủ tiêu chí | TikTok, lý do "Chúc mừng bạn đã đáp ứng các tiêu chí đối với hàng mẫu có thể hoàn tiền", trạng thái "Yêu cầu hoàn tiền đã hoàn tất" | `tt=hoan_xong ghi=hang-mau-KOC` | không thành thẻ, không đếm |
+| Khách huỷ trước khi nhận hàng | Shopee, phương án "Hoàn tiền ngay", **số tiền hoàn ₫0 hoặc "-"**, trang chi tiết ghi "Đơn hàng đã được hủy giao theo yêu cầu của Người mua" | `tt=hoan_xong tien=0 ghi=huy-giao` | không thành thẻ, không đếm |
+| Chỉ hoàn tiền THẬT | có số tiền > 0 (vd "Chưa nhận được hàng" 304.200đ, "Hàng bể/vỡ" 116.333đ, thiếu hàng) | như cũ | vào khu "Chỉ hoàn tiền" |
+
+- Phân biệt bằng **số tiền**, không chỉ bằng chữ "Hoàn tiền ngay": đơn thật cũng ghi "Hoàn tiền ngay".
+- "Huỷ trước khi nhận" ở đây là hãng **đã lấy hàng**, kiện đang quay về shop (kho phải quét "Tích đơn hoàn"). Khác nhãn "Huỷ trước giao" bên kho
+  (hãng CHƯA lấy, xem [quy-trinh-don-ton-kho.md](quy-trinh-don-ton-kho.md)).
+- `thieu=` chỉ ghi khi khách báo THIẾU hàng. `thieu=0` từng làm web báo "SAI VỚI THỰC TẾ: yêu cầu 1 SP, thực thiếu 0" trên mọi thẻ; giờ web chỉ so
+  khi `thieu ≥ 1`.
+- Yêu cầu đã ghi `tt=mo` phải được **kiểm lại mỗi lượt** (review-return-check mục 2 bước 5): q.pb99 hoàn xong mà sổ vẫn ghi mở 6 ngày,
+  ducnguyenhong123 huỷ yêu cầu 23/12 12:13 mà sổ vẫn ghi mở.
+
 ## CHỐT 16/12/2026 — đọc mục này trước, mâu thuẫn với phần dưới thì theo mục này
 
 Chủ shop xem lại tab và duyệt 4 điểm (code ở `cskh.js`, hàm `cskhCare`, `cskhReturnIsFault`, `cskhBuildCases`):
@@ -42,7 +61,7 @@ Chủ shop train bằng 2 case TikTok `587731593815099036` (an.le2k7, phiếu #3
 2. **Còn yêu cầu `tt=mo` → phiếu gửi bù KHÔNG duyệt được lần 1**: nút Duyệt thay bằng "⛔ chờ khách rút", bấm cũng bị chặn. Task
    nhờ khách rút (Case 5), rút xong ghi `tt=dong` thì nút hiện lại. Lý do: an.le2k7 gửi đủ SĐT từ 22:10 16/12 mà kẹt tới 11:08 17/12.
 3. **Khu "Chỉ hoàn tiền"** (sau khu "cần anh", trước Chat): mọi đơn mà yêu cầu MỚI NHẤT là `chi_hoan_tien` đang mở, hoặc đóng / hoàn
-   xong trong 7 ngày — kể cả phiếu gửi bù (an.le2k7) và hàng mẫu KOC sàn tự hoàn. Đơn có yêu cầu *Trả hàng và hoàn tiền* mới hơn
+   xong trong 7 ngày — kể cả phiếu gửi bù (an.le2k7) ~~và hàng mẫu KOC sàn tự hoàn~~ (bỏ 24/12/2026, xem mục đầu file). Đơn có yêu cầu *Trả hàng và hoàn tiền* mới hơn
    (thaiung000) vẫn xếp Chat → Đánh giá → Trả hàng như thường (chủ shop chốt). Dòng `cskh_returns` có `chi_hoan_tien` luôn thành
    thẻ (không cần là lỗi shop); đang mở thì không tự ẩn.
 4. **Danh mục vấn đề** — bản ĐỀ XUẤT chờ chủ shop duyệt: [hau-mai-danh-muc-van-de.md](hau-mai-danh-muc-van-de.md).

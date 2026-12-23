@@ -436,8 +436,13 @@ hiển thị bình thường trên web.
      "Đang chờ phê duyệt" → `mo`, "Đã đóng yêu cầu" → `dong`, "Yêu cầu hoàn tiền đã hoàn tất" / "Đã hoàn tất hoàn tiền một phần" /
      "Nền tảng đã tự động phê duyệt" → `hoan_xong`. Lọc nhanh toàn bộ Chỉ hoàn tiền: Bộ lọc → Loại yêu cầu → "Chỉ hoàn tiền"
      (URL `…/order/return?request_type_comp[]=request_type_refund_only&tab=100`). Hàng mẫu KOC ("đáp ứng tiêu chí hàng mẫu có thể
-     hoàn tiền") → `ghi=hang-mau-KOC`.
-   - **Shopee:** "Hoàn tiền (không trả hàng)" → `chi_hoan_tien`; "Trả hàng và hoàn tiền" → `tra_hang_hoan_tien`.
+     hoàn tiền") → `tt=hoan_xong ghi=hang-mau-KOC` (sàn tự hoàn xong ngay, KHÔNG ghi `mo`).
+   - **Shopee:** "Hoàn tiền (không trả hàng)" / "Hoàn tiền ngay" → `chi_hoan_tien`; "Trả hàng và hoàn tiền" → `tra_hang_hoan_tien`.
+     **"Hoàn tiền ngay" mà số tiền hoàn ₫0 hoặc "-" = khách huỷ trước khi nhận hàng** → `tt=hoan_xong tien=0 ghi=huy-giao` (chốt 24/12/2026,
+     bảng phân biệt ở [hau-mai-so-van-hanh.md](../../shared/hau-mai-so-van-hanh.md) mục đầu). Có số tiền > 0 mới là chỉ hoàn tiền thật.
+   - `thieu=` chỉ ghi khi khách báo THIẾU hàng, còn lại bỏ hẳn khoá này (đừng ghi `thieu=0`).
+   - **Mỗi lượt kiểm lại các yêu cầu cũ còn mở (chốt 24/12/2026):** lấy các dòng `cskh_returns` có dòng ⚑ mới nhất là `tt=mo`, đối chiếu trạng thái
+     trên danh sách trả hàng của sàn, đổi thì ghi thêm dòng như dưới. Vì sao: q.pb99 hoàn xong mà sổ ghi mở 6 ngày.
    - Lượt sau thấy trạng thái đổi → ghi THÊM dòng mới cùng `yc` + `mo` với `tt` mới (web lấy dòng muộn hơn). Vì sao: chủ shop cần
      thấy trên thẻ "đã từng mở lúc nào, đóng lúc nào, hiện tại ra sao"; web gom mọi đơn có `chi_hoan_tien` vào khu **"Chỉ hoàn tiền"**.
    - Chỉ hoàn tiền với lý do *thiếu mặt hàng* = đơn giao thiếu → vẫn ghi dòng ⚑ ở đây, còn việc gửi bù / nhờ khách rút yêu cầu thuộc

@@ -307,7 +307,7 @@ dòng `▸ [chờ anh]`:
 | `sl` / `thieu` | số SP trong yêu cầu / số SP thực thiếu theo chat + đơn |
 | `han` | hạn sàn tự duyệt nếu shop không phản hồi (chỉ khi `tt=mo`) |
 | `huong` | `tra_hang` = khách muốn trả cả đơn, không đổi (mục 1k) |
-| `ghi` | ghi chú ngắn không dấu cách: `hang-mau-KOC`, `san-tu-duyet` |
+| `ghi` | ghi chú ngắn không dấu cách: `hang-mau-KOC`, `huy-giao` (2 loại này web không tính là chỉ hoàn tiền, chốt 24/12/2026), `san-tu-duyet` |
 
 Web (`cskh.js` → `cskhReqParse`) đọc các dòng này để: giấu nút Duyệt khi còn `tt=mo`; hiện "mở lúc / đóng lúc / hiện tại ra sao";
 cảnh báo `sl≠thieu`; xếp đơn vào khu **"Chỉ hoàn tiền"** khi yêu cầu mới nhất là `chi_hoan_tien` (đang mở hoặc đóng < 7 ngày).
