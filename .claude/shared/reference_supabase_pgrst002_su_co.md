@@ -203,3 +203,15 @@ Chủ shop nói rõ cách dùng, các phiên sau cứ theo đây mà giữ nhị
   Job PC: lượt `sync_returns_feed.py --nhanh` trong `scripts/run-don-tren-san.ps1` chỉ chạy 8h–18h, 30 phút/lần (trước 5 phút/lần); task đồng bộ đầy đủ mỗi giờ giữ nguyên.
 - **Tab 3 Tổng quan, 5 Thống kê lỗi, 6 Lương, 7 Vật tư** ít dùng, không quan trọng: chỉ tải khi bấm vào tab, không tự tải lại. **Vật tư (chốt lại cùng ngày, bản "u"):** chủ shop nói không cần thiết lắm, 1–2 ngày cập nhật 1 lần cũng được → mỗi máy nhớ kết quả 24 tiếng (`localStorage kho_vattu_nho`); mở trang, Tổng quan, bấm tab 7 đều dùng bản nhớ. Chỉ tải mới khi quá 24 tiếng, có người nhập tồn / xoá dòng, hoặc bấm "Tính lại ngay" ở tab 7. Vật tư KHÔNG lấy đơn từ Sapo: nó đếm đơn tích đi ở Sổ Kho rồi nhân tỷ lệ đơn 1/2/3/4 SP do chủ shop tự nhập.
 - **Nhập hàng, tổng chưa thanh toán từ Sapo**: không cần thường xuyên, chỉ dùng lúc có phiếu kiểm và nhập kho lên Sapo rồi gửi tin nhà cung cấp. Đo 23/12: job 15 phút/lần chỉ 1 câu ghi, `nh_doc` khoảng 0,5 KB, **không đáng kể nên giữ nguyên**. Nếu sau này phải cắt thì cắt được.
+
+## Vật tư trừ theo đơn Sapo đếm thật (chủ shop chốt 23/12/2026, bản Sổ Kho "v")
+
+Thay cách cũ "đếm lượt tích đi ở Sổ Kho × tỷ lệ đơn 1/2/3/4 SP tự nhập". Lý do: chủ shop muốn số sát thật và không phải tự ước tỷ lệ.
+
+- Job PC `tools/sync_vat_tu_don.py --ghi-so`, task `Claude - Vat tu dem don`, **2 ngày/lần lúc 07:30** (cài bằng `scripts/setup-vat-tu-don-task.ps1`, log `logs/vat-tu-don.log`).
+- Đếm đơn TikTok + Shopee trên Sapo **đã xuất kho** (`fulfillment.issued_on`), ngày tính theo giờ VN của lúc xuất kho; số SP = tổng số lượng các dòng hàng. Đơn huỷ trước khi xuất kho không tính.
+- Ghi vào `warehouse_supplies_log`: `viec=sapo`, `loai=d1..d4` (d4 = từ 4 SP), `at` = 00:00 giờ VN ngày đó, `so_luong` = số đơn. Chỉ ghi ngày đã qua hết; mỗi lượt ghi đè 8 ngày gần nhất.
+- Web (`supSapo`, `supCalc`): trừ theo số đếm thật; từ sau ngày đếm cuối tới hiện tại thì ước theo trung bình 7 ngày đếm gần nhất. Không còn tải 3.000 dòng tích đi. Ô "Tỷ lệ đơn theo số SP" tự ẩn.
+- Chưa có dòng `sapo` nào thì web tự lùi về cách cũ.
+- So 6 ngày 17–22/12: Sapo 2.774 đơn, Sổ Kho tích đi 2.764 đơn; tồn ước tính 2 cách lệch dưới 0,3 kg.
+- **Chỗ dễ sai:** job hỏng nhiều ngày thì số tồn chỉ còn là ước theo trung bình (dòng chú thích ở tab 7 ghi rõ "tới hết ngày nào"); đơn gộp nhiều đơn vào 1 túi và túi hỏng/dùng việc khác Sapo không biết; đơn gửi bù tạo ngoài sàn (SPX) không được đếm. Lệch thì kho điền lại "Tồn hiện tại".
