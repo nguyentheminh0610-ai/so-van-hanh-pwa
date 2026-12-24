@@ -29,7 +29,7 @@ của TikTok/Shopee**, nên kho không biết mà đóng. Vì vậy tạo xong �
    `iframe[srcdoc]` của phiếu thành lớp phủ toàn trang rồi chụp màn hình (`computer screenshot` → `upload_image`).
    Ghi 1 dòng `cskh-log` để lượt CSKH tự động không trả lời lại.
    **Nhắn trên ĐÚNG sàn khách đã chat** (áp dụng cả 2 sàn, chủ shop hỏi lại 25/11/2026):
-   - **TikTok** — Chrome TikTok (`40800ac7…`), inbox Seller Center, tìm theo username; ảnh gửi qua `input[type=file]` trong thanh
+   - **TikTok** — Chrome vàng (`14db4f42…`, TikTok chạy ở đây từ 17/12/2026; trước đó Chrome Minh `40800ac7…`), inbox Seller Center, tìm theo username; ảnh gửi qua `input[type=file]` trong thanh
      công cụ ô chat (đã chạy thật đơn #35876). Ô chat gửi ngay khi Enter.
    - **Shopee** — Chrome vàng (`14db4f42…`, xem [reference_chrome_browsers.md](reference_chrome_browsers.md)),
      `banhang.shopee.vn/webchat/conversations`, tìm theo tên đăng nhập Shopee của khách. Trước khi gõ: click ô nhập + chụp đáy

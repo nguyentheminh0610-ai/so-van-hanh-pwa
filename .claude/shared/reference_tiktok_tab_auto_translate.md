@@ -2,7 +2,8 @@
 
 **Chốt 2026-10-22, cập nhật 2026-10-23.**
 
-Trên Chrome TikTok (deviceId `40800ac7-074b-4077-be62-257ed7e08ef7`, xem
+Trên Chrome TikTok (lúc ghi là Chrome Minh, deviceId `40800ac7-074b-4077-be62-257ed7e08ef7`; từ 17/12/2026 TikTok chạy ở
+Chrome vàng `14db4f42…`, chưa kiểm Chrome vàng có bật dịch tự động không nên vẫn dè chừng như cũ; xem
 [reference_chrome_browsers](reference_chrome_browsers.md)), trang
 `seller-vn.tiktok.com/chat/inbox` đang bật **dịch trang tự động của Chrome**.
 Mọi thứ đọc qua `get_page_text` / `find` / screenshot đều là bản ĐÃ DỊCH,

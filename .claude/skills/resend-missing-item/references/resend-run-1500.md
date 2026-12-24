@@ -128,7 +128,7 @@ tin mẫu hàng 33 sheet "Mau tin nhan" + link `https://spx.vn/track?<mã>` + ti
 "Đơn gửi bù này shop đã thanh toán phí ship rồi ạ..."). Cờ `msg_final_at` lên
 trước; mở đúng hội thoại của khách (tìm lại handle ngay trước khi gửi ảnh).
 **Nhắn ở nơi khách ĐANG CHAT** (chốt 16/12/2026, thay "Khách Shopee: nhắn trên Shopee"): `owner_note` có dòng `💬 chat=tiktok:<nick>` /
-`💬 chat=shopee:<nick>` thì nhắn đúng sàn + nick đó; không có thì theo `platform`. TikTok = Chrome Minh, Shopee = Chrome vàng.
+`💬 chat=shopee:<nick>` thì nhắn đúng sàn + nick đó; không có thì theo `platform`. TikTok và Shopee đều ở Chrome vàng, mỗi sàn 1 tab (từ 17/12/2026, chủ shop nhắc lại 24/12/2026; trước đó TikTok = Chrome Minh).
 Nhắn trên Shopee: ảnh đơn che SĐT chỉ để 2 số cuối, bỏ thẻ người gửi ([lay-thong-tin-khach-16-12.md](lay-thong-tin-khach-16-12.md) mục 5–6).
 
 **B3.** PATCH `status=done`. Telegram 1 dòng "Gửi bù xong: <handle> · <mã vận đơn>"

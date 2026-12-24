@@ -136,7 +136,7 @@ xoá mất lương kho/live/vật tư nhập tay. Nay gộp từng ô với bả
 > lý do. Đây là phía TikTok chặn → **không tìm cách lách** (không giả trình duyệt, không gọi thẳng
 > link). Registry đã đặt `thu_cong: true` cho 3 mục.
 >
-> **Hằng tháng (chủ shop chốt 17/12/2026: Claude tải qua Chrome Minh):** task theo lịch
+> **Hằng tháng (chủ shop chốt 17/12/2026: Claude tự tải; tối 17/12 TikTok chuyển sang Chrome vàng `14db4f42…`, nhắc lại 24/12/2026):** task theo lịch
 > `tai-ads-tiktok-hang-thang`, đêm ngày 1–6 và 15–20 khoảng 03:20, làm theo mục 4b.
 > Xong lượt nào đánh dấu lượt đó, các đêm sau thoát ngay; hỏng thì đêm sau tự thử lại. Thiếu file thì sau khi
 > lên sổ máy nhắc qua Telegram.
@@ -159,7 +159,7 @@ xoá mất lương kho/live/vật tư nhập tay. Nay gộp từng ô với bả
 Luồng Playwright: `tools/tai_file_san.py` → `tt_ads_gmvmax()`.
 Cả 4 file đều **tuỳ chọn**: thiếu thì sổ vẫn lên số, chỉ mất phần tách.
 
-### 4b. Các bước tải qua Chrome Minh (chạy thật 17/12/2026, ra đúng số T11)
+### 4b. Các bước tải (chạy thật 17/12/2026 trên Chrome Minh, ra đúng số T11; từ tối 17/12 làm trên Chrome vàng)
 
 ⚠️ Đây là trang chạy quảng cáo bằng tiền thật. **CHỈ bấm:** Product/LIVE GMV Max, Chiến dịch, Mẫu
 quảng cáo, Xuất, Tổng hợp. **KHÔNG bấm** nút Bật/Tắt, Chỉnh sửa, Tăng cường, Áp dụng, Tạo quảng cáo.

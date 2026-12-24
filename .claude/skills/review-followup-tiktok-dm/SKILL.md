@@ -19,7 +19,8 @@ Chạy thử (không gửi) 04/12/2026 với 8 case trên sổ — kết quả �
 - **Chỉ case từ ngày bật skill (04/12/2026) trở đi** — không nhắn lại đơn tồn cũ, trừ case chủ shop chỉ định / duyệt.
 - **Mốc 24h** tính từ tin hỏi lý do ĐẦU TIÊN trong chat sàn (`cskh_reviews.messaged_at`).
 - **Lịch:** chạy kèm 2 lượt chính của review-return-check (08:00, 20:00) → thực tế khách nhận tin sau ~24–36h.
-- Chỉ chạy trên PC Windows (Chrome Minh `40800ac7…`, xem [reference_chrome_browsers](../../shared/reference_chrome_browsers.md)) —
+- Chỉ chạy trên PC Windows, **Chrome vàng `14db4f42…`** (từ 17/12/2026, chủ shop nhắc lại 24/12/2026: TikTok trên Chrome Minh
+  `40800ac7…` lỗi, không dùng; xem [reference_chrome_browsers](../../shared/reference_chrome_browsers.md)) —
   cùng Chrome này đã đăng nhập cả Seller Center lẫn tài khoản TikTok của shop (tiktok.com → Business Suite).
 
 ## MỤC ĐÍCH nhắn tin (chủ shop chốt 04/12/2026 — đọc trước)
@@ -144,7 +145,7 @@ khắc phục + xin sửa đánh giá (mục "MỤC ĐÍCH" đầu file).
 ## Lịch chạy tự động — cách rẻ nhất (chốt 04/12/2026)
 
 **Không có task riêng.** Gắn vào task sẵn có `review-return-check-twice-daily`, chỉ ở **2 lượt chính 08h/20h**
-(lượt bù 2 giờ/lần bỏ qua), làm sau khi quét đánh giá/trả hàng (Chrome Minh đã mở sẵn, không tốn thêm 1 phiên):
+(lượt bù 2 giờ/lần bỏ qua), làm sau khi quét đánh giá/trả hàng (Chrome TikTok, tức Chrome vàng từ 17/12/2026, đã mở sẵn, không tốn thêm 1 phiên):
 1. `python scripts/review_dm_due.py` — 0 token, đọc Supabase, in `to_send` (case cần nhắn) và `waiting_reply`
    (đã nhắn TikTok, dòng ▸ cuối còn `[chờ khách]`, kèm `tiktok_id`).
 2. Cả 2 rỗng → không mở tiktok.com. Có việc → chạy skill này, với `waiting_reply` chỉ mở đúng các cuộc trong danh sách.

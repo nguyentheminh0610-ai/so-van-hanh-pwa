@@ -9,7 +9,18 @@ deviceId TikTok / deviceId Shopee" và link tới một tài liệu tên
 Hậu quả: mỗi phiên phải tự đoán, đoán trượt thì tưởng là "bị chặn không vào được
 TikTok" (gặp thật 22/10).
 
-## ⚠️ TẠM THỜI từ 17/12/2026: MỌI việc TikTok chạy ở Chrome vàng
+## ⚠️ Từ 17/12/2026 (chủ shop nhắc lại 24/12/2026): MỌI việc TikTok chạy ở Chrome vàng
+
+**Chốt lại 24/12/2026:** chủ shop báo "TikTok trên Chrome Minh bị lỗi, sang Chrome SOME.TIME màu vàng cho các
+tác vụ trên TikTok". Tức quy tắc 17/12 bên dưới **vẫn đang áp dụng, không còn coi là vài ngày**: đừng mở TikTok
+trên Chrome Minh, đừng nhắc chủ shop đăng nhập TikTok bên Chrome Minh. Kiểm thật 18:05 ngày 24/12: Chrome vàng
+mở `seller-vn.tiktok.com/homepage` vào thẳng trang chủ Seller Center (đã đăng nhập).
+Cùng ngày đã sửa nốt các chỗ còn ghi TikTok = Chrome Minh: tin nhắc hết hạn phiên của `scripts/watchdog.py`
+(trưa 24/12 nó vẫn nhắc "đăng nhập lại trên Chrome Minh"), `C:\Users\Admin\.claude\scheduled\run-job.ps1`
+(ngoài repo), bảng tra + mục "Cách dùng" bên dưới, và các skill `daily-chat-digest`, `check-koc`,
+`review-followup-tiktok-dm`, `resend-missing-item`, `notice_naming`, `reference_ads_cost`.
+Phiên TikTok 7 ngày (mục dưới) giờ tính theo lần đăng nhập ở **Chrome vàng**: hết hạn thì chủ shop đăng nhập lại
+ở Chrome vàng rồi bấm `Da dang nhap lai TikTok.bat`.
 
 Chiều 17/12/2026 TikTok Seller trên Chrome Minh (`40800ac7…`) bị đăng xuất, chủ shop đăng nhập TikTok
 bên **Chrome vàng** (`14db4f42-cf48-4668-9bbb-633ede2a6d7f`) và chốt chuyển tạm CSKH, rồi "chuyển luôn"
@@ -19,9 +30,11 @@ các task TikTok còn lại. Mục này **thắng** mọi chỗ trong skill ghi 
 - Chrome Minh: chỉ còn Sapo.
 - Đã mở thử trên Chrome vàng 17/12 và vào được: inbox Seller, đánh giá sản phẩm, Hàng mẫu Affiliate,
   quảng cáo GMV Max, tin nhắn tiktok.com/business-suite.
-- Tin Telegram của `scripts/watchdog.py` nhắc "đăng nhập lại trên Chrome Minh": trong lúc này hiểu là Chrome vàng.
+- Tin Telegram của `scripts/watchdog.py` trước 24/12/2026 ghi "đăng nhập lại trên Chrome Minh" (hiểu là Chrome vàng);
+  từ 24/12 đã sửa thành "Chrome vàng (SOME.TIME)".
 
-**Về như cũ** khi chủ shop báo đã đăng nhập lại Chrome Minh: xoá mục này và xoá khối
+**Về như cũ** chỉ khi chủ shop nói rõ chuyển TikTok về Chrome Minh: xoá mục này, trả lại bảng tra + các chỗ sửa
+24/12 ở trên, và xoá khối
 `TAM-TIKTOK-CHROME-VANG` trong 6 file `C:\Users\Admin\.claude\scheduled-tasks\<task>\SKILL.md`:
 `cskh-inbox-day`, `review-return-check-twice-daily`, `check-koc-nightly`, `resend-create-1500`,
 `resend-finalize-1545`, `tai-ads-tiktok-hang-thang`.
@@ -30,8 +43,8 @@ các task TikTok còn lại. Mục này **thắng** mọi chỗ trong skill ghi 
 
 | Browser | deviceId | Máy | Dùng cho | Shortcut trên desktop PC |
 |---|---|---|---|---|
-| Browser 2 | `40800ac7-074b-4077-be62-257ed7e08ef7` | Windows (PC trực) | **TikTok Shop Seller + Sapo** | "Minh - Chrome" (icon xanh, chữ M) |
-| — | `14db4f42-cf48-4668-9bbb-633ede2a6d7f` | Windows (PC trực) | **Shopee Seller (banhang.shopee.vn)** — dùng cái này từ 29/10/2026. Đã đăng nhập Shopee. Hiện tên "DESKTOP-N7T8LNP" trong `list_connected_browsers` | "Minh (SOMETIME) - Chrome" (icon vàng) = `--profile-directory="Profile 1"` (xác nhận 03/11/2026) |
+| Browser 2 | `40800ac7-074b-4077-be62-257ed7e08ef7` | Windows (PC trực) | **Chỉ còn Sapo** (trước 17/12/2026 là TikTok Shop Seller + Sapo; TikTok ở đây lỗi/mất phiên, xem mục đầu) | "Minh - Chrome" (icon xanh, chữ M) |
+| — | `14db4f42-cf48-4668-9bbb-633ede2a6d7f` | Windows (PC trực) | **TikTok (Seller, Affiliate, quảng cáo, tiktok.com) từ 17/12/2026 + Shopee Seller (banhang.shopee.vn) + SPX** — Shopee dùng cái này từ 29/10/2026. Đã đăng nhập Shopee. Hiện tên "DESKTOP-N7T8LNP" trong `list_connected_browsers` | "Minh (SOMETIME) - Chrome" (icon vàng) = `--profile-directory="Profile 1"` (xác nhận 03/11/2026) |
 | Browser 3 | `81a996d1-12b5-4382-98bf-5f4cad64cb1d` | Windows (PC trực) | Shopee — **29/10/2026 không còn kết nối**, trước đó bị chặn domain | "SOMETIME Chrome" (icon vàng) |
 | Browser 1 | `af1ae8fc-e64d-4535-8f38-2c363921db7d` | macOS (máy Mac) | Chỉ có quyền `banhang.shopee.vn` — **không vào được TikTok** | — |
 
@@ -110,8 +123,8 @@ kế tiếp rơi sang Chrome kia → hiện "登录过期" giả hoặc "Tab ...
 ## Cách dùng
 
 ```
-select_browser  deviceId = 40800ac7-...   → rồi mở seller-vn.tiktok.com / Sapo
-select_browser  deviceId = 14db4f42-...   → rồi mở banhang.shopee.vn
+select_browser  deviceId = 14db4f42-...   → rồi mở seller-vn.tiktok.com / banhang.shopee.vn / spx.vn (mỗi trang 1 tab)
+select_browser  deviceId = 40800ac7-...   → chỉ Sapo
 ```
 
 Luôn `select_browser` TRƯỚC khi mở trang. Không chọn thì rơi về browser mặc định
@@ -260,7 +273,7 @@ Cách làm đúng:
 Gửi bù trên SPX phải dùng deviceId `14db4f42-cf48-4668-9bbb-633ede2a6d7f` (Chrome vàng, profile
 "Sometime"). Chrome Minh (`40800ac7…`) hiện trang đăng nhập SPX — đừng bắt chủ shop đăng nhập lại,
 chỉ cần `select_browser` sang Chrome vàng. Quy trình gửi bù mỗi bước dùng 1 Chrome:
-- Chat TikTok (đọc ảnh ghi chú, gửi tin xác minh): Chrome Minh `40800ac7…`
+- Chat TikTok (đọc ảnh ghi chú, gửi tin xác minh): từ 17/12/2026 cũng Chrome vàng `14db4f42…`, tab riêng (trước đó Chrome Minh `40800ac7…`)
 - Tạo đơn SPX + tải nhãn PDF: Chrome vàng `14db4f42…`
 Mỗi lần đổi Chrome phải `select_browser` rồi `tabs_context_mcp` (không createIfEmpty khi đã có tab).
 Trong form SPX: ô "Giá trị bưu gửi" tự điền theo giá sản phẩm — đừng gõ thêm (từng thành "163.708.163.708").

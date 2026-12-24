@@ -12,7 +12,7 @@ Kiem:
      (moi phieu toi da 1 lan / 6h) de chu shop khong phai tu di tim phieu bi ket.
   3. Phieu `wait_approve_1/2` cho anh duyet > 1h -> nhac (1 lan / 3h).
   4. --boot: PC vua khoi dong lai -> bao 1 dong "PC vua bat lai ...".
-  5. Phien TikTok Seller tren Chrome Minh tu het han DUNG 7 NGAY sau lan dang nhap gan nhat
+  5. Phien TikTok Seller (tu 17/12/2026 o Chrome VANG, truoc do Chrome Minh) tu het han DUNG 7 NGAY sau lan dang nhap gan nhat
      (doi chieu co 28/10, 4/11, 18/11, 25/11, 3/12/2026 - chot 04/12/2026). Hay roi vao nua dem
      -> CSKH TikTok chet ca dem + luot quet 08:00 bi chan. Nhac truoc qua Telegram (chi gio
      08-21h): 1 lan khi con <= 36h, 1 lan khi con <= 6h, de chu shop dang nhap lai luc tien.
@@ -103,8 +103,8 @@ def tiktok_session(st, now_iso):
     for limit, key in ((6, 'tt_warn6'), (36, 'tt_warn36')):
         if left <= limit:
             if st.get(key) != tag:
-                tg('Phiên TikTok Seller trên Chrome Minh sẽ tự hết hạn khoảng %s (còn ~%d giờ). '
-                   'Anh đăng xuất rồi đăng nhập lại TikTok Seller trên Chrome Minh vào lúc tiện trong ngày, '
+                tg('Phiên TikTok Seller trên Chrome vàng (SOME.TIME) sẽ tự hết hạn khoảng %s (còn ~%d giờ). '
+                   'Anh đăng xuất rồi đăng nhập lại TikTok Seller trên Chrome vàng (SOME.TIME) vào lúc tiện trong ngày, '
                    'để phiên không chết giữa đêm. Đăng nhập xong bấm đúp "Da dang nhap lai TikTok.bat" '
                    'trên Desktop để em tính lại mốc 7 ngày.'
                    % (expiry.astimezone().strftime('%H:%M ngày %d/%m'), left))

@@ -58,8 +58,8 @@ Claude rút ra case/quy trình đã học được.
 
 ## Vào inbox TikTok
 
-Dùng **Claude in Chrome**, **Browser 2** (deviceId `40800ac7-074b-4077-be62-257ed7e08ef7`
-= TikTok Shop, xem [reference_chrome_browsers](../../shared/reference_chrome_browsers.md)).
+Dùng **Claude in Chrome**, **Chrome vàng** (deviceId `14db4f42-cf48-4668-9bbb-633ede2a6d7f`
+= TikTok Shop từ 17/12/2026, chủ shop nhắc lại 24/12/2026; Chrome Minh `40800ac7…` lỗi TikTok, không dùng; xem [reference_chrome_browsers](../../shared/reference_chrome_browsers.md)).
 `select_browser` deviceId đó **trước**, rồi mở:
 
 ```

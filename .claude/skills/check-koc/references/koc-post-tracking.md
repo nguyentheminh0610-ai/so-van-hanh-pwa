@@ -49,8 +49,8 @@ Theo ROI = GMV ÷ giá vốn mẫu: **≥50 = Hiệu quả · 20–<50 = Tạm �
 
 ## Nguồn dữ liệu — ĐÃ XÁC MINH THẬT trên Chrome PC ngày 2026-10-28
 
-Mở bằng Claude in Chrome, `select_browser` deviceId `40800ac7-…` (Chrome PC,
-có sẵn đăng nhập TikTok). Lưu ý tên hiển thị "Browser N" đổi theo thứ tự kết
+Mở bằng Claude in Chrome, `select_browser` deviceId `14db4f42-…` (Chrome vàng trên PC,
+TikTok chạy ở đây từ 17/12/2026, chủ shop nhắc lại 24/12/2026; lúc xác minh 28/10 là Chrome Minh `40800ac7-…`). Lưu ý tên hiển thị "Browser N" đổi theo thứ tự kết
 nối — hôm xác minh nó hiện là "Browser 3"; **chỉ tin deviceId**.
 
 ### 1. "Đã lên bài?" — lấy THẲNG từ trạng thái hàng mẫu của TikTok ⭐
@@ -271,7 +271,7 @@ lại đối chiếu tên KOC với trạng thái.
 **1. Backfill cột F "Sản phẩm gửi cho KOC"** — làm được từ BẤT KỲ máy nào
 (chỉ đọc web, không cần tải file). Đây là việc đáng làm trước vì không có F
 thì R/ROI/Xếp loại trống ở hầu hết dòng.
-- `select_browser` deviceId `40800ac7-074b-4077-be62-257ed7e08ef7` (Chrome PC).
+- `select_browser` deviceId `14db4f42-cf48-4668-9bbb-633ede2a6d7f` (Chrome vàng trên PC; từ 17/12/2026 thay Chrome Minh `40800ac7…`).
 - Mở trang Yêu cầu hàng mẫu, tab **"Đã hoàn thành"** (3 trang, 50 dòng/trang).
 - Mỗi dòng ghi sẵn đúng phân loại đã gửi (vd `Chất Lông-Shin,L`) → map sang
   giá trị dropdown trong `'0.Danh mục SKU'!F2:F45` rồi ghi vào cột F của Book.
