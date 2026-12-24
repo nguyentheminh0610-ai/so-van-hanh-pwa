@@ -1,5 +1,5 @@
 {
-"generatedAt": "2026-12-23 07:30",
+"generatedAt": "2026-12-24 07:31",
 "tz": "local",
 "periods": {
 "7": {
@@ -7,143 +7,131 @@
 {
 "base": "CL01",
 "model": "Chất Lông-Shin",
-"perday": 162.9,
-"prev": 113.0,
-"chg": 44,
+"perday": 171.3,
+"prev": 138.6,
+"chg": 24,
 "sizes": {
-"S": 102,
-"M": 218,
-"L": 316,
-"XL": 288,
-"XXL": 129,
-"XXXL": 87
+"S": 95,
+"M": 227,
+"L": 328,
+"XL": 300,
+"XXL": 145,
+"XXXL": 104
 }
 },
 {
 "base": "CL06",
 "model": "Chất Lông-Shin 02",
-"perday": 72.6,
-"prev": 49.9,
-"chg": 46,
+"perday": 82.3,
+"prev": 57.9,
+"chg": 42,
 "sizes": {
-"S": 47,
-"M": 95,
-"L": 142,
-"XL": 109,
-"XXL": 63,
-"XXXL": 52
+"S": 52,
+"M": 107,
+"L": 149,
+"XL": 121,
+"XXL": 82,
+"XXXL": 65
 }
 },
 {
 "base": "CL11",
 "model": "Chất Lông-Caro Hồng",
-"perday": 35.1,
-"prev": 12.1,
-"chg": 189,
+"perday": 34.0,
+"prev": 15.9,
+"chg": 114,
 "sizes": {
-"S": 28,
-"M": 49,
-"L": 91,
-"XL": 66,
-"XXL": 12
+"S": 18,
+"M": 41,
+"L": 89,
+"XL": 81,
+"XXL": 9
 }
 },
 {
 "base": "CL07",
 "model": "Chất Lông-Shin 03",
-"perday": 24.3,
-"prev": 14.9,
-"chg": 63,
+"perday": 26.7,
+"prev": 18.9,
+"chg": 42,
 "sizes": {
-"M": 40,
-"L": 67,
-"XL": 35,
-"XXL": 28
+"M": 45,
+"L": 70,
+"XL": 37,
+"XXL": 35
 }
 },
 {
 "base": "CL12",
 "model": "Chất Lông-Caro Xanh",
-"perday": 20.0,
-"prev": 4.9,
+"perday": 24.7,
+"prev": 6.0,
 "chg": 312,
 "sizes": {
-"S": 28,
-"M": 24,
-"L": 39,
-"XL": 45,
+"S": 32,
+"M": 34,
+"L": 51,
+"XL": 52,
 "XXL": 4
 }
 },
 {
 "base": "CL08",
 "model": "Chất Lông-Patrick Star",
-"perday": 15.3,
-"prev": 6.6,
-"chg": 133,
+"perday": 16.1,
+"prev": 9.6,
+"chg": 69,
 "sizes": {
-"M": 31,
+"M": 35,
 "L": 30,
-"XL": 31,
-"XXL": 15
+"XL": 28,
+"XXL": 20
 }
 },
 {
 "base": "DO02",
 "model": "Đỏ 02",
-"perday": 9.0,
-"prev": 10.6,
-"chg": -15,
+"perday": 8.6,
+"prev": 11.6,
+"chg": -26,
 "sizes": {
-"M": 15,
+"M": 13,
 "L": 16,
-"XL": 9,
-"XXL": 23
+"XL": 13,
+"XXL": 18
 }
 },
 {
 "base": "CL05",
 "model": "Chất Lông-Kuromi",
-"perday": 7.3,
-"prev": 2.7,
-"chg": 168,
+"perday": 7.4,
+"prev": 3.7,
+"chg": 100,
 "sizes": {
-"L": 21,
-"XL": 30
+"L": 15,
+"XL": 37
 }
 },
 {
 "base": "CL14",
 "model": "Chất Lông-Đốm Hồng",
-"perday": 3.1,
-"prev": 1.9,
-"chg": 69,
+"perday": 3.3,
+"prev": 2.4,
+"chg": 35,
 "sizes": {
-"M": 12,
-"L": 4,
-"XL": 6
-}
-},
-{
-"base": "DO03BANNANGCAP",
-"model": "Đỏ 03 Cao Cấp(Noel)",
-"perday": 2.9,
-"prev": 2.1,
-"chg": 33,
-"sizes": {
-"M": 2,
-"L": 14,
-"XL": 4
+"M": 15,
+"L": 5,
+"XL": 3
 }
 },
 {
 "base": "XANHLA02",
 "model": "Xanh Lá 02",
-"perday": 2.3,
-"prev": 1.9,
-"chg": 23,
+"perday": 2.4,
+"prev": 1.7,
+"chg": 42,
 "sizes": {
-"M": 5,
+"M": 6,
 "L": 9,
 "XL": 1,
 "XXL": 1
@@ -152,83 +140,95 @@
 {
 "base": "DADO",
 "model": "Chất Dạ Đỏ Cao Cấp",
-"perday": 2.0,
-"prev": 0.6,
-"chg": 250,
-"sizes": {
-"M": 4,
-"L": 2,
-"XL": 5,
-"XXL": 3
-}
-},
-{
-"base": "CL10",
-"model": "Chất Lông-Thỏ Nơ",
-"perday": 1.7,
-"prev": 1.3,
-"chg": 33,
+"perday": 2.3,
+"prev": 1.0,
+"chg": 129,
 "sizes": {
 "M": 3,
-"L": 9
+"L": 3,
+"XL": 8,
+"XXL": 2
 }
 },
 {
-"base": "DADEN",
-"model": "Chất Dạ Đen Cao Cấp",
-"perday": 1.6,
-"prev": 2.0,
-"chg": -21,
+"base": "DO03BANNANGCAP",
+"model": "Đỏ 03 Cao Cấp(Noel)",
+"perday": 2.1,
+"prev": 2.6,
+"chg": -17,
 "sizes": {
 "M": 1,
-"L": 5,
-"XL": 2,
-"XXL": 3
+"L": 11,
+"XL": 3
 }
 },
 {
 "base": "DO05",
 "model": "Đỏ 05",
-"perday": 1.1,
-"prev": 3.0,
-"chg": -62,
+"perday": 1.6,
+"prev": 2.4,
+"chg": -35,
 "sizes": {
-"M": 3,
+"M": 5,
 "L": 1,
-"XL": 2,
-"XXL": 2
-}
-},
-{
-"base": "XANHLA03",
-"model": "Xanh Lá 03",
-"perday": 0.9,
-"prev": 1.6,
-"chg": -45,
-"sizes": {
-"M": 3,
-"L": 3
+"XL": 4,
+"XXL": 1
 }
 },
 {
 "base": "DO04",
 "model": "Đỏ 04",
-"perday": 0.9,
-"prev": 2.4,
-"chg": -65,
+"perday": 1.3,
+"prev": 2.3,
+"chg": -44,
 "sizes": {
+"L": 5,
+"XL": 4
+}
+},
+{
+"base": "CL10",
+"model": "Chất Lông-Thỏ Nơ",
+"perday": 1.3,
+"prev": 1.7,
+"chg": -25,
+"sizes": {
+"M": 3,
+"L": 6
+}
+},
+{
+"base": "XANHLA03",
+"model": "Xanh Lá 03",
+"perday": 1.1,
+"prev": 1.7,
+"chg": -33,
+"sizes": {
+"M": 2,
+"L": 6
+}
+},
+{
+"base": "DADEN",
+"model": "Chất Dạ Đen Cao Cấp",
+"perday": 1.1,
+"prev": 2.6,
+"chg": -56,
+"sizes": {
+"M": 2,
 "L": 3,
-"XL": 3
+"XL": 1,
+"XXL": 2
 }
 },
 {
 "base": "DO03",
 "model": "Đỏ 03",
-"perday": 0.7,
+"perday": 0.9,
 "prev": 2.4,
-"chg": -71,
+"chg": -65,
 "sizes": {
-"M": 5
+"M": 6
 }
 },
 {
@@ -243,13 +243,13 @@
 }
 },
 {
-"base": "XANHLA05",
-"model": "Xanh Lá 05",
-"perday": 0.4,
-"prev": 1.0,
-"chg": -57,
+"base": "CT02",
+"model": "Chất Thun-Màu 02",
+"perday": 0.3,
+"prev": 0.1,
+"chg": 100,
 "sizes": {
-"XL": 3
+"XL": 2
 }
 },
 {
@@ -263,13 +263,13 @@
 }
 },
 {
-"base": "CT02",
-"model": "Chất Thun-Màu 02",
-"perday": 0.1,
-"prev": 0.1,
-"chg": 0,
+"base": "XANHLA05",
+"model": "Xanh Lá 05",
+"perday": 0.3,
+"prev": 1.1,
+"chg": -75,
 "sizes": {
-"XL": 1
+"XL": 2
 }
 },
 {
@@ -314,21 +314,21 @@
 }
 ],
 "basket": {
-"n": 2165,
-"totqty": 2560,
-"spdon": 1.18,
-"pct2": 16.2,
+"n": 2288,
+"totqty": 2735,
+"spdon": 1.2,
+"pct2": 16.8,
 "dist": {
-"1": 1815,
-"2": 326,
-"3": 10,
-"4": 12,
-"5+": 2
+"1": 1903,
+"2": 355,
+"3": 16,
+"4": 10,
+"5+": 4
 },
 "prev": {
-"spdon": 1.28,
-"pct2": 19.6,
-"n": 1311
+"spdon": 1.25,
+"pct2": 19.0,
+"n": 1609
 }
 }
 },
@@ -337,154 +337,141 @@
 {
 "base": "CL01",
 "model": "Chất Lông-Shin",
-"perday": 137.9,
-"prev": 78.6,
-"chg": 75,
+"perday": 154.9,
+"prev": 68.9,
+"chg": 125,
 "sizes": {
-"S": 188,
-"M": 383,
-"L": 516,
-"XL": 479,
-"XXL": 217,
-"XXXL": 148
+"S": 202,
+"M": 426,
+"L": 576,
+"XL": 544,
+"XXL": 251,
+"XXXL": 170
 }
 },
 {
 "base": "CL06",
 "model": "Chất Lông-Shin 02",
-"perday": 61.2,
-"prev": 36.5,
-"chg": 68,
+"perday": 70.1,
+"prev": 33.6,
+"chg": 109,
 "sizes": {
-"S": 83,
-"M": 163,
-"L": 223,
-"XL": 194,
-"XXL": 92,
-"XXXL": 102
+"S": 95,
+"M": 183,
+"L": 250,
+"XL": 219,
+"XXL": 113,
+"XXXL": 121
 }
 },
 {
 "base": "CL11",
 "model": "Chất Lông-Caro Hồng",
-"perday": 23.6,
-"prev": 3.9,
-"chg": 502,
+"perday": 24.9,
+"prev": 3.4,
+"chg": 627,
 "sizes": {
-"S": 39,
-"M": 75,
-"L": 116,
-"XL": 83,
-"XXL": 18
+"S": 38,
+"M": 76,
+"L": 117,
+"XL": 101,
+"XXL": 17
 }
 },
 {
 "base": "CL07",
 "model": "Chất Lông-Shin 03",
-"perday": 19.6,
-"prev": 9.9,
-"chg": 99,
+"perday": 22.8,
+"prev": 8.4,
+"chg": 173,
 "sizes": {
-"M": 65,
-"L": 100,
-"XL": 69,
-"XXL": 40
+"M": 73,
+"L": 118,
+"XL": 76,
+"XXL": 52
 }
 },
 {
 "base": "CL12",
 "model": "Chất Lông-Caro Xanh",
-"perday": 12.4,
-"prev": 3.9,
-"chg": 216,
+"perday": 15.4,
+"prev": 3.4,
+"chg": 348,
 "sizes": {
-"S": 29,
-"M": 27,
-"L": 49,
-"XL": 56,
-"XXL": 13
+"S": 35,
+"M": 37,
+"L": 64,
+"XL": 67,
+"XXL": 12
 }
 },
 {
 "base": "CL08",
 "model": "Chất Lông-Patrick Star",
-"perday": 10.9,
-"prev": 3.5,
-"chg": 212,
+"perday": 12.9,
+"prev": 3.0,
+"chg": 329,
 "sizes": {
-"M": 47,
-"L": 45,
-"XL": 41,
-"XXL": 20
+"M": 54,
+"L": 53,
+"XL": 46,
+"XXL": 27
 }
 },
 {
 "base": "DO02",
 "model": "Đỏ 02",
-"perday": 9.8,
-"prev": 2.8,
-"chg": 251,
+"perday": 10.1,
+"prev": 2.9,
+"chg": 252,
 "sizes": {
 "M": 34,
-"L": 35,
-"XL": 21,
-"XXL": 47
+"L": 38,
+"XL": 23,
+"XXL": 46
 }
 },
 {
 "base": "CL05",
 "model": "Chất Lông-Kuromi",
-"perday": 5.0,
-"prev": 2.1,
-"chg": 141,
+"perday": 5.6,
+"prev": 1.7,
+"chg": 225,
 "sizes": {
 "L": 34,
-"XL": 36
-}
-},
-{
-"base": "DO03BANNANGCAP",
-"model": "Đỏ 03 Cao Cấp(Noel)",
-"perday": 2.5,
-"prev": 2.6,
-"chg": -5,
-"sizes": {
-"M": 10,
-"L": 19,
-"XL": 6
+"XL": 44
 }
 },
 {
 "base": "CL14",
 "model": "Chất Lông-Đốm Hồng",
-"perday": 2.5,
-"prev": 0.6,
-"chg": 338,
+"perday": 2.9,
+"prev": 0.5,
+"chg": 471,
 "sizes": {
-"M": 17,
-"L": 9,
-"XL": 9
+"M": 20,
+"L": 10,
+"XL": 10
 }
 },
 {
-"base": "DO05",
-"model": "Đỏ 05",
-"perday": 2.1,
+"base": "DO03BANNANGCAP",
+"model": "Đỏ 03 Cao Cấp(Noel)",
+"perday": 2.4,
 "prev": 2.9,
-"chg": -27,
+"chg": -20,
 "sizes": {
-"M": 6,
-"L": 8,
-"XL": 9,
-"XXL": 6
+"M": 9,
+"L": 19,
+"XL": 5
 }
 },
 {
 "base": "XANHLA02",
 "model": "Xanh Lá 02",
 "perday": 2.1,
-"prev": 0.5,
-"chg": 314,
+"prev": 0.6,
+"chg": 222,
 "sizes": {
 "M": 9,
 "L": 18,
@@ -493,16 +480,53 @@
 }
 },
 {
+"base": "DO05",
+"model": "Đỏ 05",
+"perday": 2.0,
+"prev": 3.1,
+"chg": -36,
+"sizes": {
+"M": 6,
+"L": 7,
+"XL": 10,
+"XXL": 5
+}
+},
+{
 "base": "DADEN",
 "model": "Chất Dạ Đen Cao Cấp",
-"perday": 1.8,
-"prev": 1.6,
-"chg": 14,
+"perday": 1.9,
+"prev": 1.3,
+"chg": 44,
 "sizes": {
-"M": 1,
+"M": 2,
 "L": 9,
 "XL": 5,
 "XXL": 10
+}
+},
+{
+"base": "DO04",
+"model": "Đỏ 04",
+"perday": 1.8,
+"prev": 1.2,
+"chg": 47,
+"sizes": {
+"L": 15,
+"XL": 10
+}
+},
+{
+"base": "DADO",
+"model": "Chất Dạ Đỏ Cao Cấp",
+"perday": 1.6,
+"prev": 0.4,
+"chg": 360,
+"sizes": {
+"M": 5,
+"L": 3,
+"XL": 8,
+"XXL": 7
 }
 },
 {
@@ -510,20 +534,9 @@
 "model": "Đỏ 03",
 "perday": 1.6,
 "prev": 1.1,
-"chg": 47,
+"chg": 53,
 "sizes": {
-"M": 22
-}
-},
-{
-"base": "DO04",
-"model": "Đỏ 04",
-"perday": 1.6,
-"prev": 1.2,
-"chg": 35,
-"sizes": {
-"L": 14,
-"XL": 9
+"M": 23
 }
 },
 {
@@ -539,27 +552,14 @@
 }
 },
 {
-"base": "DADO",
-"model": "Chất Dạ Đỏ Cao Cấp",
-"perday": 1.3,
-"prev": 0.5,
-"chg": 157,
-"sizes": {
-"M": 4,
-"L": 2,
-"XL": 5,
-"XXL": 7
-}
-},
-{
 "base": "XANHLA03",
 "model": "Xanh Lá 03",
-"perday": 1.2,
+"perday": 1.4,
 "prev": 2.3,
-"chg": -47,
+"chg": -37,
 "sizes": {
 "M": 6,
-"L": 6,
+"L": 9,
 "XL": 5
 }
 },
@@ -567,32 +567,32 @@
 "base": "CL03",
 "model": "Chất Lông-Vịt Xanh",
 "perday": 1.1,
-"prev": 1.6,
-"chg": -32,
+"prev": 1.1,
+"chg": -6,
 "sizes": {
 "L": 15
-}
-},
-{
-"base": "CL13",
-"model": "Chất Lông-Kẻ Xanh",
-"perday": 0.7,
-"prev": 2.2,
-"chg": -68,
-"sizes": {
-"M": 3,
-"XL": 7
 }
 },
 {
 "base": "XANHLA05",
 "model": "Xanh Lá 05",
 "perday": 0.7,
-"prev": 0.5,
-"chg": 43,
+"prev": 0.6,
+"chg": 25,
 "sizes": {
 "XL": 6,
 "XXL": 4
+}
+},
+{
+"base": "CL13",
+"model": "Chất Lông-Kẻ Xanh",
+"perday": 0.7,
+"prev": 1.7,
+"chg": -58,
+"sizes": {
+"M": 3,
+"XL": 7
 }
 },
 {
@@ -600,7 +600,7 @@
 "model": "Chất thun-Shin 02",
 "perday": 0.3,
 "prev": 0.6,
-"chg": -56,
+"chg": -50,
 "sizes": {
 "M": 2,
 "L": 2
@@ -609,12 +609,12 @@
 {
 "base": "CT02",
 "model": "Chất Thun-Màu 02",
-"perday": 0.1,
+"perday": 0.2,
 "prev": 0.1,
-"chg": 100,
+"chg": 200,
 "sizes": {
 "L": 1,
-"XL": 1
+"XL": 2
 }
 },
 {
@@ -641,8 +641,8 @@
 "base": "CT08",
 "model": "Chất thun-Shin 01",
 "perday": 0.1,
-"prev": 0.4,
-"chg": -60,
+"prev": 0.3,
+"chg": -50,
 "sizes": {
 "XL": 2
 }
@@ -671,8 +671,8 @@
 "base": "QS-CT-02",
 "model": "Quần Short-Shin 02",
 "perday": 0.1,
-"prev": 0.3,
-"chg": -50,
+"prev": 0.2,
+"chg": -33,
 "sizes": {
 "L": 2
 }
@@ -682,7 +682,7 @@
 "model": "Chất Thun-Shin 04",
 "perday": 0.1,
 "prev": 0.1,
-"chg": -50,
+"chg": 0,
 "sizes": {
 "L": 1
 }
@@ -709,21 +709,21 @@
 }
 ],
 "basket": {
-"n": 3476,
-"totqty": 4234,
+"n": 3897,
+"totqty": 4754,
 "spdon": 1.22,
-"pct2": 17.5,
+"pct2": 17.7,
 "dist": {
-"1": 2869,
-"2": 546,
-"3": 24,
-"4": 22,
-"5+": 15
+"1": 3207,
+"2": 623,
+"3": 30,
+"4": 21,
+"5+": 16
 },
 "prev": {
-"spdon": 1.22,
-"pct2": 15.5,
-"n": 1870
+"spdon": 1.23,
+"pct2": 15.4,
+"n": 1660
 }
 }
 },
@@ -732,109 +732,122 @@
 {
 "base": "CL01",
 "model": "Chất Lông-Shin",
-"perday": 108.3,
-"prev": 98.6,
-"chg": 10,
+"perday": 111.9,
+"prev": 103.1,
+"chg": 9,
 "sizes": {
-"S": 298,
-"M": 604,
-"L": 845,
-"XL": 710,
-"XXL": 355,
-"XXXL": 220
+"S": 302,
+"M": 618,
+"L": 864,
+"XL": 737,
+"XXL": 377,
+"XXXL": 235
 }
 },
 {
 "base": "CL06",
 "model": "Chất Lông-Shin 02",
-"perday": 48.9,
-"prev": 61.2,
-"chg": -20,
+"perday": 51.8,
+"prev": 62.6,
+"chg": -17,
 "sizes": {
-"S": 133,
-"M": 248,
-"L": 349,
-"XL": 327,
-"XXL": 149,
-"XXXL": 162
+"S": 141,
+"M": 260,
+"L": 359,
+"XL": 347,
+"XXL": 170,
+"XXXL": 174
 }
 },
 {
 "base": "CL07",
 "model": "Chất Lông-Shin 03",
-"perday": 14.7,
-"prev": 15.2,
-"chg": -3,
+"perday": 15.6,
+"prev": 15.8,
+"chg": -1,
 "sizes": {
-"M": 101,
-"L": 150,
-"XL": 116,
-"XXL": 45
+"M": 106,
+"L": 158,
+"XL": 115,
+"XXL": 57
 }
 },
 {
 "base": "CL11",
 "model": "Chất Lông-Caro Hồng",
-"perday": 13.8,
-"prev": 5.2,
-"chg": 166,
+"perday": 14.2,
+"prev": 5.6,
+"chg": 153,
 "sizes": {
 "S": 39,
-"M": 93,
-"L": 125,
-"XL": 99,
-"XXL": 30
+"M": 87,
+"L": 130,
+"XL": 113,
+"XXL": 28
 }
 },
 {
 "base": "CL12",
 "model": "Chất Lông-Caro Xanh",
-"perday": 8.2,
-"prev": 4.5,
-"chg": 83,
+"perday": 9.4,
+"prev": 4.7,
+"chg": 101,
 "sizes": {
-"S": 29,
-"M": 41,
-"L": 54,
-"XL": 73,
-"XXL": 32
+"S": 35,
+"M": 49,
+"L": 68,
+"XL": 81,
+"XXL": 30
 }
 },
 {
 "base": "CL08",
 "model": "Chất Lông-Patrick Star",
-"perday": 7.2,
-"prev": 6.2,
-"chg": 17,
+"perday": 7.9,
+"prev": 6.4,
+"chg": 23,
 "sizes": {
-"M": 65,
-"L": 58,
-"XL": 59,
-"XXL": 20
+"M": 70,
+"L": 61,
+"XL": 64,
+"XXL": 27
 }
 },
 {
 "base": "DO02",
 "model": "Đỏ 02",
-"perday": 6.3,
-"prev": 3.0,
-"chg": 112,
+"perday": 6.5,
+"prev": 3.1,
+"chg": 110,
 "sizes": {
-"M": 51,
+"M": 52,
 "L": 47,
-"XL": 31,
+"XL": 35,
 "XXL": 47
 }
 },
 {
 "base": "CL05",
 "model": "Chất Lông-Kuromi",
-"perday": 3.5,
+"perday": 3.6,
 "prev": 7.5,
-"chg": -53,
+"chg": -52,
 "sizes": {
-"L": 50,
-"XL": 49
+"L": 47,
+"XL": 55
+}
+},
+{
+"base": "DO05",
+"model": "Đỏ 05",
+"perday": 2.6,
+"prev": 1.2,
+"chg": 112,
+"sizes": {
+"M": 18,
+"L": 17,
+"XL": 18,
+"XXL": 19
 }
 },
 {
@@ -842,96 +855,71 @@
 "model": "Đỏ 03 Cao Cấp(Noel)",
 "perday": 2.6,
 "prev": 0.6,
-"chg": 350,
+"chg": 362,
 "sizes": {
 "M": 23,
-"L": 33,
+"L": 35,
 "XL": 16
-}
-},
-{
-"base": "DO05",
-"model": "Đỏ 05",
-"perday": 2.5,
-"prev": 1.1,
-"chg": 116,
-"sizes": {
-"M": 16,
-"L": 16,
-"XL": 16,
-"XXL": 21
 }
 },
 {
 "base": "XANHLA03",
 "model": "Xanh Lá 03",
-"perday": 1.8,
+"perday": 1.9,
 "prev": 1.1,
-"chg": 53,
+"chg": 63,
 "sizes": {
 "M": 20,
-"L": 12,
-"XL": 17
-}
-},
-{
-"base": "DADEN",
-"model": "Chất Dạ Đen Cao Cấp",
-"perday": 1.7,
-"prev": 1.5,
-"chg": 9,
-"sizes": {
-"M": 6,
 "L": 15,
-"XL": 12,
-"XXL": 14
+"XL": 17
 }
 },
 {
 "base": "CL14",
 "model": "Chất Lông-Đốm Hồng",
-"perday": 1.5,
-"prev": 0.8,
-"chg": 87,
+"perday": 1.7,
+"prev": 0.9,
+"chg": 96,
 "sizes": {
-"M": 21,
+"M": 24,
 "L": 13,
-"XL": 9
+"XL": 10
 }
 },
 {
-"base": "CL13",
-"model": "Chất Lông-Kẻ Xanh",
-"perday": 1.5,
-"prev": 0.1,
-"chg": 925,
+"base": "DADEN",
+"model": "Chất Dạ Đen Cao Cấp",
+"perday": 1.6,
+"prev": 1.7,
+"chg": -6,
 "sizes": {
-"M": 13,
+"M": 7,
 "L": 12,
-"XL": 16
+"XL": 12,
+"XXL": 13
 }
 },
 {
 "base": "DO04",
 "model": "Đỏ 04",
-"perday": 1.4,
+"perday": 1.5,
 "prev": 1.1,
-"chg": 33,
+"chg": 35,
 "sizes": {
 "M": 1,
-"L": 20,
+"L": 22,
 "XL": 19
 }
 },
 {
 "base": "XANHLA02",
 "model": "Xanh Lá 02",
-"perday": 1.3,
+"perday": 1.4,
 "prev": 1.1,
-"chg": 20,
+"chg": 27,
 "sizes": {
-"M": 12,
-"L": 22,
+"M": 13,
+"L": 23,
 "XL": 1,
 "XXL": 1
 }
@@ -939,35 +927,47 @@
 {
 "base": "DO03",
 "model": "Đỏ 03",
-"perday": 1.3,
+"perday": 1.4,
 "prev": 1.8,
-"chg": -24,
+"chg": -22,
 "sizes": {
-"M": 33,
-"L": 4
+"M": 35,
+"L": 3
+}
+},
+{
+"base": "CL13",
+"model": "Chất Lông-Kẻ Xanh",
+"perday": 1.2,
+"prev": 0.4,
+"chg": 209,
+"sizes": {
+"M": 12,
+"L": 9,
+"XL": 13
 }
 },
 {
 "base": "CL03",
 "model": "Chất Lông-Vịt Xanh",
-"perday": 1.3,
-"prev": 5.3,
-"chg": -75,
+"perday": 1.1,
+"prev": 5.5,
+"chg": -80,
 "sizes": {
-"L": 31,
-"XL": 6
+"L": 27,
+"XL": 4
 }
 },
 {
 "base": "DADO",
 "model": "Chất Dạ Đỏ Cao Cấp",
-"perday": 0.9,
-"prev": 1.9,
-"chg": -53,
+"perday": 1.0,
+"prev": 2.0,
+"chg": -49,
 "sizes": {
 "M": 6,
 "L": 3,
-"XL": 7,
+"XL": 10,
 "XXL": 9
 }
 },
@@ -988,32 +988,32 @@
 "model": "Xanh Lá 05",
 "perday": 0.6,
 "prev": 0.7,
-"chg": -11,
+"chg": -5,
 "sizes": {
-"XL": 13,
+"XL": 14,
 "XXL": 4
 }
 },
 {
 "base": "CT09",
 "model": "Chất thun-Shin 02",
-"perday": 0.5,
-"prev": 0.3,
-"chg": 44,
+"perday": 0.4,
+"prev": 0.4,
+"chg": 20,
 "sizes": {
 "M": 7,
 "L": 4,
-"XL": 2
+"XL": 1
 }
 },
 {
 "base": "CL02",
 "model": "Chất Lông-Hello Kitty",
-"perday": 0.5,
-"prev": 3.0,
-"chg": -85,
+"perday": 0.3,
+"prev": 3.1,
+"chg": -90,
 "sizes": {
-"L": 10,
+"L": 6,
 "XL": 3
 }
 },
@@ -1022,22 +1022,22 @@
 "model": "Chất thun-Shin 01",
 "perday": 0.2,
 "prev": 0.4,
-"chg": -30,
+"chg": -45,
 "sizes": {
 "M": 1,
-"XL": 6
+"XL": 5
 }
 },
 {
 "base": "QS-CT-02",
 "model": "Quần Short-Shin 02",
 "perday": 0.2,
-"prev": 0.0,
-"chg": 500,
+"prev": 0.1,
+"chg": 150,
 "sizes": {
 "M": 2,
 "L": 2,
-"XL": 2
+"XL": 1
 }
 },
 {
@@ -1045,10 +1045,10 @@
 "model": "Chất Thun-Màu 02",
 "perday": 0.1,
 "prev": 0.0,
-"chg": 200,
+"chg": 300,
 "sizes": {
 "L": 1,
-"XL": 2
+"XL": 3
 }
 },
 {
@@ -1087,11 +1087,10 @@
 "base": "CT10",
 "model": "Chất Thun-Shin 04",
 "perday": 0.1,
-"prev": 0.1,
-"chg": -25,
+"prev": 0.2,
+"chg": -60,
 "sizes": {
-"L": 2,
-"XL": 1
+"L": 2
 }
 },
 {
@@ -1158,57 +1157,47 @@
 "sizes": {
 "XL": 1
 }
-},
-{
-"base": "QS-CT-04",
-"model": "Quần Short-Shin 04",
-"perday": 0.0,
-"prev": 0.0,
-"chg": null,
-"sizes": {
-"XL": 1
-}
 }
 ],
 "basket": {
-"n": 5346,
-"totqty": 6510,
+"n": 5557,
+"totqty": 6788,
 "spdon": 1.22,
-"pct2": 16.8,
+"pct2": 17.0,
 "dist": {
-"1": 4449,
-"2": 803,
-"3": 41,
+"1": 4611,
+"2": 847,
+"3": 44,
 "4": 27,
-"5+": 26
+"5+": 28
 },
 "prev": {
-"spdon": 1.19,
+"spdon": 1.18,
 "pct2": 14.8,
-"n": 5375
+"n": 5581
 }
 }
 }
 },
 "stock": {
 "days": 7,
-"generatedAt": "2026-12-23 07:31",
+"generatedAt": "2026-12-24 07:31",
 "packs": {
-"1": 2608,
-"2": 507,
-"4+": 20,
-"0": 7,
-"3": 20
+"1": 2627,
+"2": 510,
+"4+": 19,
+"3": 22,
+"0": 12
 },
 "models": {
 "XANHLA02": {
 "M": {
-"ton": 30,
-"ban": 5
+"ton": 27,
+"ban": 8
 },
 "L": {
-"ton": 59,
-"ban": 11
+"ton": 60,
+"ban": 9
 },
 "XL": {
 "ton": 0,
@@ -1225,86 +1214,86 @@
 "ban": 2
 },
 "L": {
-"ton": 0,
-"ban": 5
+"ton": 3,
+"ban": 3
 },
 "XL": {
 "ton": 15,
-"ban": 3
+"ban": 2
 },
 "XXL": {
 "ton": 17,
-"ban": 3
+"ban": 2
 }
 },
 "DO03BANNANGCAP": {
 "M": {
-"ton": 11,
-"ban": 3
+"ton": 9,
+"ban": 4
 },
 "L": {
 "ton": -6,
-"ban": 19
+"ban": 14
 },
 "XL": {
 "ton": 0,
-"ban": 5
+"ban": 4
 }
 },
 "DO04": {
 "L": {
-"ton": 1,
-"ban": 9
+"ton": 0,
+"ban": 10
 },
 "XL": {
-"ton": 40,
-"ban": 8
+"ton": 10,
+"ban": 10
 },
 "XXL": {
-"ton": 1,
-"ban": 0
+"ton": 0,
+"ban": 1
 }
 },
 "DADO": {
 "M": {
-"ton": 55,
-"ban": 6
+"ton": 54,
+"ban": 5
 },
 "L": {
-"ton": 53,
-"ban": 3
+"ton": 52,
+"ban": 4
 },
 "XL": {
-"ton": 52,
-"ban": 9
+"ton": 51,
+"ban": 10
 },
 "XXL": {
 "ton": 55,
-"ban": 3
+"ban": 2
 }
 },
 "DO02": {
 "M": {
-"ton": 173,
+"ton": 170,
 "ban": 21
 },
 "L": {
 "ton": 199,
-"ban": 24
+"ban": 20
 },
 "XL": {
-"ton": 251,
-"ban": 19
+"ton": 246,
+"ban": 24
 },
 "XXL": {
-"ton": 108,
-"ban": 27
+"ton": 107,
+"ban": 23
 }
 },
 "XANHLA03": {
 "M": {
 "ton": 0,
-"ban": 3
+"ban": 2
 },
 "L": {
 "ton": 19,
@@ -1313,7 +1302,7 @@
 },
 "DO03": {
 "M": {
-"ton": 0,
+"ton": 2,
 "ban": 10
 }
 },
@@ -1401,30 +1390,36 @@
 "ban": 0
 }
 },
+"CL04": {
+"L": {
+"ton": 0,
+"ban": 1
+}
+},
 "CL01": {
 "S": {
-"ton": 66,
-"ban": 152
+"ton": 9,
+"ban": 150
 },
 "M": {
-"ton": 549,
-"ban": 329
+"ton": 624,
+"ban": 341
 },
 "L": {
-"ton": 508,
-"ban": 454
+"ton": 680,
+"ban": 457
 },
 "XL": {
-"ton": 215,
-"ban": 426
+"ton": 224,
+"ban": 453
 },
 "XXL": {
-"ton": 235,
-"ban": 205
+"ton": 229,
+"ban": 208
 },
 "XXXL": {
-"ton": 100,
-"ban": 138
+"ton": 79,
+"ban": 148
 }
 },
 "SCR-DEN": {
@@ -1478,37 +1473,37 @@
 },
 "L": {
 "ton": 9,
-"ban": 4
+"ban": 3
 },
 "XL": {
-"ton": 112,
-"ban": 4
+"ton": 111,
+"ban": 5
 },
 "XXL": {
 "ton": 2,
-"ban": 3
+"ban": 2
 }
 },
 "XANHLA05": {
 "XL": {
 "ton": 0,
-"ban": 4
+"ban": 2
 }
 },
 "CL05": {
 "L": {
 "ton": 0,
-"ban": 23
+"ban": 16
 },
 "XL": {
-"ton": 94,
-"ban": 41
+"ton": 88,
+"ban": 46
 }
 },
 "CT08": {
 "M": {
-"ton": 41,
-"ban": 0
+"ton": 40,
+"ban": 1
 },
 "L": {
 "ton": 30,
@@ -1577,8 +1572,8 @@
 "ban": 0
 },
 "XL": {
-"ton": 53,
-"ban": 0
+"ton": 52,
+"ban": 1
 }
 },
 "CT02": {
@@ -1611,46 +1606,46 @@
 },
 "CL06": {
 "S": {
-"ton": 31,
-"ban": 73
+"ton": 24,
+"ban": 71
 },
 "M": {
-"ton": 412,
-"ban": 141
+"ton": 396,
+"ban": 143
 },
 "L": {
-"ton": 397,
-"ban": 211
+"ton": 366,
+"ban": 217
 },
 "XL": {
-"ton": 168,
-"ban": 177
+"ton": 144,
+"ban": 181
 },
 "XXL": {
-"ton": 174,
-"ban": 103
+"ton": 163,
+"ban": 109
 },
 "XXXL": {
-"ton": 1,
-"ban": 88
+"ton": 0,
+"ban": 80
 }
 },
 "CL08": {
 "M": {
-"ton": 22,
-"ban": 46
+"ton": 19,
+"ban": 50
 },
 "L": {
-"ton": 149,
-"ban": 44
+"ton": 146,
+"ban": 39
 },
 "XL": {
-"ton": 163,
-"ban": 43
+"ton": 157,
+"ban": 40
 },
 "XXL": {
-"ton": 77,
-"ban": 27
+"ton": 76,
+"ban": 32
 }
 },
 "CL10": {
@@ -1660,34 +1655,34 @@
 },
 "L": {
 "ton": -3,
-"ban": 9
+"ban": 6
 }
 },
 "CL11": {
 "S": {
 "ton": 0,
-"ban": 28
+"ban": 18
 },
 "M": {
 "ton": 0,
-"ban": 53
+"ban": 43
 },
 "L": {
 "ton": 0,
-"ban": 100
+"ban": 93
 },
 "XL": {
-"ton": 0,
-"ban": 96
+"ton": 3,
+"ban": 99
 },
 "XXL": {
 "ton": 0,
-"ban": 13
+"ban": 9
 }
 },
 "CL12": {
 "S": {
-"ton": 6,
+"ton": 4,
 "ban": 40
 },
 "M": {
@@ -1695,12 +1690,12 @@
 "ban": 43
 },
 "L": {
-"ton": 87,
-"ban": 60
+"ton": 76,
+"ban": 68
 },
 "XL": {
-"ton": 47,
-"ban": 72
+"ton": 38,
+"ban": 75
 },
 "XXL": {
 "ton": 0,
@@ -1725,20 +1720,20 @@
 },
 "CL07": {
 "M": {
-"ton": 73,
-"ban": 63
+"ton": 63,
+"ban": 67
 },
 "L": {
-"ton": 270,
-"ban": 100
+"ton": 257,
+"ban": 98
 },
 "XL": {
-"ton": 253,
-"ban": 55
+"ton": 244,
+"ban": 57
 },
 "XXL": {
-"ton": 57,
-"ban": 47
+"ton": 55,
+"ban": 44
 },
 "XXXL": {
 "ton": 30,
@@ -1776,15 +1771,15 @@
 "CL14": {
 "M": {
 "ton": 0,
-"ban": 18
+"ban": 17
 },
 "L": {
-"ton": 11,
-"ban": 7
+"ton": 10,
+"ban": 8
 },
 "XL": {
 "ton": 0,
-"ban": 7
+"ban": 3
 }
 },
 "CT10": {
