@@ -206,6 +206,10 @@ function getRetiredSkuSet(){
 // Thuế sàn khấu trừ (GTGT 1% + TNCN 0,5% = 1,5% doanh thu tính thuế) —
 // chủ shop chốt tỷ lệ 1,5% ngày 15/12/2026 để suy ngược "doanh thu tính thuế".
 const TY_LE_THUE_SAN = 0.015;
+// Trần gói "Hoàn phí vận chuyển" của TikTok: hoàn tối đa 40.000đ/đơn, tính gộp
+// ship chiều đi + ship trả hàng (đọc trên Seller Center 24/12/2026 — chi tiết
+// và cách xem lại ở .claude/shared/goi-hoan-phi-van-chuyen.md).
+const TT_GOI_HOAN_TRAN = 40000;
 
 // Dò cột theo TỪ KHOÁ (regex) trên header thật — dùng chung mọi nơi đọc cột
 // theo tên, không so cứng tuyệt đối (sàn hay đổi nhẹ tên cột).
@@ -1410,12 +1414,32 @@ function computeAllFromAOA(aoa){
   if (!COL_GIAM_PHI_VC) missingFinCols.push('"Chiết khấu phí vận chuyển của nền tảng" (tên cũ: "TikTok Shop giảm phí vận chuyển cho khách hàng")');
 
   const finOrderRows = COL_LOAI_GD ? finRows.filter(r => String(r[COL_LOAI_GD] || '').trim() === 'Đơn hàng') : [];
-  let ttPhiSan = 0, ttTroGia = 0;
+  // (24/12/2026, chủ shop chốt) Tlove = TỔNG SÀN CHI RA ÷ tổng phí sàn shop trả.
+  // "Sàn chi ra" gồm 3 khoản, tất cả nằm trong chính file tài chính (cùng tập
+  // đơn quyết toán với mẫu số):
+  //   1. "Giảm giá của nền tảng" — sheet "Giải thích về phí" ghi rõ cột này ĐÃ
+  //      GỒM voucher đồng chi trả phần của nền tảng → KHÔNG cộng thêm cột
+  //      "Giảm giá voucher đồng chi trả của nền tảng" (cộng là đếm 2 lần).
+  //   2. "Chiết khấu phí vận chuyển của nền tảng" — sàn trả ship thay khách.
+  //   3. "Trợ cấp giao hàng không thành công" + "Trợ giá vận chuyển".
+  // KHÔNG tính "Hoàn tiền chương trình đảm bảo": đó là tiền gói Hoàn phí vận
+  // chuyển trả lại (shop mua bằng phí gói), đã chấm riêng ở thẻ gói.
+  // Cộng CÓ DẤU rồi mới lấy trị tuyệt đối (file có dòng thu hồi mang dấu ngược).
+  const COL_TRO_CAP_GHKTC = findColKey(finHeaderKeys, [/^trợ\s*cấp\s*giao\s*hàng\s*không\s*thành\s*công$/i]);
+  const COL_TRO_GIA_VC = findColKey(finHeaderKeys, [/^trợ\s*giá\s*vận\s*chuyển$/i]);
+  let ttPhiSan = 0, ttSanGiamGia = 0, ttSanShip = 0, ttSanTroCap = 0;
   for (const r of finOrderRows){
     ttPhiSan += num(COL_PHI_XU_LY ? r[COL_PHI_XU_LY] : 0) + num(COL_PHI_GIAO_DICH ? r[COL_PHI_GIAO_DICH] : 0) + num(COL_HOA_HONG ? r[COL_HOA_HONG] : 0);
-    ttTroGia += num(COL_GIAM_GIA_NEN_TANG ? r[COL_GIAM_GIA_NEN_TANG] : 0) + Math.abs(num(COL_GIAM_PHI_VC ? r[COL_GIAM_PHI_VC] : 0));
+    ttSanGiamGia += num(COL_GIAM_GIA_NEN_TANG ? r[COL_GIAM_GIA_NEN_TANG] : 0);
+    ttSanShip += num(COL_GIAM_PHI_VC ? r[COL_GIAM_PHI_VC] : 0);
+    ttSanTroCap += num(COL_TRO_CAP_GHKTC ? r[COL_TRO_CAP_GHKTC] : 0) + num(COL_TRO_GIA_VC ? r[COL_TRO_GIA_VC] : 0);
   }
   ttPhiSan = Math.abs(ttPhiSan);
+  const ttSanChi = finOrderRows.length
+    ? { giamGia: Math.max(0, ttSanGiamGia), ship: Math.abs(ttSanShip), troCap: Math.max(0, ttSanTroCap) }
+    : null;
+  if (ttSanChi) ttSanChi.tong = ttSanChi.giamGia + ttSanChi.ship + ttSanChi.troCap;
+  const ttTroGia = ttSanChi ? ttSanChi.tong : 0;
 
   if (missingFinCols.length){
     warnings.push(`Phí sàn TikTok (Tổng chi phí sàn / Tlove): không tìm thấy cột ${missingFinCols.join(', ')} trong sheet "Chi tiết đơn hàng" (file TikTok - Tài chính) — số liệu này có thể SAI hoặc =0. Các cột thực đọc được từ file: ${finHeaderKeys.length ? finHeaderKeys.join(' | ') : '(không đọc được dòng/cột nào)'}.`);
@@ -1462,9 +1486,32 @@ function computeAllFromAOA(aoa){
   // Ship hoàn/huỷ TikTok: chỉ cộng phần ship của ĐÚNG các đơn có hoàn tiền —
   // khoản "Phí vận chuyển shop chịu" tổng gồm cả đơn bán bình thường (freeship),
   // không phải chi phí do hoàn/bom nên không được đem so với gói hoàn phí VC.
+  // (24/12/2026) Chuẩn lại sau khi soi từng dòng file T11/2026 — 3 điều:
+  //  a) Cột "Phí vận chuyển của người bán" ĐÃ GỒM "Phí vận chuyển trả hàng thực
+  //     tế" (16/16 dòng có ship trả hàng khớp tới từng đồng) → tổng ship hoàn =
+  //     shipShopChiu, KHÔNG cộng thêm traHang (thẻ cũ cộng cả 2 nên đếm 2 lần).
+  //  b) Đơn GIAO KHÔNG THÀNH CÔNG: TikTok tách thành 2 dòng cùng ID đơn — dòng
+  //     tiền hàng + hoàn hết (không có ship) và dòng CHỈ CÓ SHIP (không tiền
+  //     hàng, không tiền hoàn). Code cũ chỉ bắt dòng có hoàn tiền nên sót sạch
+  //     phần ship: T11/2026 sót 147 đơn = 4.379.700đ (128 đơn đối chiếu được
+  //     đều là "Giao gói hàng thất bại", huỷ bởi hệ thống).
+  //  c) Dòng chỉ có ship mà CẢ ĐƠN không có tiền hoàn nào = đơn 0đ (hàng mẫu
+  //     KOC) giao thành công — KHÔNG phải ship hoàn, không đưa vào đây
+  //     (T11/2026: 64 đơn, 1.619.357đ).
+  //  → phải gom theo ID đơn rồi mới biết dòng "chỉ có ship" thuộc loại b hay c.
+  // tong = tổng ship hoàn/huỷ shop tự trả. duocHoanToiDa = số tiền gói "Hoàn
+  // phí vận chuyển" trả lại NHIỀU NHẤT có thể (kẹp trần TT_GOI_HOAN_TRAN/đơn).
+  // soDonQuyetToan = số đơn trong file = số đơn bị tính phí gói (cùng tập đơn
+  // với tiền ship hoàn). goiPhi/goiHoan = số THẬT khi đang dùng gói ("Phí dịch
+  // vụ SFR" / "Hoàn tiền chương trình đảm bảo") — có số là thẻ tự chấm thật.
+  const C_FIN_ID = findColKey(finHeaderKeys, [/^id\s*đơn\s*hàng/i]);
+  const C_FIN_SFR = findColKey(finHeaderKeys, [/^phí\s*dịch\s*vụ\s*sfr$/i]);
+  const C_FIN_HOAN_DAM_BAO = findColKey(finHeaderKeys, [/^hoàn\s*tiền\s*chương\s*trình\s*đảm\s*bảo$/i]);
+  const ttShipTheoDon = {};
+  let ttGoiPhiSigned = 0, ttGoiHoanSigned = 0, ttDongThu = 0;
   let ttShipHoan = null;
   if (C_FIN_QT && finRows.length){
-    ttShipHoan = { traHang: 0, shipShopChiu: 0, soDon: 0 };
+    ttShipHoan = { traHang: 0, shipShopChiu: 0, soDon: 0, giaoKhongTC: 0, soDonKhongTC: 0, tong: 0, duocHoanToiDa: 0, soDonQuyetToan: 0, goiPhi: 0, goiHoan: 0 };
     ttPhiSanMauSo = 0;
     ttThucNhan = 0;
     const bd = { 'Phí giao dịch': 0, 'Hoa hồng TikTok Shop': 0, 'Phí xử lý đơn hàng': 0,
@@ -1506,12 +1553,30 @@ function computeAllFromAOA(aoa){
       ttPhiSanMauSo += num(C_FIN_TIEN_HANG ? r[C_FIN_TIEN_HANG] : 0);
       const tienHoan = Math.abs(num(C_FIN_TIEN_HOAN ? r[C_FIN_TIEN_HOAN] : 0))
         + Math.abs(num(C_FIN_HOAN_SAU_GG ? r[C_FIN_HOAN_SAU_GG] : 0));
+      ttDongThu += 1;
+      ttGoiPhiSigned += num(C_FIN_SFR ? r[C_FIN_SFR] : 0);
+      ttGoiHoanSigned += num(C_FIN_HOAN_DAM_BAO ? r[C_FIN_HOAN_DAM_BAO] : 0);
+      const kDon = (C_FIN_ID && r[C_FIN_ID] !== undefined && r[C_FIN_ID] !== null && r[C_FIN_ID] !== '') ? 'id' + r[C_FIN_ID] : 'dong' + ttDongThu;
+      const don = ttShipTheoDon[kDon] || (ttShipTheoDon[kDon] = { coHoan: false, shipCoHoan: 0, shipRieng: 0 });
       if (tienHoan > 0){
         ttShipHoan.soDon += 1;
         ttShipHoan.traHang += Math.abs(shipTra);
         ttShipHoan.shipShopChiu += Math.abs(ship);
+        don.coHoan = true;
+        don.shipCoHoan += Math.abs(ship);
+      } else if (C_FIN_TIEN_HANG && num(r[C_FIN_TIEN_HANG]) === 0 && ship < 0){
+        don.shipRieng += -ship;
       }
     }
+    for (const don of Object.values(ttShipTheoDon)){
+      ttShipHoan.soDonQuyetToan += 1;
+      if (!don.coHoan) continue;               // đơn 0đ / đơn bán bình thường: không phải ship hoàn
+      if (don.shipRieng > 0){ ttShipHoan.soDonKhongTC += 1; ttShipHoan.giaoKhongTC += don.shipRieng; }
+      ttShipHoan.duocHoanToiDa += Math.min(TT_GOI_HOAN_TRAN, don.shipCoHoan + don.shipRieng);
+    }
+    ttShipHoan.tong = ttShipHoan.shipShopChiu + ttShipHoan.giaoKhongTC;
+    ttShipHoan.goiPhi = Math.abs(ttGoiPhiSigned);
+    ttShipHoan.goiHoan = Math.abs(ttGoiHoanSigned);
     // Từng khoản giờ là số CÓ DẤU (âm = shop trả) → đổi sang số dương để hiện.
     for (const k of Object.keys(bd)) bd[k] = Math.abs(bd[k]);
     const shipTraAbs = bd['Phí vận chuyển trả hàng'];
@@ -1720,9 +1785,11 @@ function computeAllFromAOA(aoa){
   // T8 và 86/171 đơn T9 có phí cố định = ĐÚNG 16,5% cột này (số còn lại 15,5%).
   const C_INC_TIEN_HANG = findColKey(incHdrKeys, [/^giá\s*sản\s*phẩm$/i]);
   let spThucNhan = null, spPhiSanFull = null, spPhiSanChiTiet = null, spDieuChinh = 0;
+  let spSanChi = null;
   // Ship hoàn/huỷ Shopee tách 2 loại + số gói PiShip (phục vụ câu "nên đăng ký
-  // gói hoàn phí vận chuyển không?"). Tách riêng vì PiShip chỉ hoàn phần đơn
-  // Trả hàng/hoàn tiền, KHÔNG hoàn đơn giao không thành công.
+  // gói hoàn phí vận chuyển không?"). Tách 2 loại để chủ shop thấy tiền đi đâu;
+  // PiShip hoàn CẢ 2 loại (điều khoản gói đọc 24/12/2026 — ghi chú cũ "không
+  // hoàn đơn giao không thành công" đã hết đúng).
   let spShipHoan = null, spPhiSanMauSo = null;
   if (C_INC_PAID && incOrderRows.length){
     spPhiSanMauSo = incOrderRows.reduce((t, r) => t + Math.abs(num(C_INC_TIEN_HANG ? r[C_INC_TIEN_HANG] : 0)), 0);
@@ -1749,7 +1816,52 @@ function computeAllFromAOA(aoa){
       traHang: incOrderRows.reduce((s, r) => s + Math.abs(num(C_INC_VC_TRA_1 ? r[C_INC_VC_TRA_1] : 0)), 0),
       giaoKhongTC: incOrderRows.reduce((s, r) => s + Math.abs(num(C_INC_VC_TRA_2 ? r[C_INC_VC_TRA_2] : 0)), 0),
       goiPhi: piShipPhi, goiHoan: piShipHoan,
+      // số đơn trong file Income = số đơn bị tính phí gói (cùng tập đơn với ship hoàn)
+      soDonQuyetToan: incOrderRows.length,
     };
+    // (24/12/2026, chủ shop chốt) Slove = TỔNG SÀN CHI RA ÷ tổng phí sàn shop
+    // trả, tính trên ĐÚNG tập đơn quyết toán trong file Income (cùng tập với
+    // mẫu số — bẫy số 1 trong bay-phi-san.md). Công thức cũ lấy trợ giá của
+    // mọi đơn ĐẶT trong kỳ chưa huỷ (T11/2026: 898 đơn) chia cho phí của đơn
+    // QUYẾT TOÁN trong kỳ (805 đơn) nên ra 1,04 thay vì 0,93.
+    //   1. Shopee trợ phí vận chuyển  → cột của file Income (số thật).
+    //   2. Shopee trợ giá sản phẩm    → cột của file Income (số thật).
+    //   3. Mã giảm giá của Shopee     → file Income KHÔNG có cột này, phải tra
+    //      theo "Mã đơn hàng" sang file đơn hàng. Đơn đặt từ tháng trước không
+    //      có trong file đơn hàng tháng này (T11/2026: 34/805 đơn) → phần đó
+    //      ước theo tỷ lệ giá hàng. Đơn bị hoàn thì giảm theo phần đã hoàn.
+    // Không tính Shopee Xu hoàn và giảm giá thanh toán thẻ: file không cho biết
+    // Shopee hay ngân hàng/người bán chịu.
+    {
+      const C_INC_SHIP_SAN = findColKey(incHdrKeys, [/^phí\s*vận\s*chuyển\s*được\s*trợ\s*giá\s*từ\s*shopee$/i]);
+      const C_INC_SP_SAN = findColKey(incHdrKeys, [/^sản\s*phẩm\s*được\s*trợ\s*giá\s*từ\s*shopee$/i]);
+      const C_INC_HOAN_LAI = findColKey(incHdrKeys, [/^số\s*tiền\s*hoàn\s*lại$/i]);
+      const C_INC_MA_DON = findColKey(incHdrKeys, [/^mã\s*đơn\s*hàng$/i]);
+      let shipSan = 0, spSan = 0, voucherKhop = 0, giaCon = 0, giaConKhop = 0, donKhop = 0;
+      for (const r of incOrderRows){
+        shipSan += num(C_INC_SHIP_SAN ? r[C_INC_SHIP_SAN] : 0);
+        spSan += num(C_INC_SP_SAN ? r[C_INC_SP_SAN] : 0);
+        const gia = Math.abs(num(C_INC_TIEN_HANG ? r[C_INC_TIEN_HANG] : 0));
+        const con = Math.max(0, gia - Math.abs(num(C_INC_HOAN_LAI ? r[C_INC_HOAN_LAI] : 0)));
+        giaCon += con;
+        const o = C_INC_MA_DON ? spOrders[r[C_INC_MA_DON]] : null;
+        if (o){
+          donKhop += 1;
+          giaConKhop += con;
+          if (gia > 0) voucherKhop += Math.abs(num(o['Mã giảm giá của Shopee'])) * (con / gia);
+        }
+      }
+      const voucher = giaConKhop > 0 ? voucherKhop * giaCon / giaConKhop : 0;
+      spSanChi = {
+        ship: Math.abs(shipSan), troGiaSP: Math.abs(spSan), voucher,
+        tong: Math.abs(shipSan) + Math.abs(spSan) + voucher,
+        donKhop, donQuyetToan: incOrderRows.length, giaHang: giaCon,
+      };
+      if (!C_INC_SHIP_SAN) warnings.push('File Income Shopee: thiếu cột "Phí vận chuyển được trợ giá từ Shopee" — Slove đang thiếu phần sàn trợ ship nên THẤP hơn thật. Cột đọc được: ' + incHdrKeys.join(' | '));
+      if (Object.keys(spOrders).length && donKhop < incOrderRows.length * 0.7){
+        warnings.push('Slove / Voucher extra: chỉ ' + donKhop + '/' + incOrderRows.length + ' đơn quyết toán của file Income tìm thấy trong file "tất cả đơn hàng" Shopee — phần mã giảm giá của Shopee đang phải ước cho số đơn còn lại, số có thể lệch. Kiểm tra 2 file có cùng tháng không.');
+      }
+    }
     // SỬA 28/10/2026 — "Phí dịch vụ" (sheet "Doanh thu") ĐÃ LÀ TỔNG của
     // "Phí Hạ Tầng" + "Voucher Xtra". Sheet "Service Fee Details" dùng tiêu đề
     // 2 TẦNG: dòng 1 ô C ghi "Phí Dịch Vụ" trải ngang 2 cột, dòng 2 mới là tên
@@ -1773,8 +1885,12 @@ function computeAllFromAOA(aoa){
   // ---------- 8) Slove / Tlove ----------
   // Mẫu số = phí THẬT từ file tài chính (spPhiSanFull/ttPhiSanFull); thiếu file
   // thì rơi về phí ước tính từ file đơn hàng.
-  const sloveHotro = spTroGia;
-  const slovePhi = (spPhiSanFull !== null ? spPhiSanFull : spPhiSan) + piShipPhi;
+  // (24/12/2026) Tử số = "sàn chi ra" trên đúng tập đơn quyết toán (spSanChi /
+  // ttSanChi ở trên); thiếu file Income thì rơi về trợ giá ước từ file đơn hàng.
+  // Mẫu số KHÔNG cộng thêm piShipPhi nữa: spPhiSanFull đã gồm dòng "Phí dịch vụ
+  // PiShip", cộng nữa là đếm 2 lần (các tháng còn dùng PiShip bị Slove thấp giả).
+  const sloveHotro = spSanChi ? spSanChi.tong : spTroGia;
+  const slovePhi = spPhiSanFull !== null ? spPhiSanFull : spPhiSan;
   const slove = slovePhi ? sloveHotro / slovePhi : 0;
   const tloveHotro = ttTroGia;
   const tlovePhi = ttPhiSanFull !== null ? ttPhiSanFull : ttPhiSan;
@@ -1792,7 +1908,6 @@ function computeAllFromAOA(aoa){
     const doanhSoKhongTroGia = num(paid['Doanh số không bao gồm trợ giá bởi Shopee']);
     const shopeeTroGia = tongDoanhSo - doanhSoKhongTroGia;
     shopeeTroGiaForVoucher = shopeeTroGia;
-    voucherExtra = voucherXtraTotal ? shopeeTroGia / voucherXtraTotal : 0;
 
     const chanAOA = aoa.ss_NguonTruyCap;
     const hdrChan = (chanAOA[0] || []).map(nfc);
@@ -1825,8 +1940,25 @@ function computeAllFromAOA(aoa){
       });
     }
   } else {
-    ssWarning = 'Chưa tải file Shop Stats (file thứ 8) — bỏ qua Voucher extra, Doanh thu theo kênh, Hiệu suất sản phẩm.';
+    ssWarning = 'Chưa tải file Shop Stats (file thứ 8) — bỏ qua Doanh thu theo kênh, Hiệu suất sản phẩm.';
   }
+
+  // ---------- 9b) Voucher extra (chuẩn lại 24/12/2026, chủ shop chốt) ----------
+  // = tiền voucher Shopee chi cho khách của shop ÷ phí gói Voucher Xtra shop trả.
+  // Tử số lấy "Mã giảm giá của Shopee" trên đúng tập đơn quyết toán (cùng tập
+  // với phí gói, không còn phụ thuộc file Shop Stats — file này từng thiếu ở
+  // T4/T5/T7/T10/T11/2026 làm mất hẳn thẻ). Thiếu file Income thì mới rơi về số
+  // "trợ giá" của Shop Stats như công thức cũ.
+  // Phí gói = 0 → shop KHÔNG đăng ký → tỷ số = null (thẻ hiện "không đăng ký",
+  // trước đây trả 0 nên thẻ báo đỏ "shop đang chi nhiều hơn sàn đối ứng" — sai).
+  // Đăng ký lại là file Income có phí Voucher Xtra > 0 và thẻ tự chạy.
+  const vxSanChi = spSanChi ? spSanChi.voucher : shopeeTroGiaForVoucher;
+  const voucherXtra = {
+    phi: voucherXtraTotal, sanChi: vxSanChi, dangKy: voucherXtraTotal > 0,
+    giaHang: spSanChi ? spSanChi.giaHang : null,
+    nguon: spSanChi ? 'donQuyetToan' : (shopeeTroGiaForVoucher !== null ? 'shopStats' : null),
+  };
+  voucherExtra = (voucherXtraTotal > 0 && vxSanChi !== null) ? vxSanChi / voucherXtraTotal : null;
 
   // ---------- reasons table (lý do lỗi shop, chi tiết theo lý do gốc) ----------
   function countReasons(map, reasonKey, platform){
@@ -2459,7 +2591,8 @@ function computeAllFromAOA(aoa){
       phiSanMauSo: spPhiSanMauSo,
       phiSanTyLeThat: (spPhiSanMauSo && spPhiSanFull !== null) ? spPhiSanFull / spPhiSanMauSo : null,
       shipHoan: spShipHoan, ads: spAds,
-      troGia: spTroGia, doanhThuRong: spRevenue - spPhiSanHienThi,
+      troGia: sloveHotro, troGiaUocTinh: spTroGia, sanChi: spSanChi,
+      doanhThuRong: spRevenue - spPhiSanHienThi,
       huy: spCancelAllIds.size, tra: Object.keys(spDonTra).length, hoan: Object.keys(spDonHoan).length,
       bomHang: Object.keys(spKhachKhongNhanHangThat).length + Object.keys(spReclassToCancel).length,
       huyHoanTra: spHuyHoanTra, loiShop: spErrTotal, hoanVeKho: spHoanVeKho,
@@ -2475,7 +2608,7 @@ function computeAllFromAOA(aoa){
       phiSanMauSo: ttPhiSanMauSo ? Math.abs(ttPhiSanMauSo) : null,
       phiSanTyLeThat: (ttPhiSanMauSo && ttPhiSanFull !== null) ? ttPhiSanFull / Math.abs(ttPhiSanMauSo) : null,
       shipHoan: ttShipHoan, ads: ttAds,
-      troGia: ttTroGia, doanhThuRong: ttRevenue - ttPhiSanHienThi,
+      troGia: ttTroGia, sanChi: ttSanChi, doanhThuRong: ttRevenue - ttPhiSanHienThi,
       huy: Object.keys(ttCancelledNative).length, tra: Object.keys(ttDonTra).length, hoan: Object.keys(ttDonHoan).length,
       bomHang: ttHuyDaGui,
       huyHoanTra: ttHuyHoanTra, loiShop: ttErrTotal, hoanVeKho: ttHoanVeKho,
@@ -2498,7 +2631,11 @@ function computeAllFromAOA(aoa){
     },
     daChotLai: !!(aoa.shopeeReturnRefundNext || aoa.tiktokReturnsNext),
     pnl,
-    nhanh4: { slove, tlove, piShipRatio, voucherExtra },
+    // v: 2 = Slove/Tlove/Voucher extra theo công thức 24/12/2026 (tử và mẫu
+    // cùng tập đơn quyết toán). Tháng lưu trước đó không có "v" → app không đem
+    // so sánh tháng trước/tháng này khi 2 tháng khác công thức.
+    nhanh4: { slove, tlove, piShipRatio, voucherExtra, v: 2 },
+    voucherXtra,
     reasonRows, returnReasonRows, cancelReasonRows,
     hoanVeKhoDetail: hoanVeKhoDetailAll, hoanVeKhoNgoaiKyCount,
     dailyRevenue,
@@ -2515,7 +2652,7 @@ function computeAllFromAOA(aoa){
     // trong object trả về). Các tháng đã lưu TRƯỚC 2026-09-15 (trước khi thêm
     // trường này) sẽ không có "raw" — bấm "Cập nhật lại lịch sử" để tính lại và
     // có đủ dữ liệu gộp chính xác.
-    raw: { piShipPhi, piShipHoan, voucherXtraTotal, shopeeTroGia: shopeeTroGiaForVoucher },
+    raw: { piShipPhi, piShipHoan, voucherXtraTotal, shopeeTroGia: shopeeTroGiaForVoucher, voucherSan: vxSanChi },
   };
 }
 
@@ -2572,7 +2709,7 @@ function combineMonthlyResults(entries){
     phiSanUocTinh: sumField(d => (d.shopee.phiSanUocTinh !== undefined && d.shopee.phiSanUocTinh !== null) ? d.shopee.phiSanUocTinh : d.shopee.phiSan),
     phiSanChiTiet: mergeChiTiet(d => d.shopee.phiSanChiTiet),
     shipHoan: mergeChiTiet(d => d.shopee.shipHoan),
-    troGia: sumField(d => d.shopee.troGia),
+    troGia: sumField(d => d.shopee.troGia), sanChi: mergeChiTiet(d => d.shopee.sanChi),
     huy: sumField(d => d.shopee.huy), tra: sumField(d => d.shopee.tra), hoan: sumField(d => d.shopee.hoan),
     bomHang: sumField(d => d.shopee.bomHang || 0),
     huyHoanTra: sumField(d => d.shopee.huyHoanTra), loiShop: sumField(d => d.shopee.loiShop),
@@ -2591,7 +2728,7 @@ function combineMonthlyResults(entries){
     phiSanUocTinh: sumField(d => (d.tiktok.phiSanUocTinh !== undefined && d.tiktok.phiSanUocTinh !== null) ? d.tiktok.phiSanUocTinh : d.tiktok.phiSan),
     phiSanChiTiet: mergeChiTiet(d => d.tiktok.phiSanChiTiet),
     shipHoan: mergeChiTiet(d => d.tiktok.shipHoan),
-    troGia: sumField(d => d.tiktok.troGia),
+    troGia: sumField(d => d.tiktok.troGia), sanChi: mergeChiTiet(d => d.tiktok.sanChi),
     huy: sumField(d => d.tiktok.huy), tra: sumField(d => d.tiktok.tra), hoan: sumField(d => d.tiktok.hoan),
     bomHang: sumField(d => d.tiktok.bomHang || 0),
     huyHoanTra: sumField(d => d.tiktok.huyHoanTra), loiShop: sumField(d => d.tiktok.loiShop),
@@ -2633,15 +2770,30 @@ function combineMonthlyResults(entries){
       piShipPhiSum += num(d.raw.piShipPhi) || 0;
       piShipHoanSum += num(d.raw.piShipHoan) || 0;
       voucherXtraSum += num(d.raw.voucherXtraTotal) || 0;
-      if (d.raw.shopeeTroGia !== null && d.raw.shopeeTroGia !== undefined){ shopeeTroGiaSum += num(d.raw.shopeeTroGia) || 0; hasVoucherData = true; }
+      // (24/12/2026) tử số Voucher extra: ưu tiên voucher Shopee trên đơn quyết
+      // toán (voucherSan); tháng lưu bằng công thức cũ chỉ có số Shop Stats.
+      const vs = (d.raw.voucherSan !== null && d.raw.voucherSan !== undefined) ? d.raw.voucherSan : d.raw.shopeeTroGia;
+      if (vs !== null && vs !== undefined){ shopeeTroGiaSum += num(vs) || 0; hasVoucherData = true; }
     }
   }
-  // Slove/Tlove: mẫu số = phí THẬT (phiSan) khi có file tài chính.
-  const slovePhi = shopee.phiSan + piShipPhiSum;
+  // Slove/Tlove: mẫu số = phí THẬT (phiSan) khi có file tài chính. KHÔNG cộng
+  // thêm phí PiShip: phiSan đã gồm khoản đó (24/12/2026 — trước đây đếm 2 lần).
+  const slovePhi = shopee.phiSan;
   const slove = safeDiv(shopee.troGia, slovePhi);
   const tlove = safeDiv(tiktok.troGia, tiktok.phiSan);
   const piShipRatio = safeDiv(piShipHoanSum, piShipPhiSum);
-  const voucherExtra = hasVoucherData ? safeDiv(shopeeTroGiaSum, voucherXtraSum) : null;
+  // Phí gói = 0 trong cả kỳ gộp → không đăng ký → null (thẻ hiện "không đăng ký").
+  const voucherExtra = (hasVoucherData && voucherXtraSum > 0) ? shopeeTroGiaSum / voucherXtraSum : null;
+  const voucherXtra = {
+    phi: voucherXtraSum, sanChi: hasVoucherData ? shopeeTroGiaSum : null, dangKy: voucherXtraSum > 0,
+    giaHang: shopee.sanChi ? shopee.sanChi.giaHang : null,
+    nguon: hasVoucherData ? 'gop' : null,
+  };
+  // Mọi tháng trong kỳ gộp đều đã tính bằng công thức 24/12/2026 thì mới gắn v: 2.
+  const nhanh4V = list.every(d => d.nhanh4 && d.nhanh4.v === 2) ? 2 : 1;
+  if (nhanh4V !== 2){
+    warnings.push('Gộp kỳ: có tháng còn lưu bằng công thức Slove/Tlove CŨ (trước 24/12/2026) — số Slove/Tlove/Voucher extra gộp đang trộn 2 cách tính. Bấm "Cập nhật lại lịch sử" rồi gộp lại.');
+  }
   if (monthsMissingRaw.length){
     warnings.push(`Gộp kỳ: ${monthsMissingRaw.join(', ')} chưa được tính lại theo công thức mới (thiếu số liệu gốc) — Slove/PiShip/Voucher extra gộp có thể hơi lệch cho các tháng này. Bấm "Cập nhật lại lịch sử" rồi gộp lại để có số chính xác.`);
   }
@@ -2815,7 +2967,8 @@ function combineMonthlyResults(entries){
     ssWarning, minDate, maxDate,
     shopee, tiktok, tong,
     pnl, chiPhiVanHanh,
-    nhanh4: { slove, tlove, piShipRatio, voucherExtra },
+    nhanh4: { slove, tlove, piShipRatio, voucherExtra, v: nhanh4V },
+    voucherXtra,
     reasonRows, returnReasonRows, cancelReasonRows,
     hoanVeKhoDetail, hoanVeKhoNgoaiKyCount,
     dailyRevenue,

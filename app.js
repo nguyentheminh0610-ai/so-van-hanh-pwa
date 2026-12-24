@@ -1066,52 +1066,64 @@ function buildInventoryHtml(res){
   ${clTonDong.length ? `<details class="inv-details"><summary>Tồn đọng — không bán được (${clTonDong.length} size, ${fmtVND(clTonDong.reduce((s2, r) => s2 + (r.giaTri || 0), 0))} vốn nằm im)</summary>${clTbl(clTonDong)}</details>` : ''}`;
 }
 
-// ---------- Card "Gói hoàn phí vận chuyển — nên đăng ký không?" (21/10/2026) ----------
-// Chủ shop hiện KHÔNG đăng ký PiShip (Shopee) / gói hoàn phí VC (TikTok).
-// Đúng 3 dòng theo yêu cầu: (1) ship hoàn/huỷ đã tự trả tháng này, (2) chi phí
-// ước tính nếu đăng ký gói = số đơn hoàn thành × đơn giá gói, (3) ĐỀ XUẤT.
-// Đơn giá gói chỉnh được (Shopee mặc định 2.700đ/đơn — đo từ chính tháng 7 còn
-// dùng gói: 534.600đ ÷ ~198 đơn; TikTok tạm 3.000đ/đơn — sửa khi có giá thật).
-// Tách riêng 2 sàn (yêu cầu chủ shop 21/10) vì mỗi sàn một gói, một đơn giá và
-// một cách tính khác nhau — gộp lại thì không trả lời được "sàn nào nên đăng ký".
-// So sánh đúng 2 phương án trên CÙNG một tháng:
-//   không gói  = shop tự chịu toàn bộ ship hoàn/huỷ (o.tuTra)
-//   có gói     = ship hoàn/huỷ + phí gói − phần gói hoàn lại (o.coGoi)
-// Tháng nào file đã có phí gói thật (Shopee bật PiShip) thì "có gói" là SỐ THẬT,
-// tháng chưa dùng gói thì "có gói" = số đơn × đơn giá gói (coi như gói hoàn hết
-// ship hoàn, tức ước tính CÓ LỢI NHẤT cho gói — gói vẫn đắt thì chắc chắn đắt).
+// ---------- Card "Gói hoàn phí vận chuyển — nên đăng ký không?" ----------
+// Dựng 21/10/2026, CHUẨN LẠI 24/12/2026 theo điều khoản thật của 2 gói (đọc trên
+// Seller Center — xem .claude/shared/goi-hoan-phi-van-chuyen.md). Câu hỏi chủ shop
+// cần trả lời: "có nên mua gói hay không". So 2 phương án trên CÙNG một kỳ:
+//   không gói = shop tự chịu toàn bộ ship hoàn/huỷ (o.tuTra)
+//   có gói    = phí gói + phần ship hoàn gói KHÔNG trả lại (o.coGoi)
+// Phí gói của CẢ 2 sàn thu trên mọi đơn ĐÃ BÀN GIAO cho đơn vị vận chuyển (kể cả
+// đơn sau đó hoàn/huỷ, không trả lại phí) — KHÔNG phải chỉ đơn hoàn thành như
+// bản cũ → dùng số đơn QUYẾT TOÁN trong file tài chính (cùng tập đơn với tiền
+// ship hoàn); tháng lưu bằng công thức cũ thì rơi về "đơn đã gửi đi"/hoàn thành.
+//   Shopee PiShip: 2.700đ/đơn, hoàn TOÀN BỘ phí ship trả hàng (đơn trả hàng/hoàn
+//     tiền + đơn giao không thành công).
+//   TikTok "Hoàn phí vận chuyển": 2.952đ/đơn (giá gốc 3.690đ), hoàn ship chiều
+//     đi + ship trả hàng nhưng TỐI ĐA 40.000đ/đơn.
+// Kỳ nào file tài chính đã có phí gói thật (đang dùng gói) thì "có gói" là SỐ
+// THẬT: ship hoàn + phí gói − tiền gói hoàn lại.
 function packCardHtml(o){
   const chenh = o.tuTra - o.coGoi;          // >0 = dùng gói rẻ hơn
   const nen = chenh > 0;
   const deXuat = o.dangDungGoi
-    ? (nen ? 'NÊN GIỮ — gói đang tiết kiệm ' + fmtVND(chenh) + '/tháng'
-           : 'NÊN HUỶ — gói đang làm shop tốn thêm ' + fmtVND(-chenh) + '/tháng')
-    : (nen ? 'NÊN ĐĂNG KÝ — tiết kiệm ~' + fmtVND(chenh) + '/tháng'
-           : 'KHÔNG NÊN — tốn thêm ~' + fmtVND(-chenh) + '/tháng');
+    ? (nen ? 'NÊN GIỮ — gói đang tiết kiệm ' + fmtVND(chenh) + ' kỳ này'
+           : 'NÊN HUỶ — gói đang làm shop tốn thêm ' + fmtVND(-chenh) + ' kỳ này')
+    : (nen ? 'NÊN ĐĂNG KÝ — tiết kiệm ~' + fmtVND(chenh) + ' kỳ này'
+           : 'KHÔNG NÊN — tốn thêm ~' + fmtVND(-chenh) + ' kỳ này');
   return `
   <div class="card single"><div class="c-title"><span class="plat ${o.cls}"><i></i>${o.ten}</span> — ${o.tenGoi}</div>
     ${o.coDuLieu ? `
     <div class="pnl-row"><span class="pnl-label">1. KHÔNG dùng gói: shop tự trả ship hoàn/huỷ <span class="pnl-note">${o.ghiChu1}</span></span><span class="pnl-value">${fmtVND(o.tuTra)}</span></div>
-    <div class="pnl-row"><span class="pnl-label">2. ${o.dangDungGoi ? 'CÓ gói (đang dùng tháng này)' : 'CÓ gói (ước tính)'} <span class="pnl-note">${o.ghiChu2}</span></span><span class="pnl-value">${fmtVND(o.coGoi)}</span></div>
-    <div class="pnl-row total"><span class="pnl-label">3. ĐỀ XUẤT</span><span class="pnl-value" style="color:${nen ? 'var(--good)' : 'var(--warn)'};">${deXuat}</span></div>
+    <div class="pnl-row"><span class="pnl-label">2. ${o.dangDungGoi ? 'CÓ gói (đang dùng kỳ này)' : 'CÓ gói (ước tính)'} <span class="pnl-note">${o.ghiChu2}</span></span><span class="pnl-value">${fmtVND(o.coGoi)}</span></div>
+    <div class="pnl-row total"><span class="pnl-label">3. ĐỀ XUẤT</span><span class="pnl-value" style="color:${nen ? 'var(--good)' : 'var(--warn)'};white-space:normal;text-align:right;">${deXuat}</span></div>
     <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-top:8px;">
       <label class="inv-cfg">Giá gói <input type="number" id="pack-gia-${o.key}" min="0" value="${o.giaGoi}"> đ/đơn</label>
       <button class="btn-secondary pack-apply" style="padding:5px 12px;">Áp dụng</button>
-    </div>`
+    </div>
+    <div class="c-sub" style="margin-top:6px;">${o.giaNote}</div>`
     : '<p style="font-size:12px;color:var(--ink-faint);margin:0;">Tháng này lưu bằng công thức cũ — bấm "🔄 Cập nhật lại lịch sử" để có số phí vận chuyển hoàn/huỷ.</p>'}
   </div>`;
 }
 
+// Giá gói mặc định = giá đọc trên Seller Center 24/12/2026. TikTok dùng khoá lưu
+// MỚI (svh_pack_tt_v2): khoá cũ có thể còn giữ 3.000đ — con số tạm thời trước khi
+// có giá thật — nên không đọc lại nữa.
+const PACK_GIA_SP_MAC_DINH = 2700, PACK_GIA_TT_MAC_DINH = 2952;
 function buildShipRefundPackHtml(res){
   const s2 = res.shopee || {}, t2 = res.tiktok || {};
-  let giaSp = 2700, giaTt = 3000;
+  let giaSp = PACK_GIA_SP_MAC_DINH, giaTt = PACK_GIA_TT_MAC_DINH;
   try {
-    giaSp = Number(localStorage.getItem('svh_pack_sp')) || 2700;
-    giaTt = Number(localStorage.getItem('svh_pack_tt')) || 3000;
+    giaSp = Number(localStorage.getItem('svh_pack_sp')) || PACK_GIA_SP_MAC_DINH;
+    giaTt = Number(localStorage.getItem('svh_pack_tt_v2')) || PACK_GIA_TT_MAC_DINH;
   } catch (e){}
+  // Số đơn bị tính phí gói = đơn đã bàn giao cho đơn vị vận chuyển.
+  const donTinhPhi = (p) => {
+    if (p.shipHoan && Number(p.shipHoan.soDonQuyetToan) > 0) return { so: Number(p.shipHoan.soDonQuyetToan), ten: 'đơn sàn quyết toán trong kỳ' };
+    if (p.daGui !== null && p.daGui !== undefined) return { so: Number(p.daGui) || 0, ten: 'đơn đã giao cho đơn vị vận chuyển' };
+    return { so: Number(p.hoanThanh) || 0, ten: 'đơn hoàn thành (kỳ này chưa có số đơn đã gửi đi nên phí gói đang thấp hơn thật)' };
+  };
 
-  // --- Shopee: file Income tách sẵn 2 loại ship hoàn + chính phí gói PiShip,
-  // nên tháng nào đang dùng gói thì chấm điểm bằng SỐ THẬT, không phải ước tính.
+  // --- Shopee: file Income tách sẵn 2 loại ship hoàn + chính phí gói PiShip.
   const sh = s2.shipHoan;
   const spDaTra = sh
     ? (Number(sh.traHang) || 0) + (Number(sh.giaoKhongTC) || 0)
@@ -1119,36 +1131,160 @@ function buildShipRefundPackHtml(res){
   const spDungGoi = !!(sh && Number(sh.goiPhi) > 0);
   const spGoiPhi = spDungGoi ? Number(sh.goiPhi) || 0 : 0;
   const spGoiHoan = spDungGoi ? Number(sh.goiHoan) || 0 : 0;
+  const spDon = donTinhPhi(s2);
   const spCard = packCardHtml({
     ten: 'Shopee', cls: 'shopee', key: 'sp', tenGoi: 'gói PiShip',
     coDuLieu: !!(sh || s2.phiSanChiTiet), dangDungGoi: spDungGoi,
     tuTra: spDaTra,
-    coGoi: spDungGoi ? spDaTra + spGoiPhi - spGoiHoan : (s2.hoanThanh || 0) * giaSp,
+    coGoi: spDungGoi ? spDaTra + spGoiPhi - spGoiHoan : spDon.so * giaSp,
     giaGoi: giaSp,
+    giaNote: 'Giá trên Kênh Người Bán 24/12/2026: 2.700đ/đơn đã giao cho đơn vị vận chuyển, hoàn toàn bộ ship trả hàng.',
     ghiChu1: sh
       ? `(đơn trả hàng/hoàn tiền ${fmtVND(Number(sh.traHang) || 0)} + đơn giao không thành công ${fmtVND(Number(sh.giaoKhongTC) || 0)})`
       : '(cột "Phí vận chuyển trả hàng" file Income)',
     ghiChu2: spDungGoi
-      ? `(ship hoàn ${fmtVND(spDaTra)} + phí dịch vụ PiShip thật ${fmtVND(spGoiPhi)} − PiShip hoàn lại ${fmtVND(spGoiHoan)})`
-      : `(${fmtInt(s2.hoanThanh || 0)} đơn hoàn thành × ${fmtInt(giaSp)}đ, coi như gói hoàn hết ship hoàn)`,
+      ? `(ship hoàn ${fmtVND(spDaTra)} + phí PiShip thật ${fmtVND(spGoiPhi)} − PiShip hoàn lại ${fmtVND(spGoiHoan)})`
+      : `(phí gói: ${fmtInt(spDon.so)} ${spDon.ten} × ${fmtInt(giaSp)}đ; gói hoàn toàn bộ ship trả hàng nên shop chỉ còn trả phí gói)`,
   });
 
-  // --- TikTok: KHÔNG lấy tổng "Phí vận chuyển shop chịu" (gồm cả đơn bán bình
-  // thường) mà chỉ lấy phần ship của đúng các đơn CÓ HOÀN TIỀN + phí VC trả hàng.
+  // --- TikTok: ship hoàn/huỷ = ship của đơn CÓ HOÀN TIỀN (cột "Phí vận chuyển
+  // của người bán" đã gồm ship trả hàng → KHÔNG cộng thêm traHang như bản cũ, cộng
+  // là đếm 2 lần) + ship của đơn GIAO KHÔNG THÀNH CÔNG (bổ sung 24/12/2026).
   const th = t2.shipHoan;
+  const ttKhongTC = th ? (Number(th.giaoKhongTC) || 0) : 0;
   const ttDaTra = th
-    ? (Number(th.traHang) || 0) + (Number(th.shipShopChiu) || 0)
+    ? (Number(th.shipShopChiu) || 0) + ttKhongTC
     : (t2.phiSanChiTiet && Number(t2.phiSanChiTiet['Phí vận chuyển trả hàng'])) || 0;
+  const ttCoSoMoi = !!(th && th.duocHoanToiDa !== undefined && th.duocHoanToiDa !== null);
+  const ttDungGoi = !!(th && Number(th.goiPhi) > 0);
+  const ttGoiPhi = ttDungGoi ? Number(th.goiPhi) || 0 : 0;
+  const ttGoiHoan = ttDungGoi ? Number(th.goiHoan) || 0 : 0;
+  // Tháng lưu bằng công thức cũ chưa có số "gói hoàn tối đa" → coi như hoàn hết.
+  const ttHoanToiDa = ttCoSoMoi ? Math.min(ttDaTra, Number(th.duocHoanToiDa) || 0) : ttDaTra;
+  const ttDon = donTinhPhi(t2);
+  const ttPhiGoiUoc = ttDon.so * giaTt;
   const ttCard = packCardHtml({
-    ten: 'TikTok', cls: 'tiktok', key: 'tt', tenGoi: 'gói hoàn phí vận chuyển',
-    coDuLieu: !!(th || t2.phiSanChiTiet), dangDungGoi: false,
-    tuTra: ttDaTra, coGoi: (t2.hoanThanh || 0) * giaTt, giaGoi: giaTt,
+    ten: 'TikTok', cls: 'tiktok', key: 'tt', tenGoi: 'gói Hoàn phí vận chuyển',
+    coDuLieu: !!(th || t2.phiSanChiTiet), dangDungGoi: ttDungGoi,
+    tuTra: ttDaTra,
+    coGoi: ttDungGoi ? ttDaTra + ttGoiPhi - ttGoiHoan : ttPhiGoiUoc + (ttDaTra - ttHoanToiDa),
+    giaGoi: giaTt,
+    giaNote: 'Giá trên Seller Center 24/12/2026: 2.952đ/đơn đã giao cho đơn vị vận chuyển (giá gốc 3.690đ), hoàn tối đa 40.000đ/đơn.',
     ghiChu1: th
-      ? `(phí VC trả hàng thực tế ${fmtVND(Number(th.traHang) || 0)} + ship shop chịu trên ${fmtInt(Number(th.soDon) || 0)} đơn có hoàn tiền ${fmtVND(Number(th.shipShopChiu) || 0)}) — TikTok tự gánh gần hết ship hoàn nên số này nhỏ hơn Shopee`
+      ? `(đơn trả hàng/hoàn tiền ${fmtVND(Number(th.shipShopChiu) || 0)}, trong đó ship trả hàng ${fmtVND(Number(th.traHang) || 0)}`
+        + (ttCoSoMoi ? ` + ${fmtInt(Number(th.soDonKhongTC) || 0)} đơn giao không thành công ${fmtVND(ttKhongTC)})`
+                     : ') — tháng lưu bằng công thức cũ, CHƯA gồm ship của đơn giao không thành công; bấm "🔄 Cập nhật lại lịch sử"')
       : '(tháng cũ: chỉ có cột "Phí vận chuyển trả hàng thực tế")',
-    ghiChu2: `(${fmtInt(t2.hoanThanh || 0)} đơn hoàn thành × ${fmtInt(giaTt)}đ, coi như gói hoàn hết ship hoàn — sửa đơn giá khi biết giá thật)`,
+    ghiChu2: ttDungGoi
+      ? `(ship hoàn ${fmtVND(ttDaTra)} + phí gói thật ${fmtVND(ttGoiPhi)} − gói hoàn lại ${fmtVND(ttGoiHoan)})`
+      : `(phí gói: ${fmtInt(ttDon.so)} ${ttDon.ten} × ${fmtInt(giaTt)}đ = ${fmtVND(ttPhiGoiUoc)}; gói hoàn lại nhiều nhất ${fmtVND(ttHoanToiDa)}`
+        + (ttDaTra - ttHoanToiDa >= 1 ? `, phần vượt trần 40.000đ/đơn shop vẫn chịu ${fmtVND(ttDaTra - ttHoanToiDa)})` : ')'),
   });
   return spCard + ttCard;
+}
+
+// ---------- Zone "Hiệu quả sàn": Slove / Tlove / Voucher extra (chuẩn lại 24/12/2026) ----------
+// Chủ shop chốt 24/12/2026: Slove/Tlove = TỔNG tiền sàn chi ra cho khách của shop
+// (mã giảm giá, trợ giá, trợ phí vận chuyển) ÷ TỔNG phí sàn shop trả cho sàn —
+// đúng con số "Tổng chi phí sàn" ở các zone trên. Mốc xanh/đỏ giữ 1,0.
+// prev = { label, nhanh4, voucherXtra } của tháng liền trước (init.js nạp khi
+// xem 1 tháng đã lưu); chỉ so khi CẢ 2 tháng cùng công thức (nhanh4.v === 2).
+function hqsSoSanhHtml(cur, n4, prev, key){
+  if (!prev || !prev.nhanh4) return '';
+  const pv = prev.nhanh4[key];
+  if (pv === null || pv === undefined || cur === null || cur === undefined) return '';
+  if (n4.v !== 2 || prev.nhanh4.v !== 2){
+    return `<div class="c-sub" style="margin-top:6px;">Chưa so được với ${esc(prev.label)}: 2 tháng đang khác công thức — bấm "🔄 Cập nhật lại lịch sử".</div>`;
+  }
+  const d = cur - pv;
+  const ngang = Math.abs(d) < 0.005;
+  const mau = ngang ? 'var(--ink-faint)' : (d > 0 ? 'var(--good)' : 'var(--warn)');
+  return `<div class="c-sub" style="margin-top:6px;"><b style="color:${mau};">${ngang ? '＝ ngang' : (d > 0 ? '▲ +' : '▼ ') + fmtRatio(d)}</b> so với ${esc(prev.label)} (${fmtRatio(pv)})</div>`;
+}
+function hqsDong(ten, v, cls){
+  return `<div class="pnl-row${cls ? ' ' + cls : ''}"><span class="pnl-label">${ten}</span><span class="pnl-value">${fmtVND(v)}</span></div>`;
+}
+function hqsTyLeCardHtml(o){
+  // Chỉ bóc từng khoản khi cả kỳ đã tính bằng công thức mới (kỳ gộp lẫn tháng cũ
+  // thì sanChi chỉ có của vài tháng, đem hiện cạnh phí sàn cả kỳ là lệch).
+  const p = o.plat || {}, sc = (o.v2 && p.sanChi) || null;
+  const ok = o.ratio >= 1;
+  let chiTiet;
+  if (sc){
+    chiTiet = o.dong(sc).filter(Boolean).join('')
+      + hqsDong('Sàn chi ra', Number(sc.tong) || 0, 'total')
+      + hqsDong('Phí sàn shop trả', Number(p.phiSan) || 0);
+  } else {
+    chiTiet = hqsDong('Sàn chi ra (theo công thức cũ)', Number(p.troGia) || 0)
+      + hqsDong('Phí sàn shop trả', Number(p.phiSan) || 0)
+      + '<div class="c-sub" style="margin-top:6px;">Kỳ này lưu bằng công thức cũ nên chưa bóc được từng khoản và chưa so được với tháng trước — bấm "🔄 Cập nhật lại lịch sử".</div>';
+  }
+  return `<div class="card single"><div class="c-title">${o.tieuDe}</div>
+      <div class="c-row"><span class="val">${fmtRatio(o.ratio)}</span><span class="pill ${ok ? 'good' : 'warn'}"><span class="dot"></span>${ok ? 'sàn chi ≥ phí sàn thu' : 'sàn chi < phí sàn thu'}</span></div>
+      <div class="c-sub" style="margin-bottom:6px;">Sàn chi ra cho khách của shop ÷ Phí sàn shop trả — sàn thu 1đ phí thì chi lại ${fmtRatio(o.ratio)}đ</div>
+      ${chiTiet}
+      ${sc ? (o.soSanh || '') : ''}</div>`;
+}
+function hqsVoucherCardHtml(res, n4, prev){
+  const vx = res.voucherXtra || null;
+  const phi = vx ? vx.phi : (res.raw ? res.raw.voucherXtraTotal : null);
+  const sanChi = vx ? vx.sanChi : (res.raw ? res.raw.shopeeTroGia : null);
+  const coSanChi = sanChi !== null && sanChi !== undefined;
+  const tyLe = (vx && vx.giaHang > 0 && coSanChi) ? sanChi / vx.giaHang : null;
+  const tieuDe = '<div class="c-title">Voucher extra — Shopee</div>';
+  const dongVoucher = (ten) => coSanChi
+    ? `<div class="pnl-row"><span class="pnl-label">${ten}${tyLe !== null ? ` <span class="pnl-note">(${fmtPct(tyLe)} giá hàng)</span>` : ''}</span><span class="pnl-value">${fmtVND(sanChi)}</span></div>` : '';
+  if (phi !== null && phi !== undefined && !(phi > 0)){
+    return `<div class="card single">${tieuDe}
+      <div class="c-row"><span class="val">—</span><span class="pill proc"><span class="dot"></span>không đăng ký gói</span></div>
+      <div class="c-sub" style="margin-bottom:6px;">Kỳ này shop không trả phí Voucher Xtra nên chưa có gì để chấm. Đăng ký lại là thẻ tự chạy: voucher Shopee chi ÷ phí gói.</div>
+      ${dongVoucher('Không có gói, Shopee vẫn tự chi voucher')}
+      ${coSanChi ? '<div class="c-sub" style="margin-top:6px;">Đây là mốc nền: sau khi đăng ký, voucher Shopee chi phải tăng thêm nhiều hơn phí gói thì gói mới có lời.</div>' : ''}</div>`;
+  }
+  if (n4.voucherExtra === null || n4.voucherExtra === undefined){
+    return `<div class="card single">${tieuDe}<div class="c-row"><span class="val">—</span></div>
+      <div class="c-sub">Chưa đủ dữ liệu — cần file Income và file "tất cả đơn hàng" của Shopee.</div></div>`;
+  }
+  const ok = n4.voucherExtra >= 1;
+  return `<div class="card single">${tieuDe}
+      <div class="c-row"><span class="val">${fmtRatio(n4.voucherExtra)}</span><span class="pill ${ok ? 'good' : 'warn'}"><span class="dot"></span>${ok ? 'voucher sàn chi ≥ phí gói' : 'voucher sàn chi < phí gói'}</span></div>
+      <div class="c-sub" style="margin-bottom:6px;">Voucher Shopee chi cho khách của shop ÷ Phí gói Voucher Xtra — trả 1đ phí gói thì Shopee chi ${fmtRatio(n4.voucherExtra)}đ voucher</div>
+      ${dongVoucher('Voucher Shopee chi')}
+      ${hqsDong('Phí gói Voucher Xtra shop trả', Number(phi) || 0)}
+      ${hqsSoSanhHtml(n4.voucherExtra, n4, prev, 'voucherExtra')}</div>`;
+}
+function buildHieuQuaSanHtml(res, opts){
+  const n4 = res.nhanh4 || {}, s = res.shopee || {}, t = res.tiktok || {};
+  const prev = (opts && opts.prev) || null;
+  const slove = hqsTyLeCardHtml({
+    tieuDe: 'Slove — Shopee', ratio: Number(n4.slove) || 0, plat: s, v2: n4.v === 2,
+    dong: (sc) => [
+      hqsDong(`Mã giảm giá của Shopee <span class="pnl-note">(khớp ${fmtInt(sc.donKhop || 0)}/${fmtInt(sc.donQuyetToan || 0)} đơn quyết toán${(sc.donKhop || 0) < (sc.donQuyetToan || 0) ? ', số đơn còn lại ước theo tỷ lệ' : ''})</span>`, Number(sc.voucher) || 0),
+      hqsDong('Shopee trợ phí vận chuyển', Number(sc.ship) || 0),
+      Number(sc.troGiaSP) > 0 ? hqsDong('Shopee trợ giá sản phẩm', Number(sc.troGiaSP)) : '',
+    ],
+    soSanh: hqsSoSanhHtml(n4.slove, n4, prev, 'slove'),
+  });
+  const tlove = hqsTyLeCardHtml({
+    tieuDe: 'Tlove — TikTok', ratio: Number(n4.tlove) || 0, plat: t, v2: n4.v === 2,
+    dong: (sc) => [
+      hqsDong('Giảm giá của nền tảng <span class="pnl-note">(voucher, flash deal, trợ giá do TikTok trả)</span>', Number(sc.giamGia) || 0),
+      hqsDong('TikTok trợ phí vận chuyển', Number(sc.ship) || 0),
+      Number(sc.troCap) > 0 ? hqsDong('Trợ cấp giao không thành công / trợ giá vận chuyển', Number(sc.troCap)) : '',
+    ],
+    soSanh: hqsSoSanhHtml(n4.tlove, n4, prev, 'tlove'),
+  });
+  return `
+  <div class="zone"><span class="z-num">6</span><span class="z-title">Hiệu quả sàn</span><span class="z-note">tính trên các đơn sàn đã quyết toán trong kỳ — số cố định cả kỳ</span></div>
+  <div class="grid cols-3">
+    ${slove}
+    ${tlove}
+    ${hqsVoucherCardHtml(res, n4, prev)}
+  </div>
+  <div class="sub-label" style="margin-top:14px;">Có nên mua gói hoàn phí vận chuyển? <span style="text-transform:none;font-weight:400;">— so tiền ship hoàn/huỷ shop đang tự trả với tiền phải trả nếu mua gói</span></div>
+  <div class="grid cols-2">
+    ${buildShipRefundPackHtml(res)}
+  </div>`;
 }
 
 // ---------- render ----------
@@ -1366,20 +1502,7 @@ function render(res, opts){
 
   ${buildInventoryHtml(res)}
 
-  <!-- ZONE 6 -->
-  <div class="zone"><span class="z-num">6</span><span class="z-title">Hiệu quả sàn</span><span class="z-note">số cố định cả kỳ — nguồn chỉ xuất theo tháng</span></div>
-  <div class="grid">
-    <div class="card single"><div class="c-title">Slove — Shopee</div>
-      <div class="c-row"><span class="val">${fmtRatio(n4.slove)}</span>${pill(n4.slove>=1,'hỗ trợ > phí thu','hỗ trợ < phí thu')}</div>
-      <div class="c-sub">Chi phí sàn đã hỗ trợ / Tổng chi phí sàn</div></div>
-    <div class="card single"><div class="c-title">Tlove — TikTok</div>
-      <div class="c-row"><span class="val">${fmtRatio(n4.tlove)}</span>${pill(n4.tlove>=1,'hỗ trợ > phí thu','hỗ trợ < phí thu')}</div>
-      <div class="c-sub">Chi phí sàn đã hỗ trợ / Tổng chi phí sàn</div></div>
-    ${buildShipRefundPackHtml(res)}
-    <div class="card single"><div class="c-title">Voucher extra — Shopee</div>
-      ${n4.voucherExtra===null ? '<div class="c-row"><span class="val">—</span></div><div class="c-sub">Cần file Shop Stats</div>' : `<div class="c-row"><span class="val">${fmtRatio(n4.voucherExtra)}</span>${pill(n4.voucherExtra>=1,'sàn đối ứng > chi thêm','shop đang chi nhiều hơn sàn đối ứng')}</div><div class="c-sub">Trợ giá Shopee (Shop Stats) / Phí Voucher Xtra</div>`}
-    </div>
-  </div>
+  ${buildHieuQuaSanHtml(res, opts)}
 
   <!-- ZONE 6 (chủ shop bỏ 2 chart CTR / tỷ lệ chuyển đổi và bảng Chi tiết sản
        phẩm của Shop Stats ngày 21/10/2026 — chỉ giữ doanh thu theo kênh) -->
@@ -1393,6 +1516,6 @@ function render(res, opts){
 
   <footer>
     <p><b>Nguồn dữ liệu:</b> tự tính từ các file Excel/CSV chủ shop tải lên ngay trên trình duyệt — không gửi lên máy chủ nào.</p>
-    <p><b>Ghi chú:</b> Slove/Tlove/Tỷ lệ PiShip/Voucher extra là số cố định cả kỳ báo cáo (nguồn chỉ xuất theo tháng, không tách được theo ngày lẻ).</p>
+    <p><b>Ghi chú:</b> Slove/Tlove/Voucher extra và 2 thẻ gói hoàn phí vận chuyển là số cố định cả kỳ báo cáo, tính trên các đơn sàn đã quyết toán trong kỳ (file tài chính chỉ xuất theo tháng, không tách được theo ngày lẻ).</p>
   </footer>`;
 }

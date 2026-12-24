@@ -632,8 +632,9 @@ function wireZoneControls(container, res, opts){
     const giaSp = container.querySelector('#pack-gia-sp');
     const giaTt = container.querySelector('#pack-gia-tt');
     try {
-      if (giaSp) localStorage.setItem('svh_pack_sp', String(num(giaSp.value) || 2700));
-      if (giaTt) localStorage.setItem('svh_pack_tt', String(num(giaTt.value) || 3000));
+      if (giaSp) localStorage.setItem('svh_pack_sp', String(num(giaSp.value) || PACK_GIA_SP_MAC_DINH));
+      // khoá _v2: giá thật 2.952đ đọc trên Seller Center 24/12/2026 (khoá cũ giữ số tạm 3.000đ)
+      if (giaTt) localStorage.setItem('svh_pack_tt_v2', String(num(giaTt.value) || PACK_GIA_TT_MAC_DINH));
     } catch (e){}
     renderResults(container, res, opts);
   }));
@@ -1570,8 +1571,19 @@ async function onHistorySelectChange(){
     await Promise.all([ensureSkuCatalog(), ensureCostCatalog(), ensureInventory(), ensureVelocity()]); // Zone Lãi lỗ + Tồn kho cần
     const rows = await sbFetch('monthly_reports?id=eq.' + encodeURIComponent(v) + '&select=data,label,files');
     if (rows && rows[0]){
+      // (24/12/2026) Zone "Hiệu quả sàn" so Slove/Tlove/Voucher extra với kỳ liền
+      // trước: HISTORY đã sắp mới nhất → cũ nhất nên kỳ trước là phần tử kế tiếp.
+      // Chỉ lấy đúng 2 khối nhỏ (không kéo cả bản ghi); lỗi thì bỏ qua phần so sánh.
+      let prev = null;
+      const prevEntry = HISTORY[HISTORY.findIndex(h => h.id === v) + 1];
+      if (prevEntry){
+        try {
+          const pr = await sbFetch('monthly_reports?id=eq.' + encodeURIComponent(prevEntry.id) + '&select=label,nhanh4:data->nhanh4,voucherXtra:data->voucherXtra');
+          if (pr && pr[0] && pr[0].nhanh4) prev = pr[0];
+        } catch (e){ console.warn('Không tải được kỳ trước để so sánh', e); }
+      }
       // recordId để form Chi phí vận hành (Zone Lãi lỗ) lưu thẳng vào tháng này
-      renderResults(resultsEl, rows[0].data, { label: rows[0].label, recordId: v });
+      renderResults(resultsEl, rows[0].data, { label: rows[0].label, recordId: v, prev });
       renderFilesSection(rows[0].files);
       switchToTab('dashboard');
     }
