@@ -5,9 +5,10 @@ lời rõ từng thẻ dùng để làm gì. File này là nguồn chuẩn cho �
 5 thẻ; code nằm ở `calc.js` (mục 5, 5b, 7b, 8, 9b) và `app.js`
 (`buildHieuQuaSanHtml`, `buildShipRefundPackHtml`).
 
-**Bản code đi kèm là `sw.js` v85.** Nếu `sw.js` chưa tới v85 thì phần code chưa
-được đẩy lên web (24/12/2026: code đã sửa và chạy thử xong trên PC, đang chờ chủ
-shop cho đẩy) — khi đó dashboard vẫn hiện số theo công thức cũ.
+**Bản code đi kèm là `sw.js` v85** — đã đẩy lên web 24/12/2026 (commit `c997b7f`,
+chủ shop cho đẩy). Các tháng lưu TRƯỚC ngày này vẫn là số công thức cũ cho tới khi
+bấm "🔄 Cập nhật lại lịch sử" trên app (thẻ sẽ ghi rõ "công thức cũ" và chưa hiện
+dòng so với tháng trước).
 
 Đọc kèm: [bẫy khi tính phí sàn](../skills/thang-moi/references/bay-phi-san.md)
 và [công thức phí sàn](cong-thuc-phi-san.md).
