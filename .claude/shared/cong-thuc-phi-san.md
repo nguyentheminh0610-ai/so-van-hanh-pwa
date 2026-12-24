@@ -27,7 +27,7 @@ Trước khi sửa công thức phí trong `calc.js` vẫn phải đọc
 | Khoản | Công thức | Ghi chú |
 |---|---|---|
 | Hoa hồng nền tảng | `h × N` | h = **15%** ngành "Quần" (gần hết sản phẩm); **14%** ngành Bộ ngủ, Quần nam, Dép lê. Trước 07/2026 là 13,5%. |
-| Phí giao dịch | `g × (khách thanh toán + trợ giá của sàn)` ≈ `g × (N + Sk)` | g chuẩn **6%**. Shop đang được dòng "Phí giao dịch GMV Max tiết kiệm được" nên thực trả **5,3%** (đơn 18/12/2026). Mức thực tế từng đoạn: 5,0% (tới 20/10) → 5,5% → 5,3% (1–10/11) → 5,5% (11–19/11) → 6,0% (20–30/11) → 5,3% (12/2026). |
+| Phí giao dịch | `g × (khách thanh toán + trợ giá của sàn)` ≈ `g × (N + Sk)` | g chuẩn **6%**. Shop đang được dòng "Phí giao dịch GMV Max tiết kiệm được" nên thực trả **5,3%** (đơn 18/12/2026). Mức thực tế từng đoạn: 5,0% (tới 20/10) → 5,5% → 5,3% (1–10/11) → 5,5% (11–19/11) → 6,0% (20–30/11) → 5,3% (12/2026). Mức giảm đi theo tỷ lệ chi quảng cáo 30 ngày của shop — xem bảng bậc ở mục "Tài liệu chính thức của TikTok Shop". |
 | Phí xử lý đơn hàng | **3.000đ/đơn** | Theo đơn, không theo sản phẩm. T11/2026: 1,12 sp/đơn. |
 | Thuế sàn khấu trừ | `1,5% × N` | GTGT 1% + TNCN 0,5%. |
 | Hoa hồng liên kết (KOC) | `a × N`, chỉ đơn có KOC | a thường 9% (có 10%). Từ 12/2026 sàn tạm giữ "Tiền cọc hoa hồng liên kết" 10% rồi hoàn phần chênh ở một giao dịch riêng. |
@@ -121,8 +121,42 @@ article/29056, đăng 23/12/2026). Áp cho đơn **hoàn thành** từ 01/01/202
 | Voucher Xtra | 5,5% | 5,6% (trần vẫn 50.000đ/sp) |
 | Phí cố định | 16,5% / 15,5% | theo file PDF "Shopee non-Mall - Phí Cố Định - 01.01.2027" — **chưa mở file**; tính theo thuế suất thì ≈ 16,81% / 15,79% (Shopee ghi mức thấp nhất 1,50% → 1,53%, đúng tỷ lệ ×1,10/1,08) |
 
-Mã đồng tài trợ 40% không phải phí dịch vụ nên không đổi theo thuế. Chưa kiểm
-TikTok có đổi tương tự từ 01/01/2027 hay không.
+Mã đồng tài trợ 40% không phải phí dịch vụ nên không đổi theo thuế. TikTok
+không đổi theo đợt này — xem mục ngay dưới.
+
+### Tài liệu chính thức của TikTok Shop (đọc 24/12/2026 trên seller-vn.tiktok.com/university)
+
+Chủ shop yêu cầu kiểm 24/12/2026 sau khi thấy Shopee tăng phí từ 01/01/2027.
+**Kết quả: TikTok chưa có thông báo đổi phí nào cho 2027**, và lý do khiến
+Shopee tăng (thuế GTGT trên phí 8% → 10%) không áp dụng cho TikTok: phí TikTok
+**đã gồm GTGT 10% + TNDN 5% từ 01/07/2025** (TikTok Pte. Ltd. là nhà cung cấp
+nước ngoài, Luật 48/2024/QH15). Tìm "2027" trên Học viện chỉ ra bài lịch xử lý
+đơn Tết Dương lịch. Chưa kiểm hộp thông báo trong Seller Center.
+
+| Khoản | TikTok công bố | Bài (knowledge_id), ngày cập nhật | Đo trên đơn thật |
+|---|---|---|---|
+| Phí giao dịch | **6%** từ 09/05/2026; = (khách thanh toán + chiết khấu nền tảng − hoàn tiền) × 6%, có tính cả phí ship khách trả | 753295858337537, 13/10/2026 | khớp |
+| Phí xử lý đơn hàng | **3.000đ/đơn** giao thành công (đã gồm thuế), từ 27/10/2025 | 8858869405370113, 04/08/2026 | khớp |
+| Hoa hồng nền tảng | = (giá gốc − chiết khấu của shop) × phí suất theo ngành cấp 3. Mặc định shop thường **14%**, Mall 16% (từ 03/08/2026). Bảng ngành nằm trong PDF "Phí suất từ ngày 20 tháng 10 năm 2026" — **chưa mở file** | 3396736626312961, 30/09/2026 | 14% (Bộ ngủ, Quần nam, Dép) và 15% (ngành Quần) — 15% chưa đối chiếu được với PDF |
+| Thuế trên phí | GTGT 10% + TNDN 5%, đã nằm trong phí | 6837804173133569, 30/09/2026 | — |
+
+**Giảm phí giao dịch theo tỷ lệ chi quảng cáo (từ 21/10/2026)** — đây chính là
+dòng "Phí giao dịch GMV Max tiết kiệm được". Mức giảm tính theo tỷ lệ chi quảng
+cáo 30 ngày gần nhất của cả shop, cập nhật 7h sáng mỗi ngày, không cộng dồn:
+
+| Tỷ lệ chi quảng cáo 30 ngày | Giảm | Phí giao dịch thực trả |
+|---|---|---|
+| dưới 4% | 0 | 6,0% |
+| 4% – dưới 7% | 0,5% | 5,5% |
+| 7% – dưới 10% | 0,7% | 5,3% |
+| 10% – dưới 15% | 1,0% | 5,0% |
+| 15% – dưới 20% | 1,2% | 4,8% |
+| từ 20% | 1,5% | 4,5% |
+
+Bảng này giải thích đúng các mức đo được ở bảng TikTok phía trên (5,5% → 5,3% →
+5,5% → 6,0% → 5,3%): mức giảm lên xuống theo chi quảng cáo của shop, không phải
+TikTok đổi phí. Trong máy tính lãi lỗ: cho nhập tỷ lệ chi quảng cáo rồi tự ra
+mức giảm, thay vì gõ tay 5,3%. Sàn có quyền dừng/đổi chương trình bất cứ lúc nào.
 
 ## Máy tính lãi lỗ (chủ shop yêu cầu 24/12/2026 — đang ở bước phương án)
 
