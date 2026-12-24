@@ -45,12 +45,15 @@ shop yêu cầu). Ảnh ở máy PC, thư mục `quy-che-luong-kho/` (chưa đư
 Các quy định khác giữ như quy chế 1/2027: báo nghỉ, nghỉ việc, gói sai màu giấy, trả
 lương ngày 5, đi làm ngày lễ x2 lương cứng ngày đó.
 
+**Tăng ca tính cả hai** (chủ shop chốt 24/12/2026: "Có, tính cả hai"): 25.000đ/giờ, đơn đóng trong giờ tăng ca vẫn được
+100đ/đơn. `pay27Compute` vốn đã cộng cả hai nên không sửa code. Ảnh quy chế chưa ghi rõ câu này.
+
 ## Claude suy ra, chủ shop CHƯA xác nhận riêng (đang chạy theo số này)
 - Gắn bó part-time: "thưởng còn lại tăng 50k" đang hiểu là gồm cả gắn bó (100k lên 150k).
 - Phạt lỗi 20k chỉ áp cho part-time, full-time đang để 30k. Phạt trễ 16h giữ 5k cả hai.
 - Full-time: trừ 167k/ngày nghỉ (5tr ÷ 30), thử việc 83k/ngày (một nửa lương ngày), tăng ca
   25k/giờ, chuyên cần còn điều kiện gửi ảnh dọn kho đều do Claude điền theo part-time.
-- Tăng ca: chưa chốt mốc bắt đầu tính, và giờ tăng ca có tính thêm 100đ/đơn không.
+- Tăng ca: chưa chốt mốc bắt đầu tính.
 - Chuyên cần: đang để không nghỉ ngày nào, chưa chốt lại sau khi có mức 27 công.
 - Full-time có phải có mặt đủ 8 tiếng không, và có trần 8tr/tháng không.
 
