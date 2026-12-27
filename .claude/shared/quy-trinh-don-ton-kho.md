@@ -327,13 +327,23 @@ SHIPPER (hãng chưa lấy, không tích hoàn) / ĐỂ RIÊNG, BÁO QUẢN LÝ 
 Thay cho dòng "khu này chưa xây" ở trên. Code: `sokho-luong-moi/don-ton.js` (hàm `xep` = luật lúc quét, `vang` = đơn không quét thấy lúc
 chốt, `xong` = việc tự xong). SQL: `sokho-luong-moi/09-don-ton.sql`. Sửa luật thì sửa cả file này lẫn `quy-trinh-kho.html`.
 
+- **Màn hình gọn lại (chủ shop chốt 28/12/2026, thay cho bản 23/12 hiện 5 ô số + liệt kê mọi mã):**
+  - Đang quét: chỉ nổi đơn **phải xử lý**. Đơn huỷ → thẻ đỏ "ĐƠN HUỶ, KHÔNG GIAO" kèm câu bỏ phiếu; đơn trùng, đơn thừa cũng vậy.
+    Đơn Đóng bình thường chỉ hiện 1 dòng xanh + cộng số đếm.
+  - Chốt xong: **1 danh sách việc phải làm**. Đóng chỉ hiện **số lượng**; Huỷ, Trùng, Thiếu, Tìm, Thừa hiện **từng mã vận đơn** (kèm mã
+    đơn hàng, ai tích đi lúc nào) để bạn kho đi tìm. Việc xong gập vào nút "Xem N việc đã xong".
+  - Lý do (lời chủ shop): bạn kho chỉ cần thấy đơn phải xử lý; đơn đóng không cần chi tiết. Muốn biết mã nào chưa tích đi thì bấm ô "Đã xử lý,
+    chưa đóng" đầu trang.
+  - **Huỷ tách thành nhóm riêng** khỏi Thừa (thành 6 nhóm). Thừa chỉ còn: hãng đã lấy mà vật còn ở kho, và mã lạ.
+  - Claude thêm để ẩn đơn Đóng mà không sót việc: (1) đơn ghi Hết hàng và kiện gộp có đơn huỷ vẫn hiện từng mã, mục "Kiểm trước khi đóng";
+    (2) quét 2 lần cùng 1 mã Đóng → thêm 1 dòng ở Trùng "xé 1 phiếu"; (3) quét xong khách mới huỷ → đơn tự chuyển từ Đóng / Trùng sang Huỷ.
 - **Chỉ hướng dẫn, không tự tích** đi / hoàn, để quét nhầm không làm sai sổ.
 - Danh sách đơn lấy **mốc lúc bấm Bắt đầu lượt**: **chỉ** đơn sàn đã chuẩn bị hàng mà hãng chưa lấy (Shopee "Đã xử lý", TikTok "Đang chờ
   lấy hàng"). Đơn xử lý sau đó không bị tính là Thiếu.
   - **Chốt 23/12/2026, thay cho bản 22/12** (bản cũ cộng thêm kiện huỷ đã tích đi mà chưa quét hoàn): trưa 23/12 lượt hiện 21 mã thì 14 mã
     là kiện huỷ cũ từ 13 đến 21/12, chỉ 7 mã là đơn thật đang chờ lấy. Chủ shop: "a chỉ cần 7 đơn chờ lấy hàng thôi, còn đơn huỷ trước giao
     thì để sang bên hàng hoàn và hàng về kho". Kiện huỷ vẫn do thẻ "Hàng về kho" / "Nhặt lại N kiện" + tab Tích đơn hoàn lo; trong lượt mà
-    quét trúng kiện huỷ thì vẫn xếp Thừa (bóc, cất kệ, quét hoàn).
+    quét trúng kiện huỷ thì xếp nhóm Huỷ (trước 28/12/2026: Thừa) (bóc, cất kệ, quét hoàn).
 - **Nhóm giữ theo lúc quét:** quét ra Đóng, tích đi xong thì ghi "đã xong", không nhảy sang Trùng. Việc tự xong khi: đã tích đi (Đóng, Thiếu),
   hãng đã lấy (Tìm, Trùng), đã quét Tích đơn hoàn (kiện huỷ). Còn lại bạn kho bấm "Đã xử lý".
 - **Đơn gộp:** 2 đơn TikTok có thể chung 1 mã vận đơn (thật: `862957437096`), nên số mã trong lượt có thể ít hơn số đơn ở đầu trang.
