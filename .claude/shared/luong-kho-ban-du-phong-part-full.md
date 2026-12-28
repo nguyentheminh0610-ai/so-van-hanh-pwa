@@ -17,6 +17,15 @@ ca 25.000đ/giờ như part-time. Ví dụ trong ảnh full-time dùng số đơ
 shop yêu cầu). Ảnh ở máy PC, thư mục `quy-che-luong-kho/` (chưa đưa lên git):
 `ban-part-time-du-phong.png`, `ban-full-time-du-phong.png`.
 
+**Sửa part-time 28/12/2026** (chủ shop chốt):
+- Chuyên cần part-time **300k/tháng**, thay cho 200k chốt 22/12/2026.
+- Thêm vào "Quy định khác": **gửi thừa sản phẩm cho khách thì đền theo giá nhập** của sản phẩm gửi thừa, cùng kiểu
+  với gói sai màu giấy (gói sai màu giấy vẫn chỉ đền khi khách báo thiếu hàng). Trên Sổ Kho nhập tay ở mục "Trừ tiền".
+- Ảnh và HTML part-time đã sửa; bản trước đó ở `quy-che-luong-kho/ban-cu-truoc-28-12/`. Ảnh full-time chưa thêm dòng
+  gửi thừa (chủ shop chỉ gửi ảnh part-time).
+- **Lương thật lấy ở Cài đặt lương trên Sổ Kho**: lúc 28/12/2026 bảng `warehouse_payroll_config` còn trống nên web vẫn
+  tính chuyên cần part-time 200k, chờ chủ shop tự đổi thành 300k, áp dụng từ tháng 1/2027.
+
 ## Hai bản
 
 | Khoản | Mức | Part-time | Full-time |
@@ -36,8 +45,8 @@ shop yêu cầu). Ảnh ở máy PC, thư mục `quy-che-luong-kho/` (chưa đư
 | Trễ đơn đặt trước 16h (điểm trễ ÷ đơn đến hạn) | < 1% | +200k | +300k |
 | | ≥ 1% và ≤ 3% | 0đ | 0đ |
 | | > 3% | −5k/điểm vượt | −5k/điểm vượt |
-| Chuyên cần | Đi đủ tháng (full-time: kèm đủ ảnh dọn kho) | +200k | +300k |
-| **Tổng thưởng tối đa, gồm gắn bó** | | **950k** | **1,3tr** |
+| Chuyên cần | Đi đủ tháng (full-time: kèm đủ ảnh dọn kho) | +300k | +300k |
+| **Tổng thưởng tối đa, gồm gắn bó** | | **1,05tr** | **1,3tr** |
 
 **Điểm trễ** (chốt tối 22/12/2026): trễ trong ngày 1 điểm/đơn; trễ từ 1 ngày trở lên 2 điểm/đơn mỗi ngày;
 đơn gửi bù trễ trong ngày 2 điểm/đơn, mỗi ngày sau thêm 2. Ảnh 2 bản quy chế đã sửa theo.
@@ -58,7 +67,7 @@ lương ngày 5, đi làm ngày lễ x2 lương cứng ngày đó.
 - Full-time có phải có mặt đủ 8 tiếng không, và có trần 8tr/tháng không.
 
 ## Ví dụ trong ảnh (không nghỉ ngày nào, chưa gồm gắn bó và tăng ca)
-- Part-time: 5.000 đơn, 300 kiện hoàn, sai 10 đơn (0,2%), trễ 30 đơn (0,6%) → **4.000.000đ**.
+- Part-time: 5.000 đơn, 300 kiện hoàn, sai 10 đơn (0,2%), trễ 30 đơn (0,6%) → **4.100.000đ**.
 - Full-time: 10.000 đơn, 600 kiện hoàn, sai 20 đơn (0,2%), trễ 60 đơn (0,6%), đủ ảnh dọn kho
   → **7.500.000đ**.
 
@@ -67,11 +76,11 @@ Hoàn bằng 6% số đơn, chưa trừ phạt. "Không thưởng" vẫn gồm g
 
 | Đơn/tháng | Part: không thưởng | Part: đủ thưởng | Full: không thưởng | Full: đủ thưởng |
 |---|---|---|---|---|
-| 300 | 2,70tr | 3,50tr | 5,25tr | 6,35tr |
-| 1.000 | 2,81tr | 3,61tr | 5,36tr | 6,46tr |
-| 2.000 | 2,97tr | 3,77tr | 5,52tr | 6,62tr |
-| 3.000 | 3,13tr | 3,93tr | 5,68tr | 6,78tr |
-| 4.000 | 3,29tr | 4,09tr | 5,84tr | 6,94tr |
-| 5.000 | 3,45tr | 4,25tr | 6,00tr | 7,10tr |
-| 6.500 | 3,69tr | 4,49tr | 6,24tr | 7,34tr |
-| 8.000 | 3,93tr | 4,73tr | 6,48tr | 7,58tr |
+| 300 | 2,70tr | 3,60tr | 5,25tr | 6,35tr |
+| 1.000 | 2,81tr | 3,71tr | 5,36tr | 6,46tr |
+| 2.000 | 2,97tr | 3,87tr | 5,52tr | 6,62tr |
+| 3.000 | 3,13tr | 4,03tr | 5,68tr | 6,78tr |
+| 4.000 | 3,29tr | 4,19tr | 5,84tr | 6,94tr |
+| 5.000 | 3,45tr | 4,35tr | 6,00tr | 7,10tr |
+| 6.500 | 3,69tr | 4,59tr | 6,24tr | 7,34tr |
+| 8.000 | 3,93tr | 4,83tr | 6,48tr | 7,58tr |

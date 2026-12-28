@@ -83,7 +83,7 @@ giao nhầm; (2) tiêu chuẩn bóc kiểm hàng hoàn; (3) giao shipper và gi�
 | 15 | | Đơn hoả tốc: làm gì khác đơn thường | — | ❌ |
 | 16 | | Đơn gửi bù, đơn KOC, đơn tạo trên Sapo | Việc cần làm | 🟡 |
 | 17 | **Giấy gói, vật tư** | Màu giấy theo số SP, đếm tồn hằng tuần | giay-goi-giay-in | ✅ |
-| 18 | | Gói sai màu giấy mà khách báo thiếu: đền theo giá nhập | quy chế lương | ✅ |
+| 18 | | Gói sai màu giấy mà khách báo thiếu, hoặc gửi thừa sản phẩm cho khách: đền theo giá nhập (gửi thừa: thêm 28/12/2026) | quy chế lương | ✅ |
 | 19 | | Báo sắp hết giấy, băng dính, túi: báo ai, trước mấy ngày | — | ❌ |
 | 20 | **Hàng hoàn** | Phân biệt khách trả, khách huỷ, bom hàng, giao không thành công | quy-trinh-don-ton-kho | ✅ |
 | 21 | | Tiêu chuẩn hàng bán lại được, hàng lỗi để đâu, ghi ở đâu | — | ❌ |
