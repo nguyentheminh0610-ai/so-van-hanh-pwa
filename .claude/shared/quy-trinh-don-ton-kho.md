@@ -49,6 +49,20 @@ Không tra ra: để riêng, chụp ảnh báo quản lý.
   cũng điền trạng thái này cho kiện đã quét từ trước (chỉ điền ô trống, giữ nguyên loại bạn kho đã chọn).
 - Đơn huỷ đã in phiếu được giữ 30 ngày trong cảnh báo.
 
+### Màn đỏ "ĐƠN ĐÃ HUỶ" khi quét Tích đơn đi (chủ shop chốt 28/12/2026, thay dòng chữ báo 3 giây ở trên)
+- **Vì sao:** từ 12/12 đến 28/12 có 51 kiện huỷ bị tích đi, trong đó 28 kiện khách đã huỷ TRƯỚC lúc kho quét. Báo bằng chữ 3 giây nên bạn kho
+  không thấy, kiện vẫn ra khu chờ shipper.
+- **Cách chạy:** quét trúng đơn sàn đã huỷ → đơn **VẪN tính tích đi** → màn đỏ khoá quét như đơn trùng, sổ đọc "Đơn huỷ" → nút duy nhất
+  **"Tích hoàn về: Huỷ trước giao"** ghi luôn 1 dòng Tích đơn hoàn (`return_type=boom`, `order_status="Huỷ trước khi giao"`). Bạn kho không
+  phải sang tab Tích đơn hoàn quét lại; để kiện lại kho, bóc, kiểm, cất kệ.
+- **Vì sao không bỏ hẳn mã khỏi tích đi (Claude đề xuất, chủ shop bác):** phải có đủ lượt đi + lượt hoàn thì ô "Huỷ trước giao" và thẻ "Hàng về kho"
+  mới trừ đúng kiện đó, tránh tình trạng không biết đã nhập lại kho chưa.
+- Đơn tích đi rồi khách mới huỷ, quét lại mã đó ở Tích đơn đi → cũng ra màn "ĐƠN ĐÃ HUỶ" (không phải "ĐƠN TRÙNG"), vẫn ghi 1 dòng sổ đơn trùng.
+  Đã tích hoàn rồi thì bấm nút không ghi thêm. Lưu lỗi thì màn đỏ giữ nguyên, báo "CHƯA tích hoàn được".
+- Kiện gộp chung mã mà còn đơn khác phải đi → màn "KIỆN GỘP CÓ ĐƠN HUỶ", chỉ nhắc bỏ phần huỷ ra, KHÔNG tích hoàn cả kiện.
+- **Không làm** danh sách riêng "đơn huỷ đã chặn" (chủ shop bỏ 28/12/2026).
+- Giới hạn: trạng thái huỷ theo job 5 phút/lần (8h–2h đêm). Khách huỷ sau lúc quét thì vẫn dựa vào thẻ "Hàng về kho".
+
 ### Định nghĩa lại (chủ shop chốt 22/12/2026, thay cho cách đếm buổi sáng cùng ngày)
 Buổi sáng ô "Huỷ trước khi giao hôm nay" đếm MỌI đơn huỷ khi hãng chưa lấy (ra 50 đơn/ngày) → chủ shop bảo sai.
 **Huỷ trước giao** chỉ tính khi đủ: đã xác nhận trên sàn (**có mã vận đơn**) + kho **đã tích đi** + khách huỷ + hãng chưa lấy.
