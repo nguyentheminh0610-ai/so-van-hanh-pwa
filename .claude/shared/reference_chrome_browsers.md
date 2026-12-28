@@ -267,6 +267,8 @@ Cách làm đúng:
   ở đầu khung chat ngay trước khi gõ/gửi.
 - Gửi tin xác minh có SĐT khách → TikTok hiện hộp "Giữ thông tin bí mật của bạn an toàn"
   (Vẫn gửi / Hủy). Chủ shop đã duyệt bấm "Vẫn gửi" cho tin xác minh gửi bù (12/11/2026).
+- **Hội thoại TikTok đã đóng** (nhãn "Đã đóng" cạnh tên khách): lần bấm Gửi đầu tiên chỉ MỞ LẠI cuộc trò chuyện, tin KHÔNG đi, ô chat bị xoá trắng, khung chat
+  trống (gặp thật 28/12/2026, `phamtuanvu48`). Tải lại inbox, mở lại khách: chỉ thấy dòng "đã bắt đầu cuộc trò chuyện", không có tin → gõ gửi lại. Thấy tin rồi thì thôi.
 
 ## SPX Express (spx.vn) đăng nhập ở CHROME VÀNG "Sometime", không phải Chrome Minh (xác nhận 12/11/2026)
 

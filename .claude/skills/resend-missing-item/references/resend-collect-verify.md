@@ -375,17 +375,14 @@ Giữ `status=approved`, không tính vào `attempts`; có SPX lại là lượt
   khác số trên đơn, HH:MM". Khách đưa số khác → dùng số mới, gửi tin xác minh như thường.
 - **Vẫn `[chờ anh]`** khi khách nhắn từ nick khác nick đặt đơn, hoặc cả tỉnh trong địa chỉ cũng khác đơn gốc (tránh người lạ lấy hàng bù).
 
-**(3) Kho nói đóng đủ, khách nói thiếu → hỏi size ngay, camera giao cho kho, hạn 24 giờ** (#42 `phamtuanvu48`).
-- Chưa rõ gửi bù món/size nào → hỏi khách ngay (mục 1c), không chờ camera. Khách xin đổi size món bù (L → M) và đã "đúng rồi ạ" thì sửa `item_summary`
-  theo size MỚI, ghi rõ "đơn gốc thiếu L, khách xin bù M".
-- Tra lượt quét đóng đơn để kho tìm đúng đoạn camera: `warehouse_outbound_checks?code=eq.<orig_tracking>&select=staff,co_staff,scanned_at` (giờ trả về là
-  UTC, +7).
-- Giao kho **1 lần/phiếu**: tìm `warehouse_notices` đã có `order_code` = mã vận đơn gốc + `category=thong_bao_chung` chưa; chưa có thì insert (`done=false`):
-  `Xem camera đóng đơn <mã vận đơn>, <người quét> quét lúc HH:MM DD/MM: đủ <N> quần chưa? Báo lại anh Minh trong hôm nay`.
-- Ghi `▸ [chờ anh] Đã giao kho xem camera lúc HH:MM, hạn 24 giờ`. KHÔNG tạo đơn, KHÔNG nhắn khách "đang xử lý đơn gửi bù" khi chưa có kết quả
-  (25/12 #42 đã lỡ nhắn câu này trong lúc shop còn chưa quyết).
-- Có kết quả: thiếu thật → `item_confidence=high`, chạy tiếp 1h. Đóng đủ, hoặc quá 24 giờ không ai xem → chủ shop quyết (tin nhắc sáng sẽ nêu).
-- **Riêng phiếu #42: chờ chủ shop chốt hướng, lượt tự động KHÔNG tự làm bước nào ở mục (3) này** cho tới khi `owner_note` có dòng "Anh chốt".
+**(3) Kho nói đóng đủ, khách nói thiếu → vẫn gửi bù như bình thường, KHÔNG chờ camera** (chủ shop chốt lại chiều 28/12/2026 qua ca #42 `phamtuanvu48`,
+thay cho bản trước đó cùng ngày "giao kho xem camera, hạn 24 giờ rồi chủ shop quyết").
+- *Lý do:* chờ camera làm khách đợi 3 ngày mà không ai xem. Chủ shop: "sau cứ tạo đơn hỏi khách để khách chốt rồi gửi như bình thường".
+- Chưa rõ gửi bù món/size nào → hỏi khách ngay (mục 1c) để khách chốt. Khách chốt rồi → `item_confidence=high`, gửi tin xác minh + tạo đơn SPX theo mục 1h.
+  Không `[chờ anh]`, không giao kho xem camera. Các điều kiện khác của mục 1h (ảnh, SĐT, địa chỉ) giữ nguyên.
+- Khách xin đổi size món bù (đơn thiếu L, khách muốn M) → gửi size khách cần. Ghi chú trên Sổ Vận Hành **thật ngắn**, trong `item_summary`:
+  `Chất Lông-Shin M - SL 1 (thiếu L, khách cần gửi M)`. File chốt, tên món SPX và dòng `✚ viec=` chỉ ghi size GỬI ĐI (M) để kho không đóng nhầm.
+- Chủ shop vẫn bấm Duyệt 1 lần như mọi đơn gửi bù.
 
 **(4) Khách chọn trả hàng / hoàn tiền, không nhận gửi bù → chuyển sang mục Trả hàng rồi đóng phiếu gửi bù** (thay "phiếu gửi bù không huỷ ngay" ở
 mục 1k, chốt 17/12; #34 `__dphgthao` bị ghi ~45 dòng "vẫn chờ" mà không có việc gì để làm). Làm theo thứ tự, thiếu bước nào thì CHƯA đóng:

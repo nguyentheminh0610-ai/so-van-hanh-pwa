@@ -66,7 +66,7 @@ tạo đơn SPX ngay trong lượt; chủ shop duyệt 1 lần trên tab "Hậu 
 | Ghi Sổ Kho (web tự ghi lúc bấm Duyệt) + nhắn khách | lượt CSKH; task `resend-finalize-1545` (15h45, 18h45) dự phòng | [resend-run-1500.md](references/resend-run-1500.md) pha B |
 | Tổng quan, mẫu tin khách, quy tắc chống trùng | — | [resend-flow-batch-2026-11-17.md](references/resend-flow-batch-2026-11-17.md) |
 
-**⭐ CHỐT 28/12/2026 — 4 chỗ từng làm phiếu kẹt** (SPX đăng xuất, SĐT khác đơn, kho nói đóng đủ, khách chọn trả hàng): mục 1l
+**⭐ CHỐT 28/12/2026 — 4 chỗ từng làm phiếu kẹt** (SPX đăng xuất, SĐT khác đơn, kho nói đóng đủ thì vẫn gửi bù không chờ camera, khách chọn trả hàng): mục 1l
 [resend-collect-verify.md](references/resend-collect-verify.md) + bước A0b [resend-run-1500.md](references/resend-run-1500.md).
 
 Hệ quả cần nhớ:
