@@ -382,6 +382,13 @@ Case thật: `anhtao2908` (Shopee, 22/11) đặt Thỏ Nơ, muốn đổi ngang 
   chưa chốt, ghi cskh-log để chủ shop xử lý.
 - Khác mục 12 (đổi SIZE cùng mẫu trước khi đóng gói — đã có câu khuyên đặt lại đơn mới).
 
+### 18. Khách hỏi "sao shop huỷ đơn vậy" — đơn bị sàn tự huỷ vì chưa thanh toán (chủ shop duyệt 28/12/2026)
+Case thật: `y0farpxrut` (Shopee, 27/12) có 2 đơn bị huỷ, tưởng shop huỷ; trước đó chưa có mẫu nên task để trống.
+**Phải mở đơn xem lý do huỷ trước khi trả lời.** Chỉ dùng câu này khi đơn ghi lý do hệ thống huỷ vì "Chưa được Thanh Toán":
+> Dạ shop không huỷ đơn của bạn đâu ạ, đơn bị hệ thống của sàn tự huỷ vì chưa được thanh toán ạ. Bạn đặt lại giúp shop đơn
+> mới rồi thanh toán, hoặc chọn thanh toán khi nhận hàng nhé ạ.
+Lý do huỷ khác → chưa có mẫu, ghi cskh-log để chủ shop xem.
+
 ## CHƯA train (để trống chờ chủ shop)
 
 - **chbllng-kiểu ca sửa thông tin đơn** (khách báo sai SĐT giao, shipper không
