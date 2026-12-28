@@ -12,6 +12,9 @@ $Tmp = Join-Path $env:TEMP ("skpj-" + (Get-Date -Format "yyyyMMdd-HHmmss"))
 Write-Host "[1/4] Keo ban moi nhat cua repo chinh..."
 Set-Location $RepoDir
 git pull --rebase -q origin main
+# 28/12/2026: script chep file tu o dia -> ban dang sua do (chua commit) cua phien khac bi day len web. Co file chua commit thi dung.
+$dirty = git status --porcelain -- sokho-luong-moi
+if ($dirty) { Write-Host "[DUNG] sokho-luong-moi/ co file chua commit (co the phien khac dang sua do):"; Write-Host $dirty; exit 1 }
 
 Write-Host "[2/4] Clone repo so-kho-pyjama (ban dang chay)..."
 git clone -q --depth 1 https://github.com/nguyentheminh0610-ai/so-kho-pyjama.git $Tmp

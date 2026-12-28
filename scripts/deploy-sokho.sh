@@ -5,6 +5,8 @@
 set -e
 REPO="$(cd "$(dirname "$0")/.." && pwd)"; cd "$REPO"
 git pull --rebase -q origin main
+# 28/12/2026: co file chua commit trong sokho-luong-moi/ (phien khac dang sua do) thi dung, khong day len web
+if [ -n "$(git status --porcelain -- sokho-luong-moi)" ]; then echo "[DUNG] sokho-luong-moi/ co file chua commit:"; git status --short -- sokho-luong-moi; exit 1; fi
 TMP="$(mktemp -d)"
 git clone -q --depth 1 https://github.com/nguyentheminh0610-ai/so-kho-pyjama.git "$TMP"
 # chep MOI file .html/.js (23/12/2026: tung quen tra-cuu.js vi liet ke cung 4 file -> web live goi file 404)

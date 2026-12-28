@@ -37,3 +37,5 @@ hoặc (b) push thẳng từ Mac bằng token nhúng trong remote repo chính (x
 
 
 **28/12/2026:** script giờ chép mọi `*.html *.js *.pdf` + thư mục `huong-dan-anh/` (ảnh minh hoạ tài liệu đào tạo). `deploy-sokho.ps1` lấy danh sách file SAU khi pull (bỏ danh sách cứng `$Files`), nên bẫy "thêm file mới phải chạy 2 lần" ở trên không còn.
+
+**Sự cố 28/12/2026:** script chép file từ ổ đĩa, nên `index.html` đang sửa dở (chưa commit) của 1 phiên khác bị đẩy lên web cùng lượt deploy tài liệu. Đã trả web về bản đã commit. Từ nay cả 2 script **dừng nếu `sokho-luong-moi/` còn file chưa commit**. Gặp thông báo đó thì để phiên đang sửa commit xong rồi mới deploy, đừng tự commit hộ.
