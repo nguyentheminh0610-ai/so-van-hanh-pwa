@@ -119,7 +119,22 @@ article/29056, đăng 23/12/2026). Áp cho đơn **hoàn thành** từ 01/01/202
 | Phí hạ tầng | 3.000đ/đơn | **3.056đ/đơn** |
 | PiShip | 2.700đ/đơn | 2.750đ/đơn |
 | Voucher Xtra | 5,5% | 5,6% (trần vẫn 50.000đ/sp) |
-| Phí cố định | 16,5% / 15,5% | theo file PDF "Shopee non-Mall - Phí Cố Định - 01.01.2027" — **chưa mở file**; tính theo thuế suất thì ≈ 16,81% / 15,79% (Shopee ghi mức thấp nhất 1,50% → 1,53%, đúng tỷ lệ ×1,10/1,08) |
+| Phí cố định | 16,5% / 15,5% | **16,81% / 15,79%** — đã mở PDF "Shopee non-Mall - Phí Cố Định - 01.01.2027" ngày 29/12/2026 (chủ shop cho phép), xem bảng ngành ngay dưới |
+
+Ngành hàng của shop trong PDF Shopee 01/01/2027 (1.438 dòng, cột "đã bao gồm thuế
+GTGT 10%"):
+
+| Ngành cấp 1 › cấp 2 | Từ 01/01/2027 | Tới 31/12/2026 |
+|---|---|---|
+| Thời Trang Nữ › Đồ ngủ (Pyjama, Váy ngủ, Khác), Quần (Quần dài, Khác), Quần đùi, Sets | **16,81%** | 16,5% |
+| Thời Trang Nam › Đồ ngủ, Quần dài, Sets | **15,79%** | 15,5% |
+| Thời Trang Nam › Quần đùi | 16,81% | 16,5% |
+| Giày Dép Nữ › Dép đi trong nhà | 16,81% | 16,5% |
+| Giày Dép Nam › Dép đi trong nhà | 15,79% | 15,5% |
+
+3 mã caro đang 15,5% khớp với nhóm Thời Trang Nam (Đồ ngủ / Quần dài). Cùng một
+loại hàng, đăng ngành Nam rẻ hơn ngành Nữ 1 điểm phần trăm — chỉ là số liệu, đăng
+ngành nào phải đúng sản phẩm theo quy định sàn, chủ shop quyết.
 
 Mã đồng tài trợ 40% không phải phí dịch vụ nên không đổi theo thuế. TikTok
 không đổi theo đợt này — xem mục ngay dưới.
@@ -137,8 +152,24 @@ nước ngoài, Luật 48/2024/QH15). Tìm "2027" trên Học viện chỉ ra b�
 |---|---|---|---|
 | Phí giao dịch | **6%** từ 09/05/2026; = (khách thanh toán + chiết khấu nền tảng − hoàn tiền) × 6%, có tính cả phí ship khách trả | 753295858337537, 13/10/2026 | khớp |
 | Phí xử lý đơn hàng | **3.000đ/đơn** giao thành công (đã gồm thuế), từ 27/10/2025 | 8858869405370113, 04/08/2026 | khớp |
-| Hoa hồng nền tảng | = (giá gốc − chiết khấu của shop) × phí suất theo ngành cấp 3. Mặc định shop thường **14%**, Mall 16% (từ 03/08/2026). Bảng ngành nằm trong PDF "Phí suất từ ngày 20 tháng 10 năm 2026" — **chưa mở file** | 3396736626312961, 30/09/2026 | 14% (Bộ ngủ, Quần nam, Dép) và 15% (ngành Quần) — 15% chưa đối chiếu được với PDF |
+| Hoa hồng nền tảng | = (giá gốc − chiết khấu của shop) × phí suất theo ngành cấp 3. Mặc định shop thường **14%**, Mall 16% (từ 03/08/2026). Bảng ngành nằm trong PDF "Phí suất từ ngày 20 tháng 10 năm 2026" — đã mở 29/12/2026, xem bảng ngành ngay dưới | 3396736626312961, 30/09/2026 | 14% (Bộ ngủ, Quần nam, Dép) và 15% (ngành Quần) — **khớp PDF** |
 | Thuế trên phí | GTGT 10% + TNDN 5%, đã nằm trong phí | 6837804173133569, 30/09/2026 | — |
+
+Ngành hàng của shop trong PDF TikTok (20 trang; cột "Nhà bán hàng tiêu chuẩn" vẫn
+là mức từ 03/07/2026, đợt 20/10/2026 chỉ đổi cột Mall):
+
+| Ngành (nhóm Thời trang) | Shop thường | Mall |
+|---|---|---|
+| Trang phục nữ › Quần nữ › Quần dài, Quần short | **15%** | 17,1% |
+| Trang phục nữ › Đồ ngủ & đồ mặc nhà cho nữ › Bộ ngủ, Váy ngủ | **15%** | 17,1% |
+| Trang phục nam › Quần nam › Quần dài | **14%** | 16,1% |
+| Trang phục nam › Quần nam › Quần short | 15% | 17,1% |
+| Trang phục nam › Đồ ngủ & đồ mặc nhà cho nam › Bộ ngủ, Áo ngủ | **14%** | 16,1% |
+| Giày nữ › Dép lê | 15% | 17,1% |
+| Giày nam › Dép lê | **14%** | 16% |
+
+Vậy các mã đang chịu 14% (Bộ ngủ, Quần nam, Dép lê) là hàng đăng ở ngành Nam; mã
+15% là ngành Quần nữ. Giống Shopee: ngành Nam thấp hơn ngành Nữ 1 điểm phần trăm.
 
 **Giảm phí giao dịch theo tỷ lệ chi quảng cáo (từ 21/10/2026)** — đây chính là
 dòng "Phí giao dịch GMV Max tiết kiệm được". Mức giảm tính theo tỷ lệ chi quảng
