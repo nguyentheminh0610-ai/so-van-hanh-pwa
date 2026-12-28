@@ -8,7 +8,9 @@ git pull --rebase -q origin main
 TMP="$(mktemp -d)"
 git clone -q --depth 1 https://github.com/nguyentheminh0610-ai/so-kho-pyjama.git "$TMP"
 # chep MOI file .html/.js (23/12/2026: tung quen tra-cuu.js vi liet ke cung 4 file -> web live goi file 404)
-cp sokho-luong-moi/*.html sokho-luong-moi/*.js "$TMP/"
+cp sokho-luong-moi/*.html sokho-luong-moi/*.js sokho-luong-moi/*.pdf "$TMP/"
+# 28/12/2026: tai lieu dao tao NV kho can anh minh hoa
+[ -d sokho-luong-moi/huong-dan-anh ] && cp -r sokho-luong-moi/huong-dan-anh "$TMP/"
 cd "$TMP"
 git -c core.autocrlf=false add -A
 git diff --cached --stat

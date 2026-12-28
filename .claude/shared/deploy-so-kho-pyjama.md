@@ -1,7 +1,7 @@
 # Deploy web Sổ Kho Pyjama (chốt 23/12/2026, chạy được cả Mac lẫn PC)
 
 Web nhân viên kho dùng: https://nguyentheminh0610-ai.github.io/so-kho-pyjama/ — repo riêng `nguyentheminh0610-ai/so-kho-pyjama`.
-**Nguồn chuẩn để sửa là `sokho-luong-moi/` trong repo này** (`index.html`, `don-ton.js`, `nhap-hang.js`, `tra-cuu.js` (ô Tra cứu 1 mã, thêm 23/12/2026), `quy-trinh-kho.html`).
+**Nguồn chuẩn để sửa là `sokho-luong-moi/` trong repo này** (`index.html`, `don-ton.js`, `nhap-hang.js`, `tra-cuu.js` (ô Tra cứu 1 mã, thêm 23/12/2026), `quy-trinh-kho.html`, `huong-dan-so-kho.html` + `luu-y-in-don.html` + ảnh `huong-dan-anh/` (tài liệu đào tạo NV kho, thêm 28/12/2026)).
 Sửa xong commit + push repo này như thường, rồi deploy:
 
 ```powershell
@@ -34,3 +34,6 @@ trong `sokho-luong-moi/` thì tự theo.
 sau khi thêm file vào danh sách vẫn dùng danh sách cũ → file mới không được chép (index.html lên trước,
 file .js mới chưa lên, trang báo lỗi 404 cho tới lượt sau). Thêm file mới thì: (a) chạy script 2 lần,
 hoặc (b) push thẳng từ Mac bằng token nhúng trong remote repo chính (xem memory máy Mac).
+
+
+**28/12/2026:** script giờ chép mọi `*.html *.js *.pdf` + thư mục `huong-dan-anh/` (ảnh minh hoạ tài liệu đào tạo). `deploy-sokho.ps1` lấy danh sách file SAU khi pull (bỏ danh sách cứng `$Files`), nên bẫy "thêm file mới phải chạy 2 lần" ở trên không còn.

@@ -2,12 +2,11 @@
 # GitHub Pages build xong sau ~30 giay: https://nguyentheminh0610-ai.github.io/so-kho-pyjama/
 # Chay tren PC (git tren PC da co credential GitHub). Dung: powershell -ExecutionPolicy Bypass -File scripts\deploy-sokho.ps1
 # Viet 23/12/2026 vi Mac khong push duoc repo so-kho-pyjama (keychain bi GitHub tu choi).
-# Chep moi file .html/.js; SQL trong sokho-luong-moi/ la de chay tay tren Supabase, khong deploy.
+# Chep moi file .html/.js/.pdf + thu muc huong-dan-anh/ (28/12/2026: them tai lieu dao tao NV kho); SQL trong sokho-luong-moi/ la de chay tay tren Supabase, khong deploy.
 
 $ErrorActionPreference = "Stop"
 $RepoDir = Split-Path -Parent $PSScriptRoot
 $Src = Join-Path $RepoDir "sokho-luong-moi"
-$Files = @("index.html", "don-ton.js", "nhap-hang.js", "tra-cuu.js", "quy-trinh-kho.html")
 $Tmp = Join-Path $env:TEMP ("skpj-" + (Get-Date -Format "yyyyMMdd-HHmmss"))
 
 Write-Host "[1/4] Keo ban moi nhat cua repo chinh..."
@@ -19,10 +18,10 @@ git clone -q --depth 1 https://github.com/nguyentheminh0610-ai/so-kho-pyjama.git
 if ($LASTEXITCODE -ne 0) { Write-Host "[LOI] Khong clone duoc."; exit 1 }
 
 Write-Host "[3/4] Chep file va xem khac gi..."
-foreach ($f in $Files) {
-    $p = Join-Path $Src $f
-    if (Test-Path $p) { Copy-Item $p (Join-Path $Tmp $f) -Force } else { Write-Host "  (bo qua, khong co) $f" }
-}
+# Lay danh sach SAU khi pull (23/12/2026: liet ke cung -> file moi khong len, web 404)
+Get-ChildItem $Src -File | Where-Object { $_.Extension -in ".html", ".js", ".pdf" } | ForEach-Object { Copy-Item $_.FullName (Join-Path $Tmp $_.Name) -Force }
+$Img = Join-Path $Src "huong-dan-anh"
+if (Test-Path $Img) { Copy-Item $Img $Tmp -Recurse -Force }
 Set-Location $Tmp
 git -c core.autocrlf=false add -A
 git diff --cached --stat
