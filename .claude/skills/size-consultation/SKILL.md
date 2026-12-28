@@ -241,7 +241,8 @@ gửi tin còn thiếu. Đủ 4 việc + lý do (case `_dt.54` 24/11: giao nhầ
 - **So sánh mẫu:** quần lông form giống nhau, đều form rộng (tên khác do viết thiếu); nâng cấp = cao cấp về chất, đều cotton
   mềm; Đỏ 03 thường chất không bằng bản nâng cấp, cùng hoạ tiết; Đỏ 02 cao cấp là hoạ tiết khác; dạ là chất vải riêng, dày và
   co giãn nhiều nhất.
-- **Hàng shop không có:** dép size to nhất 41; Kuromi không về nữa. **HIỆU LỰC NGAY:** Caro Hồng có size S.
+- **Hàng shop không có:** dép size to nhất 41; Kuromi không về nữa; caro **Đỏ 04, Đen 02 ngừng bán** (chủ shop chốt 28/12/2026).
+  Caro còn đúng 9 mẫu: Đỏ 02, Đỏ 03, Đỏ 03 Cao Cấp, Đỏ 05, Xanh Lá 02, 03, 05, Dạ Đen, Dạ Đỏ. **HIỆU LỰC NGAY:** Caro Hồng có size S.
 - **Thanh toán:** đã trả trước thì nhận hàng không trả gì nữa; trả hàng không được hoàn voucher; VAT anh trả lời sau.
 - **Đơn đang hoàn về:** không cần huỷ; kiểm hành trình kiện, đã "đang hoàn về" thì không giao lại, nhờ khách đặt đơn mới.
 - **Kiện đứng im:** shop hỗ trợ khiếu nại (báo chủ shop). **"Sao đơn bị hoàn":** tìm dòng lý do trong hành trình rồi báo khách.

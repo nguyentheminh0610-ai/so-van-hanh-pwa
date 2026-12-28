@@ -21,13 +21,15 @@ Phiên bản: 13/10/2026. Người chốt nghiệp vụ: Nguyễn Thế Minh (ch
 | Nhóm | Mã nhóm | Tên trên sàn (ví dụ) | Dải size có hàng | Bảng đo áp dụng |
 |---|---|---|---|---|
 | Quần lông (Quần Hoạt Hình) | `CL` | Chất Lông-Shin, Chất Lông-Hello Kitty, … | **S–3XL** (riêng Chất Lông-Shin); hầu hết mã khác **M–XL**; Shin 02 / Shin 03 / Patrick Star **M–2XL** | Bảng A |
-| Quần caro (Quần Kẻ Caro) | `CR` | Đỏ 03, Đen 02, Đỏ 04, Xanh Lá 03, Đỏ 03 Cao Cấp (Noel), Xanh Lá 02, Chất Dạ Đen/Đỏ Cao Cấp, Đỏ 02, Đỏ 05, Xanh Lá 05 | **M–2XL** (không có S, không có 3XL) | Bảng B |
+| Quần caro (Quần Kẻ Caro) | `CR` | Đỏ 02, Đỏ 03, Đỏ 03 Cao Cấp (Noel), Đỏ 05, Xanh Lá 02, Xanh Lá 03, Xanh Lá 05, Chất Dạ Đen/Đỏ Cao Cấp | **M–2XL** (không có S, không có 3XL) | Bảng B |
 | Quần thun | `CT` | Chất Thun-Màu 01…07, Chất Thun-Shin 01/02/04 | **M–XL** | Bảng A (xem mục 8 — cần xác nhận) |
 | Bộ dài / Bộ ngắn | `PJD` / `PJC` | Bộ Dài-Shin 01/02/03, Bộ Ngắn-Shin 01/02/03 | **M–XL** | Bảng A (xem mục 8) |
 | Quần short | `QS` | Quần Short-Shin 01/02/04 | **M–XL** | Bảng A (xem mục 8) |
 | Combo | `CB` | Caro Hồng-M + Caro Xanh-L, Dài + Short : Shin 01 - M … | size cố định theo tên combo | Tư vấn từng SKU con rồi chọn combo có đúng cặp size |
 
 Ghi chú:
+- **Caro chỉ còn bán 9 mẫu ở bảng trên** (chủ shop chốt 28/12/2026, thay danh sách cũ). **Đỏ 04 và Đen 02 ngừng bán**: không
+  giới thiệu cho khách nữa; đơn cũ, đơn hoàn về vẫn xử lý bình thường.
 - `2XL` và `XXL` là **một size** (sàn/Sapo ghi lẫn hai cách). Chuẩn hoá nội bộ về `XXL`.
 - **Chất Lông-Caro Hồng có thêm size S** (chốt 15/12/2026, chủ shop báo "Caro Hồng giờ có size S rồi") → dải **S–XL**.
 - **Cách đọc bảng (chốt 15/12/2026):** cột **Đùi** là số đo **vòng đùi**; cột **Ống quần** là **phần bé nhất** của ống; **cạp
