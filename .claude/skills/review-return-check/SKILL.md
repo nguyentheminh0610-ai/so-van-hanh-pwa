@@ -461,6 +461,8 @@ hiển thị bình thường trên web.
    - `thieu=` chỉ ghi khi khách báo THIẾU hàng, còn lại bỏ hẳn khoá này (đừng ghi `thieu=0`).
    - **Mỗi lượt kiểm lại các yêu cầu cũ còn mở (chốt 24/12/2026):** lấy các dòng `cskh_returns` có dòng ⚑ mới nhất là `tt=mo`, đối chiếu trạng thái
      trên danh sách trả hàng của sàn, đổi thì ghi thêm dòng như dưới. Vì sao: q.pb99 hoàn xong mà sổ ghi mở 6 ngày.
+   - **Đơn giao thiếu (`shop_error_kind=giao_thieu`) mà sàn đang đợi SHOP phản hồi → bắt buộc ghi `han=DD/MM HH:MM`** (chốt 28/12/2026): watchdog dựa vào
+     đó để nhắc chủ shop trước hạn 24 giờ. Vì sao: `__dphgthao` hạn 25/12 mà từ 24/12 không ai mở lại.
    - Lượt sau thấy trạng thái đổi → ghi THÊM dòng mới cùng `yc` + `mo` với `tt` mới (web lấy dòng muộn hơn). Vì sao: chủ shop cần
      thấy trên thẻ "đã từng mở lúc nào, đóng lúc nào, hiện tại ra sao"; web gom mọi đơn có `chi_hoan_tien` vào khu **"Chỉ hoàn tiền"**.
    - Chỉ hoàn tiền với lý do *thiếu mặt hàng* = đơn giao thiếu → vẫn ghi dòng ⚑ ở đây, còn việc gửi bù / nhờ khách rút yêu cầu thuộc

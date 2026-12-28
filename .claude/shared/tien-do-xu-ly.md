@@ -2,7 +2,8 @@
 
 **Mục tiêu của chủ shop:** vào tab "Hậu mãi" là thấy mỗi case đang ở BƯỚC nào, ai đang cầm (task / khách / chủ shop),
 kẹt ở đâu thì vào xử lý. Không phải tự đi kiểm tay, không bị đứt quãng (gửi bù từng đứng im 14–57 giờ mà không ai biết).
-Chủ shop KHÔNG muốn Telegram cho việc này — chỉ hiển thị trên sổ.
+Chủ shop KHÔNG muốn Telegram cho việc này — chỉ hiển thị trên sổ. **Ngoại lệ (chốt 28/12/2026):** `scripts/watchdog.py` gửi 1 tin gộp mỗi sáng các phiếu gửi
+bù chờ anh quá 24 giờ + 1 tin khi hạn sàn của đơn giao thiếu còn ≤ 24 giờ, vì 4 phiếu từng nằm im 3–4 ngày mà không ai nhắc.
 
 ## Cách ghi (KHÔNG đổi schema DB)
 

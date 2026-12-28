@@ -146,6 +146,8 @@ im 14 giờ không ai hỏi; phiếu #8 `obe9hvmo5o` khách gửi đủ từ 19/
 xác minh, đứng 57 giờ. Chủ shop: "thiếu SĐT hoặc địa chỉ khách chưa gửi hoặc em chưa rõ thì hỏi lại khách 1 câu",
 không để chủ shop phải vào kiểm tay từng case.
 
+**Phiếu đang `[chờ anh]` vì SPX đăng xuất / SĐT khác đơn / kho nói đóng đủ / khách chọn trả hàng → làm theo mục 1l trước (chốt 28/12/2026).**
+
 Mỗi lần đọc phiếu `collecting` (mọi lượt quét), đối chiếu 4 mục: ảnh bằng chứng, món thiếu,
 SĐT, địa chỉ (số nhà + phường/xã + tỉnh/thành). Họ tên không hỏi (lấy trên sàn, mục 1e).
 **"Đã có / còn thiếu" đọc từ dòng `☑` của phiếu (mục 1f.3 + 1g), không suy từ ghi chú tự do.**
@@ -318,7 +320,7 @@ Cùng định dạng này cũng ghi vào `cskh_returns.message_note` (skill revi
 - Khách nói kiểu "cho em trả hàng luôn", "trả xong mới đủ tiền đặt lại", hoặc đã mở "Trả hàng và hoàn tiền" cho cả đơn →
   **KHÔNG gửi Case 4 (đổi size) nữa**. Gửi Case 6 *Tư vấn trả cả đơn khi đơn giao thiếu* (cùng file mẫu): xin lỗi vì giao thiếu,
   xác nhận shop duyệt trả hàng, bảo khách **giữ nguyên yêu cầu đang mở** (không bắt đổi lý do), hướng dẫn đưa hàng cho shipper.
-- Phiếu gửi bù **không huỷ ngay**: ghi `⚑ … huong=tra_hang` và `▸ [chờ anh] Khách trả cả đơn — không gửi bù; anh duyệt yêu cầu trả
+- *(28/12/2026: thay bằng mục 1l.(4), chuyển sang mục Trả hàng rồi đóng phiếu gửi bù.)* Phiếu gửi bù **không huỷ ngay**: ghi `⚑ … huong=tra_hang` và `▸ [chờ anh] Khách trả cả đơn — không gửi bù; anh duyệt yêu cầu trả
   hàng trên sàn. LƯU Ý KHO: lệnh trả ghi <N> SP, hàng về chỉ có <N−M> vì mình giao thiếu`. Case **vẫn là lỗi kho · giao thiếu**
   (vẫn Ghi Sổ Kho — phiếu có nút), vẫn xếp Chat → Đánh giá → Trả hàng như thường (chủ shop chốt 17/12/2026).
 - Chủ shop duyệt trả hàng xong → phiếu `cancelled`, `stall_reason` = `Khách trả cả đơn — không gửi bù`, dòng `▸ [xong]`.
@@ -355,6 +357,49 @@ Cùng định dạng này cũng ghi vào `cskh_returns.message_note` (skill revi
    `status=wait_approve_1` (điều kiện `status=in.(collecting,approved)`), ghi `▸ [chờ anh] Đủ thông tin nhưng lượt tự động bị chặn tạo đơn — anh bấm "Cho tạo đơn"`.
    Đây là chỗ DUY NHẤT còn dùng `wait_approve_1`.
 6. **Phiếu cũ đang `wait_approve_1`:** đủ 5 điều kiện → chuyển `approved` rồi tạo đơn; `msg_verify_at` còn trống thì gửi tin xác minh trước (cờ lên trước).
+
+## 1l. BỐN CHỖ TỪNG LÀM PHIẾU KẸT Ở "CHỜ ANH" (chủ shop chốt 28/12/2026, "làm hết luôn")
+
+*Lý do:* 4 phiếu #34, #39, #40, #42 nằm im 3–4 ngày. Không phiếu nào hỏng thật: đều dừng ở `[chờ anh]` / `stalled` mà không có bước tự đi tiếp, cũng
+không ai nhắc chủ shop. Khách #39, #40 phải tự nhắn hỏi "bh về", "shop ship cho e ch a?".
+Áp dụng MỌI lượt quét, **cả phiếu cũ mà dòng cuối đang là `[chờ anh]`** thuộc 1 trong 4 loại này. Mâu thuẫn với chỗ khác trong skill thì theo mục này.
+
+**(1) SPX đăng xuất → KHÔNG `stalled`** (thay "đủ 3 lần → stalled" cho riêng lỗi đăng nhập; #40 `ngabinh_27`: SPX đăng nhập lại rồi mà phiếu vẫn treo).
+Giữ `status=approved`, không tính vào `attempts`; có SPX lại là lượt sau tự tạo đơn. Cách làm: bước A0b trong [resend-run-1500.md](resend-run-1500.md).
+
+**(2) SĐT khách gửi KHÁC phần SĐT còn hiện trên đơn → hỏi khách 1 câu** (thay "báo Telegram / chờ anh"; #39 `_moshimoshi4`).
+- Đọc lại ảnh SĐT (phóng to) trước, chắc là không đọc nhầm số.
+- Gửi 1 lần: "Dạ mình nhận hàng bù ở số có đuôi <2 số cuối> đúng không ạ?" Thêm `sdtkhac@HH:MM` vào `hoi=` của dòng `☑` TRƯỚC khi gửi; đã có thì không
+  gửi lại. Ghi `▸ [chờ khách] SĐT khác số trên đơn, đã hỏi khách xác nhận số đuôi <..>`. Khách im thì nhắc như mục 1e.
+- Khách xác nhận **trong đúng hội thoại của nick đã đặt đơn đó** → tính là đủ SĐT, chạy tiếp mục 1h; ghi vào `item_evidence` "khách xác nhận nhận ở số
+  khác số trên đơn, HH:MM". Khách đưa số khác → dùng số mới, gửi tin xác minh như thường.
+- **Vẫn `[chờ anh]`** khi khách nhắn từ nick khác nick đặt đơn, hoặc cả tỉnh trong địa chỉ cũng khác đơn gốc (tránh người lạ lấy hàng bù).
+
+**(3) Kho nói đóng đủ, khách nói thiếu → hỏi size ngay, camera giao cho kho, hạn 24 giờ** (#42 `phamtuanvu48`).
+- Chưa rõ gửi bù món/size nào → hỏi khách ngay (mục 1c), không chờ camera. Khách xin đổi size món bù (L → M) và đã "đúng rồi ạ" thì sửa `item_summary`
+  theo size MỚI, ghi rõ "đơn gốc thiếu L, khách xin bù M".
+- Tra lượt quét đóng đơn để kho tìm đúng đoạn camera: `warehouse_outbound_checks?code=eq.<orig_tracking>&select=staff,co_staff,scanned_at` (giờ trả về là
+  UTC, +7).
+- Giao kho **1 lần/phiếu**: tìm `warehouse_notices` đã có `order_code` = mã vận đơn gốc + `category=thong_bao_chung` chưa; chưa có thì insert (`done=false`):
+  `Xem camera đóng đơn <mã vận đơn>, <người quét> quét lúc HH:MM DD/MM: đủ <N> quần chưa? Báo lại anh Minh trong hôm nay`.
+- Ghi `▸ [chờ anh] Đã giao kho xem camera lúc HH:MM, hạn 24 giờ`. KHÔNG tạo đơn, KHÔNG nhắn khách "đang xử lý đơn gửi bù" khi chưa có kết quả
+  (25/12 #42 đã lỡ nhắn câu này trong lúc shop còn chưa quyết).
+- Có kết quả: thiếu thật → `item_confidence=high`, chạy tiếp 1h. Đóng đủ, hoặc quá 24 giờ không ai xem → chủ shop quyết (tin nhắc sáng sẽ nêu).
+- **Riêng phiếu #42: chờ chủ shop chốt hướng, lượt tự động KHÔNG tự làm bước nào ở mục (3) này** cho tới khi `owner_note` có dòng "Anh chốt".
+
+**(4) Khách chọn trả hàng / hoàn tiền, không nhận gửi bù → chuyển sang mục Trả hàng rồi đóng phiếu gửi bù** (thay "phiếu gửi bù không huỷ ngay" ở
+mục 1k, chốt 17/12; #34 `__dphgthao` bị ghi ~45 dòng "vẫn chờ" mà không có việc gì để làm). Làm theo thứ tự, thiếu bước nào thì CHƯA đóng:
+1. Mở trang Trả hàng của sàn (mục 1i bước 1), thấy đúng yêu cầu của đơn này. Chưa có yêu cầu nào trên sàn → chưa đóng.
+2. Dòng `cskh_returns` cùng `platform` + `order_code` phải có (chưa có thì tạo theo skill review-return-check): `shop_error_kind=giao_thieu`; còn mở thì
+   `needs_action=true`. Nối vào `message_note` dòng `⚑` ĐỦ khoá, **bắt buộc `han=DD/MM HH:MM` khi sàn đang đợi SHOP phản hồi**, và dòng
+   `▸` có lưu ý kho "lệnh trả N món, hàng về chỉ N−M món (tên món)".
+3. Lỗi kho đã ghi sổ (phiếu có `✎ sokho=`) → không ghi lại. Chưa ghi → đặt `errlog_status=suggest` ở dòng `cskh_returns` để nút Ghi Sổ Kho còn hiện.
+4. PATCH phiếu `status=cancelled`, `stall_reason='Khách chọn trả hàng / hoàn tiền — theo dõi ở mục Trả hàng'`, thêm `▸ [xong] …`.
+Từ đó lượt review-return-check 08h/20h theo dõi yêu cầu; `scripts/watchdog.py` nhắn Telegram khi hạn `han=` còn ≤ 24 giờ. Khách đổi ý muốn nhận gửi bù
+và đã rút yêu cầu → đưa phiếu về `collecting`.
+
+**Nhắc chủ shop (thay "KHÔNG Telegram" 21/11/2026, chỉ cho đúng 2 loại tin này):** `scripts/watchdog.py` gửi **1 tin gộp mỗi sáng** (từ 08:30) các phiếu đang chờ
+anh quá 24 giờ, và 1 tin khi hạn sàn của đơn giao thiếu còn ≤ 24 giờ. Task CSKH không tự nhắn Telegram thêm cho các việc này.
 
 ## 1g. SỔ KIỂM "KHÁCH ĐÃ GỬI GÌ" = dòng `☑` — CẤM hỏi lại thứ khách đã gửi (chốt 21/11/2026, case #9)
 
@@ -481,7 +526,8 @@ vẫn không rõ thì hỏi lại 1 câu ngắn "Thông tin trên đã đúng ch
 
 ## Telegram ngoài ý muốn
 
-Lỗi lặp, kẹt hộp quyền, đọc ảnh không ra, SĐT không khớp phần che → báo Telegram
+*(28/12/2026: bỏ "SĐT không khớp phần che" khỏi mục này, hỏi khách theo mục 1l.(2); SPX đăng xuất theo mục 1l.(1).)*
+Lỗi lặp, kẹt hộp quyền, đọc ảnh không ra → báo Telegram
 1 tin ngắn nêu rõ case nào, lỗi gì; đặt `stalled` nếu không tự gỡ được.
 
 ## Khách gửi SĐT bằng ẢNH chụp màn hình = ĐÃ gửi SĐT (chốt 21/11/2026, case #9 ntt1072006)

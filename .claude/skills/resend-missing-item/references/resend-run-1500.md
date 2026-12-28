@@ -37,6 +37,14 @@ Không có việc → kết thúc im lặng, 1 dòng, KHÔNG báo Telegram.
 1h.1 mới làm tiếp. Còn yêu cầu `tt=mo`, `anh=0` (trừ khi `approved_override=true`, chủ shop đã bấm "Duyệt dù thiếu ảnh") hoặc món chưa chắc → trả về
 `collecting`, ghi `▸` nêu thiếu gì, không tạo đơn. Riêng phiếu có `approved_at` (chủ shop tự bấm) thì chỉ kiểm yêu cầu `tt=mo`.
 
+**A0b. Kiểm SPX còn đăng nhập TRƯỚC khi khoá case (chốt 28/12/2026, phiếu #40 `ngabinh_27`).** Cờ: `C:\sokho\cskh-log\spx-logout-alert.flag`.
+- Cờ có và mới hơn 60 phút → bỏ qua Pha A lượt này, không mở SPX (đỡ tốn token), không đổi phiếu.
+- Mở `spx.vn/spx-admin/single-order/create` ở Chrome vàng. Ra trang đăng nhập → chọn lại Chrome vàng, chụp lại 1 lần cho chắc.
+- **Vẫn là trang đăng nhập:** KHÔNG làm A1, KHÔNG tăng `attempts`, KHÔNG chuyển `stalled`; phiếu giữ `approved`. Cờ chưa có → Telegram 1 tin "SPX Chrome vàng
+  đăng xuất, anh đăng nhập giúp, em tự tạo tiếp N đơn đang chờ". Tạo/cập nhật cờ. Ghi `last_error='SPX chưa đăng nhập'` + 1 dòng `▸ [chờ anh] SPX đăng xuất, anh
+  đăng nhập là em tự tạo đơn` (dòng cuối đã là câu này thì không ghi thêm).
+- **Vào được form tạo đơn:** xoá cờ nếu có, đặt `last_error=null`, làm tiếp A1. Chủ shop chỉ cần đăng nhập, không phải bấm gì trên sổ.
+
 **A1. Khoá case.** PATCH `status=creating`, `creating_since=now`, `attempts=attempts+1`
 với điều kiện `&status=eq.approved`. Không có dòng trả về → bỏ qua case này.
 
@@ -97,7 +105,7 @@ nguyên dòng này + `spx_tracking` + `label_pdf` để ghi Sổ Kho ngay lúc b
 Gửi Telegram: mã vận đơn mới, kết quả đối chiếu, hạn "duyệt trước 15h10 để đi hôm nay", và
 gửi kèm file PDF (Bot API `sendDocument`). Chủ shop duyệt trên tab "Gửi bù".
 
-**Lỗi trong pha A:**
+**Lỗi trong pha A** (lỗi SPX đăng xuất không thuộc mục này, xem A0b; giữa chừng mới bị đăng xuất mà chưa có mã vận đơn → về `approved`, trả lại `attempts`):
 - Trước A4 (chưa có mã vận đơn): đặt lại `status=approved`, ghi `last_error`. Đủ
   3 lần (`attempts>=3`) → `status=stalled` + Telegram. Lượt 15:20 thử lại các case này.
 - Sau A4 (đã có mã vận đơn): KHÔNG tạo lại; giữ `creating` và tiếp tục từ A5.

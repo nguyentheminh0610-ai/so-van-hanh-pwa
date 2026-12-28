@@ -66,7 +66,8 @@ Khách hay viết lẫn chữ và số, cả trong tin lẫn trên giấy viết
 
 **Kiểm bắt buộc trước khi dùng:**
 1. Đủ **10 số**, bắt đầu bằng 0.
-2. **2 số cuối khớp** phần SĐT còn hiện trên đơn gốc. Không khớp → hỏi lại khách, không tạo đơn.
+2. **2 số cuối khớp** phần SĐT còn hiện trên đơn gốc. Không khớp → hỏi lại khách, không tạo đơn (câu hỏi + khách xác nhận xong thì làm gì: mục 1l.(2)
+   [resend-collect-verify.md](resend-collect-verify.md), chốt 28/12/2026).
 3. 2 số cuối không phát hiện được sai ở giữa → trong **tin xác minh** phải đọc lại đủ số cho khách kiểm (mục 5).
 
 ## 4. Ảnh mờ / không đọc chắc (chủ shop chốt câu chữ 16/12/2026)

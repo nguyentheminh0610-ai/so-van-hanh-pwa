@@ -18,6 +18,9 @@ Kiem:
      08-21h): 1 lan khi con <= 36h, 1 lan khi con <= 6h, de chu shop dang nhap lai luc tien.
      Moc dang nhap = lan cuoi con thay dang xuat (mtime co tiktok-logout-alert-*.flag), hoac
      `python scripts/watchdog.py --tiktok-login` neu chu shop chu dong dang nhap lai som.
+  6. (28/12/2026) Tin gop moi sang 08:30-12:00: phieu gui bu dang cho anh > 24h (truoc do 4 phieu nam im 3-4 ngay khong ai nhac).
+  7. (28/12/2026) Don giao thieu co yeu cau tra hang dang mo, han san (`han=` o dong co) con <= 24h -> nhac 1 lan, gio 08-21h.
+Thu khong gui that, khong ghi trang thai: `python scripts/watchdog.py --dry-run` (them --digest de xem tin sang bat ky luc nao).
 Telegram: ~/.config/telegram/credentials.json (ngoai repo). Chua co -> chi ghi log.
 Trang thai chong bao trung: C:/sokho/resend-data\watchdog_state.json (ngoai git).
 """
@@ -49,17 +52,26 @@ def hours(s):
     return (NOW - ts(s)).total_seconds() / 3600
 
 
+DRY = '--dry-run' in sys.argv
+
+
 def tg(text):
+    """Gui Telegram, tra ve True khi gui duoc."""
+    ok = False
     try:
+        if DRY:
+            raise RuntimeError('dry-run, khong gui')
         c = json.load(open(os.path.expanduser('~/.config/telegram/credentials.json')))
         data = urllib.parse.urlencode({'chat_id': c['chat_id'], 'text': text}).encode('utf8')
         urllib.request.urlopen('https://api.telegram.org/bot%s/sendMessage' % c['bot_token'], data, timeout=30)
+        ok = True
     except Exception as e:
         print('[Telegram loi/chua cau hinh]', e)
     try:
         print(text)
     except Exception:   # console cp1252 khong in duoc tieng Viet -> khong duoc lam hong buoc ghi trang thai
         print(text.encode('ascii', 'replace').decode())
+    return ok
 
 
 def load_state():
@@ -114,6 +126,96 @@ def tiktok_session(st, now_iso):
             break
 
 
+OWNER_WAIT_H = 24
+STEP_RE = re.compile(r'^\s*▸\s*(\d\d)/(\d\d) (\d\d):(\d\d)\s*·\s*\[([^\]]+)\]\s*(.*)$')
+HAN_RE = re.compile(r'\bhan=(\d\d)/(\d\d)(?: (\d\d):(\d\d))?')
+
+
+def local_dt(d, m, hh, mm):
+    """DD/MM HH:MM gio may (Viet Nam) -> datetime. Ghi chu khong co nam: roi vao tuong lai xa thi la nam truoc."""
+    now = dt.datetime.now()
+    t = dt.datetime(now.year, int(m), int(d), int(hh), int(mm))
+    if t - now > dt.timedelta(days=180):
+        t = t.replace(year=now.year - 1)
+    elif now - t > dt.timedelta(days=180):
+        t = t.replace(year=now.year + 1)
+    return t
+
+
+def owner_wait(r):
+    """(so gio dang cho anh, vuong gi) hoac None. Tinh tu dong [cho anh] DAU TIEN cua chuoi cuoi: task ghi lai moi luot van dem dung."""
+    steps = [m.groups() for m in map(STEP_RE.match, (r.get('owner_note') or '').split('\n')) if m]
+    run = []
+    for s in reversed(steps):
+        if s[4] != 'chờ anh':
+            break
+        run.append(s)
+    if run:
+        since = min(local_dt(*s[:4]) for s in run)
+        h = (dt.datetime.now() - since).total_seconds() / 3600
+    elif r['status'] in ('stalled', 'wait_approve_1', 'wait_approve_2'):
+        h = hours(r['updated_at'])
+    else:
+        return None
+    why = r.get('stall_reason') or r.get('last_error') or (run[0][5] if run else r['status'])
+    return h, why if len(why) <= 110 else why[:107] + '...'
+
+
+def open_deadlines(note):
+    """Han san cua cac yeu cau tra hang con mo (dong ⚑ sau thang dong truoc cung yc + mo)."""
+    last = {}
+    for l in (note or '').split('\n'):
+        if l.strip().startswith('⚑') and 'tt=' in l:
+            yc, mo = re.search(r'\byc=(\S+)', l), re.search(r'\bmo=(\S+)', l)
+            last[(yc and yc.group(1), mo and mo.group(1))] = l
+    out = []
+    for l in last.values():
+        m = HAN_RE.search(l)
+        if m and re.search(r'\btt=mo\b', l):
+            d, mth, hh, mm = m.groups()
+            out.append(local_dt(d, mth, hh or 23, mm or 59))
+    return out
+
+
+def resend_reminders(st):
+    now = dt.datetime.now()
+    cases = get('resend_cases?select=id,handle,platform,orig_order_code,status,item_summary,stall_reason,last_error,owner_note,updated_at'
+                '&status=in.(collecting,verifying,approved,wait_approve_1,wait_approve_2,stalled)&order=id')
+    rets = get('cskh_returns?select=customer,platform,order_code,message_note&shop_error_kind=eq.giao_thieu&acked_at=is.null&message_note=like.*han=*')
+    dls = {}   # ma don -> (san, khach, han)
+    for r in [(c['platform'], c['handle'], c['orig_order_code'], c['owner_note']) for c in cases] + \
+             [(c['platform'], c['customer'], c['order_code'], c['message_note']) for c in rets]:
+        for han in open_deadlines(r[3]):
+            dls[r[2]] = (r[0], r[1], han)
+
+    # 7. han san con <= 24h
+    if 8 <= now.hour < 21:
+        for code, (plat, who, han) in dls.items():
+            left = (han - now).total_seconds() / 3600
+            k = 'han%s_%s' % (code, han.strftime('%m%d%H%M'))
+            if 0 < left <= 24 and not st.get(k):
+                if tg('⏰ %s %s (đơn %s): khách trả hàng vì giao thiếu, sàn chờ shop phản hồi trước %s (còn ~%d giờ). Anh vào trang Trả hàng xử lý giúp.'
+                      % (plat, who, code, han.strftime('%H:%M %d/%m'), left)):
+                    st[k] = NOW.isoformat()
+
+    # 6. tin gop moi sang
+    force = '--digest' in sys.argv
+    today = now.strftime('%Y-%m-%d')
+    if not force and (st.get('digest_date') == today or not (now.hour * 60 + now.minute >= 510 and now.hour < 12)):
+        return
+    lines, seen = [], set()
+    for c in cases:
+        w = owner_wait(c)
+        if w and w[0] >= OWNER_WAIT_H:
+            seen.add(c['orig_order_code'])
+            lines.append('• %s (%s), chờ %d ngày: %s' % (c['handle'], c['platform'], max(1, round(w[0] / 24)), w[1]))
+    for code, (plat, who, han) in dls.items():
+        if code not in seen and dt.timedelta(0) < now - han < dt.timedelta(days=7):
+            lines.append('• %s (%s): đã quá hạn sàn %s mà sổ vẫn ghi yêu cầu còn mở' % (who, plat, han.strftime('%d/%m')))
+    if not lines or tg('Phiếu gửi bù đang chờ anh quá 24 giờ (%d):\n%s\nXem ở tab Hậu mãi trên Sổ Vận Hành.' % (len(lines), '\n'.join(lines))):
+        st['digest_date'] = today
+
+
 def main():
     st = load_state()
     now_iso = NOW.isoformat()
@@ -162,6 +264,14 @@ def main():
     except Exception as e:
         print('[tiktok_session loi]', e)
 
+    # 6 + 7. Phieu gui bu cho anh + han san cua don giao thieu
+    try:
+        resend_reminders(st)
+    except Exception as e:
+        print('[resend_reminders loi]', repr(e))
+
+    if DRY:
+        return
     os.makedirs(os.path.dirname(STATE), exist_ok=True)
     json.dump(st, open(STATE, 'w', encoding='utf8'))
 
