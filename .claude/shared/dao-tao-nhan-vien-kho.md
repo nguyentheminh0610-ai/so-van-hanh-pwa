@@ -1,11 +1,30 @@
 # Đào tạo nhân viên kho: check list + bảng hệ thống kiến thức
 
-> Bản nháp Claude soạn 22/12/2026 để chủ shop rà, bổ sung, sửa. **Chưa phải bản chốt.**
+> Bản nháp Claude soạn 22/12/2026 để chủ shop rà, bổ sung, sửa. **Chưa phải bản chốt**, trừ mục "7 đầu mục lớn" (chốt 28/12/2026).
 > Lý do làm: kho sắp áp quy chế lương mới từ 1/2027 (Giáp, Vinh part-time) và cần một danh sách
 > chung để dạy người mới, biết khâu nào đã có quy trình, khâu nào chưa.
 > Chủ shop sửa mục nào thì ghi kèm ngày chốt ngay tại mục đó.
 
 Ký hiệu: ✅ đã có quy trình · 🟡 có một phần · ❌ chưa có
+
+---
+
+## 7 ĐẦU MỤC LỚN ĐỂ DẠY TRỰC TIẾP (chủ shop chốt 28/12/2026)
+
+**Vì sao gộp:** chủ shop cần nhìn các đầu mục việc lớn khi đứng chỉ trực tiếp bạn mới, cho đỡ quên. Xếp theo thứ tự một ca.
+Tờ in A4: [PDF](to-in-kho/7-viec-lon-day-ban-kho-moi.pdf), sửa ở [HTML](to-in-kho/7-viec-lon-day-ban-kho-moi.html).
+Sửa một bên thì sửa cả bên kia. Chỗ tô vàng "chỉ tận tay" là việc chưa có quy trình đầy đủ.
+
+| | Đầu mục | Gồm các việc ở Phần 1 |
+|---|---|---|
+| 0 | **Ngày đầu, làm 1 lần** | Thêm vào nhóm Zalo kho, giới thiệu và cho liên hệ shipper J&T, SPX |
+| 1 | **Mở ca** | Chọn tên, đọc "Việc cần làm", đơn gửi bù và đơn KOC |
+| 2 | **In đơn: đơn cũ trước, đơn mới sau** | Đơn cũ, in đơn mới, đơn khách đặt trước 4h chiều |
+| 3 | **Nhặt, soát, gói** | Nhận biết mẫu/màu/size, nhặt, soát, chọn giấy gói, gấp gói dán phiếu, đơn hết hàng |
+| 4 | **Tích đi, giao shipper** | Tích đơn đi, để hàng theo hãng và bàn giao |
+| 5 | **Hàng hoàn** | Tích đơn hoàn, bóc kiểm, khách trả sai hàng, kiện tồn ở kho |
+| 6 | **Hàng nhập, vật tư** | Kiểm hàng nhập, lấy hàng kho 2, đếm giấy gói và giấy in |
+| 7 | **Cuối ca, nội quy** | Dọn kho, báo sự cố, lương và thưởng phạt |
 
 ---
 
@@ -30,7 +49,7 @@ Người kèm tích ô khi người mới làm được một mình, không cầ
 | Dạy | Việc | Trạng thái | Quy trình hiện có |
 |---|---|---|---|
 | ☐ | Xử lý đơn cũ trước | ✅ | So từng mã trên sàn với phiếu, kiện ở kho. Thiếu thì tra Sổ Kho ([quy-trinh-don-ton-kho.md](quy-trinh-don-ton-kho.md)) |
-| ☐ | In đơn mới | ✅ | Đơn đặt trước in trước, in xong đếm số phiếu so với số đơn |
+| ☐ | In đơn mới | ✅ | Hoả Tốc làm ngay; TikTok in nhiều SKU → 1 mặt hàng → 1 SKU; tô bút dạ; in xong đếm số phiếu so với số đơn (theo tờ lưu ý in đơn chốt 28/12/2026, thay cho "đơn đặt trước in trước") |
 | ☐ | Nhặt hàng theo phiếu | ❌ | |
 | ☐ | Soát mẫu, size, số lượng trước khi dán | ❌ | |
 | ☐ | Chọn giấy gói | ✅ | 1 SP vàng, 2 SP xanh lá, 3 SP tím, từ 4 SP đen ([giay-goi-giay-in.md](giay-goi-giay-in.md)) |
