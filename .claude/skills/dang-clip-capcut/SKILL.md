@@ -43,6 +43,12 @@ Script nằm ở `scripts/` của skill này, chạy bằng `python`. Thư mục
 | 6 | Gập quần | 1,93s |
 | 7 | Lật 2 mặt | 1,9s |
 
+- **Quần lông đợt quay 12/2026 (IMG_7704 → IMG_7713): xem [bản đồ video gốc](references/video-goc-quan-long.md) trước**
+  — đã ghi file nào quay mẫu nào, giây nào là cảnh gì, kể cả 2 file combo (treo móc, gập đôi) và tên mẫu ↔ mã SKU.
+- **Clip combo 2 quần** (Claude làm thử 29/12/2026, chủ shop chưa chốt kiểu này): vẫn 7 cảnh và độ dài của khuôn, đổi
+  nội dung thành: 1 treo móc thấy rõ cả 2 quần · 2 hai quần gập · 3 treo móc, đổi quần ra trước · 4 cận cạp/vải cả 2 ·
+  5 cận vải · 6, 7 hai quần gập xếp chồng.
+
 ### 2. Dựng dự án CapCut
 ```
 python dung_clip.py hh-shin-04 "Shin 04" IMG_7709.MOV@9.33 IMG_7710.MOV@18.6 ... (đủ 7 cảnh)
@@ -55,6 +61,21 @@ python dung_clip.py hh-shin-04 "Shin 04" IMG_7709.MOV@9.33 IMG_7710.MOV@18.6 ...
   mã thiết bị). Mất thì tạo lại: `python dung_clip.py --tao-mau hh-shin-03`. Chủ shop duyệt kiểu mới thì
   `--tao-mau <dự án> <tên>` rồi dựng với `--mau <tên>`.
 - CapCut là tài khoản thường: dính font/hiệu ứng **Pro là bị chặn Xuất**. Không bấm dùng thử Pro.
+
+- **Tên dài hoặc 2 dòng** (thêm 29/12/2026): `--co "chữ=cỡ"` đổi cỡ chữ, `--y "chữ=vị trí dọc"` dời chữ; cả hai tìm dòng chữ
+  theo một đoạn chữ SAU khi đã thay. Tên vàng cỡ 33 của khuôn chỉ vừa khoảng 8 ký tự ("Shin 03", "Patrick"); rộng quá
+  82% khung thì CapCut tự xuống dòng. Đã dùng: `--co "Caro Xanh=26"`; combo viết tên 2 dòng `"Shin 02\n+ Shin 03"` kèm
+  `--thay "Quần hoạt hình=Combo 2 quần lông" --co "+ Shin 03=28" --y "+ Shin 03=0"` (y=0 để không đè dòng chữ nhỏ
+  phía trên); tên dài như `"Caro Hồng\n+ Caro Xanh"` thì cỡ 22. Mẫu caro không phải hoạt hình → `--thay "Quần hoạt hình=Quần lông"`.
+- Dự án đã hiện ở Trang chủ CapCut hay chưa: xem tên dự án có trong `all_draft_store` của `root_meta_info.json` (cùng
+  thư mục các dự án). Không cần chụp màn hình (điều khiển màn hình làm Chrome bị thu nhỏ, ảnh hưởng task CSKH).
+- **Xem trước không cần mở CapCut** (thêm 29/12/2026): `python xem_truoc.py <tên dự án> <file ra .mp4>` đọc thẳng dự án,
+  ghép cảnh + khung hình + chữ + woosh thành clip 720p. Đã so với bản CapCut xuất thật của `hh-shin-03`: khung hình, vị
+  trí và cỡ chữ khớp; màu hơi nhạt hơn, chữ không có hiệu ứng chạy vào. Dùng để tự soát (chạy `xem_canh.py` trên file
+  ra với bước 0.6) và gửi chủ shop xem từ xa bằng SendUserFile. **Đây chỉ là bản xem trước: không bao giờ tải file này
+  lên sàn** (điều bắt buộc 1), và nói rõ với chủ shop là bản 720p chưa nét.
+- Ảnh ghép thu nhỏ dễ nhìn nhầm (29/12/2026: sàn gỗ dưới mép quần trông như quần caro hồng lọt vào khung) → nghi cảnh
+  nào thì cắt riêng khung đó ra xem cỡ lớn rồi mới quyết định dựng lại.
 
 **Dừng ở đây, mời chủ shop mở dự án xem và sửa.** Họ báo xong mới đi tiếp.
 
