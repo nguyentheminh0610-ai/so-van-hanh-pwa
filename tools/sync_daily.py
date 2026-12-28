@@ -34,7 +34,7 @@ GIAVON_CSV = ('https://docs.google.com/spreadsheets/d/'
 def api(store, key, sec, path):
     r = subprocess.run(['curl', '-sf', '-u', f'{key}:{sec}',
                         '-H', f'User-Agent: {UA}', '-H', 'Accept: application/json',
-                        f'https://{store}{path}'], capture_output=True, text=True, timeout=120)
+                        f'https://{store}{path}'], capture_output=True, text=True, encoding='utf-8',timeout=120)
     if r.returncode != 0:
         raise RuntimeError(f'curl lỗi {r.returncode} cho {path}')
     return json.loads(r.stdout)
@@ -78,11 +78,14 @@ def main():
     # --- 2) tốc độ bán 28 ngày (combo tách con) ---
     combos = {}
     try:
-        cat = json.load(open(os.path.join(REPO, 'sku-catalog.json')))
+        # encoding='utf-8' bắt buộc trên Windows (mặc định cp1252 đọc lỗi → combo không được tách, im lặng)
+        cat = json.load(open(os.path.join(REPO, 'sku-catalog.json'), encoding='utf-8'))
         combos = {norm(k): v for k, v in (cat.get('combos') or {}).items()}
     except Exception:
         pass
-    since = (now - datetime.timedelta(days=DAYS)).strftime('%Y-%m-%dT%H:%M:%SZ')
+    # (29/12/2026) mốc phải là giờ UTC (đuôi Z) — trước đây lấy giờ máy (+7) gắn Z nên
+    # cửa sổ thật chỉ 27,7 ngày mà vẫn chia 28.
+    since = (datetime.datetime.utcnow() - datetime.timedelta(days=DAYS)).strftime('%Y-%m-%dT%H:%M:%SZ')
     sold = {}
     n_orders = 0
     page = 1
@@ -92,7 +95,11 @@ def main():
                    f'/admin/orders.json?created_on_min={since}&limit=250&page={page}').get('orders', [])
         if not rows: break
         for o in rows:
-            if o.get('status') == 'cancelled' or o.get('cancelled_status') == 'cancelled':
+            # SỬA 29/12/2026 — đơn huỷ nhận bằng `cancelled_on` khác rỗng. API Sapo
+            # (kiểm thật 16/11/2026, xem .claude/shared/reference_sapo_api_don_chua_lay.md)
+            # KHÔNG bao giờ trả status/cancelled_status = 'cancelled' nên điều kiện cũ
+            # không lọc được đơn nào → tốc độ bán zone Tồn kho cao hơn thật.
+            if o.get('cancelled_on') or o.get('status') == 'cancelled' or o.get('cancelled_status') == 'cancelled':
                 continue
             n_orders += 1
             for li in (o.get('line_items') or []):
@@ -117,7 +124,7 @@ def main():
     for key, gid in LUONG_LIVE_TABS.items():
         try:
             r = subprocess.run(['curl', '-sfL', f'{LUONG_LIVE_CSV}&gid={gid}'],
-                               capture_output=True, text=True, timeout=60)
+                               capture_output=True, text=True, encoding='utf-8',timeout=60)
             if r.returncode != 0:
                 continue
             for dong in r.stdout.splitlines():
@@ -141,7 +148,7 @@ def main():
     # --- 4) giá vốn từ sheet GiaCong (chỉ khi sheet đã mở chia sẻ công khai) ---
     gv_msg = ''
     try:
-        r = subprocess.run(['curl', '-sfL', GIAVON_CSV], capture_output=True, text=True, timeout=60)
+        r = subprocess.run(['curl', '-sfL', GIAVON_CSV], capture_output=True, text=True, encoding='utf-8',timeout=60)
         if r.returncode == 0 and 'SKU' in r.stdout[:200]:
             import csv, io
             rows = list(csv.reader(io.StringIO(r.stdout)))
@@ -180,8 +187,8 @@ def main():
             print('Không có thay đổi — bỏ qua push.')
             return
         subprocess.run(['git', 'add', 'inventory-snapshot.json', 'sales-velocity.json', 'inventory-history.json', 'payroll-live.json', 'cost-catalog.json'], check=True)
-        subprocess.run(['git', '-c', 'user.name=sync-bot', '-c', 'user.email=nguyentheminh0610@gmail.com',
-                        'commit', '-m', f'Dong bo ton kho + toc do ban {stamp} (tu dong)',
+        # (29/12/2026) bỏ email ghi cứng trong code — repo PUBLIC; dùng danh tính git của máy.
+        subprocess.run(['git', 'commit', '-m', f'Dong bo ton kho + toc do ban {stamp} (tu dong)',
                         '--quiet'], check=True)
         subprocess.run(['git', 'push', 'origin', 'main', '--quiet'], check=True)
         print('Đã push — Vercel sẽ tự deploy.')

@@ -63,7 +63,9 @@ async function kocLoadRows(){
   const [scores, contents, channels, samples] = await Promise.all([
     sbFetch('koc_scores?select=*&order=stt.asc&limit=2000'),
     sbFetch('koc_contents?select=*&order=ngay_dang.desc&limit=5000'),
-    sbFetch('koc_channel_stats?select=*&order=gmv.desc&limit=5000').catch(() => []),
+    // (29/12/2026) tải TỪNG TRANG: bảng đã 1.196 dòng mà server chỉ trả 1.000 dòng/lần →
+    // KOC GMV thấp bị cắt mất, số tổng (GMV, đơn, lượt xem, số KOC) thấp hơn thật.
+    sbFetchAll('koc_channel_stats?select=*&order=gmv.desc,id.asc').catch(() => []),
     // yêu cầu hàng mẫu đang mở (tools/koc_auto_sync.py) — null nếu bảng chưa tạo
     sbFetch('koc_sample_requests?select=*&order=ngay_tao.asc&limit=1000').catch(() => null),
   ]);

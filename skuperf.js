@@ -61,7 +61,7 @@ async function refreshSkuPerf(){
   } catch (err){
     if (status) status.textContent = '';
     body.innerHTML = `<div class="card"><p class="skp-quiet">Chưa đọc được <code>sku-performance.json</code> (${esc(err.message)}).
-      File này do <code>tools/sync_sku_performance.py</code> sinh ra và đẩy lên mỗi 2 ngày trên PC trực —
+      File này do <code>tools/sync_sku_performance.py</code> sinh ra và đẩy lên mỗi ngày trên PC trực —
       kiểm tra task <b>Claude - Hieu suat SKU</b> đã chạy và file đã được deploy cùng web chưa.</p></div>`;
   }
 }
@@ -193,7 +193,7 @@ function skpBasketCard(b, period){
     <div class="skp-legend">${leg}</div>
     <div class="skp-foot"><b>So cùng kỳ (${period} ngày liền trước):</b> SP/đơn ${skpCmp(b.spdon, p.spdon, false)}; tỷ lệ đơn ≥2 SP ${skpCmp(b.pct2, p.pct2, true)}.</div>
     <div class="skp-foot skp-foot-last"><b>Quy ước:</b> đếm theo số cái vật lý — combo 2 cái = 2 SP (trên Sapo combo đã tách thành 2 dòng lẻ).<br>
-      <b>Nguồn:</b> API Sapo <code>orders.json</code> · lọc completed · tự cập nhật 2 ngày/lần trên PC trực.</div>
+      <b>Nguồn:</b> API Sapo <code>orders.json</code> · lọc completed · tự cập nhật mỗi ngày trên PC trực.</div>
   </div>`;
 }
 

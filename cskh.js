@@ -93,10 +93,12 @@ async function cskhLoadRows(){
   // xong từ lâu (vlbd_aivri #5, _ciara07_ #7) và phiếu đã huỷ vì sàn hoàn tiền (obe9hvmo5o #8,
   // shun.lai2910 #21) bị coi là "chưa có phiếu" → thẻ đỏ "Giao thiếu nhưng chưa có phiếu gửi bù" treo
   // mãi dù case đã xử lý xong, chủ shop tưởng máy chưa làm.
-  const resendAllP = sbFetch('resend_cases?select=id,platform,orig_order_code,status&limit=5000').catch(() => []);
+  // (29/12/2026) lấy thêm created_at để tab Thống kê đếm "Lỗi kho · giao thiếu" trên MỌI phiếu
+  // trong kỳ (trước đây đếm trên danh sách 14 ngày nên kỳ "Tháng này" thiếu và tự tụt dần).
+  const resendAllP = sbFetchAll('resend_cases?select=id,platform,orig_order_code,status,created_at&order=id.asc').catch(() => []);
   // Mã vận đơn ĐÃ có dòng lỗi trong Sổ Kho (luồng gửi bù tự ghi khi xong, hoặc anh/nhân viên ghi tay).
   // Thẻ nào trùng mã thì coi như đã ghi (dup), không bắt anh bấm lại (sửa 04/12/2026, case _ciara07_ #56).
-  const errCodesP = sbFetch('warehouse_error_log?select=code&limit=5000').catch(() => []);
+  const errCodesP = sbFetchAll('warehouse_error_log?select=code&order=id.asc').catch(() => []);
   const [reviews, returns] = await Promise.all([
     sbFetch('cskh_reviews?select=*&review_date=gte.' + since + '&order=review_date.desc&limit=2000'),
     sbFetch('cskh_returns?select=*&request_date=gte.' + since + '&order=request_date.desc&limit=2000'),
@@ -837,7 +839,9 @@ function cskhRenderMain(){
   // XONG: 3 ngày đầu nằm ở "Vừa xong" (còn thấy, còn Mở lại được), sau đó xuống "Đã ẩn" (30 ngày, để tra lại)
   const doneAll = cases.filter(c => c.section === 'done').sort((a, b) => b.doneAt - a.doneAt);
   const fresh = doneAll.filter(c => !c.hidden);
-  const hidden = doneAll.filter(c => c.hidden && (Date.now() - c.doneAt) < 30 * CSKH_DAY_MS).slice(0, 60);
+  // (29/12/2026) bỏ .slice(0, 60): tiêu đề in số đơn của danh sách ĐÃ CẮT nên ghi "60 đơn" trong khi
+  // thật 143, và 83 đơn xong trước đó không tra lại được dù còn trong 30 ngày.
+  const hidden = doneAll.filter(c => c.hidden && (Date.now() - c.doneAt) < 30 * CSKH_DAY_MS);
   const rsFresh = rg.closed.filter(r => (Date.now() - new Date(r.updated_at || r.created_at).getTime()) < CSKH_HIDE_DAYS * CSKH_DAY_MS);
   const rsOld = rg.closed.filter(r => !rsFresh.includes(r));
   const doneTable = (list) => '<div class="card"><table class="dtable"><thead><tr><th></th><th></th><th>Khách / mã đơn</th><th>Loại</th><th>Kết quả</th><th></th></tr></thead><tbody>' + list.map(cskhDoneRowHtml).join('') + '</tbody></table></div>';
@@ -1093,7 +1097,7 @@ function cskhRenderStats(period){
     + '<div class="zone"><span class="z-num">1</span><span class="z-title">Insight để cải thiện</span><span class="z-note">vấn đề lặp lại về sản phẩm / dịch vụ</span></div>'
     + cskhInsightHtml(reviews, returns, CSKH_PERIOD_LABEL[period])
     + '<div class="zone"><span class="z-num">2</span><span class="z-title">Số liệu kỳ</span><span class="z-note">loại việc · xu hướng · lý do trả hàng</span></div>'
-    + `<div class="grid cols-2">${cskhTypeCountHtml(reviews, returns, chats, cskhRows.resend || [], range)}${cskhReasonsHtml(returns)}</div>`
+    + `<div class="grid cols-2">${cskhTypeCountHtml(reviews, returns, chats, (cskhRows.resendAll && cskhRows.resendAll.length) ? cskhRows.resendAll : (cskhRows.resend || []), range)}${cskhReasonsHtml(returns)}</div>`
     + `<div class="grid cols-2" style="margin-top:14px">${cskhSparkHtml(reviews, range, period)}</div>`;
 }
 

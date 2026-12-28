@@ -161,6 +161,48 @@ Tóm tắt: Slove/Tlove = sàn chi ra ÷ tổng phí sàn, **cả tử và mẫu
 toán trong kỳ** (áp đúng quy tắc số 1 ở trên — bản cũ của Slove lấy tử từ đơn
 đặt trong kỳ nên T11/2026 ra 1,04 thay vì 0,93).
 
+## 10. Shopee: phí sàn phải bằng ĐÚNG sheet "Summary" của chính Shopee — vá 29/12/2026
+
+Ngữ cảnh: 29/12/2026 chủ shop yêu cầu "tính lại toàn bộ chỉ số dashboard, cái nào
+sai thì sửa". Tính lại độc lập bằng Python từ file gốc 14 tháng (09/2025 →
+11/2026) rồi so với bảng tổng kết Shopee tự cộng (sheet **Summary** của file
+Income: dòng `2. Tổng chi phí` − dòng `Thuế`) thì **10/14 tháng lệch**, 2 lý do:
+
+1. **Ship trả hàng tính số GỘP, không trừ cột `Phí vận chuyển được hoàn bởi
+   PiShip`.** Các tháng còn dùng gói PiShip (11/2025 → 09/2026) sàn đã trả lại
+   khoản này ngay trong quyết toán (T1 → T8/2026 hoàn **100%**), nhưng sổ vẫn
+   tính là chi phí — trong khi phí gói PiShip cũng đã tính → phí sàn **dư đúng
+   bằng tiền PiShip hoàn**: 14 tháng dư **4.534.000đ** (T1/2026 1.965.100đ,
+   T2/2026 1.445.000đ).
+2. **Thiếu ship CHIỀU ĐI shop phải chịu của đơn hoàn tiền** (sàn không trợ giá,
+   khách không trả): chỉ 09/2025 có, 3 đơn = **90.100đ**.
+
+Cách đúng (đã vào `calc.js` mục 7b):
+- `Phí vận chuyển trả hàng` = (2 cột ship trả hàng) − `Phí vận chuyển được hoàn
+  bởi PiShip` → số RÒNG shop thật sự chịu. Khoản PiShip hoàn hiện thành dòng mờ.
+- Thêm dòng `Phí vận chuyển chiều đi shop chịu (đơn hoàn tiền)` = −(người mua trả
+  + Shopee trợ giá + 3PL + thực tế), cộng có dấu; = 0 thì không hiện.
+- Thẻ "gói PiShip" vẫn dùng số GỘP ở `shopee.shipHoan` (không đổi).
+- **Tự đối chiếu:** `calc.js` đọc luôn sheet Summary; phí sàn tính ra khác
+  `2. Tổng chi phí` − `Thuế` từ 1đ là hiện cảnh báo trên dashboard. Sau vá:
+  **14/14 tháng khớp từng đồng** cả phí sàn lẫn thực nhận.
+
+Kèm theo cùng ngày:
+- Shopee đổi tên cột từ file 10/2026: `Phí dịch vụ hiển thị NTTD (từ doanh thu
+  đơn hàng)` → `Phí DVHT Nạp Tiền Tự Động (từ doanh thu đơn hàng)` — code nhận cả 2.
+- **TikTok — cột sàn trợ ship (tử số Tlove):** file 09/2025 → 07/2026 có CẢ 2 cột
+  `Chiết khấu phí vận chuyển của nền tảng` (tiền sàn thật sự trả trong quyết
+  toán, nằm trong công thức cột "Phí vận chuyển của người bán") và `TikTok Shop
+  giảm phí vận chuyển cho khách hàng` (số tham khảo lúc khách đặt, đơn huỷ/hoàn
+  vẫn ghi đủ) với số KHÁC nhau; từ T8/2026 chỉ còn cột đầu. Ghi chú 15/12/2026
+  "TikTok đổi tên cột" là **sai** — code cũ ưu tiên cột tham khảo nên Tlove 9
+  tháng cũ cao giả (T7/2026: 0,89 thay vì 0,67). Giờ luôn ưu tiên cột quyết
+  toán, đúng khoản số 2 chủ shop chốt 24/12/2026.
+
+**Bài học:** file tài chính của sàn nào cũng có dòng TỔNG do chính sàn cộng
+(Shopee: sheet Summary; TikTok: cột "Tổng phí"). Luôn so tổng mình tính với tổng
+của sàn trước khi tin từng khoản.
+
 ## Số nền để đối chiếu (sau khi vá hết, tính tới 28/10/2026)
 
 - Tổng phí sàn 12 tháng: **634.904.118đ** (Shopee + TikTok) — số này tính theo

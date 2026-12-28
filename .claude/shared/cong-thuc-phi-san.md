@@ -189,11 +189,52 @@ Bảng này giải thích đúng các mức đo được ở bảng TikTok phía
 TikTok đổi phí. Trong máy tính lãi lỗ: cho nhập tỷ lệ chi quảng cáo rồi tự ra
 mức giảm, thay vì gõ tay 5,3%. Sàn có quyền dừng/đổi chương trình bất cứ lúc nào.
 
-## Máy tính lãi lỗ (chủ shop yêu cầu 24/12/2026 — đang ở bước phương án)
+## Máy tính lãi lỗ — tab "Tính lãi lỗ" trong Sổ Vận Hành (xây 29/12/2026)
 
-Chủ shop muốn 1 khu trong Sổ Vận Hành để tính lãi lỗ linh hoạt: SKU hiện có +
-sản phẩm mới (chỉ cần giá nhập, giá bán), bật/tắt được PiShip, voucher, và sửa
-được mức phí theo hiện hành. **Chưa xây — chờ chủ shop duyệt phương án.**
+Chủ shop yêu cầu 24/12/2026, duyệt xây 29/12/2026 kèm điều kiện: "phải xây theo
+hướng linh hoạt, để sau này chính sách sàn thay đổi a có thể sửa ngay trên đó,
+tham khảo thêm link gg sheet của a trước khi xây".
+
+**Nằm ở đâu:** file `lailo.js` (tab "Tính lãi lỗ", nạp trong `index.html`, gắn
+tab trong `init.js`).
+
+**Linh hoạt thế nào (đừng phá khi sửa code):**
+- Không mức phí nào nằm cứng trong công thức. Mỗi khoản là 1 dòng trong
+  `LL_MAC_DINH` (kiểu % / đ mỗi đơn / đ mỗi sản phẩm, bật-tắt, tỷ lệ đơn có khoản
+  đó, trần). Trên màn hình mục "Biểu phí và giả định" chủ shop sửa được mọi số,
+  bật/tắt (PiShip, SFR, Voucher Xtra có nút ngay đầu trang), thêm khoản mới,
+  thêm ngành mới, đưa về mức gốc.
+- Số chủ shop sửa tay lưu ở `localStorage` khoá `svh_lailo_v1` — **theo từng
+  máy/trình duyệt**, chưa đồng bộ giữa PC, Mac, điện thoại (muốn đồng bộ phải tạo
+  thêm bảng Supabase, chưa làm, chưa hỏi chủ shop).
+- Mức đổi theo ngày đã biết khai ở `lich` của từng dòng (Shopee 01/01/2027); ô
+  "Tính theo biểu phí ngày" cho xem trước. Dòng nào chủ shop đã sửa tay thì số
+  sửa tay thắng lịch (màn hình ghi rõ "Anh đã sửa tay — mức gốc ...").
+- Khi sàn đổi phí: chủ shop sửa ngay trên màn hình là đủ; nếu nhờ Claude thì sửa
+  `LL_MAC_DINH` (thêm 1 mục `lich` có ngày hiệu lực, đừng ghi đè mức cũ) + cập
+  nhật file này.
+- Giá vốn, giá bán đọc thẳng Google Sheet của shop (sheet TikTok + Shopee, cột
+  A:C, qua đường xuất CSV công khai) mỗi lần mở tab; lỗi thì dùng bản chụp
+  29/12/2026 trong code. Bố cục bám theo Sheet: giá vốn, giá bán, từng khoản
+  phí, lợi nhuận, giá hoà vốn, ô bật/tắt gói ship và Voucher Xtra. Sheet vẫn là
+  nơi nhập giá vốn; **công thức phí trong Sheet chưa sửa** (TikTok vẫn ghi 13,5%).
+- Sản phẩm mới: nút "Thêm sản phẩm mới" → gõ tên, giá nhập, giá bán.
+
+**Mặc định Claude tự chọn, chủ shop chưa chốt (sửa được trên màn hình):**
+- Quảng cáo = thực tế T11/2026 trong Sổ Vận Hành: TikTok 4,9%, Shopee 5,5% doanh
+  thu (Sheet cũ để 15%; các tháng 7–10/2026 thực tế 6–12% TikTok, 15–19% Shopee).
+  Tab tự hiện số thực tế tháng mới nhất cạnh dòng Quảng cáo, có nút "dùng số này".
+- Dự phòng hoàn huỷ 2%, đóng gói 1.500đ/sp (theo Sheet).
+- Phí giao dịch TikTok 5,3% (bậc chi quảng cáo 7–10%); có ô chọn bậc.
+- Ngành mặc định = Nữ cho mọi mã, riêng dép lê trên TikTok = Nam. Quần caro
+  đang nằm ở 2 bài đăng khác ngành: TikTok 5/22 đơn T11 chịu mức Nam; Shopee bài
+  26358231763 mức Nam (≈ nửa doanh thu caro), bài 1368627997 mức Nữ.
+
+**Kiểm chứng bản JavaScript (29/12/2026)** trên đơn thật T11/2026, cho biết phí
+ship khách trả và hoa hồng liên kết của từng đơn: TikTok 3.374/3.588 đơn khớp
+±10đ (14 đơn lệch trên 1%, tổng lệch −0,03%); Shopee 639/728 đơn khớp ±10đ
+(72 đơn lệch trên 1% vì thực tế shop chịu ít hơn 40% mã, tổng lệch −0,54%) —
+trùng kết quả bản thử Python. Số bình quân theo mã hàng thì chưa chạy lại bằng JS.
 
 Cách tính 1 sản phẩm đã chạy thử trên đơn thật T11/2026:
 
@@ -210,6 +251,7 @@ lãi = tiền về − giá vốn − đóng gói − quảng cáo − dự phò
 
 3 kịch bản: đơn đẹp nhất (không KOC, không mã), bình quân (nhân theo tỷ lệ đơn),
 đơn xấu nhất (có KOC; Shopee thêm mã lớn nhất từng gặp 25% → shop chịu 10% giá).
+Phí theo đơn chia cho số sp mỗi đơn ở kịch bản bình quân; đơn đẹp và đơn xấu tính 1 sp/đơn.
 
 Tham số bình quân đo T11/2026:
 - TikTok: 74,8% doanh thu có KOC, mức 8,94%; 11,2% có QC liên kết 3%; 1,115 sp/đơn.

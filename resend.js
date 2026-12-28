@@ -14,7 +14,9 @@
 ============================================================================ */
 const RESEND_RUN_HOUR = 15;      // mốc kho: PDF vào Sổ Kho trước 15h30 (chốt 18/11/2026)
 const RESEND_CHECK2_MIN = 10;    // duyệt trước 15h10 để kịp 15h30 (kho đóng hàng muộn nhất 16h)
-const RESEND_LOOKBACK_DAYS = 14; // case đã xong chỉ hiện trong 14 ngày
+// (29/12/2026) 14 → 30 ngày cho khớp mục "Đã ẩn (30 ngày gần đây, để tra lại)" của tab Hậu mãi:
+// trước đây phiếu xong 15–30 ngày không được tải nên mục đó ghi thiếu phiếu (10 thay vì 20).
+const RESEND_LOOKBACK_DAYS = 30; // case đã xong hiện trong 30 ngày
 let resendRows = null;
 
 const RESEND_STATUS = {
@@ -352,7 +354,7 @@ function resendGroups(rows){
     // collecting mà đang THIẾU thông tin (stall_reason bắt đầu bằng "Thiếu") cũng hiện ở đây để anh thấy ngay thiếu gì
     need: rows.filter(r => ['wait_approve_1', 'wait_approve_2', 'verifying', 'stalled'].includes(r.status) || resendMissing(r) || resendOwnerWait(r)),
     running: rows.filter(r => ['collecting', 'approved', 'creating', 'finalizing'].includes(r.status) && !resendMissing(r) && !resendOwnerWait(r)),
-    closed: rows.filter(r => ['done', 'blocked', 'cancelled'].includes(r.status)).slice(0, 30),
+    closed: rows.filter(r => ['done', 'blocked', 'cancelled'].includes(r.status)).slice(0, 100),
   };
 }
 

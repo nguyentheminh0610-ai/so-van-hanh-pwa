@@ -152,6 +152,29 @@
         "8876"
       ],
       "port": 8876
+    },
+    {
+      "name": "lai-lo-test",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "C:\\Users\\Admin\\AppData\\Local\\Temp\\claude\\s\\716840979184\\scratchpad\\lltest\\serve.py",
+        "C:\\sokho\\so-van-hanh-pwa",
+        "C:\\Users\\Admin\\AppData\\Local\\Temp\\claude\\s\\716840979184\\scratchpad\\lltest\\data",
+        "8877"
+      ],
+      "port": 8877
+    },
+    {
+      "name": "kho-van-test",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8878",
+        "-d",
+        "C:\\Users\\Admin\\AppData\\Local\\Temp\\claude\\s\\054539243855\\scratchpad\\kvsite"
+      ],
+      "port": 8878
     }
   ]
 }

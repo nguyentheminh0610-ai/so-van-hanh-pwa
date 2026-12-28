@@ -965,6 +965,9 @@ async function computeAll(files){
     tiktokReturnsNext: wbTrNext ? sheetToAOA(getSheet(wbTrNext)) : null,
     income_DoanhThu: wbInc ? sheetToAOA(getSheet(wbInc, 'Doanh thu')) : [],
     income_ServiceFee: wbInc ? sheetToAOA(getSheet(wbInc, 'Service Fee Details')) : [],
+    // (29/12/2026) sheet "Summary" = bảng tổng kết do CHÍNH Shopee cộng — dùng để tự
+    // đối chiếu phí sàn sổ tính ra có khớp "2. Tổng chi phí" − "Thuế" của Shopee không.
+    income_Summary: wbInc && wbInc.SheetNames.some(n => nfc(n) === 'Summary') ? sheetToAOA(getSheet(wbInc, 'Summary')) : null,
     // chỉ lấy khi sheet Adjustment thật sự tồn tại — getSheet() fallback về
     // sheet đầu (Summary) sẽ làm findLabeledValue vớ nhầm số ở sheet khác
     income_Adjustment: wbInc && wbInc.SheetNames.some(n => nfc(n) === 'Adjustment') ? sheetToAOA(getSheet(wbInc, 'Adjustment')) : null,
@@ -1400,10 +1403,18 @@ function computeAllFromAOA(aoa){
   const COL_PHI_GIAO_DICH = findColKey(finHeaderKeys, [/^phí\s*giao\s*dịch$/i, /^phí\s*giao\s*dịch\b/i]);
   const COL_HOA_HONG = findColKey(finHeaderKeys, [/phí.*hoa\s*hồng/i, /hoa\s*hồng.*tiktok/i]);
   const COL_GIAM_GIA_NEN_TANG = findColKey(finHeaderKeys, [/^giảm\s*giá\s*của\s*nền\s*tảng$/i, /giảm\s*giá.*nền\s*tảng/i]);
-  // (15/12/2026) File tài chính TikTok từ T8/2026 đổi tên cột "TikTok Shop giảm
-  // phí vận chuyển cho khách hàng" → "Chiết khấu phí vận chuyển của nền tảng"
-  // (cùng ý: phần ship sàn trợ cho khách). Nhận cả 2 tên để khỏi báo thiếu cột.
-  const COL_GIAM_PHI_VC = findColKey(finHeaderKeys, [/tiktok.*giảm.*phí.*vận\s*chuyển/i, /giảm.*phí.*vận\s*chuyển.*khách/i, /^chiết\s*khấu\s*phí\s*vận\s*chuyển\s*của\s*nền\s*tảng$/i]);
+  // (15/12/2026) File tài chính TikTok từ T8/2026 bỏ cột "TikTok Shop giảm phí
+  // vận chuyển cho khách hàng", chỉ còn "Chiết khấu phí vận chuyển của nền tảng".
+  // SỬA 29/12/2026 — đây KHÔNG phải đổi tên: file 09/2025 → 07/2026 có CẢ 2 cột
+  // với số KHÁC nhau. "Chiết khấu phí vận chuyển của nền tảng" là tiền sàn THẬT
+  // SỰ trả trong quyết toán (nằm trong công thức cột "Phí vận chuyển của người
+  // bán" — khớp từng đồng); còn "TikTok Shop giảm phí vận chuyển cho khách hàng"
+  // là số THAM KHẢO lúc khách đặt (đơn sau đó huỷ/hoàn vẫn ghi đủ). Code cũ ưu
+  // tiên cột tham khảo nên Tlove các tháng 09/2025–07/2026 CAO giả (T7/2026:
+  // 10.774.400đ thay vì 7.921.400đ → Tlove 0,89 thay vì 0,67) và không cùng
+  // cách tính với T8/2026 trở đi. Giờ luôn ưu tiên cột quyết toán (đúng khoản
+  // số 2 chủ shop chốt 24/12/2026), cột tham khảo chỉ là dự phòng.
+  const COL_GIAM_PHI_VC = findColKey(finHeaderKeys, [/^chiết\s*khấu\s*phí\s*vận\s*chuyển\s*của\s*nền\s*tảng$/i, /tiktok.*giảm.*phí.*vận\s*chuyển/i, /giảm.*phí.*vận\s*chuyển.*khách/i]);
 
   const missingFinCols = [];
   if (!COL_LOAI_GD) missingFinCols.push('"Loại giao dịch"');
@@ -1788,7 +1799,16 @@ function computeAllFromAOA(aoa){
   const C_INC_PHI_XLGD = findColKey(incHdrKeys, [/^phí\s*xử\s*lý\s*giao\s*dịch$/i]);
   const C_INC_HH_TTLK = findColKey(incHdrKeys, [/^phí\s*hoa\s*hồng\s*tiếp\s*thị\s*liên\s*kết$/i]);
   const C_INC_PISHIP = findColKey(incHdrKeys, [/^phí\s*dịch\s*vụ\s*piship$/i]);
-  const C_INC_HIEN_THI = findColKey(incHdrKeys, [/^phí\s*dịch\s*vụ\s*hiển\s*thị/i]);
+  // (29/12/2026) Shopee đổi tên cột này từ file 10/2026: "Phí dịch vụ hiển thị
+  // NTTD (từ doanh thu đơn hàng)" → "Phí DVHT Nạp Tiền Tự Động (từ doanh thu
+  // đơn hàng)". Nhận cả 2 tên kẻo ngày có số thì bị bỏ sót im lặng.
+  const C_INC_HIEN_THI = findColKey(incHdrKeys, [/^phí\s*dịch\s*vụ\s*hiển\s*thị/i, /^phí\s*dvht\s*nạp\s*tiền\s*tự\s*động/i]);
+  // (29/12/2026) 5 cột vận chuyển còn lại của nhóm "Tổng vận chuyển" (sheet Summary)
+  const C_INC_SHIP_KHACH = findColKey(incHdrKeys, [/^phí\s*vận\s*chuyển\s*người\s*mua\s*trả$/i]);
+  const C_INC_SHIP_TROGIA = findColKey(incHdrKeys, [/^phí\s*vận\s*chuyển\s*được\s*trợ\s*giá\s*từ\s*shopee$/i]);
+  const C_INC_SHIP_3PL = findColKey(incHdrKeys, [/^shipping\s*fee\s*discount\s*from\s*3pl$/i]);
+  const C_INC_SHIP_THUCTE = findColKey(incHdrKeys, [/^phí\s*vận\s*chuyển\s*thực\s*tế$/i]);
+  const C_INC_PISHIP_HOAN = findColKey(incHdrKeys, [/^phí\s*vận\s*chuyển\s*được\s*hoàn\s*bởi\s*piship$/i]);
   const C_INC_VC_TRA_1 = findColKey(incHdrKeys, [/^phí\s*vận\s*chuyển\s*trả\s*hàng\s*\(đơn\s*trả/i]);
   const C_INC_VC_TRA_2 = findColKey(incHdrKeys, [/^phí\s*vận\s*chuyển\s*trả\s*hàng\s*\(đơn\s*giao/i]);
   const C_INC_THUE_GTGT = findColKey(incHdrKeys, [/^thuế\s*gtgt$/i]);
@@ -1814,8 +1834,11 @@ function computeAllFromAOA(aoa){
     const bd = { 'Phí cố định': 0, 'Phí dịch vụ': 0, 'Phí xử lý giao dịch': 0,
       'Hoa hồng affiliate (tiếp thị liên kết)': 0, 'Phí dịch vụ PiShip': 0, 'Phí hiển thị NTTD': 0,
       'Phí vận chuyển trả hàng': 0 };
-    let thueAbs = 0;
+    let thueAbs = 0, shipDiSigned = 0, piShipHoanSigned = 0;
     for (const r of incOrderRows){
+      shipDiSigned += num(C_INC_SHIP_KHACH ? r[C_INC_SHIP_KHACH] : 0) + num(C_INC_SHIP_TROGIA ? r[C_INC_SHIP_TROGIA] : 0)
+        + num(C_INC_SHIP_3PL ? r[C_INC_SHIP_3PL] : 0) + num(C_INC_SHIP_THUCTE ? r[C_INC_SHIP_THUCTE] : 0);
+      piShipHoanSigned += num(C_INC_PISHIP_HOAN ? r[C_INC_PISHIP_HOAN] : 0);
       bd['Phí cố định'] += Math.abs(num(C_INC_PHI_CD ? r[C_INC_PHI_CD] : 0));
       bd['Phí dịch vụ'] += Math.abs(num(C_INC_PHI_DV ? r[C_INC_PHI_DV] : 0));
       bd['Phí xử lý giao dịch'] += Math.abs(num(C_INC_PHI_XLGD ? r[C_INC_PHI_XLGD] : 0));
@@ -1884,7 +1907,35 @@ function computeAllFromAOA(aoa){
     // thừa 14.006.400đ). 4 tháng cũ (09–11/2025, 01/2026) lệch thêm vì hồi đó
     // phí dịch vụ còn thành phần thứ ba không có cột riêng → GIỮ cột tổng và
     // chỉ hiện 2 cột con dạng "trong đó" (không cộng), đúng cho cả 12 tháng.
+    // SỬA 29/12/2026 — phí sàn Shopee phải bằng ĐÚNG "2. Tổng chi phí" − "Thuế"
+    // mà chính Shopee cộng ở sheet Summary. Trước đây lệch ở 10/14 tháng vì 2 chỗ:
+    //  a) Ship trả hàng tính số GỘP, không trừ "Phí vận chuyển được hoàn bởi
+    //     PiShip". Các tháng dùng gói PiShip (11/2025 → 09/2026) sàn đã trả lại
+    //     khoản này trong quyết toán (T1 → T8/2026 hoàn 100%), sổ vẫn tính là
+    //     chi phí trong khi phí gói PiShip cũng đã tính → phí sàn DƯ đúng bằng
+    //     tiền PiShip hoàn: 14 tháng dư 4.534.000đ (T1/2026: 1.965.100đ).
+    //  b) Thiếu ship CHIỀU ĐI shop phải chịu của đơn hoàn tiền (sàn không trợ
+    //     giá, khách không trả): 09/2025 có 3 đơn = 90.100đ.
+    // Giờ: ship trả hàng = số RÒNG (gộp − PiShip hoàn); thêm dòng ship chiều đi
+    // shop chịu = −(người mua trả + Shopee trợ giá + 3PL + thực tế), cộng có dấu.
+    // Thẻ "gói PiShip" vẫn dùng số gộp ở spShipHoan (traHang/giaoKhongTC/goiHoan).
+    const piShipHoanLai = Math.abs(piShipHoanSigned);
+    bd['Phí vận chuyển trả hàng'] -= piShipHoanLai;
+    if (Math.abs(shipDiSigned) >= 1) bd['Phí vận chuyển chiều đi shop chịu (đơn hoàn tiền)'] = -shipDiSigned;
     spPhiSanFull = Object.values(bd).reduce((s, v) => s + v, 0);
+    // Tự đối chiếu với bảng tổng kết của Shopee — lệch là báo ngay, không im lặng.
+    if (aoa.income_Summary){
+      const sumChiPhi = findLabeledValue(aoa.income_Summary, '2. Tổng chi phí');
+      const sumThue = findLabeledValue(aoa.income_Summary, 'Thuế');
+      if (sumChiPhi !== null && sumChiPhi !== undefined){
+        const phiShopee = Math.abs(num(sumChiPhi)) - Math.abs(num(sumThue));
+        if (Math.abs(phiShopee - spPhiSanFull) >= 1){
+          warnings.push('Phí sàn Shopee sổ tính ra ' + Math.round(spPhiSanFull).toLocaleString('vi-VN') + 'đ, KHÁC bảng tổng kết của chính Shopee (sheet Summary: "2. Tổng chi phí" − "Thuế" = '
+            + Math.round(phiShopee).toLocaleString('vi-VN') + 'đ), lệch ' + Math.round(spPhiSanFull - phiShopee).toLocaleString('vi-VN') + 'đ — Shopee có thể vừa thêm/đổi tên cột phí trong file Income, cần soi lại.');
+        }
+      }
+    }
+    if (piShipHoanLai > 0) bd['PiShip đã hoàn lại ship trả hàng (không tính vào phí sàn — dòng "Phí vận chuyển trả hàng" là số sau khi trừ khoản này)'] = piShipHoanLai;
     bd['Trong đó: Phí hạ tầng (không tính vào phí sàn — đã nằm trong Phí dịch vụ)'] = phiHaTangTotal;
     bd['Trong đó: Voucher Xtra / Freeship Xtra (không tính vào phí sàn — đã nằm trong Phí dịch vụ)'] = voucherXtraTotal;
     bd['Thuế khấu trừ (không tính vào phí sàn)'] = thueAbs;
