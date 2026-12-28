@@ -77,23 +77,49 @@ cộng thêm thay vì trừ đi.
 
 → **Cộng CÓ DẤU, chỉ `Math.abs()` một lần ở cuối** khi từng khoản đã net xong.
 
-## 5. TikTok: cột "Tổng phí" KHÔNG gồm phí vận chuyển trả hàng
+## 5. TikTok: cột "Tổng phí" ĐÃ GỒM phí vận chuyển trả hàng — KHÔNG cộng thêm
 
-Kiểm 5 tháng (03, 06, 07, 08, 09/2026): phần các khoản đã biết vượt quá
-"Tổng phí" bằng **ĐÚNG** cột `Phí vận chuyển trả hàng thực tế` tới từng đồng.
+**Chốt 29/12/2026 (chủ shop cho sửa), thay cho quy tắc cũ 28/10/2026** "cột Tổng
+phí KHÔNG gồm ship trả hàng → phí sàn = |Tổng phí| − |thuế| + |phí VC trả hàng|".
+Quy tắc cũ hiểu ngược.
 
-→ Phí sàn TikTok = `|Tổng phí| − |thuế| + |phí VC trả hàng|`.
+→ Phí sàn TikTok = `|Tổng phí| − |thuế|`. **Không cộng thêm gì.**
 
-> ⚠️ **Nghi vấn 24/12/2026 — CHƯA sửa code, chờ chủ shop quyết.** Soi từng dòng
-> file T11/2026: cột `Phí vận chuyển của người bán` **đã gồm** `Phí vận chuyển
-> trả hàng thực tế` (16/16 dòng khớp tới từng đồng), và "Tổng phí" gồm cột "người
-> bán". Tức là hiện tượng "các khoản đã biết vượt Tổng phí đúng bằng ship trả
-> hàng" ở trên có thể do bảng chi tiết liệt kê ship trả hàng 2 lần, chứ không
-> phải "Tổng phí" thiếu nó. Nếu đúng thì công thức trên đang cộng dư ship trả
-> hàng (T11/2026: 245.700đ = 0,09% phí sàn TikTok). Chi tiết ở
-> [goi-hoan-phi-van-chuyen.md](../../../shared/goi-hoan-phi-van-chuyen.md) mục 7.
+Cấu trúc thật của file (cộng từng cột T11/2026 khớp tới từng đồng):
 
-Lỗi 4 + 5 cộng lại làm phí sàn TikTok lệch **1.223.096đ** trong 12 tháng.
+- `Tổng phí` = Phí giao dịch + Phí hoa hồng TikTok Shop + **Phí vận chuyển của
+  người bán** + các cột hoa hồng liên kết + Phí xử lý đơn hàng + 2 cột thuế.
+- `Phí vận chuyển của người bán` = thực tế + chiết khấu nền tảng + khách trả +
+  **Phí vận chuyển trả hàng thực tế** + khách được hoàn lại + trợ cấp giao không
+  thành công.
+
+Tức ship trả hàng nằm trong "người bán", "người bán" nằm trong "Tổng phí".
+
+**Vì sao trước đây hiểu ngược:** 28/10 thấy "các khoản đã biết vượt Tổng phí
+ĐÚNG bằng ship trả hàng" (5 tháng) nên kết luận Tổng phí thiếu nó và cộng thêm
+vào TỔNG. Thật ra là bảng chi tiết liệt kê ship trả hàng **2 lần** (dòng riêng +
+nằm sẵn trong ship người bán). Bài học: khoản đã biết vượt tổng thì nghi **bảng
+chi tiết đếm trùng** trước, đừng vội cộng thêm vào tổng.
+
+**Đã kiểm 29/12/2026 trên 14 tháng đã lưu (09/2025 → 11/2026):** 70/70 dòng có
+ship trả hàng đều có cột "người bán" gồm sẵn khoản đó; `|Tổng phí| − thuế` bằng
+đúng tổng các khoản đã biết khi ship chỉ tính 1 lần ở 12/14 tháng, 2 tháng còn
+lại lệch đúng khoản "phí khác" đã ghi ở mục 6 (45.331đ và 121.251đ).
+
+**Hậu quả của cách cũ:** phí sàn TikTok dư đúng bằng ship trả hàng mỗi tháng —
+14 tháng dư **1.057.500đ** (T11/2026: 245.700đ, phí sàn đúng là 262.425.159đ
+chứ không phải 262.670.859đ).
+
+**Bảng chi tiết sau khi sửa** (`calc.js` mục 5b): dòng "Phí vận chuyển shop
+chịu" = cột người bán **trừ** ship trả hàng (ship chiều đi), dòng "Phí vận
+chuyển trả hàng" = ship trả hàng — 2 dòng không chồng nhau, cộng lại bằng tổng.
+
+Tháng lưu trước 29/12/2026 vẫn mang số cũ (dư ship trả hàng) cho tới khi bấm
+"🔄 Cập nhật lại lịch sử".
+
+Lỗi 4 + cách tính cũ của mục 5 từng được ghi là làm phí sàn TikTok lệch
+**1.223.096đ** trong 12 tháng (số tính ngày 28/10/2026, theo cách hiểu cũ — phần
+"thiếu ship trả hàng" trong đó thực ra không thiếu).
 
 ## 6. Đừng kẹp phần dư về 0
 
@@ -137,7 +163,9 @@ toán trong kỳ** (áp đúng quy tắc số 1 ở trên — bản cũ của Sl
 
 ## Số nền để đối chiếu (sau khi vá hết, tính tới 28/10/2026)
 
-- Tổng phí sàn 12 tháng: **634.904.118đ** (Shopee + TikTok)
+- Tổng phí sàn 12 tháng: **634.904.118đ** (Shopee + TikTok) — số này tính theo
+  cách cũ của mục 5 nên phần TikTok **dư đúng bằng ship trả hàng** của 12 tháng
+  đó (xem mục 5, sửa 29/12/2026); tính lại lịch sử thì số nền sẽ thấp hơn chút.
 - Phí cố định Shopee theo thời gian: **~10,2%** (T9–11/2025) → **~12,9%**
   (T1–5/2026) → **~15,5%** (T6–9/2026). **Shopee ĐÃ TĂNG PHÍ THẬT**, tăng ~5,3
   điểm % trong 9 tháng. (Đừng lặp lại kết luận cũ "sàn không tăng phí" — câu đó

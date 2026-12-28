@@ -138,10 +138,16 @@ giá gói. T11/2026: Shopee 1.327đ/đơn (< 2.700), TikTok 814đ/đơn (< 2.952
   24/12/2026 không có cờ → **không so** (2 tháng khác công thức), thẻ nhắc bấm
   "🔄 Cập nhật lại lịch sử" (tính lại mọi tháng từ file gốc đã lưu).
 
-## 7. Việc phát hiện thêm nhưng CHƯA sửa (chờ chủ shop quyết)
+## 7. Phí sàn TikTok đếm ship trả hàng 2 lần — ĐÃ SỬA 29/12/2026
 
-Bẫy số 5 trong file bẫy phí sàn ("cột Tổng phí của TikTok không gồm ship trả
-hàng → cộng thêm") nhiều khả năng hiểu ngược: theo mục 5 bẫy 1 ở trên, ship trả
-hàng đã nằm sẵn trong cột "người bán" (và trong "Tổng phí"), nên phí sàn TikTok
-đang **đếm ship trả hàng 2 lần** — T11/2026 dư 245.700đ (0,09% phí sàn). Sửa thì
-"Tổng chi phí sàn TikTok" và lãi của mọi tháng nhích theo, nên chưa đụng.
+Phát hiện 24/12/2026 khi soi thẻ gói ship, chủ shop cho sửa 29/12/2026 (bản
+`sw.js` v86). Bẫy số 5 cũ ("cột Tổng phí của TikTok không gồm ship trả hàng →
+cộng thêm") hiểu ngược: ship trả hàng đã nằm sẵn trong cột "người bán" và trong
+"Tổng phí". Giờ phí sàn TikTok = `|Tổng phí| − |thuế|`, không cộng thêm. Đã kiểm
+14 tháng đã lưu: cách cũ làm dư tổng 1.057.500đ (T11/2026: 245.700đ). Chi tiết +
+cấu trúc cột ở mục 5 của
+[bay-phi-san.md](../skills/thang-moi/references/bay-phi-san.md).
+
+Ảnh hưởng tới khu "Hiệu quả sàn": mẫu số Tlove nhỏ đi đúng bằng ship trả hàng
+(T11/2026: Tlove 0,5641 → 0,5646, coi như không đổi). Hai thẻ gói ship không
+đổi.

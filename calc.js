@@ -1577,14 +1577,27 @@ function computeAllFromAOA(aoa){
     ttShipHoan.tong = ttShipHoan.shipShopChiu + ttShipHoan.giaoKhongTC;
     ttShipHoan.goiPhi = Math.abs(ttGoiPhiSigned);
     ttShipHoan.goiHoan = Math.abs(ttGoiHoanSigned);
+    // SỬA 29/12/2026 (chủ shop chốt, thay cho cách tính 28/10/2026) — ship trả
+    // hàng KHÔNG cộng thêm vào phí sàn nữa. Cột "Tổng phí" ĐÃ gồm cột "Phí vận
+    // chuyển của người bán", mà cột "người bán" ĐÃ gồm "Phí vận chuyển trả hàng
+    // thực tế". Soi 14 tháng đã lưu (09/2025 → 11/2026): 70/70 dòng có ship trả
+    // hàng đều thế, và |Tổng phí| − thuế bằng ĐÚNG tổng các khoản đã biết khi
+    // ship chỉ tính 1 lần (12/14 tháng khớp từng đồng; 2 tháng còn lại lệch
+    // đúng khoản "phí khác" cũ 45.331đ và 121.251đ).
+    // Cách 28/10/2026 hiểu ngược: thấy "các khoản đã biết vượt Tổng phí đúng
+    // bằng ship trả hàng" rồi cộng thêm ship trả hàng vào TỔNG, trong khi thật
+    // ra bảng chi tiết đang liệt kê nó 2 lần (1 lần nằm trong ship người bán).
+    // Hậu quả: phí sàn TikTok dư đúng bằng ship trả hàng — 14 tháng dư
+    // 1.057.500đ (T11/2026: 245.700đ).
+    // → Tổng = |Tổng phí| − thuế. Bảng chi tiết tách cột "người bán" làm 2 dòng
+    // không chồng nhau: ship chiều đi shop chịu (= người bán − trả hàng) và ship
+    // trả hàng.
+    bd['Phí vận chuyển shop chịu'] -= bd['Phí vận chuyển trả hàng'];
     // Từng khoản giờ là số CÓ DẤU (âm = shop trả) → đổi sang số dương để hiện.
     for (const k of Object.keys(bd)) bd[k] = Math.abs(bd[k]);
     const shipTraAbs = bd['Phí vận chuyển trả hàng'];
-    // SỬA 28/10/2026 — cột "Tổng phí" của TikTok KHÔNG gồm phí vận chuyển trả
-    // hàng: đã kiểm 5 tháng (03,06,07,08,09/2026) phần vượt bằng ĐÚNG khoản đó
-    // tới từng đồng → phải cộng thêm, không thì phí sàn hụt.
     ttPhiSanFull = C_FIN_TONG_PHI
-      ? Math.max(0, Math.abs(tongPhiAbs) - Math.abs(thueAbs)) + shipTraAbs
+      ? Math.max(0, Math.abs(tongPhiAbs) - Math.abs(thueAbs))
       : Object.values(bd).reduce((s, v) => s + v, 0);
     // Phần dư: KHÔNG kẹp về 0 nữa. Kẹp 0 che mất trường hợp các khoản đã biết
     // VƯỢT tổng (dính thật ở 8/12 tháng) nên bảng chi tiết cộng ra khác tổng mà
