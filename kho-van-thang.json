@@ -1,0 +1,234 @@
+{
+ "generatedAt": "2026-12-29 01:37",
+ "nguon": "Sổ Kho (Supabase) - tools/sync_kho_van_thang.py",
+ "months": [
+  {
+   "thang": "2026-09",
+   "dangChay": false,
+   "ngayDau": "2026-09-10",
+   "ngayCuoi": "2026-09-30",
+   "donDi": {
+    "tong": 985,
+    "tiktok": 834,
+    "shopee": 151,
+    "khac": 0
+   },
+   "donHoan": {
+    "tong": 60,
+    "tiktok": 44,
+    "shopee": 16,
+    "khac": 0
+   },
+   "loi": {
+    "khoVan": 3,
+    "sanPham": 4,
+    "khachQuan": 0,
+    "chuaTraDuocNguoi": 1
+   },
+   "nguongLoi": [
+    0.5,
+    1.0
+   ],
+   "nhanVien": [
+    {
+     "ten": "Minh",
+     "rieng": 985,
+     "chung": 0,
+     "don": 985,
+     "loi": 2,
+     "thieu": 0,
+     "nham": 0,
+     "khac": 2
+    }
+   ],
+   "khieuNai": {
+    "tong": 1,
+    "chuaGui": 0,
+    "thanhCong": 0,
+    "thatBai": 1,
+    "dangCho": 0
+   }
+  },
+  {
+   "thang": "2026-10",
+   "dangChay": false,
+   "ngayDau": "2026-10-01",
+   "ngayCuoi": "2026-10-31",
+   "donDi": {
+    "tong": 1974,
+    "tiktok": 1655,
+    "shopee": 319,
+    "khac": 0
+   },
+   "donHoan": {
+    "tong": 169,
+    "tiktok": 123,
+    "shopee": 46,
+    "khac": 0
+   },
+   "loi": {
+    "khoVan": 18,
+    "sanPham": 0,
+    "khachQuan": 0,
+    "chuaTraDuocNguoi": 1
+   },
+   "nguongLoi": [
+    0.5,
+    1.0
+   ],
+   "nhanVien": [
+    {
+     "ten": "Minh",
+     "rieng": 630,
+     "chung": 0,
+     "don": 630,
+     "loi": 9,
+     "thieu": 9,
+     "nham": 0,
+     "khac": 0
+    },
+    {
+     "ten": "Giáp",
+     "rieng": 1275,
+     "chung": 0,
+     "don": 1275,
+     "loi": 8,
+     "thieu": 3,
+     "nham": 5,
+     "khac": 0
+    }
+   ],
+   "khieuNai": {
+    "tong": 1,
+    "chuaGui": 1,
+    "thanhCong": 0,
+    "thatBai": 0,
+    "dangCho": 0
+   }
+  },
+  {
+   "thang": "2026-11",
+   "dangChay": false,
+   "ngayDau": "2026-11-01",
+   "ngayCuoi": "2026-11-30",
+   "donDi": {
+    "tong": 6340,
+    "tiktok": 5378,
+    "shopee": 962,
+    "khac": 0
+   },
+   "donHoan": {
+    "tong": 414,
+    "tiktok": 326,
+    "shopee": 88,
+    "khac": 0
+   },
+   "loi": {
+    "khoVan": 36,
+    "sanPham": 18,
+    "khachQuan": 0,
+    "chuaTraDuocNguoi": 1
+   },
+   "nguongLoi": [
+    0.5,
+    1.0
+   ],
+   "nhanVien": [
+    {
+     "ten": "Giáp",
+     "rieng": 6042,
+     "chung": 0,
+     "don": 6042,
+     "loi": 31,
+     "thieu": 16,
+     "nham": 13,
+     "khac": 2
+    },
+    {
+     "ten": "Minh",
+     "rieng": 298,
+     "chung": 0,
+     "don": 298,
+     "loi": 4,
+     "thieu": 1,
+     "nham": 3,
+     "khac": 0
+    }
+   ],
+   "khieuNai": {
+    "tong": 0,
+    "chuaGui": 0,
+    "thanhCong": 0,
+    "thatBai": 0,
+    "dangCho": 0
+   }
+  },
+  {
+   "thang": "2026-12",
+   "dangChay": true,
+   "ngayDau": "2026-12-01",
+   "ngayCuoi": "2026-12-28",
+   "donDi": {
+    "tong": 7217,
+    "tiktok": 5820,
+    "shopee": 1397,
+    "khac": 0
+   },
+   "donHoan": {
+    "tong": 477,
+    "tiktok": 351,
+    "shopee": 126,
+    "khac": 0
+   },
+   "loi": {
+    "khoVan": 35,
+    "sanPham": 17,
+    "khachQuan": 0,
+    "chuaTraDuocNguoi": 2
+   },
+   "nguongLoi": [
+    0.5,
+    1.0
+   ],
+   "nhanVien": [
+    {
+     "ten": "Giáp",
+     "rieng": 2333,
+     "chung": 1548,
+     "don": 3107,
+     "loi": 18.5,
+     "thieu": 10,
+     "nham": 8.5,
+     "khac": 0
+    },
+    {
+     "ten": "Vinh",
+     "rieng": 1484,
+     "chung": 1197,
+     "don": 2082.5,
+     "loi": 10,
+     "thieu": 7.5,
+     "nham": 2.5,
+     "khac": 0
+    },
+    {
+     "ten": "Minh",
+     "rieng": 1202,
+     "chung": 1651,
+     "don": 2027.5,
+     "loi": 4.5,
+     "thieu": 1.5,
+     "nham": 3,
+     "khac": 0
+    }
+   ],
+   "khieuNai": {
+    "tong": 0,
+    "chuaGui": 0,
+    "thanhCong": 0,
+    "thatBai": 0,
+    "dangCho": 0
+   }
+  }
+ ]
+}

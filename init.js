@@ -190,6 +190,7 @@ function buildTabsHTML(){
     <button class="tab-btn" data-tab="library">Tải file &amp; lịch sử</button>
     <button class="tab-btn" data-tab="cskh">Hậu mãi</button>
     <button class="tab-btn" data-tab="cskhstats">Thống kê</button>
+    <button class="tab-btn" data-tab="khovan">Kho vận</button>
     <button class="tab-btn" data-tab="koc">Chấm điểm KOC</button>
     <button class="tab-btn" data-tab="skuperf">Hiệu suất SKU</button>
     <button class="tab-btn" data-tab="flashsale">Xuất File Giá</button>
@@ -203,6 +204,7 @@ function switchToTab(tab){
   document.getElementById('screen-library').classList.toggle('active', tab === 'library');
   document.getElementById('screen-cskh').classList.toggle('active', tab === 'cskh');
   document.getElementById('screen-cskhstats').classList.toggle('active', tab === 'cskhstats');
+  document.getElementById('screen-khovan').classList.toggle('active', tab === 'khovan');
   document.getElementById('screen-koc').classList.toggle('active', tab === 'koc');
   document.getElementById('screen-skuperf').classList.toggle('active', tab === 'skuperf');
   document.getElementById('screen-flashsale').classList.toggle('active', tab === 'flashsale');
@@ -210,6 +212,7 @@ function switchToTab(tab){
   if (tab === 'library') refreshLibrary();
   if (tab === 'cskh') refreshCskh(); // luôn tải lại khi mở tab (có nút duyệt, nhạy thời gian)
   if (tab === 'cskhstats') refreshCskhStats(); // dùng lại dữ liệu đã tải nếu có
+  if (tab === 'khovan') refreshKhoVan(); // đọc kho-van-thang.json (job PC tính mỗi sáng)
   if (tab === 'koc') refreshKoc();
   if (tab === 'skuperf') refreshSkuPerf(); // tải lười: chỉ fetch JSON khi mở tab
   if (tab === 'flashsale') refreshFlashSale();
@@ -1834,6 +1837,7 @@ function init(){
     `<div class="screen" id="screen-library">${buildUploadFlowHTML()}${buildLibraryScreenHTML()}</div>` +
     `<div class="screen" id="screen-cskh">${buildCskhScreenHTML()}</div>` +
     `<div class="screen" id="screen-cskhstats">${buildCskhStatsScreenHTML()}</div>` +
+    `<div class="screen" id="screen-khovan">${buildKhoVanScreenHTML()}</div>` +
     `<div class="screen" id="screen-koc">${buildKocScreenHTML()}</div>` +
     `<div class="screen" id="screen-skuperf">${buildSkuPerfScreenHTML()}</div>` +
     `<div class="screen" id="screen-flashsale">${buildFlashSaleScreenHTML()}</div>` +
@@ -1842,6 +1846,7 @@ function init(){
   wireUpload();
   wireTabs();
   wireSkuPerf();
+  wireKhoVan();
   wireCskh();
   wireKoc();
   wireFlashSale();

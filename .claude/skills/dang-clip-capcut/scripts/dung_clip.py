@@ -1,7 +1,8 @@
 # Tao du an CapCut MOI tu ban mau dong bang (clip Shin 03 chu shop da sua va duyet 17/12/2026):
 # giu chu, woosh, hieu ung, do dai tung canh, toc do 1.0; chi doi video goc, moc giay va chu.
 #
-# Dung:   python dung_clip.py <ten du an moi> "<ten mau>" <file@giay> x7 [--thay "chu cu=chu moi"]...
+# Dung:   python dung_clip.py <ten du an moi> "<ten mau>" <file@giay> x7 [--thay "chu cu=chu moi"]... [--co "chu=co chu"]... [--y "chu=vi tri doc"]...
+#         Ten mau 2 dong (combo) viet "Shin 02\n+ Shin 03"; --co / --y tim dong chu theo 1 doan chu SAU khi da thay.
 # Vi du:  python dung_clip.py hh-shin-04 "Shin 04" IMG_7709.MOV@9.33 IMG_7710.MOV@18.6 ... (du 7 canh, moi canh 1 file tuy y)
 # Dong bang mau moi: python dung_clip.py --tao-mau <ten du an trong CapCut> [ten ban mau=mac-dinh]
 import json, os, re, shutil, subprocess, sys, time, uuid
@@ -47,7 +48,26 @@ def doi_chu(d, cu, moi):
         sys.exit(f'Chu "{cu}" xuat hien {n} lan trong mau, can dung 1')
 
 
-def dung(ten, ten_mau, canh, thay, mau):
+def chinh_chu(d, chu, co=None, y=None):
+    # Doi co chu / vi tri doc cua 1 dong chu (tim theo 1 doan chu sau khi da thay). Dung khi ten dai hoac 2 dong (combo):
+    # chu rong qua 82% khung thi CapCut tu xuong dong, 2 dong ma giu y cu thi de len dong chu nho phia tren.
+    ds = [t for t in d['materials']['texts'] if chu in json.loads(t['content'])['text']]
+    if len(ds) != 1:
+        sys.exit(f'Chu "{chu}" khop {len(ds)} dong chu, can dung 1')
+    t = ds[0]
+    if co is not None:
+        c = json.loads(t['content'])
+        for st in c['styles']:
+            st['size'] = co
+        t['content'] = json.dumps(c, ensure_ascii=False, separators=(',', ':')); t['font_size'] = float(co)
+    if y is not None:
+        for tr in d['tracks']:
+            for s in tr['segments']:
+                if s['material_id'] == t['id']:
+                    s['clip']['transform']['y'] = y
+
+
+def dung(ten, ten_mau, canh, thay, mau, co=(), vi_tri=()):
     src, dst = f'{MAU}/{mau}', f'{DU_AN}/{ten}'
     if not os.path.isdir(src):
         sys.exit(f'Chua co ban mau {src}. Tao bang: python dung_clip.py --tao-mau hh-shin-03')
@@ -71,9 +91,13 @@ def dung(ten, ten_mau, canh, thay, mau):
             sys.exit(f'Canh {i+1}: {c} dai {st["duration"]/1e6:.2f}s, vuot qua cuoi file ({dai[f]/1e6:.1f}s)')
         vat[s['material_id']].update(path=p.replace('/', '\\'), material_name=f, duration=dai[f], unique_id='', has_audio=True)
     cu = next(t for t in (json.loads(x['content'])['text'] for x in d['materials']['texts']) if re.fullmatch(r'Shin \d+', t))
-    doi_chu(d, cu, ten_mau)
+    doi_chu(d, cu, ten_mau.replace('\\n', '\n'))
     for x in thay:
         doi_chu(d, *[y.replace('\\n', '\n') for y in x.split('=', 1)])
+    for x in co:
+        k, v = x.rsplit('=', 1); chinh_chu(d, k.replace('\\n', '\n'), co=float(v))
+    for x in vi_tri:
+        k, v = x.rsplit('=', 1); chinh_chu(d, k.replace('\\n', '\n'), y=float(v))
     old, new, us = d['id'], str(uuid.uuid4()).upper(), int(time.time() * 1e6)
     d.update(id=new, create_time=us, update_time=us, cover=None)
     for a in d['materials']['audios']:
@@ -106,11 +130,13 @@ a = sys.argv[1:]
 if a[:1] == ['--tao-mau']:
     tao_mau(a[1], a[2] if len(a) > 2 else 'mac-dinh')
 else:
-    thay, mau = [], 'mac-dinh'
-    while len(a) > 1 and a[-2] in ('--thay', '--mau'):
+    thay, co, vi_tri, mau = [], [], [], 'mac-dinh'
+    while len(a) > 1 and a[-2] in ('--thay', '--mau', '--co', '--y'):
         v, k = a.pop(), a.pop()
         if k == '--thay': thay.insert(0, v)
+        elif k == '--co': co.insert(0, v)
+        elif k == '--y': vi_tri.insert(0, v)
         else: mau = v
     if len(a) < 3:
         sys.exit('Thieu tham so, xem cach dung o dau file')
-    dung(a[0], a[1], a[2:], thay, mau)
+    dung(a[0], a[1], a[2:], thay, mau, co, vi_tri)

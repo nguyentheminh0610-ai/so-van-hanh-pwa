@@ -11,6 +11,7 @@ const ASSETS = [
   './resend.js',
   './koc.js',
   './skuperf.js',
+  './khovan.js',
   './lailo.js',
   './init.js',
   './manifest.json',

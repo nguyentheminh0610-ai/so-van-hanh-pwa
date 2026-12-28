@@ -3415,6 +3415,7 @@
      — loadDashboard() chỉ tải KPI + danh sách "tồn đọng" đã lưu sẵn (đọc thôi, rất nhẹ), còn "đơn thừa"
      chỉ hiện sau khi đã bấm đối chiếu ít nhất 1 lần trong phiên (lastReconRange còn null thì chưa có gì để so). */
   var lastReconRange = null;
+  /* (29/12/2026) tools/sync_kho_van_thang.py tính LẠI đúng các số của thẻ Tổng quan theo từng tháng cho tab "Kho vận" của Sổ Vận Hành. Sửa công thức ở loadDashboard / renderStaffErrorCards / fetchPackerByCodes / fetchPackerInfoByCodes thì sửa cả file đó, không thì 2 nơi lệch số. */
   function loadDashboard(){
     if(!state.connected) return;
     var end = todayStr();
