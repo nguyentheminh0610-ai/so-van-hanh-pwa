@@ -9,9 +9,15 @@ Ký hiệu: ✅ đã có quy trình · 🟡 có một phần · ❌ chưa có
 
 ---
 
-## PHẦN 1. CHECK LIST DẠY NGƯỜI MỚI (24 việc)
+## PHẦN 1. CHECK LIST DẠY NGƯỜI MỚI (26 việc)
 
 Người kèm tích ô khi người mới làm được một mình, không cần nhắc.
+
+### Ngày đầu: làm 1 lần (chủ shop thêm 28/12/2026)
+| Dạy | Việc | Trạng thái | Quy trình hiện có |
+|---|---|---|---|
+| ☐ | Thêm bạn mới vào nhóm Zalo kho | 🟡 | Chưa ghi nhóm dùng để gửi gì, báo ai |
+| ☐ | Giới thiệu và cho liên hệ các shipper (J&T, SPX) | 🟡 | Số điện thoại điền tay trên tờ in, không ghi vào file này (repo public) |
 
 ### A. Đầu ca
 | Dạy | Việc | Trạng thái | Quy trình hiện có |
