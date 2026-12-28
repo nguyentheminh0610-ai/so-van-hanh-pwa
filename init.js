@@ -45,6 +45,22 @@ async function sbFetch(path, opts){
   return text ? JSON.parse(text) : null;
 }
 
+// (29/12/2026) Supabase trả TỐI ĐA 1.000 dòng mỗi lần gọi, dù đường dẫn có ghi
+// limit=5000 — phần còn lại bị cắt IM LẶNG (đã dính: tab KOC mất 196/1.196 dòng
+// koc_channel_stats, mọi số tổng thấp hơn thật). Hàm này tải từng trang 1.000
+// dòng cho tới hết. `path` KHÔNG được có limit/offset và PHẢI có order ổn định
+// (kết thúc bằng 1 cột không trùng, vd id) kẻo trang sau lặp/sót dòng.
+async function sbFetchAll(path){
+  const PAGE = 1000, out = [];
+  const sep = path.includes('?') ? '&' : '?';
+  for (let off = 0; off < 100000; off += PAGE){
+    const rows = await sbFetch(path + sep + 'limit=' + PAGE + '&offset=' + off) || [];
+    out.push(...rows);
+    if (rows.length < PAGE) break;
+  }
+  return out;
+}
+
 // ---------- Storage: lưu file Excel gốc kèm mỗi lần lưu lịch sử ----------
 const STORAGE_BUCKET = 'monthly-files';
 
