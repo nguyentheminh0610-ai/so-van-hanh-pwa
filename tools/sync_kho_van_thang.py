@@ -352,6 +352,26 @@ def pct(tu, mau):
     return '—' if not mau else ('%.2f%%' % (100.0 * tu / mau)).replace('.', ',')
 
 
+def day_len_git(nhan):
+    """Commit RIÊNG kho-van-thang.json rồi push. Có pathspec nên không cuốn theo file khác đang sửa dở trong thư mục.
+    Chạy cả khi lượt này số không đổi: lượt trước ghi file rồi mà commit/push hỏng thì lượt này đẩy nốt."""
+    g = ['git', '-C', REPO]
+    ban = subprocess.run(g + ['status', '--porcelain', '--', 'kho-van-thang.json'], capture_output=True, text=True)
+    if ban.returncode == 0 and not ban.stdout.strip():
+        print('Git: file không đổi so với bản đã lưu - không cần push.')
+        return 0
+    subprocess.run(g + ['add', 'kho-van-thang.json'], check=True)
+    subprocess.run(g + ['commit', '--quiet', '-m', 'Dong bo chi so kho van theo thang %s (tu dong)' % nhan,
+                        '--', 'kho-van-thang.json'], check=True)
+    if subprocess.run(g + ['push', '--quiet', 'origin', 'main']).returncode != 0:
+        # GitHub có bản mới hơn (máy kia vừa đẩy kiến thức...). Không tự pull ở đây: task "Claude - Dong bo kien thuc"
+        # 15 phút/lần đã lo pull --rebase + push, commit vừa tạo sẽ đi theo lượt đó.
+        print('[CANH BAO] Đã commit nhưng push chưa được - task "Dong bo kien thuc" (15 phút/lần) sẽ tự đẩy lên.')
+        return 0
+    print('Đã push - Vercel sẽ tự deploy.')
+    return 0
+
+
 def main():
     args = sys.argv[1:]
     now = datetime.datetime.now(VN)
@@ -396,23 +416,13 @@ def main():
         return 0
     if months == cu.get('months'):
         print('Số không đổi - giữ nguyên file.')
-        return 0
-    out = {'generatedAt': now.strftime('%Y-%m-%d %H:%M'), 'nguon': 'Sổ Kho (Supabase) - tools/sync_kho_van_thang.py', 'months': months}
-    with open(OUT, 'w', encoding='utf-8', newline='\n') as fh:
-        json.dump(out, fh, ensure_ascii=False, indent=1)
-        fh.write('\n')
-    print('OK -> kho-van-thang.json (%d tháng)' % len(months))
-
-    if '--push' in args:
-        subprocess.run(['git', '-C', REPO, 'add', 'kho-van-thang.json'], check=True)
-        if subprocess.run(['git', '-C', REPO, 'diff', '--cached', '--quiet', '--', 'kho-van-thang.json']).returncode == 0:
-            print('Git không thấy thay đổi - bỏ qua push.')
-            return 0
-        subprocess.run(['git', '-C', REPO, 'commit', '--quiet', '-m',
-                        'Dong bo chi so kho van theo thang %s (tu dong)' % out['generatedAt'], '--', 'kho-van-thang.json'], check=True)
-        subprocess.run(['git', '-C', REPO, 'push', '--quiet', 'origin', 'main'], check=True)
-        print('Đã push - Vercel sẽ tự deploy.')
-    return 0
+    else:
+        out = {'generatedAt': now.strftime('%Y-%m-%d %H:%M'), 'nguon': 'Sổ Kho (Supabase) - tools/sync_kho_van_thang.py', 'months': months}
+        with open(OUT, 'w', encoding='utf-8', newline='\n') as fh:
+            json.dump(out, fh, ensure_ascii=False, indent=1)
+            fh.write('\n')
+        print('OK -> kho-van-thang.json (%d tháng)' % len(months))
+    return day_len_git(now.strftime('%Y-%m-%d %H:%M')) if '--push' in args else 0
 
 
 if __name__ == '__main__':
