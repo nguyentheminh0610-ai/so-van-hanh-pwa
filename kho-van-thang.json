@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-29 01:37",
+ "generatedAt": "2026-12-29 23:39",
  "nguon": "Sổ Kho (Supabase) - tools/sync_kho_van_thang.py",
  "months": [
   {
@@ -167,11 +167,11 @@
    "thang": "2026-12",
    "dangChay": true,
    "ngayDau": "2026-12-01",
-   "ngayCuoi": "2026-12-28",
+   "ngayCuoi": "2026-12-29",
    "donDi": {
-    "tong": 7217,
-    "tiktok": 5820,
-    "shopee": 1397,
+    "tong": 7620,
+    "tiktok": 6185,
+    "shopee": 1435,
     "khac": 0
    },
    "donHoan": {
@@ -181,7 +181,7 @@
     "khac": 0
    },
    "loi": {
-    "khoVan": 35,
+    "khoVan": 37,
     "sanPham": 17,
     "khachQuan": 0,
     "chuaTraDuocNguoi": 2
@@ -194,8 +194,8 @@
     {
      "ten": "Giáp",
      "rieng": 2333,
-     "chung": 1548,
-     "don": 3107,
+     "chung": 1922,
+     "don": 3294,
      "loi": 18.5,
      "thieu": 10,
      "nham": 8.5,
@@ -206,16 +206,16 @@
      "rieng": 1484,
      "chung": 1197,
      "don": 2082.5,
-     "loi": 10,
-     "thieu": 7.5,
+     "loi": 12,
+     "thieu": 9.5,
      "nham": 2.5,
      "khac": 0
     },
     {
      "ten": "Minh",
-     "rieng": 1202,
-     "chung": 1651,
-     "don": 2027.5,
+     "rieng": 1231,
+     "chung": 2025,
+     "don": 2243.5,
      "loi": 4.5,
      "thieu": 1.5,
      "nham": 3,
