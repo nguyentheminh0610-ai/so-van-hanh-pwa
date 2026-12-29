@@ -79,6 +79,9 @@ Sapo/sàn trước**, xem bước 2 dưới.
      `https://seller-vn.tiktok.com/chat/inbox/current?shop_region=VN`.
    - **Shopee**: `select_browser` deviceId Shopee, mở
      `https://banhang.shopee.vn/webchat/conversations`.
+     **Chốt 29/12/2026 (chủ shop: "sang bên sapo rep trước vì đã link với shopee rồi"):** webchat Shopee bị CAPTCHA với mọi
+     tab Claude mở từ 26/12/2026, nên chat Shopee đọc và trả lời qua **Chat Sapo** trên Chrome Minh, không mở
+     `banhang.shopee.vn`. Cách làm + giới hạn: [shopee-chat-qua-sapo.md](../../shared/shopee-chat-qua-sapo.md).
    Rà các hội thoại "Chưa trả lời"/mới — xem đúng phạm vi ở trên trước
    khi trả lời.
 2. Xác định nhóm sản phẩm (Quần Hoạt Hình / Caro / Thun / Bộ / Short /
