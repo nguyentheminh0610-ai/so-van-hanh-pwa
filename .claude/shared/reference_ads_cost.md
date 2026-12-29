@@ -65,6 +65,21 @@ Thao tác thật đã chạy được (15/12/2026, qua Chrome PC):
 
 Khớp đúng con số "Chi phí 44.211.867 VND / ROI 14.95" mà dashboard TikTok hiện cho kỳ 01–30/11.
 
+### ⚠️ Từ 29/12/2026: tiền quảng cáo TikTok của sổ = Chi phí ròng + VAT 10% (thay cho "lấy Chi phí ròng làm tiền thật")
+
+Chủ shop chốt 29/12/2026: **"tính cả VAT vào vì a phải trả VAT"**. "Chi phí ròng" trong file GMV Max
+là số CHƯA thuế; tiền ví bị trừ thật cao hơn ~10% ở các tháng chi đều (T5 1,093 · T8 1,090 ·
+T10+T11 gộp 1,109) — phần lệch này trước đây bị giải thích nhầm là "lệch kỳ" hết.
+
+- `calc.js`: `TT_ADS_VAT = 0.10`; `tiktok.ads.chiPhi` = ròng × 1,1 (đi vào Chi phí + Lãi lỗ),
+  kèm `chiPhiChuaVat`, `vat`. Dòng con (video/LIVE/KOC/shop) và **ROI vẫn là số chưa VAT** để
+  khớp màn hình TikTok. Tháng thiếu file dùng số cấn ví thì KHÔNG nhân thêm (cấn ví đã gồm VAT).
+- Mức 10% là suy từ số cấn ví, chưa đối chiếu hoá đơn VAT của TikTok — có hoá đơn khác mức này
+  thì đổi đúng 1 hằng số rồi "Cập nhật lại lịch sử".
+- T11/2026: 44.211.867 + VAT 4.421.187 = **48.633.054đ**. Bảng số ở mục này và mục 5 là số CHƯA VAT.
+- Quảng cáo **Shopee chưa cộng VAT** (file Dịch vụ Hiển thị / mệnh giá nạp là số chưa thuế 8%) —
+  chờ chủ shop chốt riêng.
+
 ### ⚠️ Vì sao số này KHÁC dòng "GMV thanh toán cho Quảng cáo TikTok" trong file tài chính
 
 File tài chính T11 ghi cấn ví **49.776.062đ**, lệch **5,56tr** so với 44,21tr chi thật.
