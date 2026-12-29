@@ -269,7 +269,10 @@ CL01 thì phải kéo thêm trang.
 - **Tạo:** `POST /admin/receive_inventories.json` bằng khoá API, thân `receive_inventory` gồm `supplier_id`, `location_id`, `note`
   ("Bao N – lô cô Hà dd/mm/yyyy"), `line_items[]` có `variant_id` + **`inventory_item_id` (bắt buộc, thiếu là lỗi 422)** + `quantity` + `price`.
   Lấy các id từ phiếu cô Hà trước (`GET /admin/receive_inventories.json?limit=5`).
-- **Phiếu vừa tạo là "Chưa nhập kho", tồn CHƯA cộng.** Khoá API gọi `/receive.json` bị 403 → mở `/admin/receive_inventories/<id>` trong
+- **Phiếu vừa tạo là "Chưa nhập kho", tồn CHƯA cộng.** Bấm nhập kho bằng khoá API phải dùng
+  **`PUT /admin/receive_inventories/<id>/receive.json`** (sửa ngày 30/12/2026, thay cho ghi chú cũ "khoá API bị 403": 403 là do gọi
+  bằng POST; thử với id không tồn tại thì POST ra 403, PUT ra 404 "không tìm thấy phiếu", tức khoá có quyền. **Chưa thử PUT trên phiếu
+  thật**, lần đầu làm phải đối chiếu tồn trước/sau). Đường dự phòng: mở `/admin/receive_inventories/<id>` trong
   Chrome đã đăng nhập Sapo, bấm **"Nhập kho"** (không có hộp xác nhận). ĐỪNG bấm "Xác nhận thanh toán" khi chủ shop nói chưa thanh toán.
 - Danh sách phiếu cập nhật chậm vài giây sau khi tạo: thấy 201 mà chưa hiện thì đọc lại, **không gửi lại** (sẽ nhập trùng).
 - Kiểm cuối: tồn từng size trước + số nhập = tồn sau.

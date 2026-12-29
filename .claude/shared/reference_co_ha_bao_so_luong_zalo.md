@@ -120,3 +120,23 @@ web tính đến 23/12/2026): người nhập trước ghi ngày về + nhà cun
 mấy + số lượng tổng → kho chọn bao để kiểm → chủ shop gõ Sapo → nút "Tin nhắn
 gửi nhà cung cấp" soạn sẵn tin. Tổng "Đang giao dịch" theo từng nhà cung cấp do
 `tools/sync_nhap_hang_sapo.py` đọc từ Sapo (chỉ đọc).
+
+### Luồng mới chủ shop chốt 30/12/2026 (thay cho bước "chủ shop gõ Sapo" ở trên)
+
+1. Nhân viên kho kiểm bao, bấm gửi đơn kiểm.
+2. Ngọc (quản lý) vào xem rồi bấm **Duyệt**. Hệ thống tự tạo đơn nhập trên Sapo và cộng tồn.
+3. Ngọc bấm **Cập nhật** để lấy tổng chưa thanh toán mới nhất, rồi chép tin nhắn gửi nhà cung cấp.
+
+**Lý do:** đỡ phải gõ lại Sapo bằng tay; và tin nhắn chỉ cần lúc nhập xong, có khi cả tháng mới một lần, nên không cần
+máy đọc Sapo 15 phút/lần. Chủ shop yêu cầu việc này phải **ổn định và chính xác**, thử kỹ rồi mới chạy thật.
+
+**Trạng thái 30/12/2026: MỚI THỬ TRÊN BẢN GIẢ LẬP, CHƯA CHẠY THẬT.** Cho tới khi có ghi chú "đã chạy thật" ở đây thì vẫn nhập
+Sapo theo cách cũ (gửi chủ shop duyệt trước, xem mục "Tạo phiếu nhập hàng" ở
+[reference_sapo_lien_ket_sku.md](reference_sapo_lien_ket_sku.md)). Bản nháp nằm ở thư mục `ban-thu-duyet-sapo` trên PC trực, chưa đưa lên git.
+
+Nguyên tắc khi làm tiếp, không được bỏ:
+- **Chống nhập trùng:** giữ bao trong Sổ Kho trước khi gọi Sapo; lưu id đơn ngay khi Sapo tạo xong; mất mạng thì tìm đơn cũ theo
+  mã tham chiếu `SOKHO-<id bao>` trước, không tạo đơn mới.
+- **Giá:** lấy theo đơn gần nhất cùng nhà cung cấp, cùng mẫu, giá > 0. Không có thì người duyệt tự điền, máy không đoán.
+- **Người duyệt chọn riêng + mã PIN**, không lấy theo tên "Đang trực" (đổi người trực là sai chấm công).
+- **Tổng chưa thanh toán không tính đơn đã trả hàng hết** (`return_status = totally`).
