@@ -515,6 +515,7 @@ function fmtNumVi(v){ return Math.round(num(v) || 0).toLocaleString('vi-VN'); }
 
 /** Gộp 3 file GMV Max + dòng "GMV thanh toán cho Quảng cáo TikTok" của file tài chính
  *  thành 1 khối tiktok.ads. Tiền quảng cáo kỳ = video (Product) + LIVE, lấy "Chi phí ròng". */
+const TT_ADS_VAT = 0.10; // VAT quảng cáo TikTok — chủ shop chốt 29/12/2026
 function computeTiktokAds(aoa, ttQuangCaoTuVi, warnings){
   const video = parseTiktokAdsCampaign(aoa.tiktokAdsProduct, 'Product/video', warnings);
   const live = parseTiktokAdsCampaign(aoa.tiktokAdsLive, 'LIVE', warnings);
@@ -522,7 +523,13 @@ function computeTiktokAds(aoa, ttQuangCaoTuVi, warnings){
   // Phải có file Product mới tin là đủ: chỉ có LIVE mà coi là đủ thì tiền video = 0, chi phí
   // thấp giả tạo, lãi cao giả tạo (17/12/2026) → khi đó lùi về số cấn ví trong file tài chính.
   const coFile = !!video;
-  const chiPhi = coFile ? ((video ? video.chiPhiRong : 0) + (live ? live.chiPhiRong : 0)) : (ttQuangCaoTuVi || 0);
+  // (29/12/2026, chủ shop chốt "tính cả VAT vào vì a phải trả VAT") "Chi phí ròng" của file GMV Max
+  // là số CHƯA VAT; tiền thật bị trừ ví cao hơn ~10% ở các tháng chi đều (T5 1,093 · T8 1,090 ·
+  // T10+T11 1,109). Tiền quảng cáo của sổ = Chi phí ròng × (1 + TT_ADS_VAT). Số cấn ví (dùng khi
+  // thiếu file) đã gồm VAT sẵn → không nhân thêm. ROI vẫn tính trên số chưa VAT cho khớp TikTok.
+  const chiPhiChuaVat = coFile ? ((video ? video.chiPhiRong : 0) + (live ? live.chiPhiRong : 0)) : (ttQuangCaoTuVi || 0);
+  const vat = coFile ? chiPhiChuaVat * TT_ADS_VAT : 0;
+  const chiPhi = chiPhiChuaVat + vat;
   const chiPhiGop = coFile ? ((video ? video.chiPhi : 0) + (live ? live.chiPhi : 0)) : null;
   const doanhThu = coFile ? ((video ? (video.doanhThu || 0) : 0) + (live ? (live.doanhThu || 0) : 0)) : null;
   if (video && noiDung && video.chiPhi > 0){
@@ -536,9 +543,10 @@ function computeTiktokAds(aoa, ttQuangCaoTuVi, warnings){
   if (coFile && !live) warnings.push('Quảng cáo TikTok: có file Product GMV Max nhưng THIẾU file "Live campaign data" — tiền quảng cáo LIVE đang = 0 (nếu kỳ này không chạy LIVE GMV Max thì bỏ qua).');
   if (video && !noiDung) warnings.push('Quảng cáo TikTok: chưa có file "Creative data" — chưa tách được tiền video KOC / video shop / thẻ sản phẩm.');
   return {
-    chiPhi,                       // tiền quảng cáo kỳ này (dùng cho Chi phí + Lãi lỗ)
+    chiPhi,                       // tiền quảng cáo kỳ này ĐÃ GỒM VAT (dùng cho Chi phí + Lãi lỗ)
+    chiPhiChuaVat, vat, vatTyLe: coFile ? TT_ADS_VAT : 0,
     chiPhiGop,                    // trước phiếu giảm giá/ưu đãi
-    doanhThu, roi: (doanhThu && chiPhi) ? doanhThu / chiPhi : null, roas: (doanhThu && chiPhi) ? doanhThu / chiPhi : null,
+    doanhThu, roi: (doanhThu && chiPhiChuaVat) ? doanhThu / chiPhiChuaVat : null, roas: (doanhThu && chiPhiChuaVat) ? doanhThu / chiPhiChuaVat : null,
     donSKU: coFile ? ((video ? (video.donSKU || 0) : 0) + (live ? (live.donSKU || 0) : 0)) : null,
     doanhSo: doanhThu,
     nguon: coFile ? 'gmvmax' : (ttQuangCaoTuVi ? 'taichinh' : null),
@@ -587,9 +595,10 @@ function combineTiktokAds(items){
   // để trống ở dòng tổng (từng dòng con vẫn có ROI đúng của nó).
   const duFile = list.every(d => d.nguon === 'gmvmax' || !num(d.chiPhi));
   const chiPhi = S(d => d.chiPhi), doanhThu = (coFile && duFile) ? S(d => d.doanhThu) : null;
+  const vat = S(d => d.vat), chiPhiChuaVat = chiPhi - vat;
   return {
-    chiPhi, chiPhiGop: coFile ? S(d => d.chiPhiGop) : null, doanhThu, doanhSo: doanhThu,
-    roi: (doanhThu && chiPhi) ? doanhThu / chiPhi : null, roas: (doanhThu && chiPhi) ? doanhThu / chiPhi : null,
+    chiPhi, chiPhiChuaVat, vat, vatTyLe: vat ? TT_ADS_VAT : 0, chiPhiGop: coFile ? S(d => d.chiPhiGop) : null, doanhThu, doanhSo: doanhThu,
+    roi: (doanhThu && chiPhiChuaVat) ? doanhThu / chiPhiChuaVat : null, roas: (doanhThu && chiPhiChuaVat) ? doanhThu / chiPhiChuaVat : null,
     donSKU: coFile ? S(d => d.donSKU) : null,
     nguon: coFile ? (duFile ? 'gmvmax' : 'gmvmax-mot-phan') : (chiPhi ? 'taichinh' : null),
     thangThieuFile: list.filter(d => d.nguon !== 'gmvmax' && num(d.chiPhi)).length,

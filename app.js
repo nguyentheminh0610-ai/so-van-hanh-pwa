@@ -655,7 +655,7 @@ function buildPnlHtml(res, opts){
   line('= LÃI GỘP', vnd(p.laiGop) + pct(p.laiGop, p.doanhThu), 'total');
   line('− Phí sàn (đủ khoản, từ file tài chính)', fmtVND(p.phiSan));
   if (p.quangCaoGmvMax) line('− Quảng cáo TikTok (GMV Max)', fmtVND(p.quangCaoGmvMax),
-    '', (res.tiktok && res.tiktok.ads && res.tiktok.ads.nguon === 'gmvmax-mot-phan') ? '(có tháng chưa có file GMV Max, tháng đó lấy số cấn ví)' : (res.tiktok && res.tiktok.ads && res.tiktok.ads.nguon === 'gmvmax') ? '(video + LIVE, từ file GMV Max)' : '(tạm lấy số cấn ví trong file tài chính — chưa có file GMV Max)');
+    '', (res.tiktok && res.tiktok.ads && res.tiktok.ads.nguon === 'gmvmax-mot-phan') ? '(có tháng chưa có file GMV Max, tháng đó lấy số cấn ví)' : (res.tiktok && res.tiktok.ads && res.tiktok.ads.nguon === 'gmvmax') ? ('(video + LIVE, từ file GMV Max' + (res.tiktok.ads.vat ? ', đã gồm VAT 10% = ' + fmtVND(res.tiktok.ads.vat) : '') + ')') : '(tạm lấy số cấn ví trong file tài chính — chưa có file GMV Max)');
   line('= Lãi sau phí sàn &amp; quảng cáo', vnd(p.laiSauPhiSan) + pct(p.laiSauPhiSan, p.doanhThu), 'total');
   if (cpVatTu) line('− Vật tư đóng gói <span class="pnl-note">(chi phí biến đổi)</span>', fmtVND(cpVatTu));
   line('= LÃI ĐÓNG GÓP', vnd(laiDongGop) + (bienDongGop !== null ? ' <span class="pnl-pct">biên ' + fmtPct(bienDongGop, 1) + '</span>' : ''), 'total');
@@ -1031,7 +1031,7 @@ function buildQuangCaoHtml(res, adsSp, adsTt, nguonAdsSp){
   const coTach = !!(ta && (ta.nguon === 'gmvmax' || ta.nguon === 'gmvmax-mot-phan'));
   if (coTach){
     const v = ta.video, l = ta.live, nd = ta.noiDung;
-    row('<b>TikTok — tổng quảng cáo</b>', ta.chiPhi, dtTt, ta.doanhThu, ta.roi, 'ads-sum', ta.chiPhiThieuFile ? '(gồm cả tháng chưa có file)' : '(GMV Max, chi phí ròng)');
+    row('<b>TikTok — tổng quảng cáo</b>', ta.chiPhi, dtTt, ta.doanhThu, ta.roi, 'ads-sum', ta.chiPhiThieuFile ? '(gồm cả tháng chưa có file)' : (ta.vat ? '(GMV Max, chi phí ròng ' + fmtVND(ta.chiPhiChuaVat) + ' + VAT 10% ' + fmtVND(ta.vat) + ')' : '(GMV Max, chi phí ròng)'));
     if (v){
       row('&nbsp;&nbsp;Quảng cáo VIDEO <span class="pnl-note">(Product GMV Max)</span>', v.chiPhiRong, dtTt, v.doanhThu, v.roi, '',
         v.soChienDichCoChi ? `${v.soChienDichCoChi} chiến dịch có chi` : '');

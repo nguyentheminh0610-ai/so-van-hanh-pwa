@@ -103,7 +103,7 @@ async function cskhLoadRows(){
     sbFetch('cskh_reviews?select=*&review_date=gte.' + since + '&order=review_date.desc&limit=2000'),
     sbFetch('cskh_returns?select=*&request_date=gte.' + since + '&order=request_date.desc&limit=2000'),
   ]);
-  cskhRows = { reviews: reviews || [], returns: returns || [], chats: (await chatsP) || [], resend: (await resendP) || [], resendAll: (await resendAllP) || [],
+  cskhRows = { reviews: reviews || [], returns: returns || [], chats: ((await chatsP) || []).filter(cskhChatDangHien), resend: (await resendP) || [], resendAll: (await resendAllP) || [],
     errCodes: new Set(((await errCodesP) || []).map(r => String(r.code || '')).filter(Boolean)) };
   return cskhRows;
 }
@@ -127,6 +127,10 @@ function cskhAskKind(){
   const a = window.prompt('Loại lỗi ghi Sổ Kho?\n1 = giao thiếu · 2 = giao nhầm · 3 = lỗi sản phẩm', '');
   return { 1: 'giao_thieu', 2: 'giao_nham', 3: 'san_pham_loi' }[String(a || '').trim()] || '';
 }
+// (29/12/2026, chủ shop chốt) Đổi size THÔNG THƯỜNG (task đã hướng dẫn khách đổi xong, không cần chủ shop)
+// KHÔNG phải lỗi → không hiện ở tab Hậu mãi và không đếm vào ô "Lỗi báo qua chat" của tab Thống kê.
+// Chỉ đẩy lên case đổi size ĐẶC BIỆT có vấn đề = task đã gắn cờ needs_action. Trước đó T12 đếm 107, lỗi thật 44.
+function cskhChatDangHien(r){ return !(r && r.case_type === 'doi_size' && !r.needs_action); }
 const CSKH_TBL_LIST = { cskh_returns: 'returns', cskh_reviews: 'reviews', cskh_chat_errors: 'chats' };
 const CSKH_SRC_LABEL = { cskh_returns: 'trả hàng', cskh_reviews: 'đánh giá', cskh_chat_errors: 'chat' };
 

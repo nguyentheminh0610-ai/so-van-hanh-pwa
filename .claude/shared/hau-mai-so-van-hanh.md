@@ -285,3 +285,15 @@ TikTok) → thẻ sẽ thiếu mã.
 **Điền tay khi cần:** mã đơn → mã vận đơn bằng
 `.claude/skills/resend-missing-item/scripts/order_to_tracking.sh <mã đơn>`, rồi PATCH `order_code` +
 `errlog_code` vào dòng tương ứng.
+
+## Đổi size thông thường KHÔNG hiện trên web (chủ shop chốt 29/12/2026)
+
+Chủ shop: "đổi size bỏ không hiển thị, chỉ trường hợp nào đặc biệt có vấn đề thì đẩy lên".
+Lý do: ô "Lỗi báo qua chat" tháng 12/2026 ghi 107 trong khi lỗi thật chỉ 44 — 53 dòng là khách đổi
+size bình thường, task đã hướng dẫn đổi xong, không phải lỗi và không cần chủ shop làm gì.
+
+- `cskh.js` → `cskhChatDangHien()`: dòng `cskh_chat_errors` có `case_type = doi_size` **và**
+  `needs_action = false` bị bỏ ngay lúc tải → không hiện ở tab Hậu mãi, không đếm ở tab Thống kê.
+- Đổi size **có vấn đề** (khách bực, quá hạn, sàn từ chối, cần chủ shop quyết…) → task đặt
+  `needs_action = true` thì thẻ hiện lên như cũ.
+- Task vẫn GHI dòng `doi_size` vào bảng như trước (để nhớ bối cảnh, chống nhắn trùng) — chỉ web không hiện.

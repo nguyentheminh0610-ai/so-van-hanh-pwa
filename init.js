@@ -187,7 +187,6 @@ function wireInstallHint(){
 function buildTabsHTML(){
   return `<div class="tabs" id="tabs">
     <button class="tab-btn active" data-tab="dashboard">Dashboard</button>
-    <button class="tab-btn" data-tab="xuhuong">Xu hướng</button>
     <button class="tab-btn" data-tab="library">Tải file &amp; lịch sử</button>
     <button class="tab-btn" data-tab="cskh">Hậu mãi</button>
     <button class="tab-btn" data-tab="cskhstats">Thống kê</button>
@@ -202,8 +201,6 @@ function buildTabsHTML(){
 function switchToTab(tab){
   document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
   document.getElementById('screen-dashboard').classList.toggle('active', tab === 'dashboard');
-  document.getElementById('screen-xuhuong').classList.toggle('active', tab === 'xuhuong');
-  if (tab === 'xuhuong') refreshXuHuong(); // đọc lại các tháng đã lưu mỗi lần mở tab (xuhuong.js)
   document.getElementById('screen-library').classList.toggle('active', tab === 'library');
   document.getElementById('screen-cskh').classList.toggle('active', tab === 'cskh');
   document.getElementById('screen-cskhstats').classList.toggle('active', tab === 'cskhstats');
@@ -1838,7 +1835,6 @@ async function onChotLaiThang(){
 function init(){
   document.getElementById('app-root').innerHTML = buildInstallHintHTML() + buildTabsHTML() +
     `<div class="screen active" id="screen-dashboard">${buildDashboardHTML()}</div>` +
-    `<div class="screen" id="screen-xuhuong">${buildXuHuongScreenHTML()}</div>` +
     `<div class="screen" id="screen-library">${buildUploadFlowHTML()}${buildLibraryScreenHTML()}</div>` +
     `<div class="screen" id="screen-cskh">${buildCskhScreenHTML()}</div>` +
     `<div class="screen" id="screen-cskhstats">${buildCskhStatsScreenHTML()}</div>` +
@@ -1856,7 +1852,6 @@ function init(){
   wireKoc();
   wireFlashSale();
   wireLaiLo();
-  wireXuHuong();
   document.getElementById('history-select').addEventListener('change', onHistorySelectChange);
   wireRcDropdown();
   document.getElementById('btn-save-history').addEventListener('click', onSaveHistory);

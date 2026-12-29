@@ -11,7 +11,7 @@
  "missingNote": "4 mã này chưa bán (chủ shop xác nhận 20/10/2026) nên chưa điền định lượng/giá gia công — khi nào bán thì bổ sung.",
  "aliasNote": "DO03BANCAOCAP là mã CŨ của DO03BANNANGCAP (cùng SP 'Đỏ 03 Cao Cấp (Noel)' — xuất hiện trong file đơn các tháng trước khi đổi mã) nên dùng chung giá 77.200. Nếu thật ra là 2 SP khác nhau thì chủ shop sửa lại.",
  "cost": {
-  "CL01": 56360,
+  "CL01": 59600,
   "CL02": 54340,
   "CL03": 54340,
   "CL04": 54340,
