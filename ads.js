@@ -13,7 +13,8 @@
      so bằng ROI: chỉ nhìn tiền quảng cáo thì sai (hoa hồng còn lớn hơn tiền quảng cáo).
    - Mọi tiền quảng cáo TikTok trong tab đã cộng VAT 10% (TT_ADS_VAT, chủ shop chốt 29/12/2026).
      Số lưu trong video/live/chiTietQc là số CHƯA VAT nên nhân ở đây; tháng lưu trước khi có VAT
-     vẫn ra đúng vì tính lại từ video + live. Shopee chưa cộng VAT.
+     vẫn ra đúng vì tính lại từ video + live. Shopee: số lưu ở shopee.ads.chiPhi đã gồm VAT 8%
+     (SP_ADS_VAT trong calc.js, chủ shop chốt 29/12/2026); tháng nhập tay giữ nguyên số đã nhập.
    - LIVE = tiền quảng cáo + lương live; video = tiền quảng cáo + hoa hồng KOC.
 
    Chỉ đọc monthly_reports. Chi tiết KOC/video nằm ở data.tiktok.ads.noiDung.chiTietQc,

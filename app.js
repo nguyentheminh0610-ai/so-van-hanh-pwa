@@ -956,8 +956,8 @@ function buildChiPhiHtml(res, opts){
     : '';
 
   const nguonAds = (adsSpFile !== null)
-    ? 'tự đọc từ file Dịch vụ Hiển thị' + (s2.ads.chiPhiNhapTay ? ` · gồm ${s2.ads.thangNhapTay} tháng không có file: ${fmtVND(s2.ads.chiPhiNhapTay)}; doanh thu QC và ROI chỉ tính các tháng có file` : '')
-    : (n(cp.adsKhac) ? (cp.adsKhacTheoNap ? 'theo tiền nạp ví quảng cáo — Shopee không còn giữ báo cáo tháng này' : 'nhập tay') : 'CHƯA CÓ');
+    ? 'tự đọc từ file Dịch vụ Hiển thị' + (s2.ads.vat ? ', đã gồm VAT 8% = ' + fmtVND(s2.ads.vat) : '') + (s2.ads.chiPhiNhapTay ? ` · gồm ${s2.ads.thangNhapTay} tháng không có file: ${fmtVND(s2.ads.chiPhiNhapTay)}; doanh thu QC và ROI chỉ tính các tháng có file` : '')
+    : (n(cp.adsKhac) ? (cp.adsKhacTheoNap ? 'theo tiền nạp ví quảng cáo' + (n(cp.adsKhacVat) ? ', đã gồm VAT 8% = ' + fmtVND(n(cp.adsKhacVat)) : '') + ' — Shopee không còn giữ báo cáo tháng này' : 'nhập tay') : 'CHƯA CÓ');
   const adsBlockHtml = buildQuangCaoHtml(res, adsSp, adsTt, nguonAds);
 
   return `
@@ -995,7 +995,7 @@ function buildChiPhiHtml(res, opts){
     ${row('TỔNG', tong, '', true)}
   </tbody></table>
   ${(roasSp || adsTt) ? `<p style="font-size:12px;color:var(--ink-faint);margin:8px 0 0;">
-    Hiệu quả quảng cáo: ${roasSp ? `<b>Shopee ROAS ${roasSp.toLocaleString('vi-VN', { maximumFractionDigits: 2 })}</b> — tiêu ${fmtVND(s2.ads.chiPhiFile || adsSp)} thu về ${fmtVND(dsAdsSp)} doanh số` : 'Shopee chưa có file QC nên chưa tính được ROAS'}.
+    Hiệu quả quảng cáo: ${roasSp ? `<b>Shopee ROAS ${roasSp.toLocaleString('vi-VN', { maximumFractionDigits: 2 })}</b> — tiêu ${fmtVND(s2.ads.vat ? (s2.ads.chiPhiFileChuaVat || s2.ads.chiPhiChuaVat) : (s2.ads.chiPhiFile || adsSp))}${s2.ads.vat ? ' (chưa VAT)' : ''} thu về ${fmtVND(dsAdsSp)} doanh số` : 'Shopee chưa có file QC nên chưa tính được ROAS'}.
     TikTok GMV Max ${adsTt ? fmtVND(adsTt) : '0đ'}${(t2.ads && t2.ads.roi) ? ` — ROI ${t2.ads.roi.toLocaleString('vi-VN', { maximumFractionDigits: 2 })}` : ''}.</p>` : ''}
   </div>
   </details>`;

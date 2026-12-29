@@ -542,6 +542,11 @@ function fmtNumVi(v){ return Math.round(num(v) || 0).toLocaleString('vi-VN'); }
 /** Gộp 3 file GMV Max + dòng "GMV thanh toán cho Quảng cáo TikTok" của file tài chính
  *  thành 1 khối tiktok.ads. Tiền quảng cáo kỳ = video (Product) + LIVE, lấy "Chi phí ròng". */
 const TT_ADS_VAT = 0.10; // VAT quảng cáo TikTok — chủ shop chốt 29/12/2026
+// VAT quảng cáo Shopee — chủ shop chốt 29/12/2026 ("Cộng VAT Shopee"). File "Dịch vụ Hiển thị"
+// ghi chi phí CHƯA thuế; tiền quảng cáo của sổ = Chi phí trong file × (1 + SP_ADS_VAT).
+// Tháng không có file (nhập tay / theo tiền nạp ví) thì giữ nguyên số đã nhập, không nhân.
+// ROAS vẫn chia cho chi phí CHƯA thuế để so được với trang quảng cáo Shopee.
+const SP_ADS_VAT = 0.08;
 function computeTiktokAds(aoa, ttQuangCaoTuVi, warnings){
   const video = parseTiktokAdsCampaign(aoa.tiktokAdsProduct, 'Product/video', warnings);
   const live = parseTiktokAdsCampaign(aoa.tiktokAdsLive, 'LIVE', warnings);
@@ -643,9 +648,12 @@ function combineShopeeAds(items, nhapTay){
   const tay = (nhapTay || []).filter(v => v > 0);
   const chiPhiNhapTay = tay.reduce((t, v) => t + v, 0);
   const chiPhi = chiPhiFile + chiPhiNhapTay;
+  const vat = list.reduce((t, d) => t + (num(d.vat) || 0), 0);
+  const chiPhiFileChuaVat = chiPhiFile - vat;
   const doanhSo = list.some(d => d.doanhSo !== null && d.doanhSo !== undefined) ? list.reduce((t, d) => t + (num(d.doanhSo) || 0), 0) : null;
   return {
-    chiPhi, doanhSo, roas: (doanhSo && chiPhiFile) ? doanhSo / chiPhiFile : null,
+    chiPhi, doanhSo, roas: (doanhSo && chiPhiFileChuaVat) ? doanhSo / chiPhiFileChuaVat : null,
+    vat, vatTyLe: vat ? SP_ADS_VAT : 0, chiPhiChuaVat: chiPhi - vat, chiPhiFileChuaVat,
     chiPhiFile, chiPhiNhapTay, thangNhapTay: tay.length,
     soChienDich: list.reduce((t, d) => t + (num(d.soChienDich) || 0), 0),
     thieuChienDichLe: list.some(d => d.thieuChienDichLe),
@@ -1782,11 +1790,13 @@ function computeAllFromAOA(aoa){
           if (laFileNhom && C_ADS_TT) return !['-', ''].includes(String(r[C_ADS_TT] || '').trim());
           return true;
         });
-        const chiPhi = dong.reduce((t, r) => t + Math.abs(num(r[C_ADS_CHIPHI])), 0);
+        const chiPhiChuaVat = dong.reduce((t, r) => t + Math.abs(num(r[C_ADS_CHIPHI])), 0);
+        const vat = chiPhiChuaVat * SP_ADS_VAT;
+        const chiPhi = chiPhiChuaVat + vat;
         const doanhSo = C_ADS_DOANHSO ? dong.reduce((t, r) => t + num(r[C_ADS_DOANHSO]), 0) : null;
         spAds = {
-          chiPhi, doanhSo,
-          roas: (doanhSo && chiPhi) ? doanhSo / chiPhi : null,
+          chiPhi, chiPhiChuaVat, vat, vatTyLe: SP_ADS_VAT, doanhSo,
+          roas: (doanhSo && chiPhiChuaVat) ? doanhSo / chiPhiChuaVat : null,
           soChienDich: dong.length,
           thieuChienDichLe: laFileNhom,
           chiTiet: dong.map(r => ({

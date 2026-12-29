@@ -77,8 +77,21 @@ T10+T11 gộp 1,109) — phần lệch này trước đây bị giải thích nh
 - Mức 10% là suy từ số cấn ví, chưa đối chiếu hoá đơn VAT của TikTok — có hoá đơn khác mức này
   thì đổi đúng 1 hằng số rồi "Cập nhật lại lịch sử".
 - T11/2026: 44.211.867 + VAT 4.421.187 = **48.633.054đ**. Bảng số ở mục này và mục 5 là số CHƯA VAT.
-- Quảng cáo **Shopee chưa cộng VAT** (file Dịch vụ Hiển thị / mệnh giá nạp là số chưa thuế 8%) —
-  chờ chủ shop chốt riêng.
+- **Quảng cáo Shopee cũng cộng VAT 8% (chủ shop chốt 29/12/2026, bấm "Cộng VAT Shopee"; thay cho
+  ghi chú cũ "Shopee chưa cộng VAT, chờ chốt").** Lý do giống TikTok: file Dịch vụ Hiển thị và mệnh
+  giá nạp ví là số CHƯA thuế, tiền shop trả thật là mệnh giá + 8% ("Tổng thanh toán" ở trang nạp).
+  - `calc.js`: `SP_ADS_VAT = 0.08`; `shopee.ads.chiPhi` = chi phí trong file × 1,08, kèm
+    `chiPhiChuaVat`, `vat`, `vatTyLe`. `chiTiet` từng chiến dịch và **ROAS vẫn là số chưa VAT** để
+    khớp trang quảng cáo Shopee. `combineShopeeAds` cộng `vat` các tháng, ROAS chia `chiPhiFileChuaVat`.
+  - Tháng có file: `chiPhiVanHanh.adsKhac` = `shopee.ads.chiPhi` làm tròn (web tự điền, đã gồm VAT).
+  - Tháng theo tiền nạp (T1, T2, T4/2026, cờ `adsKhacTheoNap`): Claude đã nhân sẵn 1,08 vào
+    `adsKhac` ngày 29/12/2026, ghi kèm `adsKhacChuaVat` (số gốc) và `adsKhacVat` (tiền thuế).
+    **Có 2 trường này rồi thì KHÔNG nhân lần nữa.** Sau này nhập tháng theo tiền nạp thì lấy luôn
+    "Tổng thanh toán" (đã cộng 8%), hoặc mệnh giá × 1,08 và ghi đủ 2 trường trên.
+  - Số nhập tay thuần (không cờ) thì giữ nguyên, coi như chủ shop đã nhập số thật trả.
+  - T11/2026: 10.056.598 + VAT 804.528 = **10.861.126đ**. Bảng số ở mục 5 là số CHƯA VAT.
+  - Mức 8% là thuế suất giảm đang áp dụng; khi về 10% thì đổi hằng số — nhưng tháng cũ đã trả 8%
+    nên đừng "Cập nhật lại lịch sử" các tháng cũ bằng mức mới (cần thì thêm mốc ngày vào code).
 
 ### ⚠️ Vì sao số này KHÁC dòng "GMV thanh toán cho Quảng cáo TikTok" trong file tài chính
 
