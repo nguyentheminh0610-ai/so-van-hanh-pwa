@@ -1694,6 +1694,15 @@ async function onSaveHistory(){
 // tải lại file gốc từng tháng từ Storage (như restoreRemainingFilesToUploadTab
 // nhưng đưa thẳng vào computeAll, KHÔNG đụng biến global selectedFiles), rồi
 // ghi đè riêng cột `data` — giữ nguyên label/period_start/period_end/files.
+//
+// (29/12/2026) THÁNG ĐÃ "CHỐT LẠI" phải được giữ nguyên trạng thái chốt. Trước
+// bản này nút chỉ tính bằng file của CHÍNH tháng đó nên tháng nào đã chốt (đã
+// gộp yêu cầu trả hàng phát sinh ở tháng sau) bị quay về số CHƯA chốt mà không
+// báo gì — chủ shop phải bấm "Chốt lại tháng" lại từng tháng. Giờ: tháng nào đang
+// lưu daChotLai = true thì tải thêm file Trả/hoàn Shopee + Trả hàng TikTok của
+// bản ghi THÁNG SAU (y như onChotLaiThang) rồi mới tính. Không tìm thấy file
+// tháng sau → KHÔNG ghi đè tháng đó (giữ bản đã chốt đang lưu) và báo rõ ở dòng
+// kết quả, vì ghi đè bằng số chưa chốt là mất việc chủ shop đã làm.
 async function onRefreshAllHistory(){
   if (!HISTORY.length) return;
   if (!confirm('Tính lại toàn bộ ' + HISTORY.length + ' tháng đã lưu bằng công thức mới nhất? Việc này sẽ tải lại file gốc của từng tháng và ghi đè số liệu cũ (không đổi file gốc, không đổi tên tháng). Có thể mất vài phút. Tiếp tục?')) return;
@@ -1706,7 +1715,8 @@ async function onRefreshAllHistory(){
   try {
     // chiPhi: giữ lại "Chi phí vận hành" đã nhập tay khi tính lại (data bị thay
     // nguyên khối — không giữ là mất phần nhập tay của chủ shop)
-    records = await sbFetch('monthly_reports?select=id,label,files,chiPhi:data->chiPhiVanHanh') || [];
+    // daChot + period_start: để tính lại tháng ĐÃ CHỐT kèm file trả/hoàn tháng sau
+    records = await sbFetch('monthly_reports?select=id,label,period_start,files,chiPhi:data->chiPhiVanHanh,daChot:data->daChotLai') || [];
   } catch (err){
     noteEl.textContent = 'Không lấy được danh sách: ' + err.message;
     btn.disabled = false;
@@ -1715,22 +1725,45 @@ async function onRefreshAllHistory(){
 
   let okCount = 0;
   const failed = [];
+  const giuChot = [];  // tháng đã chốt, tính lại ĐỦ kèm file tháng sau
+  const giuNguyen = []; // tháng đã chốt nhưng không có file tháng sau → không ghi đè
   await ensureSkuCatalog(); await ensureCostCatalog(); await ensureInventory(); await ensureVelocity(); // tính lại cũng cần danh mục SKU để tách combo
+
+  async function fetchStored(f){
+    const resp = await fetch(sbStoragePublicUrl(f.path));
+    if (!resp.ok) throw new Error(`Tải file "${f.name}" thất bại (HTTP ${resp.status})`);
+    const blob = await resp.blob();
+    return new File([blob], f.name, { type: blob.type || 'application/octet-stream' });
+  }
 
   for (let i = 0; i < records.length; i++){
     const record = records[i];
     noteEl.textContent = `Đang cập nhật ${i + 1}/${records.length}: "${record.label}"…`;
     try {
-      const localFiles = {};
-      for (const f of (record.files || [])){
-        const resp = await fetch(sbStoragePublicUrl(f.path));
-        if (!resp.ok) throw new Error(`Tải file "${f.name}" thất bại (HTTP ${resp.status})`);
-        const blob = await resp.blob();
-        localFiles[f.key] = new File([blob], f.name, { type: blob.type || 'application/octet-stream' });
+      let nextRr = null, nextTr = null;
+      if (record.daChot){
+        const next = nextMonthRecordOf(records, record);
+        nextRr = next ? (next.files || []).find(f => f.key === 'shopeeReturnRefund') : null;
+        nextTr = next ? (next.files || []).find(f => f.key === 'tiktokReturns') : null;
+        if (!nextRr && !nextTr){
+          giuNguyen.push(record.label);
+          continue;
+        }
       }
 
+      const localFiles = {};
+      for (const f of (record.files || [])) localFiles[f.key] = await fetchStored(f);
+      if (nextRr) localFiles.nextShopeeReturnRefund = await fetchStored(nextRr);
+      if (nextTr) localFiles.nextTiktokReturns = await fetchStored(nextTr);
+
       const freshResult = await computeAll(localFiles);
-      if (record.chiPhi) freshResult.chiPhiVanHanh = record.chiPhi; // giữ chi phí nhập tay
+      // Giữ chi phí nhập tay — đọc lại NGAY TRƯỚC khi ghi, không dùng bản đọc từ
+      // đầu lượt (29/12/2026): cả lượt chạy vài phút, trong lúc đó chủ shop hoặc
+      // phiên khác có thể vừa sửa chi phí (đã gặp thật: quảng cáo cộng VAT 8% cho
+      // 15 tháng được ghi ngay giữa lúc nút đang chạy) → ghi bản cũ là mất phần sửa.
+      const nowRows = await sbFetch('monthly_reports?id=eq.' + encodeURIComponent(record.id) + '&select=chiPhi:data->chiPhiVanHanh');
+      const chiPhi = (nowRows && nowRows.length) ? nowRows[0].chiPhi : record.chiPhi;
+      if (chiPhi) freshResult.chiPhiVanHanh = chiPhi;
 
       await sbFetch('monthly_reports?id=eq.' + encodeURIComponent(record.id), {
         method: 'PATCH',
@@ -1738,6 +1771,7 @@ async function onRefreshAllHistory(){
         body: JSON.stringify({ data: freshResult, updated_at: new Date().toISOString() }),
       });
       okCount++;
+      if (record.daChot) giuChot.push(record.label);
     } catch (err){
       console.error('Cập nhật lại thất bại cho "' + record.label + '":', err);
       failed.push(record.label + ' (' + err.message + ')');
@@ -1746,9 +1780,26 @@ async function onRefreshAllHistory(){
 
   btn.disabled = false;
   await refreshHistoryFromServer();
-  noteEl.textContent = failed.length
+  let note = failed.length
     ? `Đã cập nhật ${okCount}/${records.length} tháng. Lỗi: ${failed.join('; ')}`
-    : `Đã cập nhật lại toàn bộ ${okCount} tháng theo công thức mới nhất.`;
+    : (giuNguyen.length
+      ? `Đã cập nhật lại ${okCount}/${records.length} tháng theo công thức mới nhất.`
+      : `Đã cập nhật lại toàn bộ ${okCount} tháng theo công thức mới nhất.`);
+  if (giuChot.length) note += ` ${giuChot.length} tháng đã chốt vẫn giữ trạng thái chốt (đã gộp lại trả/hoàn của tháng sau).`;
+  if (giuNguyen.length) note += ` ⚠ CHƯA tính lại ${giuNguyen.length} tháng đã chốt vì không tìm thấy file Trả/hoàn của tháng sau (số đã chốt vẫn giữ nguyên): ${giuNguyen.join('; ')}.`;
+  noteEl.textContent = note;
+}
+
+// Bản ghi THÁNG SAU của `entry` trong `list` — dùng chung cho "Chốt lại tháng"
+// và "Cập nhật lại lịch sử" để 2 nút luôn hiểu "tháng sau" giống nhau.
+function nextMonthRecordOf(list, entry){
+  if (!entry || !entry.period_start) return null;
+  const cur = monthOfPeriodStart(entry.period_start);
+  return list.find(h => {
+    if (!h.period_start || h.id === entry.id) return false;
+    const p = monthOfPeriodStart(h.period_start);
+    return (p.y === cur.y && p.m === cur.m + 1) || (p.y === cur.y + 1 && cur.m === 11 && p.m === 0);
+  }) || null;
 }
 
 // ---------- "Chốt lại tháng" (lỗi #5 doc Chuẩn hoá 10/2026) ----------
@@ -1774,12 +1825,7 @@ async function onChotLaiThang(){
     alert('Tháng đang xem không có kỳ dữ liệu (period_start) — không xác định được tháng sau.');
     return;
   }
-  const cur = monthOfPeriodStart(entry.period_start);
-  const next = HISTORY.find(h => {
-    if (!h.period_start || h.id === entry.id) return false;
-    const p = monthOfPeriodStart(h.period_start);
-    return (p.y === cur.y && p.m === cur.m + 1) || (p.y === cur.y + 1 && cur.m === 11 && p.m === 0);
-  });
+  const next = nextMonthRecordOf(HISTORY, entry);
   if (!next){
     alert('Chưa có bản ghi THÁNG SAU của "' + entry.label + '" trong lịch sử — cần lưu tháng sau (có file Trả/hoàn 2 sàn) trước rồi mới chốt được tháng này.');
     return;
