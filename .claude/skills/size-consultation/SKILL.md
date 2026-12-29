@@ -137,6 +137,16 @@ Sapo/sàn trước**, xem bước 2 dưới.
    tạm có đúng với SKU đang hỏi hay không — lúc đó hỏi lại chủ shop thay vì
    tự suy đoán.
 
+## Ghi lại câu hỏi là nhu cầu / nỗi lo của khách (chốt 30/12/2026)
+
+Chủ shop: những câu như "có hình Doraemon không", "quần có túi không", "có bị bẩn không", "nam mặc được
+không", "mặc có giống con gái không", "giặt bị rụng lông không" là insight và pain point, phải ghi lại để
+cải thiện sản phẩm / mô tả. Vì vậy **sau khi trả lời khách** (vẫn theo mẫu câu như cũ, mục này không đổi
+gì cách trả lời), nếu câu hỏi thuộc loại đó thì ghi 1 dòng `case_type = 'hoi_truoc_mua'` vào
+`cskh_chat_errors` theo danh mục và mẫu ở [insight-khach-hang.md](../../shared/insight-khach-hang.md).
+Hỏi size và hỏi còn hàng thì KHÔNG ghi. Khách đã mua mà góp ý về sản phẩm thì ghi `gop_y` (cùng file).
+Ghi lỗi (mất mạng, Supabase báo lỗi) thì bỏ qua, không được để việc ghi này chặn việc trả lời khách.
+
 ## Câu hỏi phụ đã có câu trả lời chuẩn
 
 - **Sợ rộng/chật eo** (chốt 15/10/2026, áp dụng mọi dòng quần): gửi đúng

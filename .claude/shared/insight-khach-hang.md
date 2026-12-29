@@ -24,7 +24,24 @@ lời khách, miễn đúng ý khách.
 Ghi khi khách nói điều gì về **sản phẩm hoặc dịch vụ** mà shop rút ra được điều để sửa / để biết,
 **kể cả khi khách không đòi gì** (vẫn khen, vẫn giữ hàng).
 
-KHÔNG ghi: hỏi size trước khi mua, chào hỏi, hỏi tồn kho, "ok shop", "giao nhanh", giục đơn.
+KHÔNG ghi: hỏi size (cao/nặng mặc size nào), chào hỏi, hỏi còn hàng, "ok shop", "giao nhanh", giục
+đơn — quá nhiều và đã có luồng riêng.
+
+### Lớp TRƯỚC KHI MUA: câu khách hỏi cũng là insight (chốt 30/12/2026, thay cho dòng cũ 29/12 "hỏi trước khi mua thì không ghi")
+
+Chủ shop: "một số bạn hỏi có hình Doraemon không? quần có túi không? có bị bẩn không? nam mặc được
+không? mặc có giống con gái không? giặt bị rụng lông không? — đó là insight và pain point của khách,
+cũng cần ghi lại để cải thiện và phát triển".
+
+Mỗi câu hỏi trước khi mua cho biết 1 trong 2 thứ:
+
+- **Nhu cầu** (`hoi/...`): khách muốn cái shop chưa có hoặc chưa nói rõ → dùng để chọn mẫu nhập tiếp,
+  bổ sung mô tả / ảnh.
+- **Nỗi lo** (`lo/...`): điều làm khách ngại chốt đơn → dùng để sửa ảnh, mô tả, clip, câu tư vấn cho
+  khách hết lo trước khi phải hỏi.
+
+Ghi **mỗi khách 1 dòng cho mỗi chủ đề mỗi ngày**, kể cả khi câu hỏi đã có mẫu trả lời sẵn (đếm được
+bao nhiêu người hỏi chính là giá trị). Việc trả lời khách vẫn theo mẫu câu như cũ.
 
 ## Danh mục: 6 nhóm thường gặp + 1 nhóm lạ
 
@@ -55,7 +72,22 @@ Nhãn luôn có dạng **`nhóm/chủ-đề`**. Dùng **đúng nhãn trong bản
 | | `kyvong/gia` | Chê giá |
 | **Đơn · vận chuyển** | `don/sua-don` | Huỷ đơn để sửa địa chỉ / mã giảm giá |
 | | `don/giao-that-bai` | Giao không thành công |
+| **Khách hỏi tìm mẫu · tính năng** (trước mua) | `hoi/hinh-<tên>` | (hiện ý chính, vd "Hỏi hình Doraemon") — mỗi nhân vật / hoạ tiết 1 nhãn riêng: `hoi/hinh-doraemon`, `hoi/hinh-kuromi` |
+| | `hoi/co-tui` | Hỏi quần có túi không |
+| | `hoi/day-rut` | Hỏi có dây rút / chun không |
+| | `hoi/chat-lieu` | Hỏi chất vải, dày hay mỏng |
+| **Khách lo trước khi mua** | `lo/nam-mac` | Nam mặc được không, có giống đồ nữ không |
+| | `lo/de-ban` | Có dễ bẩn không |
+| | `lo/rung-long` | Giặt có rụng lông không |
+| | `lo/phai-mau` | Giặt có phai / ra màu không |
+| | `lo/co-rut` | Giặt có co không |
+| | `lo/nong` | Mặc có nóng, bí không |
+| | `lo/mong` | Vải có mỏng không |
+| | `lo/giong-anh` | Hàng có giống ảnh không |
 | **Lạ · mới gặp** | `la/<slug-ngắn>` | (hiện nguyên ý chính task ghi) |
+
+Câu hỏi trước mua chưa có trong bảng: nếu rõ là nhu cầu thì `hoi/<slug>`, rõ là nỗi lo thì `lo/<slug>`
+(web hiện ý chính task ghi); không rõ thì `la/<slug>`.
 
 **Nhóm lạ** dành cho thứ không khớp chủ đề nào ở trên nhưng đáng để chủ shop biết: chi tiết sản phẩm
 chưa ai nhắc (vd "đường khâu cạp dày gây ngứa", "dây thun cạp dãn nhanh"), chuyện ngoài sản phẩm
@@ -73,12 +105,13 @@ Một chủ đề lạ gặp lại từ **3 lần** → đề xuất chủ shop 
 | Đánh giá | `cskh_reviews` | `insight_tag` = nhãn `nhóm/chủ-đề`; `insight_note` = ý chính ≤ 80 ký tự |
 | Trả hàng | `cskh_returns` | như trên |
 | Chat đã là case hậu mãi (giao nhầm, lỗi sản phẩm, đổi size...) | `cskh_chat_errors` | giữ `case_type` như cũ; nên mở đầu `evidence` bằng `[nhóm/chủ-đề]` để web khỏi phải đoán |
+| Chat hỏi trước khi mua (nhu cầu / nỗi lo) | `cskh_chat_errors` | `case_type = 'hoi_truoc_mua'`, `evidence = '[hoi/...] ý chính'` hoặc `'[lo/...] ý chính'`, `needs_action = false`, `dedup_key = platform\|customer\|chat_date\|hoi\|chủ-đề`; không cần `order_code` |
 | Chat chỉ góp ý, không đòi gì | `cskh_chat_errors` | `case_type = 'gop_y'`, `evidence = '[nhóm/chủ-đề] ý chính'`, `needs_action = false`, `dedup_key = platform\|customer\|chat_date\|gop_y\|chủ-đề`; không cần `order_code` |
 
 Bảng chat **không có cột `insight_tag`** — nhãn nằm trong ngoặc vuông ở đầu `evidence`. Đừng gửi cột
 `insight_tag` lên bảng chat (Supabase báo `PGRST204` và mất dòng).
 
-Dòng `gop_y` **không hiện ở tab Hậu mãi**, không đếm vào ô "Lỗi báo qua chat", không báo Telegram
+Dòng `gop_y` và `hoi_truoc_mua` **không hiện ở tab Hậu mãi**, không đếm vào ô "Lỗi báo qua chat", không báo Telegram
 riêng — nó chỉ nuôi khối Insight.
 
 **Ý chính** viết gọn theo ý khách, bỏ giờ giấc, mã đơn, tên khách. Một khách nói 2 ý thuộc 2 chủ đề
@@ -95,7 +128,8 @@ Ví dụ — case 29/12/2026 làm mẫu:
 
 ## Ai ghi
 
-- **Task CSKH (inbox)**: đọc chat gặp góp ý thì ghi luôn 1 dòng `gop_y`. Việc trả lời khách vẫn theo
+- **Task CSKH (inbox) / `size-consultation`**: đọc chat gặp góp ý thì ghi luôn 1 dòng `gop_y`; gặp câu
+  hỏi trước mua thuộc nhu cầu / nỗi lo thì ghi 1 dòng `hoi_truoc_mua` ngay sau khi trả lời khách. Việc trả lời khách vẫn theo
   mẫu câu hậu mãi như cũ, file này không đổi gì cách trả lời.
 - **`daily-chat-digest` (tối)**: khi đọc lại các chat đã trả lời trong ngày, vớt góp ý nào task ban
   ngày chưa ghi (so `dedup_key`).
@@ -105,6 +139,11 @@ Ví dụ — case 29/12/2026 làm mẫu:
 
 Tab **Thống kê** → khu 1 "Insight để cải thiện" (`cskhInsightHtml` trong `cskh.js`):
 
+- chia 2 phần: **"Trước khi mua: khách hỏi gì"** (nhóm `hoi`, `lo`) và **"Sau khi mua: khách chê gì"**
+  (6 nhóm còn lại + nhóm lạ);
+- chủ đề nào kỳ đó **vừa có người lo trước mua vừa có người chê sau mua** (vd `lo/rung-long` ↔
+  `vai/rung-long`, bảng cặp: `CSKH_INS_LINK` trong `cskh.js`) được gắn cờ ⚑ — đó là điểm đáng sửa nhất;
+- chat cũ trước 30/12/2026 không lấy lại được nên phần "trước khi mua" chỉ có số từ ngày đó;
 - mỗi nhóm 1 thẻ, trong thẻ là các chủ đề xếp theo số khách giảm dần, kèm nguồn
   ("3 chat · 5 đánh giá · 3 trả hàng");
 - **đếm theo khách/đơn, không theo dòng**: cùng 1 đơn vừa chat vừa đánh giá vừa trả hàng chỉ tính 1;

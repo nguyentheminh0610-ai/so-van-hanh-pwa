@@ -134,7 +134,9 @@ function cskhAskKind(){
 // Chỉ đẩy lên case đổi size ĐẶC BIỆT có vấn đề = task đã gắn cờ needs_action. Trước đó T12 đếm 107, lỗi thật 44.
 // (29/12/2026) case_type 'gop_y' = khách chỉ góp ý về sản phẩm/dịch vụ, không đòi gì → KHÔNG phải case hậu mãi,
 // chỉ nuôi khối Insight (xem .claude/shared/insight-khach-hang.md).
-function cskhChatDangHien(r){ return !(r && (r.case_type === 'gop_y' || (r.case_type === 'doi_size' && !r.needs_action))); }
+// (30/12/2026) 'hoi_truoc_mua' = câu khách HỎI TRƯỚC KHI MUA cho thấy nhu cầu / nỗi lo ("có hình Doraemon không",
+// "nam mặc được không") — cũng chỉ nuôi khối Insight.
+function cskhChatDangHien(r){ return !(r && (r.case_type === 'gop_y' || r.case_type === 'hoi_truoc_mua' || (r.case_type === 'doi_size' && !r.needs_action))); }
 const CSKH_TBL_LIST = { cskh_returns: 'returns', cskh_reviews: 'reviews', cskh_chat_errors: 'chats' };
 const CSKH_SRC_LABEL = { cskh_returns: 'trả hàng', cskh_reviews: 'đánh giá', cskh_chat_errors: 'chat' };
 
@@ -1150,6 +1152,15 @@ const CSKH_INS_GROUPS = [
   ['kyvong', 'Mô tả · kỳ vọng · giá'],
   ['don',    'Đơn · vận chuyển'],
 ];
+// (30/12/2026, chủ shop chốt) Lớp TRƯỚC KHI MUA: câu khách hỏi = nhu cầu (muốn cái shop chưa có / chưa nói rõ)
+// hoặc nỗi lo (điều làm khách ngại chốt đơn). Chủ đề 'hoi/hinh-<tên>' không cần khai ở dưới: web hiện ý chính task ghi.
+const CSKH_INS_GROUPS_PRE = [
+  ['hoi', 'Khách hỏi tìm mẫu · tính năng'],
+  ['lo',  'Khách lo trước khi mua'],
+];
+// Nỗi lo trước mua ↔ điều khách chê sau mua: kỳ nào có cả 2 thì đánh dấu, đó là điểm đáng sửa nhất.
+const CSKH_INS_LINK = { 'lo/rung-long': 'vai/rung-long', 'lo/phai-mau': 'vai/phai-mau', 'lo/co-rut': 'size/coc',
+  'lo/nong': 'vai/nong', 'lo/mong': 'vai/mong', 'lo/giong-anh': 'kyvong/mo-ta' };
 const CSKH_INS_TOPICS = {
   'may/rach': 'Rách / thủng lỗ khi mới nhận', 'may/tui': 'Túi quần rách, lệch, nông', 'may/chi': 'Chỉ thừa, bung chỉ, đường may ẩu',
   'vai/rung-long': 'Rụng lông, xù, dính người', 'vai/mong': 'Vải mỏng hơn mong đợi', 'vai/nong': 'Vải nóng',
@@ -1159,6 +1170,10 @@ const CSKH_INS_TOPICS = {
   'kho/giao-nham': 'Giao nhầm mẫu / màu / size', 'kho/giao-thieu': 'Giao thiếu hàng', 'kho/ban': 'Hàng bẩn, có vết ố',
   'kyvong/mo-ta': 'Khác mô tả / khác khách tưởng', 'kyvong/mau': 'Chê màu, hoạ tiết', 'kyvong/gia': 'Chê giá',
   'don/sua-don': 'Huỷ đơn để sửa địa chỉ / mã giảm giá', 'don/giao-that-bai': 'Giao không thành công',
+  'hoi/co-tui': 'Hỏi quần có túi không', 'hoi/day-rut': 'Hỏi có dây rút / chun không', 'hoi/chat-lieu': 'Hỏi chất vải, dày hay mỏng',
+  'lo/nam-mac': 'Nam mặc được không, có giống đồ nữ không', 'lo/de-ban': 'Có dễ bẩn không', 'lo/rung-long': 'Giặt có rụng lông không',
+  'lo/phai-mau': 'Giặt có phai / ra màu không', 'lo/co-rut': 'Giặt có co không', 'lo/nong': 'Mặc có nóng, bí không',
+  'lo/mong': 'Vải có mỏng không', 'lo/giong-anh': 'Hàng có giống ảnh không',
 };
 // Dữ liệu CŨ (nhãn tự do) → chủ đề chuẩn: [chủ đề, regex trên chữ CÓ DẤU, regex trên nhãn + chữ KHÔNG dấu]. Thứ tự có nghĩa.
 const CSKH_INS_RULES = [
@@ -1198,7 +1213,7 @@ function cskhInsOf(row, kind){
     const m = /^\s*\[([a-z]+\/[a-z0-9-]+)\]\s*([\s\S]*)$/.exec(row.evidence || '');
     if (m) return { topic: m[1], gist: m[2].trim() };
     const ct = row.case_type, k = row.shop_error_kind;
-    if (ct === 'gop_y') return { topic: cskhInsGuess('', row.evidence) || 'la/khac', gist: row.evidence || '' };
+    if (ct === 'gop_y' || ct === 'hoi_truoc_mua') return { topic: cskhInsGuess('', row.evidence) || 'la/khac', gist: row.evidence || '' };
     if (ct === 'doi_size') return { topic: 'size/doi-size', gist: '' };
     if (k === 'giao_nham' || ct === 'giao_nham') return { topic: 'kho/giao-nham', gist: '' };
     if (k === 'giao_thieu' || ct === 'giao_thieu') return { topic: 'kho/giao-thieu', gist: '' };
@@ -1231,25 +1246,38 @@ function cskhInsightHtml(reviews, returns, chats){
   if (!topics.size) return '<p class="cskh-quiet">Kỳ này chưa ghi nhận ý nào của khách về sản phẩm / dịch vụ.</p>';
   const srcTxt = (t) => Object.keys(SRC).filter(k => t.src[k]).map(k => t.src[k] + ' ' + SRC[k]).join(' · ');
   const faint = 'font-weight:400;color:var(--ink-faint)';
-  const max = Math.max(1, ...[...topics.entries()].filter(([k]) => !k.startsWith('la/')).map(([, t]) => t.keys.size));
-  const cards = CSKH_INS_GROUPS.map(([gk, gname]) => {
-    const rows = [...topics.entries()].filter(([k]) => k.startsWith(gk + '/')).sort((a, b) => b[1].keys.size - a[1].keys.size);
-    if (!rows.length) return null;
-    const total = rows.reduce((s, [, t]) => s + t.keys.size, 0);
-    return { total, html: `<div class="card"><div class="c-title">${esc(gname)} <span style="${faint}">— ${fmtInt(total)} khách</span></div><table class="dtable"><tbody>${
-      rows.map(([k, t]) => `<tr><td>${esc(CSKH_INS_TOPICS[k] || t.gist || k)}<div style="font-size:12px;color:var(--ink-faint)">${esc(srcTxt(t))}</div></td>`
-        + `<td style="width:30%"><div class="bar-track"><div style="height:100%;width:${Math.round(t.keys.size / max * 100)}%;background:var(--p2)"></div></div></td>`
-        + `<td class="num">${fmtInt(t.keys.size)}</td></tr>`).join('')
-    }</tbody></table></div>` };
-  }).filter(Boolean).sort((a, b) => b.total - a.total).map(c => c.html);
+  // chủ đề có CẢ nỗi lo trước mua lẫn lời chê sau mua trong kỳ
+  const both = new Set();
+  Object.entries(CSKH_INS_LINK).forEach(([a, b]) => { if (topics.has(a) && topics.has(b)){ both.add(a); both.add(b); } });
+  const flag = (k) => !both.has(k) ? '' : ` <span style="font-size:11px;font-weight:600;color:var(--p2);white-space:nowrap">⚑ ${k.startsWith('lo/') || k.startsWith('hoi/') ? 'mua rồi cũng chê' : 'trước mua cũng hỏi'}</span>`;
+  const section = (groups) => {
+    const gset = new Set(groups.map(g => g[0]));
+    const max = Math.max(1, ...[...topics.entries()].filter(([k]) => gset.has(k.split('/')[0])).map(([, t]) => t.keys.size));
+    return groups.map(([gk, gname]) => {
+      const rows = [...topics.entries()].filter(([k]) => k.startsWith(gk + '/')).sort((a, b) => b[1].keys.size - a[1].keys.size);
+      if (!rows.length) return null;
+      const total = rows.reduce((s, [, t]) => s + t.keys.size, 0);
+      return { total, html: `<div class="card"><div class="c-title">${esc(gname)} <span style="${faint}">— ${fmtInt(total)} khách</span></div><table class="dtable"><tbody>${
+        rows.map(([k, t]) => `<tr><td>${esc(CSKH_INS_TOPICS[k] || t.gist || k)}${flag(k)}<div style="font-size:12px;color:var(--ink-faint)">${esc(srcTxt(t))}</div></td>`
+          + `<td style="width:30%"><div class="bar-track"><div style="height:100%;width:${Math.round(t.keys.size / max * 100)}%;background:var(--p2)"></div></div></td>`
+          + `<td class="num">${fmtInt(t.keys.size)}</td></tr>`).join('')
+      }</tbody></table></div>` };
+    }).filter(Boolean).sort((a, b) => b.total - a.total).map(c => c.html);
+  };
+  const pre = section(CSKH_INS_GROUPS_PRE);
+  const cards = section(CSKH_INS_GROUPS);
   // Nhóm LẠ: nhãn "la/..." hoặc nhóm chưa có trong danh mục — mỗi ý 1 dòng, không đếm thanh
-  const known = new Set(CSKH_INS_GROUPS.map(g => g[0]));
+  const known = new Set(CSKH_INS_GROUPS.concat(CSKH_INS_GROUPS_PRE).map(g => g[0]));
   const odd = [...topics.entries()].filter(([k]) => !known.has(k.split('/')[0])).sort((a, b) => (b[1].last || '').localeCompare(a[1].last || ''));
   if (odd.length) cards.push(`<div class="card"><div class="c-title">Lạ · mới gặp <span style="${faint}">— chưa thuộc nhóm nào, đáng để ý</span></div><table class="dtable"><tbody>${
     odd.map(([k, t]) => `<tr><td>${esc(t.gist || k.slice(k.indexOf('/') + 1))}<div style="font-size:12px;color:var(--ink-faint)">${esc(srcTxt(t))}${t.last ? ' · ' + esc(fmtDMY(t.last) || t.last) : ''}</div></td>`
       + `<td class="num">${t.keys.size > 1 ? fmtInt(t.keys.size) : ''}</td></tr>`).join('')
   }</tbody></table></div>`);
-  return `<div class="grid cols-2">${cards.join('')}</div>`;
+  const head = (t, n) => `<div style="margin:14px 0 8px;font-weight:600">${t} <span style="${faint}">— ${n}</span></div>`;
+  return head('Trước khi mua: khách hỏi gì', 'nhu cầu và nỗi lo, lấy từ chat')
+    + (pre.length ? `<div class="grid cols-2">${pre.join('')}</div>` : '<p class="cskh-quiet">Kỳ này chưa ghi câu hỏi nào (bắt đầu ghi từ 30/12/2026).</p>')
+    + head('Sau khi mua: khách chê gì', 'chat · đánh giá · trả hàng')
+    + (cards.length ? `<div class="grid cols-2">${cards.join('')}</div>` : '<p class="cskh-quiet">Kỳ này chưa có.</p>');
 }
 
 // ------------------------------------------------------- khối số liệu kỳ ---

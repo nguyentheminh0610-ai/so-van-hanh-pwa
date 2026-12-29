@@ -15,6 +15,11 @@ của tab Thống kê. Danh mục nhãn, mẫu JSON và lý do: [insight-khach-h
 Dòng chat là case hậu mãi thật (lỗi sản phẩm, giao nhầm...) cũng nên mở đầu `evidence` bằng
 `[nhóm/chủ-đề]` theo cùng danh mục.
 
+**Thêm 30/12/2026:** câu khách HỎI TRƯỚC KHI MUA cho thấy nhu cầu hoặc nỗi lo ("có hình Doraemon không",
+"quần có túi không", "nam mặc được không", "giặt có rụng lông không") cũng ghi 1 dòng, với
+`case_type = 'hoi_truoc_mua'`, `evidence = '[hoi/...] ý chính'` hoặc `'[lo/...] ý chính'`. Cũng không hiện
+ở tab Hậu mãi. Hỏi size và hỏi còn hàng thì KHÔNG ghi.
+
 ## CHỐT 24/12/2026 — khu "Chỉ hoàn tiền" chỉ dành cho khách GIỮ HÀNG ĐÒI TIỀN
 
 Chủ shop chỉ ra khu này đang gom nhầm 2 loại. Đã mở Seller Center đối chiếu cả 7 thẻ lúc đó: 7/7 không phải khách giữ hàng đòi tiền.
