@@ -175,6 +175,15 @@
         "C:\\Users\\Admin\\AppData\\Local\\Temp\\claude\\s\\054539243855\\scratchpad\\kvsite"
       ],
       "port": 8878
+    },
+    {
+      "name": "live-preview",
+      "runtimeExecutable": "bash",
+      "runtimeArgs": [
+        "-c",
+        "cd '/private/tmp/claude-502/-Users-apple-Documents-App-c-a-Minh-so-van-hanh-pwa/2da79287-0d82-47bf-abe6-d3ba98ce3c61/scratchpad/site' && exec python3 -m http.server 8921"
+      ],
+      "port": 8921
     }
   ]
 }

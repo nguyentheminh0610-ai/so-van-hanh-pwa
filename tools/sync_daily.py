@@ -10,8 +10,15 @@ Làm 2 việc:
    Sapo, ĐÃ TRỪ đơn huỷ; combo tách về SKU con qua sku-catalog.json) → tốc độ
    bán/ngày đúng công thức 4.1 doc Chuẩn hoá, không phải chờ file tháng.
 
+3. payroll-live.json — lương nhân viên live đọc từ Google Sheet: tổng tháng
+   (byMonth) + TỪNG NGÀY (chiTiet: số ca 1h / 30', GMV Shopee/TikTok bạn live
+   khai, ghi chú) để tab "Live" của sổ tính ROI và đối chiếu với đơn LIVE trên
+   sàn (thêm 29/12/2026 theo yêu cầu chủ shop: "a cần nhìn chỉ số ROI của bạn
+   live" + "số giờ là do bạn đó ghi, phải xác minh trên sàn").
+
 Chạy tay:   python3 tools/sync_daily.py
 Tự đẩy web: python3 tools/sync_daily.py --push   (commit+push nếu số thay đổi)
+Chỉ sheet lương live (không gọi Sapo, nhanh): python3 tools/sync_daily.py --chi-luong-live
 """
 import json, subprocess, os, sys, datetime
 
@@ -31,6 +38,72 @@ LUONG_LIVE_TABS = {'2026-10': 500001, '2026-11': 500002, '2026-12': 500003,
 GIAVON_CSV = ('https://docs.google.com/spreadsheets/d/'
               '1UNp0gw-zOlhtuV2e48UXFV5dWkjlItW3CqmhjvJWX9k/export?format=csv&gid=1590952086')
 
+def doc_luong_live():
+    """Đọc từng tab tháng của sheet lương live → (byMonth, chiTiet).
+    Cấu trúc tab (bạn live tự điền): Ngày, Thứ, Ca 1 Tiếng, Lẻ 30', Shopee,
+    Tiktok, Ghi chú; dưới cùng là khối "BẢNG TÍNH LƯƠNG" (đơn giá ca, % hoa
+    hồng, TỔNG LƯƠNG THÁNG). Sheet đếm ca bằng số ô KHÔNG RỖNG (ô "21H" lỗi gõ
+    vẫn = 1 ca) nên ở đây cũng đếm như vậy, giữ nguyên chữ gốc ở caRaw để tab
+    Live hiện cho chủ shop thấy."""
+    import csv, io, re as _re
+    by_month, chi_tiet = {}, {}
+    def tien(x):
+        d = ''.join(c for c in str(x or '') if c.isdigit())
+        return int(d) if d else 0
+    for key, gid in LUONG_LIVE_TABS.items():
+        try:
+            r = subprocess.run(['curl', '-sfL', f'{LUONG_LIVE_CSV}&gid={gid}'],
+                               capture_output=True, text=True, encoding='utf-8', timeout=60)
+            if r.returncode != 0 or not r.stdout.strip():
+                continue
+            rows = list(csv.reader(io.StringIO(r.stdout)))
+        except Exception:
+            continue
+        if not rows or 'Ngày' not in (rows[0][0] if rows[0] else ''):
+            continue
+        ngay = []
+        don_gia, hoa_hong, tong = None, None, None
+        for row in rows[1:]:
+            row = list(row) + [''] * (7 - len(row))
+            c0 = (row[0] or '').strip()
+            if c0.isdigit():
+                ca_raw, le_raw = (row[2] or '').strip(), (row[3] or '').strip()
+                ngay.append({'d': int(c0), 'thu': (row[1] or '').strip(),
+                             'ca1': 1 if ca_raw else 0, 'ca30': 1 if le_raw else 0,
+                             'caRaw': ca_raw, 'leRaw': le_raw,
+                             'shopee': tien(row[4]), 'tiktok': tien(row[5]),
+                             'ghiChu': (row[6] or '').strip()})
+                continue
+            label = c0.lower()
+            if 'đơn giá mỗi ca' in label:
+                don_gia = tien(row[4])
+            elif 'tỷ lệ hoa hồng' in label:
+                m = _re.search(r'([\d.,]+)\s*%', ' '.join(row))
+                if m:
+                    hoa_hong = float(m.group(1).replace(',', '.')) / 100
+            elif 'TỔNG LƯƠNG THÁNG' in c0:
+                m = _re.findall(r'"?([\d][\d,\.]{3,})\s*đ"?', ','.join(row))
+                if m:
+                    tong = tien(m[-1])
+        # tab tháng tương lai đã tạo sẵn nhưng trống (không ca, không GMV, chưa có
+        # tổng) thì bỏ qua, kẻo tab Live hiện tháng rỗng.
+        co_so = any(x['ca1'] or x['ca30'] or x['tiktok'] or x['shopee'] for x in ngay)
+        if tong is None and not co_so:
+            continue
+        if not co_so and not tong:
+            continue
+        if tong is not None:
+            by_month[key] = tong
+        chi_tiet[key] = {'donGiaCa': don_gia if don_gia else 100000,
+                         'hoaHong': hoa_hong if hoa_hong is not None else 0.01,
+                         'tongLuongSheet': tong, 'ngay': ngay}
+    return by_month, chi_tiet
+
+def ghi_payroll_live(stamp, luong, chi_tiet):
+    json.dump({'generatedAt': stamp, 'byMonth': luong, 'chiTiet': chi_tiet},
+              open(os.path.join(REPO, 'payroll-live.json'), 'w', encoding='utf-8'),
+              ensure_ascii=False, indent=0)
+
 def api(store, key, sec, path):
     r = subprocess.run(['curl', '-sf', '-u', f'{key}:{sec}',
                         '-H', f'User-Agent: {UA}', '-H', 'Accept: application/json',
@@ -44,6 +117,15 @@ def norm(s):
 
 def main():
     push = '--push' in sys.argv
+    if '--chi-luong-live' in sys.argv:
+        stamp = datetime.datetime.now().strftime('%Y-%m-%d %H:%M')
+        luong, chi_tiet = doc_luong_live()
+        if not luong and not chi_tiet:
+            print('Không đọc được sheet lương live — giữ nguyên payroll-live.json.')
+            return
+        ghi_payroll_live(stamp, luong, chi_tiet)
+        print('OK lương live: ' + ', '.join(f'{k}={v:,}đ ({len(chi_tiet.get(k, {}).get("ngay", []))} ngày)' for k, v in sorted(luong.items())))
+        return
     cred = json.load(open(CRED))
     store, key, sec = cred['store'], cred['api_key'], cred['api_secret']
     now = datetime.datetime.now()
@@ -119,31 +201,11 @@ def main():
 
     # --- 3) lương nhân viên live từ Google Sheet (sheet đã chia sẻ công khai) ---
     # Web tĩnh fetch thẳng Google Sheets sẽ dính CORS, nên script (chạy ngoài
-    # trình duyệt) tải hộ rồi ghi ra payroll-live.json cho web đọc.
-    luong = {}
-    for key, gid in LUONG_LIVE_TABS.items():
-        try:
-            r = subprocess.run(['curl', '-sfL', f'{LUONG_LIVE_CSV}&gid={gid}'],
-                               capture_output=True, text=True, encoding='utf-8',timeout=60)
-            if r.returncode != 0:
-                continue
-            for dong in r.stdout.splitlines():
-                if 'TỔNG LƯƠNG THÁNG' in dong:
-                    nums = [x for x in dong.replace('"', '').replace('đ', '').split(',') if x.strip()]
-                    # số tiền bị tách bởi dấu phẩy hàng nghìn -> ghép lại các mảnh số
-                    digits = ''.join(c for c in dong if c.isdigit())
-                    # bỏ phần "(đ)" của nhãn: lấy cụm số dài nhất sau dấu phẩy cuối nhãn
-                    import re as _re
-                    m = _re.findall(r'"?([\d][\d,\.]{3,})\s*đ"?', dong)
-                    if m:
-                        luong[key] = int(''.join(c for c in m[-1] if c.isdigit()))
-                    break
-        except Exception:
-            continue
-    if luong:
-        json.dump({'generatedAt': stamp, 'byMonth': luong},
-                  open(os.path.join(REPO, 'payroll-live.json'), 'w', encoding='utf-8'),
-                  ensure_ascii=False, indent=0)
+    # trình duyệt) tải hộ rồi ghi ra payroll-live.json cho web đọc. Từ 29/12/2026
+    # ghi cả từng ngày (chiTiet) cho tab "Live" — xem doc_luong_live().
+    luong, chi_tiet = doc_luong_live()
+    if luong or chi_tiet:
+        ghi_payroll_live(stamp, luong, chi_tiet)
 
     # --- 4) giá vốn từ sheet GiaCong (chỉ khi sheet đã mở chia sẻ công khai) ---
     gv_msg = ''

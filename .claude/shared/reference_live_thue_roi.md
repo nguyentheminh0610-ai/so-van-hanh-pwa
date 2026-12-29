@@ -1,0 +1,66 @@
+# Hiệu quả thuê nhân viên live — tab "Live" trong Sổ Vận Hành (chốt 29/12/2026)
+
+**Lý do có tab này:** chủ shop hỏi 29/12/2026 "không biết hiệu quả của việc thuê
+livestream ra sao, đang thuê 100k/giờ + 1% doanh thu phiên live, cần nhìn chỉ số ROI của
+bạn đó", và bổ sung ngay sau: **"phần đó là do bạn đó ghi, tìm cách xác minh đúng trên sàn
+số giờ bạn đó live"**. Code: `live.js` (tab), `tools/sync_daily.py` → `doc_luong_live()`.
+
+## Cách trả lương đang áp (từ T10/2026)
+- 100.000đ / ca 1 giờ, ca lẻ 30' = nửa ca; + 1% tổng GMV (Shopee + TikTok) của các phiên.
+- Bạn live **tự điền** Google Sheet lương live (đã mở công khai 21/10/2026, ID
+  `1WWdKB3_LNFBR4V_emevCKAOYXunH25d11o9jkRmJSTI`, mỗi tháng 1 tab gid 500001…500006):
+  cột Ngày · Thứ · Ca 1 Tiếng · Lẻ 30' · Shopee · Tiktok · Ghi chú; cuối tab là khối
+  "BẢNG TÍNH LƯƠNG". Sheet đếm ca bằng **số ô không rỗng** (ô gõ nhầm "21H" vẫn = 1 ca).
+- `tools/sync_daily.py` (Mac chạy mỗi sáng qua launchd ở `~/sovanhanh-sync`) ghi
+  `payroll-live.json`: `byMonth` (tổng lương, dùng cho ô "Lương nhân viên live" ở Lãi lỗ)
+  + từ 29/12/2026 thêm `chiTiet[tháng]` = đơn giá ca, % hoa hồng, tổng sheet, **từng ngày**.
+  Chạy nhanh không cần Sapo: `python3 tools/sync_daily.py --chi-luong-live`.
+
+## 3 nguồn số tab Live ghép lại
+| Nguồn | Cho biết | Giới hạn |
+|---|---|---|
+| `payroll-live.json` (sheet bạn live khai) | ca, GMV, ghi chú từng ngày | tự khai, không kiểm được giờ |
+| File "Tất cả đơn hàng" TikTok của tháng (Storage, có khi chốt tháng) | **GMV sàn ghi** từng ngày + **khung giờ có đơn LIVE** (đơn đầu → đơn cuối, tách phiên khi cách > 60') | khung giờ là **cận dưới** của giờ live; chỉ có sau khi chốt tháng — tháng đang dở thì kéo file xuất tay vào tab |
+| File "Danh sách LIVE" của shop (Seller Center → Dữ liệu → LIVE → xuất) | **thời lượng thật** từng buổi, GMV, đơn, người xem | **CHƯA chốt cách tải tự động** — kéo tay vào tab; sổ nhận cột theo từ khoá và lưu `monthly-files/live-shop/<YYYY-MM>.json` |
+
+Đơn LIVE của shop = `Order Channel` chứa LIVE + `Creator Handle` ∈ `TIKTOK_SHOP_HANDLES`
+(`sometime.official`), đã thanh toán hoặc COD, Order Amount > 0 — y hệt `computeKenhTikTok`
+(calc.js) nên tổng tháng khớp 100% ô "LIVE của shop" ở Dashboard (T11/2026: 443 đơn /
+80.958.967đ). Shopee không có cột kênh → chỉ có số khai.
+
+## Công thức
+```
+GMV tính        = GMV LIVE TikTok sàn ghi (không có thì số khai) + Shopee khai
+Doanh thu thực  = GMV tính × tỷ lệ hoàn thành TikTok của tháng (doanh thu ÷ GMV đặt)
+Lãi gộp ước     = Doanh thu thực × biên gộp TikTok ((DT − giá vốn − phí sàn) ÷ DT)
+Tiền thuê       = 100k × ca KHAI + 1% × GMV KHAI          (đúng cách sheet đang trả)
+Lãi sau thuê    = Lãi gộp ước − Tiền thuê
+ROI bạn live    = Lãi sau thuê ÷ Tiền thuê                 (CẬN TRÊN — gán hết GMV live cho bạn ấy)
+GMV hoà vốn/giờ = 100k ÷ (tỷ lệ HT × biên − 1%)            (≈ 300k/giờ với biên 35%, HT 92%)
+ROI kênh LIVE   = (Lãi gộp ước − Tiền thuê − QC GMV Max LIVE) ÷ (Tiền thuê + QC LIVE)
+```
+Biên gộp + tỷ lệ HT lấy từ bản ghi tháng đã lưu; tháng chưa chốt mượn tháng gần nhất và
+ghi rõ trên màn hình. 4 tham số sửa tay được để thử kịch bản (localStorage `svh_live_v1`).
+
+## Cờ đối chiếu từng ngày
+- ⚠️ khai có ca nhưng sàn không có đơn LIVE nào của shop (file đã phủ ngày đó).
+- ⚠️ GMV khai CAO hơn sàn > 20% và > 300k (khai thấp hơn chỉ ℹ️).
+- 🔴 **chỉ khi có file Danh sách LIVE:** giờ sàn < ca khai − 15'. Live nhiều hơn khai → ℹ️.
+- ℹ️ không có file LIVE mà đơn rải quá ca khai + 1 giờ → "có thể người khác live thêm".
+- ℹ️ sàn có đơn LIVE nhưng không khai ca (chủ shop tự live).
+
+## Số thực tế lúc làm (29/12/2026)
+- GMV khai khớp sàn: T10 khai 29,76tr / sàn 29,50tr; T11 khai 77,96tr / sàn 80,96tr.
+  Ngày lệch đáng kể duy nhất: 24/11 khai 1,5tr, sàn 816k.
+- Nhiều ngày khai **1 ca** nhưng ghi chú "live 3 tiếng" và đơn LIVE rải 3–3,6 giờ (9–11/11,
+  20/11): hoặc bạn ấy live quá ca mà không khai thêm, hoặc chủ shop live thêm — **chưa biết,
+  phải có file Danh sách LIVE mới kết luận**. Không được coi đây là gian lận.
+- ROI bạn live T10 ≈ 2,4×, T11 ≈ 8,7×, T12 (tới 28/12) ≈ 4,7× theo biên T11. QC GMV Max LIVE
+  T11 9,8tr → ROI kênh LIVE T11 ≈ 1,1×.
+
+## Việc còn mở
+1. **Chốt cách tải file "Danh sách LIVE" của shop** (trang nào trong Seller Center, cột tên
+   gì) rồi thêm vào `tools/registry_tai_file.json` để PC tự tải hằng tháng như các file khác.
+   Khi có cột thật, kiểm `lvDocFileLive()` nhận đúng; nhận sai thì sửa các regex `RE_*`.
+2. Nếu chủ shop muốn tự động hơn: PC chạy script đọc trang LIVE analytics hằng ngày và ghi
+   thẳng `live-shop/<tháng>.json` (cùng cấu trúc `{ sessions: [{key, d, phut, gio, gmv, don, xem}] }`).
