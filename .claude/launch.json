@@ -165,18 +165,6 @@
       "port": 8877
     },
     {
-      "name": "kho-van-test",
-      "runtimeExecutable": "python",
-      "runtimeArgs": [
-        "-m",
-        "http.server",
-        "8878",
-        "-d",
-        "C:\\Users\\Admin\\AppData\\Local\\Temp\\claude\\s\\054539243855\\scratchpad\\kvsite"
-      ],
-      "port": 8878
-    },
-    {
       "name": "live-preview",
       "runtimeExecutable": "bash",
       "runtimeArgs": [
