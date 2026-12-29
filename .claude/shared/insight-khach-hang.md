@@ -108,6 +108,8 @@ Một chủ đề lạ gặp lại từ **3 lần** → đề xuất chủ shop 
 | Chat hỏi trước khi mua (nhu cầu / nỗi lo) | `cskh_chat_errors` | `case_type = 'hoi_truoc_mua'`, `evidence = '[hoi/...] ý chính'` hoặc `'[lo/...] ý chính'`, `needs_action = false`, `dedup_key = platform\|customer\|chat_date\|hoi\|chủ-đề`; không cần `order_code` |
 | Chat chỉ góp ý, không đòi gì | `cskh_chat_errors` | `case_type = 'gop_y'`, `evidence = '[nhóm/chủ-đề] ý chính'`, `needs_action = false`, `dedup_key = platform\|customer\|chat_date\|gop_y\|chủ-đề`; không cần `order_code` |
 
+Dòng `gop_y` / `hoi_truoc_mua` luôn ghi `errlog_status = 'none'` (mặc định của bảng là `'suggest'` = đề xuất ghi lỗi Sổ Kho, không đúng với dòng insight).
+
 Bảng chat **không có cột `insight_tag`** — nhãn nằm trong ngoặc vuông ở đầu `evidence`. Đừng gửi cột
 `insight_tag` lên bảng chat (Supabase báo `PGRST204` và mất dòng).
 
@@ -122,7 +124,7 @@ Ví dụ — case 29/12/2026 làm mẫu:
 ```json
 { "dedup_key": "tiktok|chimxoaiacquy367|2026-12-29|gop_y|rung-long",
   "platform": "tiktok", "chat_date": "2026-12-29", "customer": "chimxoaiacquy367",
-  "case_type": "gop_y", "needs_action": false,
+  "case_type": "gop_y", "needs_action": false, "errlog_status": "none",
   "evidence": "[vai/rung-long] Quần lông Shin mặc ok nhưng dễ rớt lông, lông dính vào người" }
 ```
 
