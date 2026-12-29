@@ -11,6 +11,7 @@
 - Mã combo: `CB2-CTxx-<M|L|XL>` = 2 cái `CTxx-<size>` (cùng mẫu, cùng size). Khác quy ước cũ `CB-<mã><mã>-<size>-<size>`: chủ shop duyệt mã ngắn này.
 - Sản phẩm trên sàn: TikTok `1733177740146410642`, Shopee `40459258591`.
 - Tên phân loại: TikTok "Combo 2 - Chất Thun-Màu 01"; Shopee "Combo 2-Thun Màu 01".
+  **(ĐÃ ĐỔI 29/12/2026 — thêm dấu `[CT]`, Shopee rút gọn thành `CB2-Màu 01[CT]`. Xem mục cuối file.)**
 
 ## Trạng thái lúc ghi 19/12/2026 (đọc lại trên sàn trước khi làm tiếp, có thể đã đổi)
 - Xong: 30 combo trên Sapo; giá Dài+Short trên Sapo; Giá FS + DM_SKU + sheet Sku gốc; TikTok đã gửi 30 phân loại giá 140k, đang chờ duyệt.
@@ -73,3 +74,66 @@
   không thì hộp chưa tính xong giá MY/PH/SG và không đóng.
 - Tab Shopee chạy nền nên click theo toạ độ hay trượt (trang cuộn ~10px khi hộp giá mở). Dùng JS focus thay vì toạ độ.
 - Ảnh phân loại: `find` ra ref tên "Combo 2-Thun …" (vd ref_1363) thì ô file của nó là ref ngay sau (ref_1364) → `file_upload`.
+
+## Cập nhật 29/12/2026 — thêm dấu [CT] vào tên phân loại (chốt của chủ shop)
+
+**Lý do:** nhân viên kho đóng nhầm sản phẩm này với hàng **quần lông** (`CL`). Phiếu giao in ra chỉ
+hiện tên phân loại + size (vd `Combo 2-Thun Shin 01,L`), mà **tên sản phẩm lại bắt đầu bằng "Quần Dài
+Hoạt Hình … Hello Kitty, Cậu Bé Bút Chì Shin"** — trùng ý với dòng quần lông hoạt hình, nên nhìn phiếu
+rất dễ lấy nhầm sang `CL`. Chủ shop chốt gắn dấu **`[CT]`** vào **cuối tên phân loại thứ 1** để nhận ra
+ngay là hàng CHẤT THUN.
+
+Áp dụng cho **cả 3 nhóm** phân loại (quần lẻ, Combo 2, Dài+Short) của sản phẩm
+TikTok `1733177740146410642` / Shopee `40459258591`.
+
+### Shopee: phải RÚT GỌN tên vì trần 20 ký tự
+Thêm thẳng `[CT]` thì **14/21 tên vượt 20 ký tự** (vd `Combo 2-Thun Shin 01[CT]` = 24). Chủ shop chọn
+rút gọn đồng bộ cả 21 tên:
+
+| Tên cũ | Tên mới | Số ký tự |
+|---|---|---|
+| `Chất Thun-Shin 01/02/04` | `Thun-Shin 01/02/04[CT]` | 16 |
+| `Chất Thun-Màu 01…07` | `Thun-Màu 01…07[CT]` | 15 |
+| `Dài+Short-Shin 01/02/04` | `D+Short-Shin 01/02/04[CT]` | 19 |
+| `Combo 2-Thun Màu 01/02/04/06/07` | `CB2-Màu 0x[CT]` | 14 |
+| `Combo 2-Thun Shin 01/02/04` | `CB2-Shin 0x[CT]` | 15 |
+
+**Đã làm thật 29/12/2026:** sửa đủ 21 tên, bấm Cập nhật, Shopee báo "Đăng tải lên VN thành công",
+tải lại trang đọc lại đủ 21/21 tên mới. SKU và giá **không đụng tới**, nên liên kết Sapo giữ nguyên.
+
+### TikTok: giữ nguyên tên dài, chỉ nối `[CT]`
+TikTok cho tối đa **50 ký tự** (ô đếm hiện `30/50`) nên không phải rút gọn. 23 phân loại thành
+`Chất Thun-Shin 01[CT]`, `Dài+Short Shin 01[CT]`, `Combo 2 - Chất Thun-Màu 01[CT]`…
+(Lưu ý TikTok viết `Dài+Short Shin` có DẤU CÁCH, Shopee viết `Dài+Short-Shin` có gạch nối — khác nhau sẵn từ trước.)
+
+**Đã làm thật 29/12/2026:** sửa đủ 23 tên, bấm Cập nhật → TikTok báo **"Đã gửi sản phẩm — Đã gửi để
+xét duyệt thành công"**. Danh sách sản phẩm hiện `Trên kệ | Đang xem xét thay đổi…` → **sản phẩm vẫn
+bán bình thường, nhưng tên mới CHƯA hiệu lực cho tới khi TikTok duyệt xong.** Mở lại trang edit lúc
+đang chờ duyệt sẽ thấy **tên CŨ** (form nạp bản đang chạy, không phải bản vừa gửi) — đừng tưởng là lưu hỏng.
+
+### ⚠️ Còn phải kiểm: phiếu của đơn CŨ in ra tên nào
+Đơn đặt TRƯỚC lúc đổi tên nhiều khả năng vẫn in tên phân loại cũ (sàn lưu ảnh chụp lúc đặt hàng).
+Chưa kiểm chứng. **Việc cần làm:** lượt in phiếu đầu tiên sau 29/12 soi 1 phiếu đơn cũ + 1 phiếu đơn
+mới, xem có `[CT]` không, rồi ghi kết quả vào đây.
+
+## Mẹo thao tác học được 29/12/2026
+
+- **URL sửa sản phẩm TikTok là `/product/edit/<id>`** (có dấu `/`), KHÔNG phải `/product/edit?product_id=<id>`.
+  Gõ dạng `?product_id=` ra **form trắng tinh** (không nạp sản phẩm) rất dễ tưởng mất quyền hoặc sản phẩm lỗi.
+  Chắc ăn nhất: vào `Quản lý sản phẩm` → bấm **icon bút chì** ở dòng sản phẩm (icon bút chì nằm BÊN TRÁI
+  nút `…`; bấm nhầm `…` sẽ mở menu có cả mục **Xóa**).
+- **Nối thêm chữ vào cuối ô input: JS `focus()` → phím `End` → gõ phần thêm.** Khỏi phải gõ lại cả tên,
+  tránh sai dấu tiếng Việt. Dùng được cho cả TikTok và Shopee.
+- **Ô tên phân loại Shopee KHÔNG bị khoá dù sản phẩm đang trong khuyến mãi** (kiểm 29/12: `disabled=false`,
+  `readOnly=false`). Chỉ **ô giá** mới bị tô xám. Nghĩa là đổi tên phân loại **không cần** gỡ sản phẩm khỏi
+  chương trình khuyến mãi — đừng gỡ ra rồi phải nhập lại 31 dòng giá.
+- Shopee: đặt value bằng JS thuần thì ô vẫn hiện chữ nhưng **không tin được**; cách chắc vẫn là
+  JS `focus()` + `select()` rồi **gõ bằng bàn phím** (`computer type`). Gõ được tiếng Việt có dấu bình thường.
+- **TikTok đòi bấm `Cập nhật` 2 lần** (29/12): lần đầu chỉ cuộn xuống khối phân loại, không có thông báo gì;
+  lần thứ hai mới hiện màn "Đã gửi sản phẩm". Đừng vội kết luận lưu hỏng sau lần bấm đầu.
+- Sau khi gửi xong, tab TikTok vẫn bị cờ "unsaved changes" nên **không rời trang / không đóng tab được**
+  nếu không `force`. Việc đã lưu rồi thì discard an toàn.
+- **Chrome Minh (`40800ac7…`) ngày 29/12/2026 VẪN đăng nhập TikTok Seller bình thường** và sửa sản phẩm được.
+  Khác với ghi chú 17–24/12 trong `reference_chrome_browsers.md` (nói TikTok trên Chrome Minh bị lỗi).
+  Chủ shop tự chọn Chrome Minh cho lượt này. Chưa rõ phiên bên Chrome Minh ổn lại hẳn hay chỉ tạm —
+  cứ ưu tiên Chrome vàng như quy tắc hiện hành, nhưng đừng kết luận ngay là Chrome Minh hỏng.
