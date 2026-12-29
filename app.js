@@ -330,6 +330,243 @@ function buildSkuPerformanceHtml(res){
   <table class="dtable"><thead><tr><th>Mẫu</th><th style="text-align:right">sp/ngày</th><th>Tỷ trọng size</th><th style="text-align:right">Size bán chạy</th></tr></thead><tbody>${rowsHtml}</tbody></table>`;
 }
 
+/* ============================================================
+   % TRẢ HÀNG THEO SẢN PHẨM / SKU (29/12/2026, chủ shop yêu cầu)
+   Số gốc (SL bán + SL trả từng mẫu/size/sàn) do calc.js tính sẵn trong
+   res.traHangSku — xem ghi chú công thức ở computeAllFromAOA(). Ở đây chỉ gộp
+   và vẽ: cây 3 tầng Dòng sản phẩm → Mẫu → Size, mỗi dòng 3 cột Shopee / TikTok
+   / Cả 2 sàn. Tick ô nào thì thẻ tổng phía trên gộp đúng các ô đó (tick cả dòng
+   SP, 1 mẫu, hay lẻ từng size đều được); không tick gì = tính tất cả.
+   Lựa chọn + trạng thái mở/đóng nhớ theo máy (localStorage).
+   ============================================================ */
+const TH_MIN_BAN = 20;        // dưới ngần này cái đã bán thì % in mờ (mẫu số nhỏ, dễ nhảy)
+const TH_NHOM_CUOI = 'Khác';  // nhóm mã cũ/ngừng bán luôn xếp cuối, mặc định đóng
+function thLsGet(k){ try { const v = localStorage.getItem(k); return v === null ? null : JSON.parse(v); } catch (e){ return null; } }
+function thLsSet(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch (e){} }
+function thZero(){ return { banSp: 0, traSp: 0, banTt: 0, traTt: 0 }; }
+function thAdd(a, b){ a.banSp += b.banSp; a.traSp += b.traSp; a.banTt += b.banTt; a.traTt += b.traTt; return a; }
+function thBanAll(t){ return t.banSp + t.banTt; }
+function thTraAll(t){ return t.traSp + t.traTt; }
+function thPctAll(t){ return thBanAll(t) ? thTraAll(t) / thBanAll(t) : null; }
+
+function thBuildTree(th, sort){
+  const gmap = {};
+  for (const it of (th.items || [])){
+    const nhom = it.nhom || TH_NHOM_CUOI;
+    const g = gmap[nhom] || (gmap[nhom] = { key: 'g:' + nhom, ten: nhom, kids: [], t: thZero() });
+    const m = { key: 'm:' + it.ten, ten: it.ten, ma: it.ma, kids: [], t: thZero() };
+    for (const s of (it.sizes || [])){
+      const leaf = { key: it.ten + '|' + s.size, ten: s.size, t: { banSp: Number(s.banSp) || 0, traSp: Number(s.traSp) || 0, banTt: Number(s.banTt) || 0, traTt: Number(s.traTt) || 0 } };
+      m.kids.push(leaf); thAdd(m.t, leaf.t);
+    }
+    g.kids.push(m); thAdd(g.t, m.t);
+  }
+  // Xếp "% trả cao": dòng đủ mẫu số (≥ TH_MIN_BAN cái) lên trước, trong đó % cao
+  // xuống thấp — không để 1/1 = 100% của mã bán lẻ tẻ chiếm đầu bảng.
+  const cmp = sort === 'pct'
+    ? (a, b) => ((thBanAll(b.t) >= TH_MIN_BAN) - (thBanAll(a.t) >= TH_MIN_BAN)) || ((thPctAll(b.t) || 0) - (thPctAll(a.t) || 0)) || (thBanAll(b.t) - thBanAll(a.t))
+    : (a, b) => thBanAll(b.t) - thBanAll(a.t);
+  const groups = Object.values(gmap).sort((a, b) => ((a.ten === TH_NHOM_CUOI) - (b.ten === TH_NHOM_CUOI)) || cmp(a, b));
+  for (const g of groups) g.kids.sort(cmp);   // size giữ thứ tự S→3XL
+  const leavesOf = {};                         // key nút bất kỳ -> danh sách key lá bên dưới
+  const all = thZero();
+  for (const g of groups){
+    leavesOf[g.key] = [];
+    for (const m of g.kids){
+      leavesOf[m.key] = m.kids.map(l => l.key);
+      for (const l of m.kids) leavesOf[l.key] = [l.key];
+      leavesOf[g.key] = leavesOf[g.key].concat(leavesOf[m.key]);
+    }
+    thAdd(all, g.t);
+  }
+  return { groups, leavesOf, all };
+}
+
+function thState(tree){
+  const validLeaf = new Set(Object.keys(tree.leavesOf).filter(k => !/^[gm]:/.test(k)));
+  const sel = new Set((thLsGet('svh_trahang_sel') || []).filter(k => validLeaf.has(k)));
+  const savedOpen = thLsGet('svh_trahang_open');
+  // Lần đầu: mở sẵn các dòng SP (thấy ngay từng mẫu), riêng nhóm "Khác" để đóng.
+  const open = new Set(savedOpen || tree.groups.filter(g => g.ten !== TH_NHOM_CUOI).map(g => g.key));
+  const sort = thLsGet('svh_trahang_sort') === 'pct' ? 'pct' : 'ban';
+  return { sel, open, sort };
+}
+
+function thCell(tra, ban, avg){
+  if (!ban && !tra) return '<span class="th-nil">–</span>';
+  if (!ban) return `<span class="th-nil" title="Có hàng trả về nhưng kỳ này không bán cái nào (trả của đơn đặt kỳ trước)">–</span><span class="th-frac">${fmtInt(tra)} trả / 0 bán</span>`;
+  const p = tra / ban;
+  const small = ban < TH_MIN_BAN;
+  const hot = !small && tra >= 3 && avg !== null && avg > 0 && p >= avg * 1.5;
+  const tip = small ? `Mới bán ${fmtInt(ban)} cái — mẫu số nhỏ, % chỉ để tham khảo`
+    : (hot ? `Cao hơn hẳn mức chung của sàn (${fmtPct(avg, 1)})` : `${fmtInt(tra)} cái trả ÷ ${fmtInt(ban)} cái đã bán`);
+  return `<b class="th-pct${small ? ' th-small' : ''}${hot ? ' th-hot' : ''}" title="${esc(tip)}">${fmtPct(p, 1)}</b><span class="th-frac">${fmtInt(tra)}/${fmtInt(ban)}</span>`;
+}
+function thCells(t, avg){
+  return `<td class="th-c">${thCell(t.traSp, t.banSp, avg.sp)}</td>`
+    + `<td class="th-c">${thCell(t.traTt, t.banTt, avg.tt)}</td>`
+    + `<td class="th-c th-c-all">${thCell(thTraAll(t), thBanAll(t), avg.all)}</td>`;
+}
+
+/** Tên gọn của phần đang tick: gom lên mức cao nhất có thể (cả dòng SP → cả mẫu → mẫu + size). */
+function thSelLabel(tree, sel){
+  if (!sel.size) return 'Tất cả sản phẩm';
+  const parts = [];
+  for (const g of tree.groups){
+    const gl = tree.leavesOf[g.key];
+    const gn = gl.filter(k => sel.has(k)).length;
+    if (!gn) continue;
+    if (gn === gl.length){ parts.push(g.ten + ' (cả dòng)'); continue; }
+    for (const m of g.kids){
+      const picked = m.kids.filter(l => sel.has(l.key));
+      if (!picked.length) continue;
+      parts.push(picked.length === m.kids.length ? m.ten : m.ten + ' (' + picked.map(l => l.ten).join(', ') + ')');
+    }
+  }
+  return parts.length > 3 ? parts.slice(0, 3).join(' + ') + ' + ' + (parts.length - 3) + ' mục khác' : parts.join(' + ');
+}
+
+function thInnerHtml(res){
+  const th = res.traHangSku;
+  if (!th || !th.items || !th.items.length){
+    return `<div class="card th-card"><div class="th-title">% trả hàng theo sản phẩm / SKU</div>
+      <p class="th-empty">Kỳ này lưu bằng công thức cũ nên chưa có % trả hàng theo sản phẩm/SKU — bấm "🔄 Cập nhật lại lịch sử" để tính lại.</p></div>`;
+  }
+  const tree = thBuildTree(th, (thLsGet('svh_trahang_sort') === 'pct') ? 'pct' : 'ban');
+  const st = thState(tree);
+  const A = tree.all;
+  const avg = { sp: A.banSp ? A.traSp / A.banSp : null, tt: A.banTt ? A.traTt / A.banTt : null, all: thPctAll(A) };
+
+  // Tổng của phần đang tick (không tick gì = tất cả)
+  const S = thZero();
+  for (const g of tree.groups) for (const m of g.kids) for (const l of m.kids){
+    if (!st.sel.size || st.sel.has(l.key)) thAdd(S, l.t);
+  }
+  const tile = (cls, ten, tra, ban, sosanh) => `<div class="th-tile ${cls}">
+      <div class="th-tile-lbl"><i></i>${ten}</div>
+      <div class="th-tile-val">${ban ? fmtPct(tra / ban, 1) : '—'}</div>
+      <div class="th-tile-sub">${fmtInt(tra)} cái trả / ${fmtInt(ban)} cái bán${sosanh}</div>
+    </div>`;
+  const ss = (p, a) => (st.sel.size && p !== null && a !== null) ? ` · cả shop ${fmtPct(a, 1)}` : '';
+  const pS = { sp: S.banSp ? S.traSp / S.banSp : null, tt: S.banTt ? S.traTt / S.banTt : null, all: thPctAll(S) };
+
+  const chk = (key) => {
+    const leaves = tree.leavesOf[key] || [];
+    const n = leaves.filter(k => st.sel.has(k)).length;
+    const full = n > 0 && n === leaves.length;
+    return `<input type="checkbox" class="th-chk" data-th-chk="${esc(key)}"${full ? ' checked' : ''}${(n > 0 && !full) ? ' data-ind="1"' : ''} aria-label="Chọn để gộp">`;
+  };
+  let rows = '';
+  for (const g of tree.groups){
+    const gOpen = st.open.has(g.key);
+    rows += `<tr class="th-l0">
+      <td class="th-name"><div class="th-nm">${chk(g.key)}<button type="button" class="th-tog" data-th-tog="${esc(g.key)}" aria-expanded="${gOpen}"><span class="th-caret">${gOpen ? '▾' : '▸'}</span>${esc(g.ten)}<span class="th-cnt">${g.kids.length} mẫu</span></button></div></td>
+      ${thCells(g.t, avg)}</tr>`;
+    if (!gOpen) continue;
+    for (const m of g.kids){
+      const mOpen = st.open.has(m.key);
+      rows += `<tr class="th-l1">
+        <td class="th-name"><div class="th-nm">${chk(m.key)}<button type="button" class="th-tog" data-th-tog="${esc(m.key)}" aria-expanded="${mOpen}"><span class="th-caret">${mOpen ? '▾' : '▸'}</span>${esc(m.ten)}${m.ma && m.ma !== m.ten ? `<span class="th-cnt">${esc(m.ma)}</span>` : ''}</button></div></td>
+        ${thCells(m.t, avg)}</tr>`;
+      if (!mOpen) continue;
+      for (const l of m.kids){
+        rows += `<tr class="th-l2">
+          <td class="th-name"><div class="th-nm"><label class="th-leaf">${chk(l.key)}<span>Size ${esc(l.ten)}</span></label></div></td>
+          ${thCells(l.t, avg)}</tr>`;
+      }
+    }
+  }
+  const gopNote = (res.isCombined && th.thangThieu)
+    ? `<p class="th-warn">Có ${fmtInt(th.thangThieu)} tháng trong kỳ gộp lưu bằng công thức cũ nên CHƯA tính vào bảng này — bấm "🔄 Cập nhật lại lịch sử" rồi xem lại.</p>` : '';
+
+  return `<div class="card th-card">
+    <div class="th-head">
+      <div>
+        <div class="th-title">% trả hàng theo sản phẩm / SKU</div>
+        <div class="th-sub">số cái khách gửi trả ÷ số cái đã bán · tách riêng từng sàn · tick để gộp theo ý</div>
+      </div>
+      <div class="th-tools">
+        <div class="th-seg" role="group" aria-label="Sắp xếp">
+          <button type="button" data-th-sort="ban" aria-pressed="${st.sort === 'ban'}">Bán nhiều</button>
+          <button type="button" data-th-sort="pct" aria-pressed="${st.sort === 'pct'}">% trả cao</button>
+        </div>
+        <button type="button" class="th-mini" data-th-act="open">Mở hết</button>
+        <button type="button" class="th-mini" data-th-act="close">Thu gọn</button>
+      </div>
+    </div>
+    ${gopNote}
+    <div class="th-sum">
+      <div class="th-sum-head">
+        <span class="th-sum-lbl">${st.sel.size ? 'Đang gộp' : 'Đang xem'}:</span>
+        <span class="th-sum-name">${esc(thSelLabel(tree, st.sel))}</span>
+        ${st.sel.size ? '<button type="button" class="th-mini" data-th-act="clear">Bỏ chọn</button>' : '<span class="th-sum-hint">tick ô ở bảng dưới để xem riêng 1 dòng SP, 1 mẫu hay vài size</span>'}
+      </div>
+      <div class="th-tiles">
+        ${tile('th-sp', 'Shopee', S.traSp, S.banSp, ss(pS.sp, avg.sp))}
+        ${tile('th-tt', 'TikTok', S.traTt, S.banTt, ss(pS.tt, avg.tt))}
+        ${tile('th-all', 'Cả 2 sàn', thTraAll(S), thBanAll(S), ss(pS.all, avg.all))}
+      </div>
+    </div>
+    <div class="th-scroll"><table class="dtable th-table">
+      <thead><tr><th>Dòng sản phẩm › Mẫu › Size</th><th class="th-c"><i class="th-dot th-sp"></i>Shopee</th><th class="th-c"><i class="th-dot th-tt"></i>TikTok</th><th class="th-c">Cả 2 sàn</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table></div>
+    <div class="th-foot">
+      <b>Cách đọc:</b> <span class="th-only-desktop">số to = % trả, số nhỏ = cái trả / cái đã bán.</span><span class="th-only-mobile">trên điện thoại bảng chỉ hiện % — tick dòng cần xem để thấy số cái ở thẻ phía trên.</span> <b>Trả</b> = hàng khách gửi trả thật (không tính hoàn tiền do giao thiếu, không tính đơn giao không thành công). <b>Đã bán</b> = hàng đã tới tay khách (đơn hoàn thành + đơn có trả hàng). Combo tách ra từng cái.<br>
+      % <span class="th-hot">đỏ</span> = cao gấp rưỡi mức chung của sàn đó trở lên · % <span class="th-small">mờ</span> = bán dưới ${TH_MIN_BAN} cái, chỉ để tham khảo.
+      Thẻ "% trả hàng thật" ở trên đếm theo <b>đơn</b>, bảng này đếm theo <b>cái</b> nên số tổng lệch nhau một chút.
+    </div>
+  </div>`;
+}
+
+function buildTraHangSkuHtml(res){
+  return `<div id="th-wrap">${thInnerHtml(res)}</div>`;
+}
+
+function wireTraHangSku(container, res){
+  const wrap = container.querySelector('#th-wrap');
+  if (!wrap) return;
+  const paint = () => {
+    wrap.innerHTML = thInnerHtml(res);
+    wrap.querySelectorAll('input[data-ind]').forEach(el => { el.indeterminate = true; });
+  };
+  wrap.querySelectorAll('input[data-ind]').forEach(el => { el.indeterminate = true; });
+  if (!res.traHangSku || !res.traHangSku.items || !res.traHangSku.items.length) return;
+  const ctx = () => { const tree = thBuildTree(res.traHangSku, 'ban'); return { tree, st: thState(tree) }; };
+
+  wrap.addEventListener('change', (e) => {
+    const box = e.target.closest('input[data-th-chk]');
+    if (!box) return;
+    const { tree, st } = ctx();
+    const leaves = tree.leavesOf[box.getAttribute('data-th-chk')] || [];
+    // Đang tick đủ cả nhánh thì bấm là bỏ; còn lại (chưa tick / tick dở) là tick đủ.
+    const full = leaves.length > 0 && leaves.every(k => st.sel.has(k));
+    for (const k of leaves){ if (full) st.sel.delete(k); else st.sel.add(k); }
+    thLsSet('svh_trahang_sel', [...st.sel]);
+    paint();
+  });
+  wrap.addEventListener('click', (e) => {
+    const tog = e.target.closest('[data-th-tog]');
+    const sortBtn = e.target.closest('[data-th-sort]');
+    const act = e.target.closest('[data-th-act]');
+    if (!tog && !sortBtn && !act) return;
+    const { tree, st } = ctx();
+    if (tog){
+      const k = tog.getAttribute('data-th-tog');
+      if (st.open.has(k)) st.open.delete(k); else st.open.add(k);
+      thLsSet('svh_trahang_open', [...st.open]);
+    } else if (sortBtn){
+      thLsSet('svh_trahang_sort', sortBtn.getAttribute('data-th-sort'));
+    } else {
+      const a = act.getAttribute('data-th-act');
+      if (a === 'clear') thLsSet('svh_trahang_sel', []);
+      else if (a === 'open') thLsSet('svh_trahang_open', Object.keys(tree.leavesOf).filter(k => /^[gm]:/.test(k)));
+      else if (a === 'close') thLsSet('svh_trahang_open', []);
+    }
+    paint();
+  });
+}
+
 function buildAffiliateKocSectionHtml(res){
   const aff = res.affiliateKoc;
   if (!aff) return '';
@@ -1484,6 +1721,7 @@ function render(res, opts){
     <div class="kpi-tile"><div class="k-label">Hoàn về kho</div><div class="k-value">${fmtInt(g.hoanVeKho)}</div><div class="k-sub">Shopee ${fmtInt(s.hoanVeKho)} · TikTok ${fmtInt(t.hoanVeKho)}</div></div>
     <div class="kpi-tile"><div class="k-label">Tỷ lệ huỷ hoàn trả</div><div class="k-value">${fmtPct(g.huyHoanTra/(g.tongDon||1))}</div><div class="k-sub">Shopee ${fmtPct(s.huyHoanTra/(s.tongDon||1))} · TikTok ${fmtPct(t.huyHoanTra/(t.tongDon||1))} (/ tổng đơn đặt)</div></div>
   </div>
+  ${buildTraHangSkuHtml(res)}
   <div style="margin:8px 0 4px;">
     <div class="sub-label" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-bottom:2px;">
       <span>Lý do trả hàng <span style="text-transform:none;font-weight:400;">— theo sàn, không tính giao thất bại</span></span>

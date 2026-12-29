@@ -574,6 +574,7 @@ function renderResults(el, res, opts){
   el.innerHTML = render(res, opts);
   el.classList.add('show');
   wireDailyRevenueChart(el, res);
+  wireTraHangSku(el, res);
   wirePnlCostForm(el, res, opts);
   wireZoneControls(el, res, opts);
   refreshDashboardEmptyState();

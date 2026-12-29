@@ -309,6 +309,78 @@
   .dtable tr.ads-total td{ border-top:1.5px solid var(--line-strong); font-weight:800; }
   .dtable .prod-swatch{ display:inline-block; width:9px; height:9px; border-radius:3px; margin-right:8px; }
 
+  /* "% trả hàng theo sản phẩm / SKU" (29/12/2026) — cây Dòng SP › Mẫu › Size,
+     3 cột Shopee / TikTok / Cả 2 sàn, tick để gộp. Xem thInnerHtml() trong app.js. */
+  .th-card{ margin:14px 0 6px; gap:12px; }
+  .th-head{ display:flex; align-items:flex-start; justify-content:space-between; gap:10px 14px; flex-wrap:wrap; }
+  .th-title{ font-size:14px; font-weight:700; color:var(--ink); }
+  .th-sub{ font-size:11.5px; color:var(--ink-faint); margin-top:2px; }
+  .th-empty{ font-size:12.5px; color:var(--ink-faint); margin:0; }
+  .th-warn{ font-size:12px; color:var(--warn); margin:0; }
+  .th-tools{ display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
+  .th-seg{ display:inline-flex; background:var(--surface-soft); border:1px solid var(--line); border-radius:8px; padding:2px; gap:2px; }
+  .th-seg button{ font:inherit; font-size:11.5px; font-weight:600; border:0; background:transparent; color:var(--ink-soft); padding:4px 10px; border-radius:6px; cursor:pointer; }
+  .th-seg button[aria-pressed="true"]{ background:var(--accent); color:#fff; }
+  .th-mini{ font:inherit; font-size:11.5px; font-weight:600; padding:4px 10px; border-radius:7px; border:1px solid var(--line-strong); background:transparent; color:var(--ink-soft); cursor:pointer; }
+  .th-mini:hover{ border-color:var(--accent); color:var(--accent); }
+  .th-sum{ background:var(--surface-soft); border:1px solid var(--line); border-radius:10px; padding:11px 12px 12px; }
+  .th-sum-head{ display:flex; align-items:center; gap:6px 8px; flex-wrap:wrap; font-size:12px; margin-bottom:9px; }
+  .th-sum-lbl{ color:var(--ink-faint); font-weight:600; }
+  .th-sum-name{ color:var(--ink); font-weight:700; }
+  .th-sum-hint{ color:var(--ink-faint); font-size:11.5px; }
+  .th-tiles{ display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+  .th-tile{ background:var(--surface); border:1px solid var(--line); border-radius:9px; padding:10px 12px; min-width:0; }
+  .th-tile-lbl{ display:flex; align-items:center; gap:6px; font-size:11.5px; font-weight:700; color:var(--ink-soft); }
+  .th-tile-lbl i, .th-dot{ display:inline-block; width:8px; height:8px; border-radius:2px; background:var(--line-strong); flex:none; }
+  .th-tile.th-sp .th-tile-lbl i, .th-dot.th-sp{ background:var(--shopee); }
+  .th-tile.th-tt .th-tile-lbl i, .th-dot.th-tt{ background:var(--tiktok); }
+  .th-tile.th-all .th-tile-lbl i{ background:var(--accent); }
+  .th-dot{ margin-right:5px; }
+  .th-tile-val{ font-size:25px; font-weight:700; line-height:1.15; margin-top:3px; color:var(--ink); font-variant-numeric:tabular-nums; }
+  .th-tile.th-all .th-tile-val{ color:var(--accent); }
+  .th-tile-sub{ font-size:11px; color:var(--ink-faint); margin-top:2px; }
+  .th-scroll{ overflow-x:auto; }
+  .th-table{ min-width:540px; }
+  .th-table th.th-c, .th-table td.th-c{ text-align:right; white-space:nowrap; width:19%; }
+  .th-table td{ padding-top:7px; padding-bottom:7px; }
+  .th-nm{ display:flex; align-items:center; gap:7px; min-width:0; }
+  .th-table tr.th-l0 td{ background:var(--surface-soft); font-weight:700; }
+  .th-table tr.th-l1 td.th-name{ padding-left:26px; }
+  .th-table tr.th-l2 td.th-name{ padding-left:56px; color:var(--ink-soft); }
+  .th-table tr.th-l2 td{ font-size:12px; }
+  .th-chk{ width:15px; height:15px; margin:0; flex:none; accent-color:var(--accent); cursor:pointer; }
+  .th-tog{ font:inherit; font-weight:inherit; color:inherit; background:none; border:0; padding:0; margin:0; cursor:pointer; text-align:left; display:inline-flex; align-items:baseline; gap:6px; min-width:0; }
+  .th-tog:hover{ color:var(--accent); }
+  .th-caret{ display:inline-block; width:12px; color:var(--ink-soft); font-size:13px; line-height:1; flex:none; }
+  .th-cnt{ font-size:10.5px; font-weight:500; color:var(--ink-faint); white-space:nowrap; }
+  .th-leaf{ display:inline-flex; align-items:center; gap:7px; cursor:pointer; }
+  .th-pct{ font-weight:700; font-variant-numeric:tabular-nums; color:var(--ink); }
+  .th-c-all .th-pct{ color:var(--accent); }
+  .th-pct.th-hot, .th-foot .th-hot{ color:var(--warn); font-weight:700; }
+  .th-pct.th-small, .th-foot .th-small{ color:var(--ink-faint); font-weight:500; }
+  .th-frac{ display:inline-block; min-width:54px; margin-left:7px; font-size:10.5px; font-weight:500; color:var(--ink-faint); font-variant-numeric:tabular-nums; text-align:right; }
+  .th-nil{ color:var(--ink-faint); }
+  .th-foot{ font-size:11px; color:var(--ink-soft); line-height:1.6; padding-top:10px; border-top:1px solid var(--line); }
+  @media (max-width: 620px){
+    .th-tiles{ grid-template-columns:1fr; gap:7px; }
+    .th-tile{ display:grid; grid-template-columns:auto 1fr; align-items:baseline; column-gap:10px; padding:8px 11px; }
+    .th-tile-val{ font-size:20px; margin-top:0; text-align:right; }
+    .th-tile-sub{ grid-column:1 / -1; }
+    /* Điện thoại: 3 cột sàn phải nằm gọn 1 màn hình, không bắt vuốt ngang — chỉ
+       giữ %, ẩn "cái trả/cái bán" và mã gốc (muốn xem số cái thì tick dòng đó,
+       thẻ tổng phía trên hiện đủ). */
+    .th-table{ min-width:0; }
+    .th-table th.th-c, .th-table td.th-c{ width:17%; padding-left:3px; padding-right:5px; }
+    .th-table th.th-c .th-dot{ display:none; }
+    .th-table tr.th-l1 td.th-name{ padding-left:14px; }
+    .th-table tr.th-l2 td.th-name{ padding-left:30px; }
+    .th-frac{ display:none; }
+    .th-table tr.th-l1 .th-cnt{ display:none; }
+    .th-tog{ align-items:flex-start; }
+  }
+  .th-only-mobile{ display:none; }
+  @media (max-width: 620px){ .th-only-mobile{ display:inline; } .th-only-desktop{ display:none; } }
+
   footer{ margin-top:36px; padding-top:18px; border-top:1px solid var(--line-strong); }
   footer p{ font-size:12px; color:var(--ink-faint); line-height:1.7; max-width:78ch; margin:0 0 8px; }
   footer b{ color:var(--ink-soft); }

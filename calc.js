@@ -2396,6 +2396,119 @@ function computeAllFromAOA(aoa){
     warnings.push(`Hiệu suất theo SKU/size: không tìm thấy cột ${skuColMissing.join(', ')} — chưa tính được SL bán/ngày theo SKU và tỷ trọng size. Kiểm tra lại đúng tên cột trong file "tất cả đơn hàng" 2 sàn.`);
   }
 
+  // ---------- % trả hàng theo SẢN PHẨM / SKU / SÀN (29/12/2026, chủ shop yêu cầu) ----------
+  // Thẻ "% trả hàng thật" ở zone 5 chỉ có 1 con số cho cả shop — khối này trả lời
+  // "mẫu nào, size nào bị trả nhiều, ở sàn nào".
+  //   SL TRẢ = số cái khách GỬI TRẢ THẬT, cộng theo TỪNG DÒNG của file trả hàng
+  //            (cả 2 sàn đều ghi sẵn mã SKU + số lượng trả mỗi dòng): Shopee
+  //            "Trả hàng & Hoàn tiền" + "Đã hoàn tiền cho Người mua"; TikTok
+  //            "Return and refund" + "Completed" — cùng điều kiện với "đơn trả"
+  //            của thẻ "% trả hàng thật". KHÔNG tính hoàn tiền không trả hàng
+  //            (giao thiếu, Refund only) và đơn giao không thành công: hàng đó
+  //            không phải khách nhận rồi trả.
+  //   SL BÁN = số cái đã tới tay khách = dòng hàng của đơn Hoàn thành + của đơn
+  //            có trả hàng (đơn trả đã bị loại khỏi "Hoàn thành" nên phải cộng
+  //            lại; tính cả món khách GIỮ khi chỉ trả 1 phần đơn).
+  //   % TRẢ  = SL trả ÷ SL bán. Đếm theo CÁI, combo tách thành SKU con như bảng
+  //            Hiệu suất SKU. Chỉ lưu tử số + mẫu số thô từng size từng sàn — web
+  //            tự gộp theo lựa chọn (cả dòng SP / 1 mẫu / vài size / nhiều tháng).
+  // Giống thẻ "% trả hàng thật": SL trả lấy theo file trả hàng của kỳ (gồm cả yêu
+  // cầu trả của đơn đặt cuối kỳ trước), SL bán lấy theo đơn đặt trong kỳ.
+  const TH_NHOM_THEO_TEN = [
+    [/^chất\s*lông/i, 'Quần Lông'], [/^chất\s*thun/i, 'Quần Thun'],
+    [/^bộ\s*dài/i, 'Bộ Dài'], [/^bộ\s*ngắn/i, 'Bộ Ngắn'], [/^quần\s*short/i, 'Quần Short'],
+  ];
+  // Quần caro/flannel/dạ trên Sapo đặt tên theo MÀU ("Đỏ 03", "Chất Dạ Đỏ Cao
+  // Cấp"…), không có tiền tố dòng SP → nhận theo mã gốc.
+  const TH_RE_MA_CARO = /^(DO\d|DEN\d|XANHLA\d|XANHTHAN|DADEN|DADO)/;
+  function thNhomOf(name, rawCode){
+    const n = nfc(String(name || ''));
+    for (const [re, nhom] of TH_NHOM_THEO_TEN) if (re.test(n)) return nhom;
+    if (TH_RE_MA_CARO.test(normSkuKey(splitSkuSize(rawCode).baseSku))) return 'Quần Caro';
+    return 'Khác';
+  }
+  const TH_SIZE_CHUAN = { XXL: '2XL', XXXL: '3XL' };
+  const TH_SIZE_ORDER = ['S', 'M', 'L', 'XL', '2XL', '3XL'];
+  const thAgg = {}; // tên mẫu -> { ten, ma, nhom, sizes: { size: { banSp, traSp, banTt, traTt } } }
+  function thPush(rawCode, qty, field){
+    if (!qty || qty < 0) return;
+    const parts = rawCode ? expandSkuParts(rawCode, qty, 0) : [{ rawCode: '', qty, name: '(không rõ mã SKU)', size: null }];
+    for (const p of parts){
+      const ten = p.name || String(p.rawCode || '(không rõ mã SKU)');
+      if (!thAgg[ten]) thAgg[ten] = { ten, ma: splitSkuSize(p.rawCode).baseSku || null, nhom: thNhomOf(ten, p.rawCode), sizes: {} };
+      const sz0 = String(p.size || '').trim().toUpperCase();
+      const size = TH_SIZE_CHUAN[sz0] || sz0 || '(không rõ size)';
+      const cell = thAgg[ten].sizes[size] || (thAgg[ten].sizes[size] = { banSp: 0, traSp: 0, banTt: 0, traTt: 0 });
+      cell[field] += p.qty;
+    }
+  }
+  const thThieuCot = [];
+  // Shopee — file trả/hoàn. Khi "Chốt lại tháng", rrRows ở trên đã gộp còn 1
+  // dòng/đơn (đủ để đếm ĐƠN) nên ở đây đọc lại dòng gốc: dòng của file tháng sau
+  // (chỉ đơn đặt kỳ này) thay cho dòng cùng "Mã số khiếu nại" của file kỳ này.
+  let thRrRows = rowsAsDicts(aoa.shopeeReturnRefund, 0);
+  if (aoa.shopeeReturnRefundNext){
+    const knOf = (r) => String((r['Mã số khiếu nại'] !== undefined && r['Mã số khiếu nại'] !== null) ? r['Mã số khiếu nại'] : r['Mã đơn hàng']);
+    const next = rowsAsDicts(aoa.shopeeReturnRefundNext, 0).filter(r => r['Mã đơn hàng'] !== undefined && (r['Mã đơn hàng'] in spOrders));
+    const knNext = new Set(next.map(knOf));
+    thRrRows = thRrRows.filter(r => !knNext.has(knOf(r))).concat(next);
+  }
+  const thRrHdr = thRrRows.length ? Object.keys(thRrRows[0]) : [];
+  const C_RR_SKU = findColKey(thRrHdr, [/^sku\s*phân\s*loại(\s*hàng)?$/i, /sku.*phân\s*loại/i]);
+  const C_RR_SL = findColKey(thRrHdr, [/^số\s*lượng\s*hoàn$/i, /^số\s*lượng.*(hoàn|trả)/i]);
+  const thSpTraIds = new Set();
+  if (thRrRows.length && (!C_RR_SKU || !C_RR_SL)){
+    thThieuCot.push('Shopee file Trả/hoàn: ' + [!C_RR_SKU ? '"SKU phân loại"' : null, !C_RR_SL ? '"Số lượng Hoàn"' : null].filter(Boolean).join(', '));
+  } else {
+    for (const r of thRrRows){
+      if (r['Trạng thái Trả hàng/Hoàn tiền'] !== 'Đã hoàn tiền cho Người mua' || r['Phương án'] !== 'Trả hàng & Hoàn tiền') continue;
+      if (r['Mã đơn hàng'] !== undefined && r['Mã đơn hàng'] !== null) thSpTraIds.add(String(r['Mã đơn hàng']));
+      thPush(r[C_RR_SKU], num(r[C_RR_SL]) || 0, 'traSp');
+    }
+  }
+  // TikTok — trRows giữ nguyên từng dòng "Return Order ID" (kể cả sau khi chốt lại tháng).
+  const thTrHdr = trRows.length ? Object.keys(trRows[0]) : [];
+  const C_TR_SKU = findColKey(thTrHdr, [/^seller\s*sku$/i]);
+  const C_TR_SL = findColKey(thTrHdr, [/^return\s*quantity$/i]);
+  const thTtTraIds = new Set();
+  if (trRows.length && (!C_TR_SKU || !C_TR_SL)){
+    thThieuCot.push('TikTok file Trả hàng: ' + [!C_TR_SKU ? '"Seller SKU"' : null, !C_TR_SL ? '"Return Quantity"' : null].filter(Boolean).join(', '));
+  } else {
+    for (const r of trRows){
+      if (r['Return Status'] !== 'Completed' || r['Return Type'] !== 'Return and refund') continue;
+      if (r['Order ID'] !== undefined && r['Order ID'] !== null) thTtTraIds.add(String(r['Order ID']));
+      thPush(r[C_TR_SKU], num(r[C_TR_SL]) || 0, 'traTt');
+    }
+  }
+  if (COL_SP_SKU_SIZE && COL_SP_SL){
+    for (const r of spRows){
+      const oid = r['Mã đơn hàng'];
+      if (oid === undefined || oid === null) continue;
+      if ((oid in spCompleted) || thSpTraIds.has(String(oid))) thPush(r[COL_SP_SKU_SIZE], num(r[COL_SP_SL]), 'banSp');
+    }
+  }
+  if (COL_TT_SKU_SIZE && COL_TT_SL){
+    for (const r of ttRows){
+      const oid = r['Order ID'];
+      if (oid === undefined || oid === null || !(oid in ttOrders)) continue;
+      if ((oid in ttCompleted) || thTtTraIds.has(String(oid))) thPush(r[COL_TT_SKU_SIZE], num(r[COL_TT_SL]), 'banTt');
+    }
+  }
+  const thTong = (it, f) => Object.values(it.sizes).reduce((s, x) => s + x[f], 0);
+  const thSizeIdx = (s) => { const i = TH_SIZE_ORDER.indexOf(s); return i === -1 ? TH_SIZE_ORDER.length : i; };
+  const traHangSku = {
+    v: 1,
+    items: Object.values(thAgg).map(it => ({
+      ten: it.ten, ma: it.ma, nhom: it.nhom,
+      sizes: Object.entries(it.sizes)
+        .map(([size, x]) => ({ size, banSp: x.banSp, traSp: x.traSp, banTt: x.banTt, traTt: x.traTt }))
+        .sort((a, b) => thSizeIdx(a.size) - thSizeIdx(b.size) || String(a.size).localeCompare(String(b.size))),
+    })).sort((a, b) => (thTong(thAgg[b.ten], 'banSp') + thTong(thAgg[b.ten], 'banTt')) - (thTong(thAgg[a.ten], 'banSp') + thTong(thAgg[a.ten], 'banTt'))),
+  };
+  if (thThieuCot.length){
+    warnings.push('% trả hàng theo sản phẩm/SKU: không tìm thấy cột ' + thThieuCot.join('; ') + ' — sàn đó chưa có số trả theo SKU. Kiểm tra lại tên cột trong file trả hàng.');
+  }
+
   // ---------- 10) Affiliate/KOL (TikTok) — 2 file tuỳ chọn, không ảnh hưởng
   // tới việc xác định tháng của kỳ báo cáo (xem NO_FILENAME_MONTH_ROLES). ----------
   // Bảng 1 (Tổng hợp KOC theo đơn & doanh thu) — chỉ cần affiliateOrders.
@@ -2708,6 +2821,7 @@ function computeAllFromAOA(aoa){
     affiliateKoc,
     khuVuc,
     skuPerformance,
+    traHangSku,
     // Số liệu gốc (tử số/mẫu số) của các chỉ số tỷ lệ — KHÔNG hiện trực tiếp lên
     // dashboard, chỉ dùng để gộp nhiều tháng chính xác (combineMonthlyResults()
     // bên dưới): cộng thẳng tử số + mẫu số gốc của từng tháng trước rồi mới chia
@@ -2983,6 +3097,36 @@ function combineMonthlyResults(entries){
   })).sort((a, b) => b.tongSL - a.tongSL);
   const skuPerformance = Object.keys(skuMap).length ? { periodDays: totalPeriodDays || null, items: skuItems } : null;
 
+  // traHangSku (29/12/2026) — cộng thẳng SL bán + SL trả từng mẫu/size/sàn của
+  // các tháng; % trả do web chia lại trên tổng gộp. Tháng lưu trước 29/12/2026
+  // chưa có khối này → đếm vào thangThieu để bảng ghi rõ "thiếu n tháng".
+  const thMap = {};
+  let thThangThieu = 0;
+  const TH_FIELDS = ['banSp', 'traSp', 'banTt', 'traTt'];
+  for (const d of list){
+    const th = d.traHangSku;
+    if (!th || !th.items){ thThangThieu++; continue; }
+    for (const it of th.items){
+      if (!thMap[it.ten]) thMap[it.ten] = { ten: it.ten, ma: it.ma, nhom: it.nhom, sizes: {} };
+      const m = thMap[it.ten];
+      for (const s of (it.sizes || [])){
+        const c = m.sizes[s.size] || (m.sizes[s.size] = { banSp: 0, traSp: 0, banTt: 0, traTt: 0 });
+        for (const f of TH_FIELDS) c[f] += num(s[f]) || 0;
+      }
+    }
+  }
+  const TH_SIZE_ORDER_GOP = ['S', 'M', 'L', 'XL', '2XL', '3XL'];
+  const thIdx = (s) => { const i = TH_SIZE_ORDER_GOP.indexOf(s); return i === -1 ? TH_SIZE_ORDER_GOP.length : i; };
+  const thBan = (m) => Object.values(m.sizes).reduce((s, x) => s + x.banSp + x.banTt, 0);
+  const traHangSku = Object.keys(thMap).length ? {
+    v: 1, thangThieu: thThangThieu,
+    items: Object.values(thMap).sort((a, b) => thBan(b) - thBan(a)).map(m => ({
+      ten: m.ten, ma: m.ma, nhom: m.nhom,
+      sizes: Object.entries(m.sizes).map(([size, x]) => Object.assign({ size }, x))
+        .sort((a, b) => thIdx(a.size) - thIdx(b.size) || String(a.size).localeCompare(String(b.size))),
+    })),
+  } : null;
+
   // kenhTikTok — cộng tuyệt đối từng kênh; tỷ lệ (chuyển đổi, CTR) tính lại trên tổng.
   const kenhTikTok = combineKenhTikTok(list.map(d => d.kenhTikTok));
   if (kenhTikTok && kenhTikTok.thangThieu) warnings.push(`Kênh bán TikTok: ${kenhTikTok.thangThieu} tháng trong kỳ gộp chưa có dữ liệu kênh — số gộp chỉ tính các tháng có.`);
@@ -3041,6 +3185,7 @@ function combineMonthlyResults(entries){
     affiliateKoc,
     khuVuc,
     skuPerformance,
+    traHangSku,
     raw: null,
     isCombined: true,
     combinedLabels: entries.map(e => e.label),
