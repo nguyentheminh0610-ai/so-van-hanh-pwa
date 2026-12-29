@@ -472,6 +472,9 @@ function parseTiktokAdsCreative(aoaIn, warnings){
   const C_TK = findColKey(keys, [/^tài\s*khoản\s*tiktok$/i]);
   const C_TEN = findColKey(keys, [/^mẫu\s*quảng\s*cáo$/i]);
   const C_CD = findColKey(keys, [/^tên\s*chiến\s*dịch$/i]);
+  const C_HH = findColKey(keys, [/^chi\s*phí\s*\(liên\s*kết\)$/i]);
+  const C_ID = findColKey(keys, [/^id\s*bài\s*đăng$/i]);
+  const C_NGAY = findColKey(keys, [/^thời\s*gian\s*đăng$/i]);
   if (!C_CP || !C_UQ){
     warnings.push('File Creative data (GMV Max): thiếu cột "Chi phí" hoặc "Loại ủy quyền" — không tách được video KOC / video shop. Cột đọc được: ' + keys.join(' | '));
     return null;
@@ -481,6 +484,7 @@ function parseTiktokAdsCreative(aoaIn, warnings){
   const nhan = { videoAff: 'Video KOC/affiliate', videoShop: 'Video của shop', theSP: 'Thẻ sản phẩm', khac: 'Khác' };
   const uqLa = {}; // thống kê giá trị lạ để cảnh báo
   const tk = {};   // theo tài khoản (KOC) — top chi
+  const ctKoc = {}, ctVideo = []; // chi tiết cho tab Quảng cáo (ads.js, 29/12/2026)
   for (const r of rows){
     const uq = String(r[C_UQ] || '').trim();
     const nd = String(r[C_ND] || '').trim();
@@ -493,6 +497,18 @@ function parseTiktokAdsCreative(aoaIn, warnings){
     const cp = num(r[C_CP]) || 0;
     g.chiPhi += cp; g.doanhThu += C_GMV ? (num(r[C_GMV]) || 0) : 0; g.donSKU += C_DON ? (num(r[C_DON]) || 0) : 0;
     g.soMau++; if (cp > 0) g.soMauCoChi++;
+    if (k !== 'theSP'){
+      // khác topKoc: tính cả video KOC ra đơn mà không tốn tiền QC, và có hoa hồng ước tính
+      const dt = C_GMV ? (num(r[C_GMV]) || 0) : 0, don = C_DON ? (num(r[C_DON]) || 0) : 0, hh = C_HH ? (num(r[C_HH]) || 0) : 0;
+      const ten = String((C_TK && r[C_TK]) || '').trim() || '(không tên)';
+      if (k === 'videoAff'){
+        const e = ctKoc[ten] = ctKoc[ten] || { ten, soVideo: 0, qc: 0, dt: 0, don: 0, hh: 0 };
+        if (cp > 0) e.soVideo++;
+        e.qc += cp; e.dt += dt; e.don += don; e.hh += hh;
+      }
+      ctVideo.push({ id: String((C_ID && r[C_ID]) || ''), tk: ten, ten: Array.from(String((C_TEN && r[C_TEN]) || '')).slice(0, 90).join(''),
+        ngay: String((C_NGAY && r[C_NGAY]) || '').slice(0, 10), qc: cp, dt, don, hh, shop: k === 'videoShop' });
+    }
     if (k === 'videoAff' && C_TK && cp > 0){
       const t = String(r[C_TK] || '').trim() || '(không tên)';
       tk[t] = tk[t] || { ten: t, chiPhi: 0, doanhThu: 0, donSKU: 0, soVideo: 0 };
@@ -506,8 +522,18 @@ function parseTiktokAdsCreative(aoaIn, warnings){
   }
   for (const g of Object.values(nhom)){ g.roi = (g.doanhThu && g.chiPhi) ? g.doanhThu / g.chiPhi : null; }
   const tong = Object.values(nhom).reduce((t, g) => t + g.chiPhi, 0);
+  if (!C_HH) warnings.push('File Creative data (GMV Max): thiếu cột "Chi phí (liên kết)" — tab Quảng cáo chưa chấm được KOC/video vì không có hoa hồng.');
+  const dsKoc = Object.values(ctKoc), kd = ctVideo.filter(e => e.qc > 0 && !e.don);
+  const chiTietQc = C_HH ? {
+    v: 1, soKoc: dsKoc.filter(e => e.qc > 0).length,
+    tongKoc: dsKoc.reduce((t, e) => { for (const f of ['qc', 'dt', 'don', 'hh']) t[f] += e[f]; return t; }, { qc: 0, dt: 0, don: 0, hh: 0 }),
+    tongVideo: ctVideo.reduce((t, e) => t + e.qc, 0),
+    khongDon: { so: kd.length, qc: kd.reduce((t, e) => t + e.qc, 0) },
+    koc: dsKoc.filter(e => e.don >= 5 || e.qc >= 50000).sort((a, b) => (b.qc + b.hh) - (a.qc + a.hh)).slice(0, 60),
+    video: ctVideo.filter(e => e.qc > 0).sort((a, b) => b.qc - a.qc).slice(0, 20),
+  } : null;
   return {
-    tong, nhom, nhan, soMau: rows.length,
+    tong, nhom, nhan, soMau: rows.length, chiTietQc,
     topKoc: Object.values(tk).sort((a, b) => b.chiPhi - a.chiPhi).slice(0, 15),
   };
 }

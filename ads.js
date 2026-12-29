@@ -1,0 +1,279 @@
+/* ============================================================================
+   Tab "Quảng cáo" (chủ shop duyệt bản xem thử 29/12/2026).
+
+   Vì sao có tab này: khối "Quảng cáo 2 sàn" trong Dashboard chỉ liệt kê tiền, và ROI
+   ở đó tháng nào cũng đẹp (GMV Max tự nhận 73–130% doanh thu TikTok) nên không quyết
+   được gì. Tab này trả lời 4 việc: tăng/giảm tiền, LIVE có đáng chạy, KOC nào book
+   tiếp, video nào làm thêm.
+
+   Cách tính:
+   - Lãi trước quảng cáo của 1 sàn = doanh thu − giá vốn − phí sàn (chưa trừ lương, vật tư).
+     Mức trần: quảng cáo ăn < 25% lãi = xanh, 25–40% = vàng, > 40% = đỏ (QC_TRAN).
+   - KOC / video so bằng (tiền quảng cáo + hoa hồng affiliate ước tính) ÷ doanh thu, KHÔNG
+     so bằng ROI: chỉ nhìn tiền quảng cáo thì sai (hoa hồng còn lớn hơn tiền quảng cáo).
+   - Mọi tiền quảng cáo TikTok trong tab đã cộng VAT 10% (TT_ADS_VAT, chủ shop chốt 29/12/2026).
+     Số lưu trong video/live/chiTietQc là số CHƯA VAT nên nhân ở đây; tháng lưu trước khi có VAT
+     vẫn ra đúng vì tính lại từ video + live. Shopee chưa cộng VAT.
+   - LIVE = tiền quảng cáo + lương live; video = tiền quảng cáo + hoa hồng KOC.
+
+   Chỉ đọc monthly_reports. Chi tiết KOC/video nằm ở data.tiktok.ads.noiDung.chiTietQc,
+   do parseTiktokAdsCreative() (calc.js) tạo từ file "Creative data".
+============================================================================ */
+const QC_TRAN = { vang: 0.25, do: 0.40 };
+const QC_DON_TOI_THIEU = 20;   // ít hơn thì chưa đủ để kết luận
+const QC_SAN = { tt: 'TikTok', sp: 'Shopee' };
+let qcData = null, qcSel = null, qcLoc = 'all';
+
+const qcSo = (v, d) => (Number(v) || 0).toLocaleString('vi-VN', { minimumFractionDigits: d, maximumFractionDigits: d });
+const qcTr = (v) => qcSo((v || 0) / 1e6, Math.abs(v || 0) < 1e6 ? 2 : 1) + ' tr';
+const qcPc = (v, d) => qcSo((v || 0) * 100, d || 0) + '%';
+const qcDong = (v) => (Math.round((v || 0) / 100) * 100).toLocaleString('vi-VN') + 'đ';
+const qcTag = (c, t) => `<span class="qc-tag qc-${c}"><i></i>${t}</span>`;
+const qcFull = (e) => (e.qc + e.hh) / e.dt;
+const qcTen = (s) => esc(String(s || '').normalize('NFKC').trim()); // tên KOC hay dùng chữ kiểu 𝓗𝓾𝔂
+const qcThang = (ym) => (+ym.slice(5)) + '/' + ym.slice(0, 4);
+
+// phần lãi bị quảng cáo ăn; sàn không có lãi mà vẫn chạy quảng cáo → coi như vượt trần
+function qcAn(s){ return !s.qc ? 0 : (s.lai > 0 ? s.qc / s.lai : Infinity); }
+function qcDen(s){
+  if (!s.qc) return ['off', 'Không chạy'];
+  const p = qcAn(s);
+  return p < QC_TRAN.vang ? ['good', 'Xanh'] : p <= QC_TRAN.do ? ['mid', 'Vàng'] : ['bad', 'Đỏ'];
+}
+const qcAnChu = (s) => qcAn(s) === Infinity ? 'hơn cả' : qcPc(qcAn(s));
+
+function qcXep(e, tb){
+  if (e.don < QC_DON_TOI_THIEU) return (e.qc + e.hh >= 5e5 && (!e.dt || qcFull(e) > tb + 0.02)) ? 'dat' : 'it';
+  if (!e.dt) return 'it';
+  const p = qcFull(e);
+  return p <= tb - 0.01 ? 'tot' : p >= tb + 0.02 ? 'dat' : 'giu';
+}
+const QC_NHAN_KOC = { tot: ['good', 'Nên book thêm'], giu: ['off', 'Giữ như cũ'], dat: ['bad', 'Đang đắt'], it: ['off', 'Còn ít đơn'] };
+const QC_NHAN_VID = { tot: ['good', 'Nên làm thêm'], giu: ['off', 'Bình thường'], dat: ['bad', 'Đang đắt'], it: ['off', 'Còn ít đơn'] };
+
+function buildAdsScreenHTML(){
+  return `${qcStyle()}<div class="qc">
+  <div class="qc-top"><h2 class="qc-h1">Quảng cáo</h2><label id="qc-chon" hidden>Tháng <select id="qc-m"></select></label></div>
+  <div id="qc-body"><p class="up-status">Đang tải…</p></div></div><div id="qc-tip" role="status"></div>`;
+}
+
+async function refreshAds(){
+  const body = document.getElementById('qc-body');
+  if (!body) return;
+  try {
+    const rows = await sbFetch('monthly_reports?select=label'
+      + ',ttDt:data->tiktok->doanhThu,ttGv:data->tiktok->giaVon,ttPs:data->tiktok->phiSan'
+      + ',spDt:data->shopee->doanhThu,spGv:data->shopee->giaVon,spPs:data->shopee->phiSan'
+      + ',ttQc:data->tiktok->ads->chiPhi,spQc:data->shopee->ads->chiPhi'
+      + ',video:data->tiktok->ads->video,live:data->tiktok->ads->live,ct:data->tiktok->ads->noiDung->chiTietQc'
+      + ',cp:data->chiPhiVanHanh') || [];
+    const N = (v) => Number(v) || 0, d = {};
+    for (const r of rows){
+      const m = /^\d{2}\/(\d{2})\/(\d{4})/.exec(r.label || '');
+      if (!m) continue;
+      const cp = r.cp || {}, v = r.video || {}, l = r.live || {}, vat = 1 + TT_ADS_VAT;
+      const x = (o) => ({ ...o, qc: N(o.qc) * vat });
+      const ct = r.ct ? { ...r.ct, tongKoc: x(r.ct.tongKoc), khongDon: x(r.ct.khongDon), tongVideo: N(r.ct.tongVideo) * vat, koc: r.ct.koc.map(x), video: r.ct.video.map(x) } : null;
+      const san = (dt, gv, ps, qc) => ({ dt: N(dt), lai: N(dt) - N(gv) - N(ps), qc: N(qc) });
+      d[m[2] + '-' + m[1]] = {
+        tt: san(r.ttDt, r.ttGv, r.ttPs, r.video ? (N(v.chiPhiRong) + N(l.chiPhiRong)) * vat : r.ttQc),
+        // tháng không có file quảng cáo Shopee thì lấy số nhập tay
+        sp: san(r.spDt, r.spGv, r.spPs, N(r.spQc) || N(cp.adsKhac)),
+        video: { qc: N(v.chiPhiRong) * vat, dt: N(v.doanhThu), don: N(v.donSKU), phu: N(v.hoaHongLienKetUocTinh) },
+        live: { qc: N(l.chiPhiRong) * vat, dt: N(l.doanhThu), don: N(l.donSKU), phu: N(cp.luongLive) },
+        coFile: !!r.video, ct,
+      };
+    }
+    // bỏ các tháng đầu chưa có file quảng cáo (2025) — chưa đủ số để kết luận
+    let ks = Object.keys(d).sort();
+    const dau = ks.findIndex(k => d[k].coFile);
+    ks = dau < 0 ? [] : ks.slice(dau);
+    if (!ks.length){ body.innerHTML = '<p class="up-status">Chưa có tháng nào có file quảng cáo.</p>'; return; }
+    qcData = {}; ks.forEach(k => { qcData[k] = d[k]; });
+    if (!qcData[qcSel]) qcSel = ks[ks.length - 1];
+    document.getElementById('qc-m').innerHTML = ks.slice().reverse().map(k => `<option value="${k}">${qcThang(k)}</option>`).join('');
+    document.getElementById('qc-chon').hidden = false;
+    qcVe();
+  } catch (err){
+    console.error(err);
+    body.innerHTML = '<p class="up-status">Không tải được số quảng cáo: ' + esc(err.message) + '</p>';
+  }
+}
+
+function qcVe(){
+  const o = qcData[qcSel], ct = o.ct, ks = Object.keys(qcData).slice(-12);
+  document.getElementById('qc-m').value = qcSel;
+  const tb = ct && ct.tongKoc && ct.tongKoc.dt ? qcFull(ct.tongKoc) : 0;
+  const K = tb ? ct.koc.map(e => ({ ...e, x: qcXep(e, tb) })) : [];
+  const V = tb ? ct.video.filter(e => e.qc > 0).map(e => ({ ...e, x: qcXep(e, tb) })) : [];
+  const coQcVideo = o.video.qc > 0;
+
+  // ----- kết luận từng việc -----
+  const A = [];
+  for (const k of ['tt', 'sp']){
+    const s = o[k], c = qcDen(s)[0], tran = Math.max(0, s.lai * QC_TRAN.vang);
+    const kl = { good: 'Giữ, còn chỗ tăng', mid: 'Đừng tăng thêm', bad: 'Nên giảm', off: 'Không chạy' }[c];
+    A.push(['qc-tien', 'Tiền quảng cáo ' + QC_SAN[k], qcTag(c, kl), c === 'off' ? 'Tháng này không chạy quảng cáo.'
+      : `Quảng cáo ăn ${qcAnChu(s)} lãi, còn lại ${qcTr(s.lai - s.qc)}. ` + (c === 'good'
+        ? `Đang chi ${qcTr(s.qc)}, mức xanh tối đa là ${qcTr(tran)}.` : `Đang chi ${qcTr(s.qc)}, về ${qcTr(tran)} mới xanh.`)]);
+  }
+  const v = o.video, l = o.live;
+  const vd = v.don ? (v.qc + v.phu) / v.don : 0, ld = l.qc > 0 && l.don ? (l.qc + l.phu) / l.don : 0;
+  if (!ld) A.push(['qc-live', 'LIVE', qcTag(l.qc > 0 ? 'bad' : 'off', l.qc > 0 ? 'Chưa ra đơn' : 'Không chạy'), l.qc > 0 ? `Đã chi ${qcTr(l.qc)} mà chưa ra đơn nào.` : 'Tháng này không chạy quảng cáo LIVE.']);
+  else if (!vd) A.push(['qc-live', 'LIVE', qcTag('off', 'Chưa so được'), `Mỗi đơn tốn ${qcDong(ld)}, chưa có số video để so.`]);
+  else {
+    const r = ld / vd;
+    A.push(['qc-live', 'LIVE', r <= 1.1 ? qcTag('good', 'Đáng chạy tiếp') : r <= 1.4 ? qcTag('mid', 'Theo dõi thêm') : qcTag('bad', 'Đang đắt'), `Mỗi đơn tốn ${qcDong(ld)}, video tốn ${qcDong(vd)}.`]);
+  }
+  const thieuCt = coQcVideo && !ct ? 'Tháng này chưa có chi tiết từng video. Cần file Creative data của TikTok.' : '';
+  if (!tb){
+    const chu = thieuCt || 'Tháng này không có video nào chạy quảng cáo.', t = qcTag('off', thieuCt ? 'Chưa có số' : 'Không chạy');
+    A.push(['qc-koc', 'KOC', t, chu], ['qc-vid', 'Video', t, chu]);
+  } else {
+    const kt = K.filter(e => e.x === 'tot').sort((a, b) => b.don - a.don), kd = K.filter(e => e.x === 'dat').length;
+    A.push(['qc-koc', 'KOC', kt.length ? qcTag('good', kt.length + ' người nên book thêm') : qcTag('off', 'Chưa đủ số'),
+      (kt.length ? `Bán nhiều nhất trong nhóm này: ${kt.slice(0, 3).map(e => qcTen(e.ten)).join(', ')}.` : `Không ai vừa đủ ${QC_DON_TOI_THIEU} đơn vừa rẻ hơn trung bình.`) + (kd ? ` Có ${kd} người đang đắt.` : '')]);
+    const v1 = V[0], sh = v1 ? v1.qc / ct.tongVideo : 0, vt = V.filter(e => e.x === 'tot' && e !== v1).length;
+    A.push(['qc-vid', 'Video', !v1 ? qcTag('off', 'Không chạy') : sh >= 0.25 ? qcTag('mid', 'Dồn vào 1 video') : vt ? qcTag('good', vt + ' video nên làm thêm') : qcTag('off', 'Chưa đủ số'),
+      v1 ? `Video của ${qcTen(v1.tk)} một mình ăn ${qcPc(sh)} tiền quảng cáo video.` + (vt ? ` ${vt} video khác bán rẻ hơn trung bình.` : '') : 'Tháng này không có video nào chạy quảng cáo.']);
+  }
+
+  // ----- LIVE so với video -----
+  const mx = Math.max(vd, ld);
+  const hang = (t, e, tenPhu, g) => {
+    if (!g) return `<div class="qc-row"><div class="qc-rh"><b>${t}</b><span>${e.qc > 0 ? 'Chưa ra đơn' : 'Không chạy tháng này'}</span></div></div>`;
+    const a = e.qc / e.don, b = e.phu / e.don, w = x => x / mx * 100;
+    return `<div class="qc-row"><div class="qc-rh"><b>${t}: ${qcDong(g)} mỗi đơn</b><span>${e.don.toLocaleString('vi-VN')} đơn, chi phí bằng ${e.dt ? qcPc((e.qc + e.phu) / e.dt, 1) : '–'} doanh thu</span></div>
+      <div class="qc-seg" role="img" aria-label="${t}: quảng cáo ${qcDong(a)}, ${tenPhu} ${qcDong(b)}"><div class="qc-s1" data-t="${t}: quảng cáo ${qcDong(a)} mỗi đơn" style="width:${w(a)}%">${w(a) > 22 ? qcDong(a) : ''}</div>${b ? `<div class="qc-s2" data-t="${t}: ${tenPhu} ${qcDong(b)} mỗi đơn" style="width:${w(b)}%">${w(b) > 22 ? qcDong(b) : ''}</div>` : ''}</div></div>`;
+  };
+
+  document.getElementById('qc-body').innerHTML = `
+  <div class="qc-card qc-ans">${A.map(a => `<button type="button" data-go="${a[0]}"><span class="qc-q">${a[1]}</span>${a[2]}<span class="qc-w">${a[3]}</span></button>`).join('')}</div>
+
+  <h3 class="qc-h2" id="qc-tien">Tăng hay giảm tiền</h3>
+  <p class="qc-note">Mỗi sàn: quảng cáo ăn mất bao nhiêu phần lãi. Lãi ở đây là doanh thu trừ giá vốn, trừ phí sàn, chưa trừ lương và vật tư. Dưới 25% là xanh, 25–40% là vàng, trên 40% là đỏ. Tiền quảng cáo TikTok ở cả tab này đã gồm VAT 10%, Shopee chưa gồm VAT.</p>
+  <div class="qc-two">${['tt', 'sp'].map(k => {
+    const s = o[k], [c, t] = qcDen(s), p = qcAn(s);
+    return `<div class="qc-card qc-san qc-${c}"><div class="qc-st"><b>${QC_SAN[k]}</b>${qcTag(c, t)}</div>
+      <p class="qc-big">${p === Infinity ? 'Hết' : qcPc(p)} <small>lãi bị quảng cáo ăn</small></p>
+      <div class="qc-meter"><b style="width:${Math.min(100, p * 100)}%"></b><span style="left:25%"></span><span style="left:40%"></span><em style="left:25%">25%</em><em style="left:40%">40%</em></div>
+      <dl><dt>Lãi trước quảng cáo</dt><dd>${qcTr(s.lai)}</dd><dt>Tiền quảng cáo</dt><dd>${qcTr(s.qc)}</dd><dt>Lãi còn lại</dt><dd>${qcTr(s.lai - s.qc)}</dd><dt>Quảng cáo trên doanh thu</dt><dd>${qcPc(s.dt ? s.qc / s.dt : 0, 1)}</dd></dl></div>`;
+  }).join('')}</div>
+  <div class="qc-two qc-trend">${['tt', 'sp'].map(k => qcCot(k, ks)).join('')}</div>
+  <details><summary>Xem bảng số các tháng</summary><div class="qc-card qc-scroll"><table class="qc-tb"><thead><tr><th>Tháng</th>${['TikTok', 'Shopee'].map(t => `<th>${t}<br>lãi trước QC</th><th>${t}<br>tiền QC</th><th>${t}<br>lãi còn lại</th><th>${t}<br>% lãi bị ăn</th>`).join('')}</tr></thead>
+    <tbody>${Object.keys(qcData).map(m => `<tr><td>${qcThang(m)}</td>${['tt', 'sp'].map(k => { const s = qcData[m][k]; return `<td>${qcTr(s.lai)}</td><td>${qcTr(s.qc)}</td><td>${qcTr(s.lai - s.qc)}</td><td>${qcAn(s) === Infinity ? 'hết' : qcPc(qcAn(s))}</td>`; }).join('')}</tr>`).join('')}</tbody></table></div></details>
+
+  <h3 class="qc-h2" id="qc-live">LIVE có đáng chạy quảng cáo</h3>
+  <p class="qc-note">So bằng đủ chi phí cho mỗi đơn: video tốn tiền quảng cáo và hoa hồng KOC, LIVE tốn tiền quảng cáo và lương live. Hoa hồng là số TikTok ước tính.</p>
+  <div class="qc-card qc-cmp">${vd || ld ? hang('Video', v, 'hoa hồng KOC', vd) + hang('LIVE', l, 'lương live', ld)
+    + '<div class="qc-leg"><span><i class="qc-s1"></i>Tiền quảng cáo</span><span><i class="qc-s2"></i>Hoa hồng KOC (video) hoặc lương live (LIVE)</span></div>' : '<p>Tháng này không có đơn từ quảng cáo TikTok.</p>'}</div>
+
+  <h3 class="qc-h2" id="qc-koc">KOC nào nên book tiếp</h3>
+  ${tb ? `<p class="qc-note">Chi phí gồm tiền quảng cáo và hoa hồng ước tính. Trung bình ${ct.soKoc} KOC có chạy quảng cáo tháng này là ${qcPc(tb, 1)} doanh thu. Người có từ ${QC_DON_TOI_THIEU} đơn và rẻ hơn ít nhất 1 điểm thì nên book thêm, đắt hơn từ 2 điểm thì xem lại.</p>
+  <div class="qc-chips" id="qc-chips"></div><div class="qc-card qc-scroll" id="qc-kocb"></div>` : `<div class="qc-card qc-empty">${thieuCt || 'Tháng này không có KOC nào chạy quảng cáo.'}</div>`}
+
+  <h3 class="qc-h2" id="qc-vid">Video nào nên làm thêm</h3>
+  ${V.length ? `<p class="qc-note">${V.length} video tốn nhiều tiền nhất, chiếm ${qcPc(V.reduce((a, e) => a + e.qc, 0) / ct.tongVideo)} tiền quảng cáo video. Có ${ct.khongDon.so} video tiêu tiền mà chưa ra đơn, cộng lại ${qcTr(ct.khongDon.qc)}. Video của shop không mất hoa hồng, nhưng chưa tính công quay.</p>
+  <div class="qc-card qc-scroll">${qcBang('Video', V, true)}</div>` : `<div class="qc-card qc-empty">${thieuCt || 'Tháng này không có video nào chạy quảng cáo.'}</div>`}`;
+  if (tb) qcVeKoc(K);
+}
+
+function qcVeKoc(K){
+  const L = { all: 'Đủ đơn để xét', tot: 'Nên book thêm', giu: 'Giữ như cũ', dat: 'Đang đắt', it: 'Còn ít đơn' };
+  const chon = (k) => K.filter(e => k === 'all' ? e.x !== 'it' : e.x === k);
+  document.getElementById('qc-chips').innerHTML = Object.keys(L).map(k => `<button type="button" data-k="${k}" aria-pressed="${k === qcLoc}">${L[k]} (${chon(k).length})</button>`).join('');
+  const ds = chon(qcLoc);
+  document.getElementById('qc-kocb').innerHTML = ds.length ? qcBang('KOC', ds, false) : '<p class="qc-empty">Không có KOC nào trong nhóm này.</p>';
+}
+
+function qcBang(dau, ds, laVideo){
+  const N = laVideo ? QC_NHAN_VID : QC_NHAN_KOC;
+  const ten = (e) => {
+    if (!laVideo) return `<b>${qcTen(e.ten)}</b><small>${e.soVideo} video có chạy quảng cáo</small>`;
+    const chu = qcTen(e.tk) + (e.shop ? ' (video của shop)' : '');
+    // TikTok tự chuyển về đúng tài khoản theo ID bài, không cần biết @ của KOC
+    return (/^\d{10,}$/.test(e.id) ? `<a href="https://www.tiktok.com/@${e.shop ? 'sometime.official' : 'x'}/video/${e.id}" target="_blank" rel="noopener">${chu}</a>` : `<b>${chu}</b>`) + `<small>${qcTen(e.ten) || 'Không có chú thích'}</small>`;
+  };
+  const o = (l, v) => `<td data-l="${l}">${v}</td>`;
+  return `<table class="qc-tb qc-gap"><thead><tr><th>${dau}</th>${laVideo ? '<th>Ngày đăng</th>' : ''}<th>Đơn</th>${laVideo ? '' : '<th>Doanh thu</th>'}<th>Quảng cáo</th><th>Hoa hồng</th><th>Chi phí mỗi đơn</th><th>Chi phí trên<br>doanh thu</th><th class="qc-l">Gợi ý</th></tr></thead><tbody>`
+    + ds.map(e => `<tr><td class="qc-n">${ten(e)}</td>${laVideo ? o('Đăng', esc(e.ngay.split('-').reverse().join('/'))) : ''}${o('Đơn', e.don.toLocaleString('vi-VN'))}${laVideo ? '' : o('Doanh thu', qcTr(e.dt))}${o('Quảng cáo', qcTr(e.qc))}${o('Hoa hồng', e.hh ? qcTr(e.hh) : '–')}${o('Mỗi đơn', e.don ? qcDong((e.qc + e.hh) / e.don) : '–')}${o('Trên DT', e.dt ? qcPc(qcFull(e), 1) : '–')}<td class="qc-l">${qcTag(...N[e.x])}</td></tr>`).join('') + '</tbody></table>';
+}
+
+function qcCot(k, ks){
+  const W = 480, H = 210, x0 = 36, y0 = 172, h = 150, mx = 0.8, bw = (W - x0 - 44) / ks.length, Y = p => y0 - Math.min(p, mx + 0.05) / mx * h;
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${QC_SAN[k]}: phần lãi bị quảng cáo ăn theo tháng">`;
+  for (const g of [0, 0.2, 0.4, 0.6, 0.8]) s += `<line x1="${x0}" x2="${W - 44}" y1="${Y(g)}" y2="${Y(g)}" stroke="var(--line)"/><text x="${x0 - 6}" y="${Y(g) + 4}" text-anchor="end">${qcPc(g)}</text>`;
+  ks.forEach((m, i) => {
+    const p = qcAn(qcData[m][k]), x = x0 + i * bw + bw / 2, b = Math.min(20, bw - 6), t = Y(p), r = Math.min(4, y0 - t), ch = m === qcSel;
+    if (p > 0) s += `<path d="M${x - b / 2} ${y0}V${t + r}q0 ${-r} ${r} ${-r}H${x + b / 2 - r}q${r} 0 ${r} ${r}V${y0}Z" fill="${ch ? 'var(--accent)' : 'var(--ink-faint)'}"/>`;
+    if (ch) s += `<text class="qc-v" x="${x}" y="${t - 6}" text-anchor="middle">${p === Infinity ? 'hết' : qcPc(p)}</text>`;
+    s += `<text x="${x}" y="${y0 + 18}" text-anchor="middle"${ch ? ' class="qc-v"' : ''}>T${+m.slice(5)}</text>`;
+  });
+  for (const [g, a, b] of [[QC_TRAN.vang, 'Vàng', '25%'], [QC_TRAN.do, 'Đỏ', '40%']]) s += `<line x1="${x0}" x2="${W - 44}" y1="${Y(g)}" y2="${Y(g)}" stroke="var(--ink-soft)" stroke-width="1.5" stroke-dasharray="6 4"/><text x="${W - 40}" y="${Y(g) - 1}">${a}</text><text x="${W - 40}" y="${Y(g) + 12}">${b}</text>`;
+  ks.forEach((m, i) => { const q = qcData[m][k]; s += `<rect class="qc-hit" data-m="${m}" data-t="${QC_SAN[k]} ${qcThang(m)}: quảng cáo ${qcTr(q.qc)} trên ${qcTr(q.lai)} lãi" x="${x0 + i * bw}" y="10" width="${bw}" height="${H - 12}"/>`; });
+  return `<div class="qc-card qc-chart"><b>${QC_SAN[k]}: phần lãi bị quảng cáo ăn</b>${s}</svg></div>`;
+}
+
+function wireAds(){
+  const sc = document.getElementById('screen-ads'), tip = document.getElementById('qc-tip');
+  const doi = (m) => { qcSel = m; qcLoc = 'all'; tip.style.display = 'none'; qcVe(); };
+  sc.addEventListener('change', (e) => { if (e.target.id === 'qc-m') doi(e.target.value); });
+  sc.addEventListener('click', (e) => {
+    const go = e.target.closest('[data-go]'), cot = e.target.closest('[data-m]'), loc = e.target.closest('[data-k]');
+    if (go) document.getElementById(go.dataset.go).scrollIntoView({ behavior: 'smooth' });
+    else if (cot) doi(cot.dataset.m);
+    else if (loc){
+      qcLoc = loc.dataset.k;
+      const ct = qcData[qcSel].ct, tb = qcFull(ct.tongKoc);
+      qcVeKoc(ct.koc.map(x => ({ ...x, x: qcXep(x, tb) })));
+      sc.querySelector(`[data-k="${qcLoc}"]`).focus();
+    }
+  });
+  const an = () => { tip.style.display = 'none'; };
+  sc.addEventListener('pointerleave', an);
+  sc.addEventListener('pointermove', (e) => {
+    const t = e.target.closest('[data-t]');
+    if (!t){ an(); return; }
+    tip.textContent = t.dataset.t; tip.style.display = 'block';
+    tip.style.left = Math.min(e.clientX + 14, innerWidth - tip.offsetWidth - 8) + 'px';
+    tip.style.top = Math.max(8, e.clientY - tip.offsetHeight - 12) + 'px';
+  });
+}
+
+function qcStyle(){
+  return `<style>
+  .qc{--qc-a:#257de0;--qc-b:#f47230;font-size:14px;line-height:1.5}
+  .qc p{margin:0}.qc-top{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin:4px 0 16px}
+  .qc-h1{font-size:22px;margin:0}.qc-h2{font-size:18px;margin:40px 0 4px;scroll-margin-top:12px}
+  .qc-note{color:var(--ink-soft);font-size:13px;max-width:72ch;margin-bottom:14px!important}
+  .qc select,.qc-chips button{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line-strong);border-radius:8px;padding:9px 12px;min-height:40px;cursor:pointer}
+  .qc select{font-weight:700;font-size:16px}.qc :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .qc-card{background:var(--surface);border:1px solid var(--line);border-radius:10px;min-width:0}
+  .qc-ans{overflow:hidden}.qc-ans button{display:grid;grid-template-columns:180px 180px 1fr;gap:16px;width:100%;padding:14px 18px;font:inherit;color:inherit;text-align:left;background:none;border:0;border-top:1px solid var(--line);align-items:baseline;cursor:pointer}
+  .qc-ans button:first-child{border-top:0}.qc-ans button:hover{background:var(--surface-soft)}.qc-q{color:var(--ink-soft)}
+  .qc-tag{display:inline-flex;align-items:center;gap:7px;font-weight:600;white-space:nowrap}.qc-tag i{width:10px;height:10px;border-radius:50%;flex:none;background:var(--qc-c)}
+  .qc-tag.qc-bad i{border-radius:2px}.qc-tag.qc-mid i{border-radius:2px;transform:rotate(45deg) scale(.85)}.qc-tag.qc-off i{background:none;border:2px solid var(--qc-c)}
+  .qc-good{--qc-c:var(--good)}.qc-mid{--qc-c:var(--proc)}.qc-bad{--qc-c:var(--warn)}.qc-off{--qc-c:var(--ink-faint)}
+  .qc-two{display:grid;grid-template-columns:1fr 1fr;gap:16px}.qc-trend{margin-top:16px}
+  .qc-san{padding:18px}.qc-st{display:flex;justify-content:space-between;gap:12px}
+  .qc-big{font-size:32px;font-weight:700;line-height:1.2;margin-top:8px!important}.qc-big small{font-size:14px;font-weight:400;color:var(--ink-soft)}
+  .qc-meter{position:relative;height:10px;border-radius:5px;background:var(--surface-soft);margin:12px 0 36px}.qc-meter b{display:block;height:100%;border-radius:5px;background:var(--qc-c)}
+  .qc-meter span{position:absolute;top:-3px;height:16px;border-left:1.5px solid var(--ink-soft)}.qc-meter em{position:absolute;top:14px;font-style:normal;font-size:12px;color:var(--ink-soft);transform:translateX(-50%)}
+  .qc dl{display:grid;grid-template-columns:1fr auto;gap:5px 12px;margin:0}.qc dt{color:var(--ink-soft)}.qc dd{margin:0;text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+  .qc-chart{padding:16px 18px 10px}.qc-chart svg{display:block;width:100%;height:auto;margin-top:8px}.qc-chart text{font-size:12px;fill:var(--ink-soft)}.qc-chart .qc-v{fill:var(--ink);font-weight:700}.qc-hit{fill:transparent;cursor:pointer}
+  .qc-cmp{padding:18px}.qc-row{margin-bottom:18px}.qc-rh{display:flex;justify-content:space-between;gap:4px 12px;margin-bottom:6px;flex-wrap:wrap}
+  .qc-seg{display:flex;gap:2px;height:28px}.qc-seg div{border-radius:4px;color:#fff;padding-left:8px;line-height:28px;font-size:13px;font-weight:600;white-space:nowrap;min-width:0}
+  .qc-s1{background:var(--qc-a)}.qc-s2{background:var(--qc-b)}.qc-seg .qc-s2{color:#0b0b0b}
+  .qc-leg{display:flex;gap:6px 18px;flex-wrap:wrap;font-size:13px;color:var(--ink-soft)}.qc-leg span{display:flex;align-items:center;gap:7px}.qc-leg i{width:10px;height:10px;border-radius:3px;flex:none}
+  .qc-chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.qc-chips button{padding:6px 12px}.qc-chips button[aria-pressed=true]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);font-weight:600}
+  .qc-scroll{overflow-x:auto}.qc-tb{border-collapse:collapse;width:100%}.qc-tb th,.qc-tb td{padding:10px 12px;text-align:right;border-top:1px solid var(--line);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .qc-tb thead th{border-top:0;font-size:12.5px;font-weight:600;color:var(--ink-soft);vertical-align:bottom}.qc-tb th:first-child,.qc-tb td:first-child{text-align:left;padding-left:18px}.qc-tb th.qc-l,.qc-tb td.qc-l{text-align:left;padding-right:18px}
+  .qc-tb td.qc-n{white-space:normal;min-width:190px;max-width:330px;overflow-wrap:anywhere}.qc-n a{color:var(--accent);font-weight:600}.qc-n small{display:block;color:var(--ink-soft);font-size:12.5px}
+  .qc details{margin-top:12px}.qc summary{cursor:pointer;color:var(--accent);padding:8px 0}.qc-empty{padding:20px 18px!important;color:var(--ink-soft)}
+  #qc-tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--bg);border-radius:8px;padding:8px 11px;font-size:13px;display:none;z-index:99;max-width:240px}
+  @media(max-width:760px){.qc-two{grid-template-columns:minmax(0,1fr)}.qc-ans button{grid-template-columns:1fr auto;gap:4px 12px;padding:13px 16px}.qc-w{grid-column:1/-1}
+   .qc-gap thead{display:none}.qc-gap,.qc-gap tbody{display:block}.qc-gap tr{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px;padding:12px 16px;border-top:1px solid var(--line)}.qc-gap tr:first-child{border-top:0}
+   .qc-gap td,.qc-gap td:first-child,.qc-gap td.qc-l{display:flex;justify-content:space-between;gap:8px;border:0;padding:0;font-weight:600}.qc-gap td::before{content:attr(data-l);color:var(--ink-soft);font-weight:400}
+   .qc-gap td.qc-n{display:block;grid-column:1/-1;max-width:none}.qc-gap td.qc-n::before,.qc-gap td.qc-l::before{content:none}.qc-gap td.qc-l{grid-column:1/-1}.qc-n small{font-weight:400}}
+  </style>`;
+}

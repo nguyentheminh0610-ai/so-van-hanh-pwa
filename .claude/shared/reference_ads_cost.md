@@ -300,6 +300,6 @@ tiền, KOC nào book tiếp, video nào làm thêm, LIVE có đáng chạy.
 - **So KOC/video bằng (tiền quảng cáo + hoa hồng ước tính) ÷ doanh thu, không so bằng ROI.** Từ 20 đơn
   mới xét; rẻ hơn trung bình KOC tháng đó ít nhất 1 điểm % = nên book thêm, đắt hơn từ 2 điểm = đang đắt.
 - **LIVE phải cộng lương live, video phải cộng hoa hồng** rồi mới so giá mỗi đơn. Chỉ so tiền quảng cáo
-  thì tưởng LIVE đắt gấp đôi, trong khi T11/2026 cả hai cùng khoảng 25.100đ/đơn.
+  thì tưởng LIVE đắt gấp đôi, trong khi T11/2026 LIVE 27.100đ, video 26.200đ mỗi đơn (đã gồm VAT 10%).
 - Chi tiết KOC/video lưu ở `data.tiktok.ads.noiDung.chiTietQc`, tự có khi tính tháng với file Creative data.
 - Chưa làm: số theo tuần và tin Telegram cảnh báo tuần.
