@@ -33,7 +33,15 @@
      Lãi sau thuê   = Lãi gộp ước − Tiền thuê
      ROI bạn live   = Lãi sau thuê ÷ Tiền thuê   (1đ thuê sinh thêm bao nhiêu đ lãi)
      GMV hoà vốn/giờ = đơn giá ca ÷ (tỷ lệ HT × biên gộp − hoa hồng)
-     ROI kênh LIVE  = (Lãi gộp ước − Tiền thuê − QC GMV Max LIVE) ÷ (Tiền thuê + QC LIVE)
+     --- Bổ sung 29/12/2026 (chủ shop: "cộng cả tiền quảng cáo, 2 chỉ số chưa gồm QC và
+     đã gồm QC") ---
+     QC LIVE        = Chi phí ròng file "Live campaign data" (GMV Max LIVE) × (1 + VAT 10%)
+                      — cùng quy ước tiền quảng cáo của sổ (computeTiktokAds, calc.js).
+                      Nguồn: bản ghi tháng đã chốt → file kéo vào tab (lưu Storage
+                      live-shop/<tháng>.ads.json) → số gõ tay ở Tham số. File QC chỉ có
+                      TỔNG theo kỳ, không có theo ngày → theo ngày PHÂN BỔ theo GMV LIVE.
+     ROI đã gồm QC  = (Lãi gộp ước − Tiền thuê − QC LIVE) ÷ (Tiền thuê + QC LIVE)
+     GMV hoà vốn/giờ (gồm QC) = đơn giá ca ÷ (tỷ lệ HT × biên − hoa hồng − QC LIVE ÷ GMV LIVE)
    Lưu ý ghi ngay trên màn hình: ROI này gán TOÀN BỘ GMV phiên live cho bạn
    live (không tách phần khách vốn sẽ mua dù không live) — là CẬN TRÊN. Nhìn
    xu hướng GMV/giờ qua các tháng để đánh giá bạn ấy công bằng hơn.
@@ -51,7 +59,9 @@ const LV = {
   thang: null,
   san: {},          // 'YYYY-MM' → { status, nguon, theoNgay, tong, tuNgay, denNgay, err, tenFile }
   liveFile: {},     // 'YYYY-MM' → { status, sessions, theoNgay, err, tenFile, headers }
-  override: {},     // { donGiaCa, hoaHong, bien, tyLeHT } — null/undefined = tự
+  ads: {},          // 'YYYY-MM' → { status:'ok'|'none', chiPhiRong, doanhThu, donSKU, nguon:'thang'|'keo-tha'|'da-luu', tenFile, ky }
+  override: {},     // { donGiaCa, hoaHong, bien, tyLeHT, qcLive(đ chưa VAT) } — null/undefined = tự
+  dropMsg: '',      // câu trạng thái của ô kéo file (giữ qua các lần vẽ lại)
   loading: false, err: null,
 };
 
@@ -174,6 +184,20 @@ async function lvDamBaoSan(key){
         LV.san[key] = { status: 'err', err: err.message || String(err), nguon: 'file-thang', tenFile: f.name };
       }
     }
+  }
+  if (!LV.ads[key]){
+    LV.ads[key] = { status: 'loading' };
+    let a = null;
+    try {
+      const res = await fetch(sbStoragePublicUrl(LV_STORAGE_PREFIX + key + '.ads.json'), { cache: 'no-cache' });
+      if (res.ok){ const j = await res.json(); a = Object.assign({ status: 'ok', nguon: 'da-luu' }, j); }
+    } catch (e){ /* chưa có */ }
+    if (!a){
+      const mo = LV.months && LV.months[key];
+      if (mo && mo.adsLive && lvNum(mo.adsLive.chiPhiRong) !== null)
+        a = { status: 'ok', nguon: 'thang', chiPhiRong: Number(mo.adsLive.chiPhiRong), doanhThu: lvNum(mo.adsLive.doanhThu), donSKU: lvNum(mo.adsLive.donSKU), tenFile: 'file Live campaign data của tháng đã chốt' };
+    }
+    LV.ads[key] = a || { status: 'none' };
   }
   if (!LV.liveFile[key]){
     LV.liveFile[key] = { status: 'loading' };
@@ -343,8 +367,8 @@ function lvGomLiveTheoNgay(sessions, key){
 }
 
 async function lvNhanFileKeoTha(file){
-  const st = document.getElementById('lv-drop-status');
-  const say = (t) => { if (st) st.textContent = t; };
+  // renderLive() vẽ lại cả ô kéo file → phải lưu câu trạng thái vào LV.dropMsg và tìm lại phần tử mỗi lần
+  const say = (t) => { LV.dropMsg = t; const st = document.getElementById('lv-drop-status'); if (st) st.textContent = t; };
   say('Đang đọc "' + file.name + '"…');
   try {
     const ok = await window.__xlsxReady;
@@ -352,6 +376,33 @@ async function lvNhanFileKeoTha(file){
     // Nhận biết: file đơn hàng TikTok (sheet OrderSKUList) hay file Danh sách LIVE
     let wb = null;
     if (!/\.csv$/i.test(file.name)) wb = await readWorkbook(file);
+    // File "Live campaign data" (QC GMV Max LIVE): dòng 1 có "ID chiến dịch" + "Số lượt xem phiên LIVE" (cùng luật detectFile của calc.js)
+    if (wb){
+      const aoa0 = sheetToAOA(getSheet(wb));
+      const h0 = new Set((aoa0[0] || []).map(c => nfc(String(c === null || c === undefined ? '' : c)).trim()));
+      if (h0.has('ID chiến dịch')){
+        if (!h0.has('Số lượt xem phiên LIVE')) throw new Error('Đây là file quảng cáo GMV Max nhưng KHÔNG phải bản LIVE (thiếu cột "Số lượt xem phiên LIVE") — xuất lại ở tab LIVE GMV Max.');
+        const warns = [];
+        const qc = parseTiktokAdsCampaign(aoa0, 'LIVE', warns);
+        if (!qc) throw new Error(warns.join(' ') || 'Không đọc được file quảng cáo LIVE.');
+        // kỳ của file: lấy từ tên file "Live campaign data 2026-12-01 - 2026-12-28" / "...-2026-12-01---2026-12-28"
+        const mk = file.name.match(/(\d{4})-(\d{2})-(\d{2})\D+(\d{4})-(\d{2})-(\d{2})/);
+        const key = mk ? (mk[1] + '-' + mk[2]) : LV.thang;
+        const rec = { chiPhiRong: qc.chiPhiRong, chiPhiGop: qc.chiPhi, doanhThu: qc.doanhThu, donSKU: qc.donSKU, soChienDich: qc.soChienDich,
+          ky: mk ? (mk[3] + '/' + mk[2] + ' → ' + mk[6] + '/' + mk[5]) : null, tenFile: file.name, luuLuc: new Date().toISOString() };
+        LV.ads[key] = Object.assign({ status: 'ok', nguon: 'keo-tha' }, rec);
+        if (lvCacThang().includes(key) && key !== LV.thang){ LV.thang = key; lvSavePrefs(); }
+        renderLive();
+        say(`Đã đọc QC LIVE ${lvTenThang(key)}: chi phí ròng ${fmtVND(qc.chiPhiRong)} (${qc.soChienDich} chiến dịch${rec.ky ? ', kỳ ' + rec.ky : ''}) → ${fmtVND(qc.chiPhiRong * (1 + TT_ADS_VAT))} gồm VAT. Đang lưu…`);
+        try {
+          await sbStorageUpload(LV_STORAGE_PREFIX + key + '.ads.json', new Blob([JSON.stringify(rec)], { type: 'application/json' }));
+          LV.ads[key].nguon = 'da-luu';
+          say(`Đã đọc và lưu QC LIVE ${lvTenThang(key)}: ${fmtVND(qc.chiPhiRong)} chưa VAT → ${fmtVND(qc.chiPhiRong * (1 + TT_ADS_VAT))} gồm VAT${rec.ky ? ' (kỳ ' + rec.ky + ')' : ''}.`);
+        } catch (e){ say(`Đã đọc QC LIVE nhưng KHÔNG lưu được lên Storage (${e.message}) — chỉ dùng trên máy này.`); }
+        renderLive();
+        return;
+      }
+    }
     if (wb && wb.SheetNames.some(sn => nfc(sn) === 'OrderSKUList')){
       // file đơn hàng → đối chiếu theo tháng đang xem (hoặc tháng có nhiều đơn nhất trong file)
       let key = LV.thang;
@@ -399,8 +450,15 @@ function lvThamSo(key){
   const ts = {
     donGiaCa: lvNum(o.donGiaCa) !== null ? Number(o.donGiaCa) : (ct.donGiaCa || 100000),
     hoaHong: lvNum(o.hoaHong) !== null ? Number(o.hoaHong) / 100 : (ct.hoaHong !== undefined ? ct.hoaHong : 0.01),
-    bien: null, tyLeHT: null, nguonBien: null, tuDong: { donGiaCa: ct.donGiaCa || 100000, hoaHong: ct.hoaHong !== undefined ? ct.hoaHong : 0.01, bien: null, tyLeHT: null },
+    bien: null, tyLeHT: null, nguonBien: null, tuDong: { donGiaCa: ct.donGiaCa || 100000, hoaHong: ct.hoaHong !== undefined ? ct.hoaHong : 0.01, bien: null, tyLeHT: null, qcLiveRong: null },
+    qcLiveRong: null, qcLive: 0, nguonQc: null, vat: (typeof TT_ADS_VAT !== 'undefined') ? TT_ADS_VAT : 0.1,
   };
+  // QC GMV Max LIVE (chưa VAT): file đã lưu / tháng đã chốt / gõ tay
+  const a = LV.ads[key];
+  if (a && a.status === 'ok' && lvNum(a.chiPhiRong) !== null){ ts.tuDong.qcLiveRong = Number(a.chiPhiRong); ts.nguonQc = a.nguon; }
+  ts.qcLiveRong = lvNum(o.qcLive) !== null ? Number(o.qcLive) : ts.tuDong.qcLiveRong;
+  if (lvNum(o.qcLive) !== null) ts.nguonQc = 'nhap-tay';
+  ts.qcLive = ts.qcLiveRong ? ts.qcLiveRong * (1 + ts.vat) : 0;
   // biên gộp + tỷ lệ hoàn thành: tháng đang xem, không có thì tháng gần nhất trước đó có số
   const keys = Object.keys(LV.months || {}).sort();
   let src = null;
@@ -448,6 +506,7 @@ function lvTinhThang(key){
     const laiGop = (ts.bien !== null && ts.tyLeHT !== null) ? gmvTinh * ts.tyLeHT * ts.bien : null;
     const laiSau = laiGop === null ? null : laiGop - chiPhi;
     const roi = (laiSau !== null && chiPhi > 0) ? laiSau / chiPhi : null;
+    const gmvTinhTTNgay = gmvTinh - gmvKhaiSP; // để phân bổ QC theo GMV LIVE TikTok
     const gioSan = l ? l.gio : null;
     const co = []; // cờ
     if (coKhai && ca > 0 && sanBiet && !coSan) co.push({ loai: 'warn', text: 'Khai có live nhưng sàn không có đơn LIVE nào của shop trong ngày' });
@@ -468,7 +527,7 @@ function lvTinhThang(key){
     tong.caKhai += ca; tong.gmvKhaiTT += gmvKhaiTT; tong.gmvKhaiSP += gmvKhaiSP;
     if (s){ tong.gmvSan += s.gmv; tong.donSan += s.soDon; tong.gioCoDon += s.gioCoDon; }
     if (l) tong.gioSan += l.gio;
-    rows.push({ d, thu: k ? k.thu : '', ca, k, s, sanBiet, l, gmvKhaiTT, gmvKhaiSP, gmvSanTT, gmvTinh, chiPhi, laiGop, laiSau, roi, gioSan, co });
+    rows.push({ d, thu: k ? k.thu : '', ca, k, s, sanBiet, l, gmvKhaiTT, gmvKhaiSP, gmvSanTT, gmvTinh, gmvTinhTTNgay, chiPhi, laiGop, laiSau, roi, gioSan, co });
   }
   // tổng tháng
   const gmvSanThang = san ? san.tong.gmv : (mo && mo.segLive && mo.segLive.gmv ? mo.segLive.gmv : null);
@@ -484,9 +543,23 @@ function lvTinhThang(key){
   const gioDung = lf ? tong.gioSan : tong.caKhai;
   const gmvMoiGio = gioDung > 0 ? gmvTinh / gioDung : null;
   const hoaVonGio = (ts.bien !== null && ts.tyLeHT !== null && ts.tyLeHT * ts.bien > ts.hoaHong) ? ts.donGiaCa / (ts.tyLeHT * ts.bien - ts.hoaHong) : null;
-  const adsLive = mo && mo.adsLive && lvNum(mo.adsLive.chiPhi) ? Number(mo.adsLive.chiPhi) : 0;
-  const roiKenh = (laiGop !== null && (chiPhi + adsLive) > 0) ? (laiGop - chiPhi - adsLive) / (chiPhi + adsLive) : null;
-  return { key, ts, rows, tong, san, lf, mo, gmvSanThang, coSanThang, gmvTinh, gmvKhai, chiPhi, dtThuc, laiGop, laiSau, roi, gioDung, gmvMoiGio, hoaVonGio, adsLive, roiKenh, tongLuongSheet: ct.tongLuongSheet || null };
+  // --- đã gồm quảng cáo GMV Max LIVE (gồm VAT) ---
+  const qcLive = ts.qcLive || 0;
+  const chiPhiQc = chiPhi + qcLive;
+  const laiSauQc = laiGop === null ? null : laiGop - chiPhiQc;
+  const roiQc = (laiSauQc !== null && chiPhiQc > 0) ? laiSauQc / chiPhiQc : null;
+  const qcTyLe = gmvTinhTT > 0 ? qcLive / gmvTinhTT : 0;           // QC ăn bao nhiêu % GMV LIVE
+  const mauQc = (ts.bien !== null && ts.tyLeHT !== null) ? ts.tyLeHT * ts.bien - ts.hoaHong - qcTyLe : null;
+  const hoaVonGioQc = (mauQc !== null && mauQc > 0) ? ts.donGiaCa / mauQc : null;
+  // phân bổ QC theo ngày theo GMV LIVE TikTok của ngày (file QC chỉ có tổng kỳ)
+  const tongGmvNgay = rows.reduce((a, r) => a + (r.gmvTinhTTNgay || 0), 0);
+  for (const r of rows){
+    r.qc = (qcLive && tongGmvNgay > 0) ? qcLive * (r.gmvTinhTTNgay || 0) / tongGmvNgay : 0;
+    r.laiSauQc = r.laiGop === null ? null : r.laiGop - r.chiPhi - r.qc;
+    r.roiQc = (r.laiSauQc !== null && (r.chiPhi + r.qc) > 0) ? r.laiSauQc / (r.chiPhi + r.qc) : null;
+  }
+  return { key, ts, rows, tong, san, lf, mo, gmvSanThang, coSanThang, gmvTinh, gmvTinhTT, gmvKhai, chiPhi, dtThuc, laiGop, laiSau, roi, gioDung, gmvMoiGio, hoaVonGio,
+    qcLive, qcTyLe, chiPhiQc, laiSauQc, roiQc, hoaVonGioQc, tongLuongSheet: ct.tongLuongSheet || null };
 }
 
 // ---------- vẽ ----------
@@ -523,13 +596,14 @@ function renderLive(){
   const san = LV.san[key] || { status: 'none' };
   const lf = LV.liveFile[key] || { status: 'none' };
 
-  // --- KPI ---
-  const roiCls = T.roi === null ? '' : (T.roi >= 1 ? 'kpi-good' : (T.roi < 0 ? 'kpi-warn' : ''));
+  // --- KPI: 2 cột chưa gồm QC / đã gồm QC ---
+  const cls = (v) => v === null ? '' : (v >= 1 ? 'kpi-good' : (v < 0 ? 'kpi-warn' : ''));
+  const coQc = !!T.qcLive;
   const kpi = `<div class="kpi-row lv-kpi">
-    <div class="kpi-tile ${roiCls}"><div class="k-label">ROI bạn live · ${lvTenThang(key)}</div><div class="k-value">${lvLan(T.roi)}</div><div class="k-sub">${T.roi === null ? 'chưa có biên lãi (chưa chốt tháng nào có giá vốn)' : 'mỗi 1đ thuê sinh thêm ' + T.roi.toLocaleString('vi-VN', { maximumFractionDigits: 1 }) + 'đ lãi gộp sau khi trừ tiền thuê · ' + fmtPct(T.roi, 0)}</div></div>
-    <div class="kpi-tile"><div class="k-label">Tiền thuê tháng</div><div class="k-value">${lvTr(T.chiPhi)}</div><div class="k-sub">${fmtVND(ts.donGiaCa)} × ${T.tong.caKhai.toLocaleString('vi-VN')} ca + ${fmtPct(ts.hoaHong, 0)} × ${lvTr(T.gmvKhai)} GMV khai${T.tongLuongSheet && Math.abs(T.tongLuongSheet - T.chiPhi) > 1000 ? ' · <b class="lv-warn-t">sheet đang tính ' + fmtVND(T.tongLuongSheet) + '</b>' : ''}</div></div>
-    <div class="kpi-tile"><div class="k-label">Lãi gộp ước từ live</div><div class="k-value">${lvTr(T.laiGop)}</div><div class="k-sub">GMV ${lvTr(T.gmvTinh)} ${T.coSanThang ? '(sàn ghi)' : '(bạn live khai)'} × HT ${ts.tyLeHT === null ? '—' : fmtPct(ts.tyLeHT, 0)} × biên ${ts.bien === null ? '—' : fmtPct(ts.bien, 1)}${T.laiSau !== null ? ' → còn <b>' + lvTr(T.laiSau) + '</b> sau tiền thuê' : ''}</div></div>
-    <div class="kpi-tile"><div class="k-label">GMV mỗi giờ live</div><div class="k-value">${T.gmvMoiGio === null ? '—' : lvTr(T.gmvMoiGio)}</div><div class="k-sub">${T.lf ? 'theo ' + lvGio(T.gioDung) + ' sàn ghi' : 'theo ' + T.tong.caKhai.toLocaleString('vi-VN') + ' ca khai'}${T.hoaVonGio !== null ? ' · hoà vốn từ <b>' + lvTr(T.hoaVonGio) + '/giờ</b>' : ''}${T.adsLive ? ' · gồm cả QC LIVE ' + lvTr(T.adsLive) + ' thì ROI kênh LIVE ' + lvLan(T.roiKenh) : ''}</div></div>
+    <div class="kpi-tile ${cls(T.roi)}"><div class="k-label">ROI bạn live · CHƯA gồm QC</div><div class="k-value">${lvLan(T.roi)}</div><div class="k-sub">${T.roi === null ? 'chưa có biên lãi (chưa chốt tháng nào có giá vốn)' : 'lãi gộp ' + lvTr(T.laiGop) + ' − thuê ' + lvTr(T.chiPhi) + ' = <b>' + lvTr(T.laiSau) + '</b> · ' + fmtPct(T.roi, 0)}</div></div>
+    <div class="kpi-tile ${coQc ? cls(T.roiQc) : ''}"><div class="k-label">ROI · ĐÃ gồm QC GMV Max LIVE</div><div class="k-value">${coQc ? lvLan(T.roiQc) : '—'}</div><div class="k-sub">${coQc ? 'lãi gộp ' + lvTr(T.laiGop) + ' − thuê ' + lvTr(T.chiPhi) + ' − QC ' + lvTr(T.qcLive) + ' = <b>' + lvTr(T.laiSauQc) + '</b> · ' + fmtPct(T.roiQc, 0) : 'chưa có tiền QC LIVE tháng này — kéo file "Live campaign data" vào ô dưới hoặc gõ ở Tham số'}</div></div>
+    <div class="kpi-tile"><div class="k-label">Chi phí: thuê${coQc ? ' + QC LIVE' : ''}</div><div class="k-value">${lvTr(coQc ? T.chiPhiQc : T.chiPhi)}</div><div class="k-sub">thuê ${lvTr(T.chiPhi)} = ${fmtVND(ts.donGiaCa)} × ${T.tong.caKhai.toLocaleString('vi-VN')} ca + ${fmtPct(ts.hoaHong, 0)} × ${lvTr(T.gmvKhai)} GMV khai${coQc ? ' · QC ' + lvTr(T.qcLive) + ' (= ' + lvTr(ts.qcLiveRong) + ' + VAT ' + fmtPct(ts.vat, 0) + ', ' + fmtPct(T.qcTyLe, 1) + ' GMV)' : ''}${T.tongLuongSheet && Math.abs(T.tongLuongSheet - T.chiPhi) > 1000 ? ' · <b class="lv-warn-t">sheet đang tính ' + fmtVND(T.tongLuongSheet) + '</b>' : ''}</div></div>
+    <div class="kpi-tile"><div class="k-label">GMV mỗi giờ live</div><div class="k-value">${T.gmvMoiGio === null ? '—' : lvTr(T.gmvMoiGio)}</div><div class="k-sub">GMV ${lvTr(T.gmvTinh)} ${T.coSanThang ? '(sàn ghi)' : '(bạn live khai)'} ÷ ${T.lf ? lvGio(T.gioDung) + ' sàn ghi' : T.tong.caKhai.toLocaleString('vi-VN') + ' ca khai'}${T.hoaVonGio !== null ? ' · hoà vốn từ <b>' + lvTr(T.hoaVonGio) + '/giờ</b>' + (coQc ? (T.hoaVonGioQc !== null ? ' (gồm QC: <b>' + lvTr(T.hoaVonGioQc) + '/giờ</b>)' : ' (gồm QC: không hoà vốn được)') : '') : ''}</div></div>
   </div>`;
 
   // --- tham số ---
@@ -541,6 +615,7 @@ function renderLive(){
       ${inp('hoaHong', 'Hoa hồng trên GMV', o.hoaHong, Math.round(ts.tuDong.hoaHong * 10000) / 100, '%', 'từ sheet lương live')}
       ${inp('bien', 'Biên lãi gộp TikTok', o.bien, ts.tuDong.bien === null ? '' : Math.round(ts.tuDong.bien * 1000) / 10, '%', ts.nguonBien ? '(DT − giá vốn − phí sàn) ÷ DT · tháng ' + lvTenThang(ts.nguonBien) + (ts.nguonBien !== key ? ' (tháng gần nhất đã chốt)' : '') : 'chưa có tháng nào chốt giá vốn')}
       ${inp('tyLeHT', 'Tỷ lệ đơn hoàn thành', o.tyLeHT, ts.tuDong.tyLeHT === null ? '' : Math.round(ts.tuDong.tyLeHT * 1000) / 10, '%', 'doanh thu ÷ GMV đặt TikTok · phần GMV live không về được tiền')}
+      ${inp('qcLive', 'QC GMV Max LIVE tháng (chưa VAT)', o.qcLive, ts.tuDong.qcLiveRong === null ? '' : Math.round(ts.tuDong.qcLiveRong), 'đ', ts.nguonQc === 'nhap-tay' ? 'đang dùng số gõ tay · sổ tự cộng VAT ' + fmtPct(ts.vat, 0) : ts.nguonQc ? 'từ ' + (ts.nguonQc === 'thang' ? 'tháng đã chốt' : 'file Live campaign data đã kéo') + ' · sổ tự cộng VAT ' + fmtPct(ts.vat, 0) : 'chưa có — lấy "Chi phí ròng" ở Seller Center → Quảng cáo → LIVE GMV Max, kỳ 1 → hôm nay')}
     </div></div>`;
 
   // --- đối chiếu ---
@@ -552,8 +627,13 @@ function renderLive(){
   let lfTxt;
   if (lf.status === 'ok') lfTxt = `<span class="lv-ok">✓ Thời lượng: file Danh sách LIVE (${esc(lf.tenFile || '')}${lf.nguon === 'da-luu' ? ', đã lưu' : ''}) — ${lf.tong.soPhien} buổi, ${lvGio(lf.tong.gio)}, GMV ${lvTr(lf.tong.gmv)}</span>`;
   else lfTxt = `<span class="lv-faint">Chưa có file "Danh sách LIVE" của shop cho tháng này → cột giờ sàn chỉ là <b>khung giờ có đơn</b> (cận dưới). Muốn chắc số giờ: Seller Center → Dữ liệu → LIVE → xuất danh sách buổi LIVE theo kỳ → kéo vào ô dưới.</span>`;
+  const a = LV.ads[key] || { status: 'none' };
+  let qcTxt;
+  if (ts.nguonQc === 'nhap-tay') qcTxt = `<span class="lv-ok">✓ QC LIVE: ${fmtVND(ts.qcLiveRong)} chưa VAT (gõ tay ở Tham số) → ${fmtVND(T.qcLive)} gồm VAT</span>`;
+  else if (a.status === 'ok') qcTxt = `<span class="lv-ok">✓ QC LIVE: ${fmtVND(a.chiPhiRong)} chưa VAT → ${fmtVND(T.qcLive)} gồm VAT (${esc(a.tenFile || '')}${a.ky ? ', kỳ ' + a.ky : ''}${a.nguon === 'da-luu' ? ', đã lưu' : ''})${a.doanhThu ? ' · GMV Max tự nhận ' + lvTr(a.doanhThu) + ' doanh thu' + (T.gmvTinhTT && a.doanhThu > T.gmvTinhTT ? ' — CAO HƠN cả GMV LIVE thật, đừng tin số ROI của TikTok' : '') : ''}</span>`;
+  else qcTxt = `<span class="lv-warn-t">Chưa có tiền QC GMV Max LIVE tháng này</span> — Seller Center → Quảng cáo → GMV Max → bấm "LIVE GMV Max" → chọn kỳ 1 → hôm nay → Xuất, kéo file "Live campaign data…" vào ô dưới (hoặc gõ "Chi phí ròng" ở Tham số).`;
   const bangNgay = T.rows.length ? `<div class="lv-scroll"><table class="dtable lv-table"><thead><tr>
-      <th>Ngày</th><th style="text-align:right">Khai: ca</th><th style="text-align:right">Khai: GMV</th><th style="text-align:right">Sàn: GMV LIVE shop</th><th>Sàn: khung giờ có đơn LIVE</th><th style="text-align:right">Sàn: giờ LIVE</th><th style="text-align:right">Lãi sau thuê · ROI</th><th>Ghi chú & cờ</th>
+      <th>Ngày</th><th style="text-align:right">Khai: ca</th><th style="text-align:right">Khai: GMV</th><th style="text-align:right">Sàn: GMV LIVE shop</th><th>Sàn: khung giờ có đơn LIVE</th><th style="text-align:right">Sàn: giờ LIVE</th><th style="text-align:right">Lãi · ROI<br><span class="lv-faint">chưa QC / đã QC*</span></th><th>Ghi chú & cờ</th>
     </tr></thead><tbody>${T.rows.map(r => `<tr class="${r.co.some(c => c.loai === 'bad') ? 'lv-r-bad' : r.co.some(c => c.loai === 'warn') ? 'lv-r-warn' : ''}">
       <td><b>${r.d}</b> <span class="lv-faint">${esc(r.thu)}</span></td>
       <td class="num">${r.ca ? r.ca.toLocaleString('vi-VN') : '<span class="lv-faint">—</span>'}${r.k && r.k.ca30 ? ' <span class="lv-faint">(1h+30\')</span>' : ''}</td>
@@ -561,36 +641,38 @@ function renderLive(){
       <td class="num">${!r.sanBiet ? '<span class="lv-faint">chưa có file</span>' : r.s ? lvVnd(r.s.gmv) + '<br><span class="lv-faint">' + r.s.soDon + ' đơn</span>' : '<span class="lv-faint">0 đơn</span>'}</td>
       <td>${r.sanBiet ? lvPhienHtml(r.s) : '<span class="lv-faint">—</span>'}</td>
       <td class="num">${r.l ? lvGio(r.l.gio) + '<br><span class="lv-faint">' + r.l.soPhien + ' buổi</span>' : '<span class="lv-faint">—</span>'}</td>
-      <td class="num">${r.laiSau === null ? '—' : '<span class="' + (r.laiSau >= 0 ? 'lv-ok' : 'lv-warn-t') + '">' + lvVnd(r.laiSau) + '</span><br><span class="lv-faint">' + lvLan(r.roi) + '</span>'}</td>
+      <td class="num">${r.laiSau === null ? '—' : '<span class="' + (r.laiSau >= 0 ? 'lv-ok' : 'lv-warn-t') + '">' + lvVnd(r.laiSau) + '</span> <span class="lv-faint">' + lvLan(r.roi) + '</span>' + (T.qcLive ? '<br><span class="' + (r.laiSauQc >= 0 ? 'lv-ok' : 'lv-warn-t') + '">' + lvVnd(r.laiSauQc) + '</span> <span class="lv-faint">' + lvLan(r.roiQc) + ' · QC ' + lvVnd(r.qc) + '</span>' : '')}</td>
       <td class="lv-td-note">${r.k && r.k.ghiChu ? '<div class="lv-ghichu">“' + esc(r.k.ghiChu) + '”</div>' : ''}${lvCoHtml(r.co)}</td>
     </tr>`).join('')}</tbody>
     <tfoot><tr><td><b>Tổng</b></td><td class="num"><b>${T.tong.caKhai.toLocaleString('vi-VN')}</b> ca</td><td class="num"><b>${lvVnd(T.tong.gmvKhaiTT)}</b>${T.tong.gmvKhaiSP ? '<br><span class="lv-faint">+ Shopee ' + lvVnd(T.tong.gmvKhaiSP) + '</span>' : ''}</td>
       <td class="num">${T.san ? '<b>' + lvVnd(T.tong.gmvSan) + '</b><br><span class="lv-faint">' + T.tong.donSan + ' đơn · lệch ' + (T.tong.gmvKhaiTT && T.tong.gmvSan ? fmtPct((T.tong.gmvKhaiTT - T.tong.gmvSan) / T.tong.gmvSan, 1) : '—') + '</span>' : '—'}</td>
       <td>${T.san ? '<span class="lv-faint">đơn rải trong ' + lvGio(T.tong.gioCoDon) + '</span>' : ''}</td>
       <td class="num">${T.lf ? '<b>' + lvGio(T.tong.gioSan) + '</b><br><span class="lv-faint">khai ' + lvGio(T.tong.caKhai) + '</span>' : '—'}</td>
-      <td class="num">${T.laiSau === null ? '—' : '<b class="' + (T.laiSau >= 0 ? 'lv-ok' : 'lv-warn-t') + '">' + lvVnd(T.laiSau) + '</b><br><span class="lv-faint">' + lvLan(T.roi) + '</span>'}</td>
+      <td class="num">${T.laiSau === null ? '—' : '<b class="' + (T.laiSau >= 0 ? 'lv-ok' : 'lv-warn-t') + '">' + lvVnd(T.laiSau) + '</b> <span class="lv-faint">' + lvLan(T.roi) + '</span>' + (T.qcLive ? '<br><b class="' + (T.laiSauQc >= 0 ? 'lv-ok' : 'lv-warn-t') + '">' + lvVnd(T.laiSauQc) + '</b> <span class="lv-faint">' + lvLan(T.roiQc) + ' · QC ' + lvVnd(T.qcLive) + '</span>' : '')}</td>
       <td>${T.tong.ngayLech ? '<b class="lv-warn-t">' + T.tong.ngayLech + ' ngày có cờ cần xem</b>' : (T.san ? '<span class="lv-ok">không có ngày nào lệch đáng kể</span>' : '')}</td></tr></tfoot>
-    </table></div>` : '<p class="lv-empty">Tháng này chưa có ngày nào có số.</p>';
+    </table></div>${T.qcLive ? '<p class="lv-foot">* File QC LIVE chỉ có tổng cả kỳ, không có theo ngày → tiền QC từng ngày là PHÂN BỔ theo GMV LIVE TikTok của ngày đó.</p>' : ''}` : '<p class="lv-empty">Tháng này chưa có ngày nào có số.</p>';
   const doiChieu = `<div class="zone"><span class="z-num">1</span><span class="z-title">🔎 Đối chiếu từng ngày: bạn live khai vs sàn ghi</span><span class="z-note">GMV khai lệch sàn > 20% → ⚠️ · giờ sàn ít hơn ca khai → 🔴 (chỉ khi có file Danh sách LIVE)</span></div>
     <div class="card lv-card">
       <div class="lv-src">${sanTxt}</div>
       <div class="lv-src">${lfTxt}</div>
-      <div class="up-dropzone lv-drop" id="lv-drop"><div class="up-dz-icon">📂</div><div class="up-dz-text"><b>Kéo file vào đây</b> (hoặc bấm chọn): file <b>"Tất cả đơn hàng" TikTok</b> để đối chiếu GMV + khung giờ, hoặc file <b>"Danh sách LIVE"</b> của shop để có thời lượng thật.<br><span class="lv-faint" id="lv-drop-status">Chưa kéo file nào.</span></div><input type="file" id="lv-file" accept=".xlsx,.xls,.csv" hidden></div>
+      <div class="lv-src">${qcTxt}</div>
+      <div class="up-dropzone lv-drop" id="lv-drop"><div class="up-dz-icon">📂</div><div class="up-dz-text"><b>Kéo file vào đây</b> (hoặc bấm chọn), sổ tự nhận loại: <b>"Tất cả đơn hàng" TikTok</b> (GMV + khung giờ), <b>"Danh sách LIVE"</b> của shop (thời lượng thật), <b>"Live campaign data"</b> (tiền QC GMV Max LIVE).<br><span class="lv-faint" id="lv-drop-status">${esc(LV.dropMsg || 'Chưa kéo file nào.')}</span></div><input type="file" id="lv-file" accept=".xlsx,.xls,.csv" hidden></div>
       ${bangNgay}
     </div>`;
 
   // --- so sánh các tháng ---
-  const bangThang = `<div class="zone"><span class="z-num">2</span><span class="z-title">📈 Các tháng</span><span class="z-note">GMV/giờ là chỉ số công bằng nhất để đánh giá bạn live qua thời gian</span></div>
-    <div class="card lv-card"><div class="lv-scroll"><table class="dtable lv-table"><thead><tr><th>Tháng</th><th style="text-align:right">Ca khai</th><th style="text-align:right">GMV live</th><th style="text-align:right">GMV/giờ</th><th style="text-align:right">Tiền thuê</th><th style="text-align:right">Lãi gộp ước</th><th style="text-align:right">Lãi sau thuê</th><th style="text-align:right">ROI</th><th style="text-align:right">QC LIVE</th><th style="text-align:right">ROI kênh LIVE</th></tr></thead><tbody>
-      ${keys.map(k => { const X = (k === key) ? T : lvTinhThang(k); return `<tr class="${k === key ? 'lv-r-cur' : ''}"><td><b>${lvTenThang(k)}</b>${X.coSanThang ? '' : ' <span class="lv-faint">(GMV khai)</span>'}</td><td class="num">${X.tong.caKhai.toLocaleString('vi-VN')}</td><td class="num">${lvVnd(X.gmvTinh)}</td><td class="num">${X.gmvMoiGio === null ? '—' : lvVnd(X.gmvMoiGio)}</td><td class="num">${lvVnd(X.chiPhi)}</td><td class="num">${lvVnd(X.laiGop)}</td><td class="num">${X.laiSau === null ? '—' : '<span class="' + (X.laiSau >= 0 ? 'lv-ok' : 'lv-warn-t') + '">' + lvVnd(X.laiSau) + '</span>'}</td><td class="num"><b>${lvLan(X.roi)}</b></td><td class="num">${X.adsLive ? lvVnd(X.adsLive) : '<span class="lv-faint">—</span>'}</td><td class="num">${X.adsLive ? lvLan(X.roiKenh) : '<span class="lv-faint">—</span>'}</td></tr>`; }).join('')}
+  const bangThang = `<div class="zone"><span class="z-num">2</span><span class="z-title">📈 Các tháng</span><span class="z-note">GMV/giờ là chỉ số công bằng nhất để đánh giá bạn live qua thời gian · 2 cột ROI: chưa gồm QC / đã gồm QC LIVE</span></div>
+    <div class="card lv-card"><div class="lv-scroll"><table class="dtable lv-table"><thead><tr><th>Tháng</th><th style="text-align:right">Ca khai</th><th style="text-align:right">GMV live</th><th style="text-align:right">GMV/giờ</th><th style="text-align:right">Tiền thuê</th><th style="text-align:right">Lãi gộp ước</th><th style="text-align:right">Lãi sau thuê</th><th style="text-align:right">ROI chưa QC</th><th style="text-align:right">QC LIVE (gồm VAT)</th><th style="text-align:right">Lãi sau thuê + QC</th><th style="text-align:right">ROI đã gồm QC</th></tr></thead><tbody>
+      ${keys.map(k => { const X = (k === key) ? T : lvTinhThang(k); return `<tr class="${k === key ? 'lv-r-cur' : ''}"><td><b>${lvTenThang(k)}</b>${X.coSanThang ? '' : ' <span class="lv-faint">(GMV khai)</span>'}</td><td class="num">${X.tong.caKhai.toLocaleString('vi-VN')}</td><td class="num">${lvVnd(X.gmvTinh)}</td><td class="num">${X.gmvMoiGio === null ? '—' : lvVnd(X.gmvMoiGio)}</td><td class="num">${lvVnd(X.chiPhi)}</td><td class="num">${lvVnd(X.laiGop)}</td><td class="num">${X.laiSau === null ? '—' : '<span class="' + (X.laiSau >= 0 ? 'lv-ok' : 'lv-warn-t') + '">' + lvVnd(X.laiSau) + '</span>'}</td><td class="num"><b>${lvLan(X.roi)}</b></td><td class="num">${X.qcLive ? lvVnd(X.qcLive) + '<br><span class="lv-faint">' + fmtPct(X.qcTyLe, 1) + ' GMV</span>' : '<span class="lv-faint">chưa có</span>'}</td><td class="num">${X.qcLive && X.laiSauQc !== null ? '<span class="' + (X.laiSauQc >= 0 ? 'lv-ok' : 'lv-warn-t') + '">' + lvVnd(X.laiSauQc) + '</span>' : '<span class="lv-faint">—</span>'}</td><td class="num">${X.qcLive ? '<b>' + lvLan(X.roiQc) + '</b>' : '<span class="lv-faint">—</span>'}</td></tr>`; }).join('')}
     </tbody></table></div></div>`;
 
   const giaiThich = `<details class="card lv-card lv-details"><summary><b>Cách tính & điều cần nhớ khi đọc số</b></summary>
     <ul class="lv-ul">
       <li><b>Tiền thuê</b> = đơn giá ca × số ca <u>bạn live khai</u> (ca 30' = nửa ca) + hoa hồng × GMV <u>khai</u> — đúng cách sheet lương đang trả.</li>
       <li><b>Lãi gộp ước</b> = GMV live (ưu tiên số sàn ghi) × tỷ lệ đơn hoàn thành × biên lãi gộp TikTok của tháng (doanh thu − giá vốn − phí sàn). Chưa trừ quảng cáo, lương kho, vật tư.</li>
-      <li><b>ROI bạn live</b> = (lãi gộp ước − tiền thuê) ÷ tiền thuê. <b>Đây là cận trên</b>: gán toàn bộ GMV phiên live cho bạn ấy, trong khi một phần khách có thể vẫn mua dù không live. Vì vậy hãy nhìn thêm <b>GMV/giờ</b> và <b>ROI kênh LIVE</b> (đã trừ cả tiền QC GMV Max cho LIVE).</li>
-      <li><b>GMV hoà vốn/giờ</b> = đơn giá ca ÷ (tỷ lệ HT × biên gộp − hoa hồng): mỗi giờ live phải bán được ít nhất từng này GMV thì tiền thuê mới không lỗ.</li>
+      <li><b>ROI chưa gồm QC</b> = (lãi gộp ước − tiền thuê) ÷ tiền thuê — hiệu quả riêng của tiền thuê bạn live. <b>Đây là cận trên</b>: gán toàn bộ GMV phiên live cho bạn ấy, trong khi một phần khách có thể vẫn mua dù không live.</li>
+      <li><b>ROI đã gồm QC</b> = (lãi gộp ước − tiền thuê − QC GMV Max LIVE) ÷ (tiền thuê + QC LIVE) — hiệu quả cả kênh LIVE của shop. <b>QC LIVE</b> = "Chi phí ròng" trong file Live campaign data × (1 + VAT ${fmtPct(ts.vat, 0)}), cùng quy ước tiền quảng cáo của sổ. Lấy từ tháng đã chốt; tháng chưa chốt thì kéo file (Seller Center → Quảng cáo → GMV Max → LIVE GMV Max → kỳ 1 → hôm nay → Xuất) hoặc gõ ở Tham số. File chỉ có tổng kỳ nên theo ngày là phân bổ theo GMV.</li>
+      <li><b>GMV hoà vốn/giờ</b> = đơn giá ca ÷ (tỷ lệ HT × biên gộp − hoa hồng [− QC ÷ GMV LIVE nếu gồm QC]): mỗi giờ live phải bán được ít nhất từng này GMV thì mới không lỗ.</li>
       <li><b>Xác minh giờ:</b> sàn không có cột "giờ live" trong file đơn hàng, chỉ suy được <b>khung giờ có đơn LIVE</b> (đơn đầu → đơn cuối, tách phiên khi cách nhau quá 60 phút) — là cận dưới, live không ai mua thì không thấy. Số giờ chắc chắn chỉ có trong file <b>Danh sách LIVE</b> (Seller Center → Dữ liệu → LIVE); kéo file đó vào là cột "Sàn: giờ LIVE" có số và cờ 🔴 mới bật.</li>
       <li><b>GMV sàn</b> = đơn đặt qua kênh LIVE của tài khoản <code>${TIKTOK_SHOP_HANDLES.join(', ')}</code>, đã thanh toán hoặc COD, bỏ đơn 0đ — cùng định nghĩa với khối "Kênh bán TikTok" ở Dashboard. Đơn LIVE của KOC không tính vào đây. Shopee chỉ có số khai (file đơn Shopee không ghi kênh).</li>
     </ul></details>`;
@@ -673,6 +755,7 @@ const LV_CSS = `
 #screen-live .lv-ul{margin:8px 0 0;padding-left:18px;font-size:12.5px;line-height:1.55;color:var(--ink-soft)}
 #screen-live .lv-ul li{margin-bottom:5px}
 #screen-live .lv-empty{font-size:12.5px;color:var(--ink-faint);margin:8px 0}
+#screen-live .lv-foot{font-size:11.5px;color:var(--ink-faint);margin:6px 0 0}
 @media (max-width:620px){
   #screen-live .lv-kpi{grid-template-columns:1fr 1fr}
   #screen-live .lv-kpi .k-value{font-size:24px}

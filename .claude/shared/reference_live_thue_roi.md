@@ -37,8 +37,19 @@ Tiền thuê       = 100k × ca KHAI + 1% × GMV KHAI          (đúng cách she
 Lãi sau thuê    = Lãi gộp ước − Tiền thuê
 ROI bạn live    = Lãi sau thuê ÷ Tiền thuê                 (CẬN TRÊN — gán hết GMV live cho bạn ấy)
 GMV hoà vốn/giờ = 100k ÷ (tỷ lệ HT × biên − 1%)            (≈ 300k/giờ với biên 35%, HT 92%)
-ROI kênh LIVE   = (Lãi gộp ước − Tiền thuê − QC GMV Max LIVE) ÷ (Tiền thuê + QC LIVE)
+QC LIVE         = "Chi phí ròng" file Live campaign data × (1 + VAT 10%)   (quy ước tiền QC của sổ)
+ROI đã gồm QC   = (Lãi gộp ước − Tiền thuê − QC LIVE) ÷ (Tiền thuê + QC LIVE)
+GMV hoà vốn/giờ gồm QC = 100k ÷ (tỷ lệ HT × biên − 1% − QC LIVE ÷ GMV LIVE)
 ```
+**Chủ shop chốt 29/12/2026 (bổ sung ngay sau bản đầu): "cộng cả tiền quảng cáo, 2 chỉ số:
+chưa bao gồm QC và đã bao gồm QC".** Tab hiện song song 2 ROI ở KPI, ở từng ngày và ở bảng
+tháng. Nguồn tiền QC LIVE theo thứ tự: file `live-shop/<tháng>.ads.json` trên Storage (do kéo
+file "Live campaign data" vào tab) → `data.tiktok.ads.live.chiPhiRong` của tháng đã chốt → số
+gõ tay ở Tham số (ô "QC GMV Max LIVE tháng (chưa VAT)"). File QC chỉ có TỔNG theo kỳ, không có
+theo ngày → tiền QC từng ngày là **phân bổ theo GMV LIVE TikTok của ngày** (ghi chú * dưới bảng).
+Tháng đang dở: Seller Center → Quảng cáo → GMV Max → "LIVE GMV Max" → kỳ 1 → hôm nay → Xuất →
+kéo file vào tab (tên file có "YYYY-MM-DD - YYYY-MM-DD" nên sổ tự biết tháng). ads.tiktok.com
+trả 403 cho Chrome robot (17/12/2026) nên chưa tự tải được, vẫn phải xuất tay.
 Biên gộp + tỷ lệ HT lấy từ bản ghi tháng đã lưu; tháng chưa chốt mượn tháng gần nhất và
 ghi rõ trên màn hình. 4 tham số sửa tay được để thử kịch bản (localStorage `svh_live_v1`).
 
@@ -55,8 +66,10 @@ ghi rõ trên màn hình. 4 tham số sửa tay được để thử kịch bả
 - Nhiều ngày khai **1 ca** nhưng ghi chú "live 3 tiếng" và đơn LIVE rải 3–3,6 giờ (9–11/11,
   20/11): hoặc bạn ấy live quá ca mà không khai thêm, hoặc chủ shop live thêm — **chưa biết,
   phải có file Danh sách LIVE mới kết luận**. Không được coi đây là gian lận.
-- ROI bạn live T10 ≈ 2,4×, T11 ≈ 8,7×, T12 (tới 28/12) ≈ 4,7× theo biên T11. QC GMV Max LIVE
-  T11 9,8tr → ROI kênh LIVE T11 ≈ 1,1×.
+- ROI chưa gồm QC: T10 ≈ 2,4×, T11 ≈ 8,7×, T12 (tới 28/12) ≈ 4,7× theo biên T11.
+- Đã gồm QC LIVE (chi phí ròng × 1,1): T10 QC 6,4tr → ROI ≈ 0,1×; T11 QC 10,8tr (13,4% GMV LIVE)
+  → ROI ≈ 1,0×, lãi còn 13,5tr; GMV hoà vốn/giờ tăng từ ~314k lên ~542k. GMV Max LIVE T11 tự
+  nhận 86,9tr doanh thu > cả GMV LIVE thật 81,0tr → không dùng ROI của TikTok.
 
 ## Việc còn mở
 1. **Chốt cách tải file "Danh sách LIVE" của shop** (trang nào trong Seller Center, cột tên
