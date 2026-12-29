@@ -103,7 +103,9 @@ async function cskhLoadRows(){
     sbFetch('cskh_reviews?select=*&review_date=gte.' + since + '&order=review_date.desc&limit=2000'),
     sbFetch('cskh_returns?select=*&request_date=gte.' + since + '&order=request_date.desc&limit=2000'),
   ]);
-  cskhRows = { reviews: reviews || [], returns: returns || [], chats: ((await chatsP) || []).filter(cskhChatDangHien), resend: (await resendP) || [], resendAll: (await resendAllP) || [],
+  const chatsAll = (await chatsP) || [];
+  // chatsAll (29/12/2026): MỌI dòng chat, kể cả đổi size thường + góp ý — chỉ khối Insight của tab Thống kê dùng.
+  cskhRows = { reviews: reviews || [], returns: returns || [], chats: chatsAll.filter(cskhChatDangHien), chatsAll, resend: (await resendP) || [], resendAll: (await resendAllP) || [],
     errCodes: new Set(((await errCodesP) || []).map(r => String(r.code || '')).filter(Boolean)) };
   return cskhRows;
 }
@@ -130,7 +132,9 @@ function cskhAskKind(){
 // (29/12/2026, chủ shop chốt) Đổi size THÔNG THƯỜNG (task đã hướng dẫn khách đổi xong, không cần chủ shop)
 // KHÔNG phải lỗi → không hiện ở tab Hậu mãi và không đếm vào ô "Lỗi báo qua chat" của tab Thống kê.
 // Chỉ đẩy lên case đổi size ĐẶC BIỆT có vấn đề = task đã gắn cờ needs_action. Trước đó T12 đếm 107, lỗi thật 44.
-function cskhChatDangHien(r){ return !(r && r.case_type === 'doi_size' && !r.needs_action); }
+// (29/12/2026) case_type 'gop_y' = khách chỉ góp ý về sản phẩm/dịch vụ, không đòi gì → KHÔNG phải case hậu mãi,
+// chỉ nuôi khối Insight (xem .claude/shared/insight-khach-hang.md).
+function cskhChatDangHien(r){ return !(r && (r.case_type === 'gop_y' || (r.case_type === 'doi_size' && !r.needs_action))); }
 const CSKH_TBL_LIST = { cskh_returns: 'returns', cskh_reviews: 'reviews', cskh_chat_errors: 'chats' };
 const CSKH_SRC_LABEL = { cskh_returns: 'trả hàng', cskh_reviews: 'đánh giá', cskh_chat_errors: 'chat' };
 
@@ -1098,8 +1102,8 @@ function cskhRenderStats(period){
   const tiles = [['Đánh giá mới', reviews.length, byPlat(reviews) + (bad ? ' · ' + bad + ' cái 1–2★' : '')], ['Case trả hàng mới', returns.length, byPlat(returns)], ['Lỗi báo qua chat', chats.length, byPlat(chats)]];
   bodyEl.innerHTML = '<div class="kpi-row cskh-kpi">' + tiles.map(([l, v, s]) =>
       `<div class="kpi-tile"><div class="k-label">${esc(l)}</div><div class="k-value">${fmtInt(v)}</div><div class="k-sub">${esc(s)}</div></div>`).join('') + '</div>'
-    + '<div class="zone"><span class="z-num">1</span><span class="z-title">Insight để cải thiện</span><span class="z-note">vấn đề lặp lại về sản phẩm / dịch vụ</span></div>'
-    + cskhInsightHtml(reviews, returns, CSKH_PERIOD_LABEL[period])
+    + '<div class="zone"><span class="z-num">1</span><span class="z-title">Insight để cải thiện</span><span class="z-note">khách nói gì qua chat · đánh giá · trả hàng — gom theo nhóm, đếm số khách</span></div>'
+    + cskhInsightHtml(reviews, returns, (cskhRows.chatsAll || []).filter(r => cskhInRange(r.chat_date, range)))
     + '<div class="zone"><span class="z-num">2</span><span class="z-title">Số liệu kỳ</span><span class="z-note">loại việc · xu hướng · lý do trả hàng</span></div>'
     + `<div class="grid cols-2">${cskhTypeCountHtml(reviews, returns, chats, (cskhRows.resendAll && cskhRows.resendAll.length) ? cskhRows.resendAll : (cskhRows.resend || []), range)}${cskhReasonsHtml(returns)}</div>`
     + `<div class="grid cols-2" style="margin-top:14px">${cskhSparkHtml(reviews, range, period)}</div>`;
@@ -1133,51 +1137,119 @@ async function refreshCskhStats(){
   }
 }
 // ---------------------------------------------------------- khối insight ---
-function cskhInsightHtml(reviews, returns, periodLabel){
-  const groups = new Map();
-  const add = (row, kind) => {
-    if (!row.insight_tag) return;
-    if (!groups.has(row.insight_tag)) groups.set(row.insight_tag, { note: '', items: [] });
-    const g = groups.get(row.insight_tag);
-    if (row.insight_note && !g.note) g.note = row.insight_note;
-    g.items.push({ row, kind, d: kind === 'return' ? row.request_date : row.review_date });
-  };
-  reviews.forEach(r => add(r, 'review'));
-  returns.forEach(r => add(r, 'return'));
-  if (!groups.size){
-    return '<p class="cskh-quiet">Chưa có vấn đề nào lặp lại trong kỳ này — hoặc lần chạy gần nhất chưa gắn nhãn chủ đề nào.</p>';
+// (29/12/2026, chủ shop chốt) MỘT khối insight cho cả 3 nguồn chat + đánh giá + trả hàng, gom theo NHÓM CỐ ĐỊNH.
+// Trước đó khối này chỉ đọc đánh giá + trả hàng và gom theo insight_tag tự do: 105 dòng chia thành 65 nhãn lẻ
+// ("chỉ thừa" có 5 cách đặt tên) nên không thấy cái gì lặp lại. Chủ shop: "phải là thông tin có tính lặp lại,
+// thứ lạ về sản phẩm / ngành hàng; không cần mã đơn, chỉ cần ý chính ngắn gọn".
+// Danh mục + cách task ghi: .claude/shared/insight-khach-hang.md — sửa nhóm/chủ đề thì sửa CẢ 2 chỗ.
+const CSKH_INS_GROUPS = [
+  ['may',    'Đường may · rách'],
+  ['vai',    'Chất vải · lông'],
+  ['size',   'Size · form'],
+  ['kho',    'Kho · đóng gói'],
+  ['kyvong', 'Mô tả · kỳ vọng · giá'],
+  ['don',    'Đơn · vận chuyển'],
+];
+const CSKH_INS_TOPICS = {
+  'may/rach': 'Rách / thủng lỗ khi mới nhận', 'may/tui': 'Túi quần rách, lệch, nông', 'may/chi': 'Chỉ thừa, bung chỉ, đường may ẩu',
+  'vai/rung-long': 'Rụng lông, xù, dính người', 'vai/mong': 'Vải mỏng hơn mong đợi', 'vai/nong': 'Vải nóng',
+  'vai/phai-mau': 'Loang / phai màu, nhạt hơn ảnh', 'vai/xau': 'Chê chất vải, khác lô trước',
+  'size/doi-size': 'Đổi size sau khi nhận', 'size/dat-sai': 'Khách tự đặt sai size', 'size/rong': 'Mặc rộng hơn mong đợi',
+  'size/chat': 'Mặc chật, bé hơn tưởng', 'size/coc': 'Quần cộc / co ngắn', 'size/dai': 'Quần dài quá',
+  'kho/giao-nham': 'Giao nhầm mẫu / màu / size', 'kho/giao-thieu': 'Giao thiếu hàng', 'kho/ban': 'Hàng bẩn, có vết ố',
+  'kyvong/mo-ta': 'Khác mô tả / khác khách tưởng', 'kyvong/mau': 'Chê màu, hoạ tiết', 'kyvong/gia': 'Chê giá',
+  'don/sua-don': 'Huỷ đơn để sửa địa chỉ / mã giảm giá', 'don/giao-that-bai': 'Giao không thành công',
+};
+// Dữ liệu CŨ (nhãn tự do) → chủ đề chuẩn: [chủ đề, regex trên chữ CÓ DẤU, regex trên nhãn + chữ KHÔNG dấu]. Thứ tự có nghĩa.
+const CSKH_INS_RULES = [
+  ['kho/giao-thieu', /giao thiếu|thiếu hàng/, /giao-thieu|giao thieu/],
+  ['kho/giao-nham', /giao nhầm|đóng nhầm|sai mẫu|không đúng màu|sai sản phẩm|không làm theo/, /giao-nham|dong-nham|nhan-sai|khong-lam-theo-note|giao nham/],
+  ['may/tui', /túi/, /\btui-|tui quan/],
+  ['may/chi', /chỉ thừa|bung chỉ|tuột chỉ|đường may|lỗi may/, /chi-thua|tuot-chi|bong-chi|duong-may|chi thua/],
+  ['may/rach', /rách|thủng/, /\brach\b|\bthung\b/],
+  ['vai/rung-long', /rụng lông|rớt lông|tuột lông|lông bung|dính người|xù/, /rung-long|rot long/],
+  ['vai/mong', /mỏng/, /-mong\b|\bmong-/],
+  ['vai/nong', /nóng/, /-nong\b/],
+  ['vai/phai-mau', /loang|phai màu|nhạt hơn/, /phai-mau/],
+  ['vai/xau', /chất vải|vải xấu|chê vải|chất lông|chất nó/, /vai-xau|chat-vai|long-khong-deu/],
+  ['size/dat-sai', /đặt sai/, /dat-sai-kich-co/],
+  ['size/rong', /rộng/, /\brong\b/],
+  ['size/chat', /chật|bé hơn|ống quần nhỏ/, /-chat\b|size-be/],
+  ['size/coc', /cộc|ngắn hơn/, /-coc\b|co-ngan/],
+  ['size/dai', /dài quá|hơi dài|bị dài/, /hoi-dai/],
+  ['kho/ban', /bẩn|vết ố/, /hang-ban|vet ban|bi ban/],
+  ['kyvong/mo-ta', /tưởng|quảng cáo|khác mô tả|in thiếu/, /\bmo-ta/],
+  ['kyvong/mau', /màu sắc|quê/, /mau-khong-dep/],
+  ['kyvong/gia', /giá cao|đắt/, /gia-cao/],
+  ['don/sua-don', /hủy đơn|huỷ đơn/, /huy-don/],
+  ['don/giao-that-bai', /giao hàng không thành công/, /giao-hang-khong/],
+];
+const CSKH_INS_TAG_RE = /^[a-z]+\/[a-z0-9-]+$/;
+function cskhInsGuess(tag, text){
+  const raw = String(text || '').toLowerCase();
+  const asc = String(tag || '') + ' ' + raw.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd');
+  for (const [t, a, b] of CSKH_INS_RULES) if (a.test(raw) || b.test(asc)) return t;
+  return '';
+}
+// 1 dòng dữ liệu → { topic: 'nhom/chu-de', gist: ý chính } hoặc null (dòng không mang insight)
+function cskhInsOf(row, kind){
+  if (kind === 'chat'){
+    // dòng chat: task ghi nhãn ở đầu evidence "[nhom/chu-de] ý chính" (bảng chat không có cột insight_tag)
+    const m = /^\s*\[([a-z]+\/[a-z0-9-]+)\]\s*([\s\S]*)$/.exec(row.evidence || '');
+    if (m) return { topic: m[1], gist: m[2].trim() };
+    const ct = row.case_type, k = row.shop_error_kind;
+    if (ct === 'gop_y') return { topic: cskhInsGuess('', row.evidence) || 'la/khac', gist: row.evidence || '' };
+    if (ct === 'doi_size') return { topic: 'size/doi-size', gist: '' };
+    if (k === 'giao_nham' || ct === 'giao_nham') return { topic: 'kho/giao-nham', gist: '' };
+    if (k === 'giao_thieu' || ct === 'giao_thieu') return { topic: 'kho/giao-thieu', gist: '' };
+    if (k === 'san_pham_loi' || ct === 'san_pham_loi' || ct === 'hang_loi'){
+      const t = cskhInsGuess('', row.evidence);
+      return t ? { topic: t, gist: '' } : null;   // lời ghi cũ không rõ lỗi gì thì bỏ, không đoán
+    }
+    return null;
   }
-  const sorted = [...groups.entries()].sort((a, b) => b[1].items.length - a[1].items.length);
-  return '<div class="feed">' + sorted.map(([tag, g]) => {
-    const items = g.items.sort((a, b) => (b.d || '').localeCompare(a.d || ''));
-    // Gọn (29/10/2026): chỉ trích 1 câu mới nhất, cắt 1 dòng — hover xem đủ
-    const quotes = items.slice(0, 1).map(i => {
-      const text = i.kind === 'return'
-        ? (i.row.customer_note || i.row.reason || '')
-        : (i.row.content || '');
-      return text ? `<p class="quote" title="${esc(text)}">“${esc(text)}”</p>` : '';
-    }).join('');
-    const latest = items.find(i => i.row.order_code);
-    const link = latest
-      ? `<div class="fi-foot"><a class="lnk" href="${CSKH_ORDER_URL[latest.row.platform] ? CSKH_ORDER_URL[latest.row.platform](latest.row.order_code, latest.row) : '#'}" target="_blank" rel="noopener">↗ Mở đơn gần nhất</a><span class="code">${esc(latest.row.order_code)}</span></div>`
-      : '';
-    const title = g.note || tag;
-    // dòng phụ: nguồn của con số (mấy đánh giá, mấy case) + sản phẩm hay bị nhắc
-    const nRev = items.filter(i => i.kind === 'review').length;
-    const nRet = items.length - nRev;
-    const prods = [...new Set(items.map(i => i.row.product).filter(Boolean))].slice(0, 2);
-    const sub = [
-      nRev ? nRev + ' đánh giá' : '',
-      nRet ? nRet + ' case trả hàng' : '',
-      prods.length ? prods.join(' · ') : '',
-    ].filter(Boolean).join(' · ');
-    return `<div class="ins">
-      <div class="ins-head"><span class="ins-title">${esc(title)}</span>
-        <span class="ins-count">${items.length} lần / ${esc(periodLabel)}</span></div>
-      <div class="ins-sub">${esc(sub)}</div>
-      ${quotes}${link}
-    </div>`;
-  }).join('') + '</div>';
+  if (!row.insight_tag) return null;
+  const gist = String(row.insight_note || '').trim();
+  if (CSKH_INS_TAG_RE.test(row.insight_tag)) return { topic: row.insight_tag, gist };
+  return { topic: cskhInsGuess(row.insight_tag, gist) || 'la/' + row.insight_tag, gist: gist || row.insight_tag };
+}
+function cskhInsightHtml(reviews, returns, chats){
+  const SRC = { chat: 'chat', review: 'đánh giá', return: 'trả hàng' };
+  const topics = new Map();   // topic → { keys:Set (1 khách/đơn tính 1 lần), src:{}, gist, last }
+  const add = (row, kind, tbl, d) => {
+    const ins = cskhInsOf(row, kind);
+    if (!ins) return;
+    if (!topics.has(ins.topic)) topics.set(ins.topic, { keys: new Set(), src: {}, gist: '', last: '' });
+    const t = topics.get(ins.topic);
+    const k = cskhCaseKey(row.platform, row.order_code, tbl, row.id);
+    if (!t.keys.has(k)){ t.keys.add(k); t.src[kind] = (t.src[kind] || 0) + 1; }
+    if (ins.gist && (d || '') >= t.last){ t.gist = ins.gist; t.last = d || ''; }
+  };
+  chats.forEach(r => add(r, 'chat', 'cskh_chat_errors', r.chat_date));
+  reviews.forEach(r => add(r, 'review', 'cskh_reviews', r.review_date));
+  returns.forEach(r => add(r, 'return', 'cskh_returns', r.request_date));
+  if (!topics.size) return '<p class="cskh-quiet">Kỳ này chưa ghi nhận ý nào của khách về sản phẩm / dịch vụ.</p>';
+  const srcTxt = (t) => Object.keys(SRC).filter(k => t.src[k]).map(k => t.src[k] + ' ' + SRC[k]).join(' · ');
+  const faint = 'font-weight:400;color:var(--ink-faint)';
+  const max = Math.max(1, ...[...topics.entries()].filter(([k]) => !k.startsWith('la/')).map(([, t]) => t.keys.size));
+  const cards = CSKH_INS_GROUPS.map(([gk, gname]) => {
+    const rows = [...topics.entries()].filter(([k]) => k.startsWith(gk + '/')).sort((a, b) => b[1].keys.size - a[1].keys.size);
+    if (!rows.length) return null;
+    const total = rows.reduce((s, [, t]) => s + t.keys.size, 0);
+    return { total, html: `<div class="card"><div class="c-title">${esc(gname)} <span style="${faint}">— ${fmtInt(total)} khách</span></div><table class="dtable"><tbody>${
+      rows.map(([k, t]) => `<tr><td>${esc(CSKH_INS_TOPICS[k] || t.gist || k)}<div style="font-size:12px;color:var(--ink-faint)">${esc(srcTxt(t))}</div></td>`
+        + `<td style="width:30%"><div class="bar-track"><div style="height:100%;width:${Math.round(t.keys.size / max * 100)}%;background:var(--p2)"></div></div></td>`
+        + `<td class="num">${fmtInt(t.keys.size)}</td></tr>`).join('')
+    }</tbody></table></div>` };
+  }).filter(Boolean).sort((a, b) => b.total - a.total).map(c => c.html);
+  // Nhóm LẠ: nhãn "la/..." hoặc nhóm chưa có trong danh mục — mỗi ý 1 dòng, không đếm thanh
+  const known = new Set(CSKH_INS_GROUPS.map(g => g[0]));
+  const odd = [...topics.entries()].filter(([k]) => !known.has(k.split('/')[0])).sort((a, b) => (b[1].last || '').localeCompare(a[1].last || ''));
+  if (odd.length) cards.push(`<div class="card"><div class="c-title">Lạ · mới gặp <span style="${faint}">— chưa thuộc nhóm nào, đáng để ý</span></div><table class="dtable"><tbody>${
+    odd.map(([k, t]) => `<tr><td>${esc(t.gist || k.slice(k.indexOf('/') + 1))}<div style="font-size:12px;color:var(--ink-faint)">${esc(srcTxt(t))}${t.last ? ' · ' + esc(fmtDMY(t.last) || t.last) : ''}</div></td>`
+      + `<td class="num">${t.keys.size > 1 ? fmtInt(t.keys.size) : ''}</td></tr>`).join('')
+  }</tbody></table></div>`);
+  return `<div class="grid cols-2">${cards.join('')}</div>`;
 }
 
 // ------------------------------------------------------- khối số liệu kỳ ---

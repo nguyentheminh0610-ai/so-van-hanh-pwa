@@ -510,13 +510,14 @@ hợp tuần/tháng cần đủ số. Lưu ý từng cột:
   - (`lien_he_khach` là loại cũ, không tạo mới nữa.)
   - Mọi trường hợp khác để `needs_action = false`, `action_type` null.
   - **Chạy lại gặp dòng cũ:** đã `acked_at` hoặc đã flag thì giữ nguyên, không hạ cờ, không bật lại.
-- `insight_tag` + `insight_note`: **phần giá trị nhất, đừng bỏ.** Đọc nội dung
-  rồi tự gắn 1 chủ đề dạng slug (`tuot-chi-cap`, `size-m-chat`,
-  `giao-cham-cuoi-tuan`) cho những gì nói về chất lượng sản phẩm hoặc dịch vụ
-  có thể sửa được; `insight_note` là tên hiển thị cho chủ đề đó, vd
-  "Tuột chỉ cạp — Bộ dài Shin 02 size L". **Dùng lại đúng slug cũ** cho cùng
-  một vấn đề, nếu không web sẽ đếm tách thành 2 nhóm. Đánh giá kiểu "ok shop",
-  "giao nhanh" không có gì sửa được thì để trống.
+- `insight_tag` + `insight_note`: **phần giá trị nhất, đừng bỏ.** (Chốt 29/12/2026, thay cho cách cũ
+  29/10 "tự đặt slug tự do" — cách cũ làm 105 dòng vỡ thành 65 nhãn lẻ, không thấy gì lặp lại.)
+  `insight_tag` = **đúng 1 nhãn `nhóm/chủ-đề` trong danh mục** ở
+  [insight-khach-hang.md](../../shared/insight-khach-hang.md) (vd `may/chi`, `size/rong`,
+  `kho/giao-nham`); thứ không khớp chủ đề nào nhưng đáng biết thì dùng `la/<slug-ngắn>`.
+  `insight_note` = **ý chính ≤ 80 ký tự** theo đúng ý khách, không kèm mã đơn / tên khách
+  (vd "Túi quần rách 1 bên ngay khi mới nhận"). Đánh giá kiểu "ok shop", "giao nhanh" không có gì
+  rút ra được thì để trống cả 2 cột.
 - `messaged_at` + `message_note`: ghi lúc nhắn và nhắn mẫu nào ("đã nhắn mẫu
   dòng 24 lúc 14:40"), hoặc lý do bỏ qua ("thread đã có người trả lời"). Với
   bảng trả hàng, case lỗi shop đã mời đổi lý do → ghi rõ "đã mời đổi lý do

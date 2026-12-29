@@ -76,6 +76,7 @@ với task đã có, khách sẽ bị nhắn 2 lần.
 | KOC, flash sale | `.claude/skills/check-koc/`, `tiktok-koc-flashsale/`, `tiktok-live-flashsale/` |
 | Đơn tồn ở kho, số đơn trên sàn ở Sổ Kho | `.claude/shared/quy-trinh-don-ton-kho.md` |
 | Thuê nhân viên live, ROI live, đối chiếu giờ/GMV live với sàn | `.claude/shared/reference_live_thue_roi.md` (tab "Live" `live.js`) |
+| Insight khách hàng: nhóm / chủ đề, ghi góp ý từ chat · đánh giá · trả hàng, khối Insight tab Thống kê | `.claude/shared/insight-khach-hang.md` (web: `cskhInsightHtml` trong `cskh.js`) |
 | Quy tắc chung nhiều skill dùng | `.claude/shared/` |
 
 Luôn ghi kèm **ngày chốt** + **lý do**, và nếu quy tắc mới ghi đè quy tắc cũ thì

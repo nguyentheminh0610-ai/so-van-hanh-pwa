@@ -100,6 +100,12 @@ phân biệt 3 lỗi theo bảng trong [reference_chrome_browsers](../../shared/
    - Nếu hôm nay không có gì mới đáng học → ghi đúng "Hôm nay không có case mới
      cần train." Đừng bịa ra bài học.
    **Chỉ đề xuất** — tuyệt đối không tự sửa file skill ở lượt chạy này.
+5. **Vớt góp ý của khách cho khối Insight (chốt 29/12/2026):** trong lúc đọc các cuộc ở bước 3, cuộc
+   nào khách nói điều gì về sản phẩm / dịch vụ mà shop rút ra được điều để sửa — kể cả khi khách không
+   đòi gì — thì ghi 1 dòng `case_type = 'gop_y'` vào `cskh_chat_errors` theo danh mục và mẫu ở
+   [insight-khach-hang.md](../../shared/insight-khach-hang.md). Kiểm `dedup_key` trước, task CSKH ban
+   ngày đã ghi rồi thì thôi. Bước này chỉ ghi Supabase, không nhắn khách. Trong báo cáo Telegram thêm
+   1 dòng `Góp ý mới: <n> — <các ý chính, cách nhau bằng dấu ;>` (không có thì bỏ dòng này).
 
 ## Gửi báo cáo Telegram
 

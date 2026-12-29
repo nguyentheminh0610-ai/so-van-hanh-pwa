@@ -5,6 +5,16 @@ Code web: `cskh.js` (tab Hậu mãi + tab Thống kê), `resend.js` (thẻ + nú
 Mục này chỉ nói **web đọc gì** để các skill CSKH ghi đúng. Cách CSKH nhắn khách, đánh
 giá mức lỗi Nhẹ/Vừa/Nặng, đề xuất % hoàn... là việc riêng của CSKH, web không đụng.
 
+## CHỐT 29/12/2026 — góp ý của khách qua chat: ghi dòng `gop_y` để nuôi khối Insight
+
+Khách nhắn điều gì về sản phẩm / dịch vụ mà shop rút ra được điều để sửa (vd "quần mặc ok nhưng dễ rớt
+lông"), **kể cả khi khách không đòi gì** → task CSKH ghi 1 dòng vào `cskh_chat_errors` với
+`case_type = 'gop_y'`, `evidence = '[nhóm/chủ-đề] ý chính'`, `needs_action = false`. Dòng này KHÔNG hiện
+ở tab Hậu mãi, không đếm vào "Lỗi báo qua chat", không báo Telegram riêng; nó chỉ hiện ở khối Insight
+của tab Thống kê. Danh mục nhãn, mẫu JSON và lý do: [insight-khach-hang.md](insight-khach-hang.md).
+Dòng chat là case hậu mãi thật (lỗi sản phẩm, giao nhầm...) cũng nên mở đầu `evidence` bằng
+`[nhóm/chủ-đề]` theo cùng danh mục.
+
 ## CHỐT 24/12/2026 — khu "Chỉ hoàn tiền" chỉ dành cho khách GIỮ HÀNG ĐÒI TIỀN
 
 Chủ shop chỉ ra khu này đang gom nhầm 2 loại. Đã mở Seller Center đối chiếu cả 7 thẻ lúc đó: 7/7 không phải khách giữ hàng đòi tiền.
