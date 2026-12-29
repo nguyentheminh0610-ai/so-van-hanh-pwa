@@ -1,4 +1,23 @@
-# Hiệu quả thuê nhân viên live — tab "Live" trong Sổ Vận Hành (chốt 29/12/2026)
+# Hiệu quả thuê nhân viên live — tab "Live" trong Sổ Vận Hành (chốt 29/12/2026, bố cục mới 30/12/2026)
+
+## Chốt 30/12/2026 (thay cho bố cục "chọn từng tháng" của bản 29/12)
+Chủ shop xem bản đầu rồi yêu cầu sửa:
+- **Sàn làm gốc, sheet chỉ để xác minh.** Tiền thuê = giờ live SÀN × 100k + 1% × GMV SÀN. Số bạn
+  ấy khai chỉ hiện ở dòng nhỏ "Xác minh" dưới mỗi tháng: khai thừa/thiếu bao nhiêu giờ, GMV, tiền.
+- Giờ sàn lấy từ **file "Danh sách LIVE"** (chủ shop chọn, 30/12). Tháng chưa có file → tạm dùng giờ
+  khai, đánh dấu "tạm theo khai"; GMV tháng chưa chốt tạm theo khai tương tự.
+- **Mọi buổi LIVE trên sometime.official từ T10/2026 đều do bạn ấy live** (chủ shop xác nhận) →
+  không cần tách người live.
+- Trên cùng: **số tổng toàn thời gian thuê** (từ T10/2026 tới tháng hiện tại, `LV_BAT_DAU`):
+  ROI tổng = ROI đã gồm QC, 2 số nhỏ chưa QC / đã QC; GMV tổng (nhỏ: giờ live, GMV/giờ); chi phí
+  tổng (nhỏ: tiền thuê, tiền QC). Tổng nhiều tháng = Σ lãi ÷ Σ chi phí.
+- Dưới: bảng chi tiết từng tháng (+ dòng xác minh + nút "Xem từng ngày"), rồi 6 biểu đồ cột
+  **theo tháng** (GMV, giờ, GMV/giờ, chi phí, ROI chưa QC, ROI đã QC). Chủ shop chọn theo tháng
+  thay vì tuần "cho chắc" (QC chỉ có tổng tháng).
+- 1% hoa hồng hiện nay tính trên GMV bạn ấy chụp lúc kết thúc live = GMV phòng live, khớp với đơn
+  kênh LIVE trong file đơn hàng (chủ shop giải thích 30/12).
+- Ô "QC GMV Max LIVE (chưa VAT)" ở Tham số chỉ áp cho THÁNG HIỆN TẠI; các tháng cũ lấy file.
+
 
 **Lý do có tab này:** chủ shop hỏi 29/12/2026 "không biết hiệu quả của việc thuê
 livestream ra sao, đang thuê 100k/giờ + 1% doanh thu phiên live, cần nhìn chỉ số ROI của
@@ -66,7 +85,10 @@ ghi rõ trên màn hình. 4 tham số sửa tay được để thử kịch bả
 - Nhiều ngày khai **1 ca** nhưng ghi chú "live 3 tiếng" và đơn LIVE rải 3–3,6 giờ (9–11/11,
   20/11): hoặc bạn ấy live quá ca mà không khai thêm, hoặc chủ shop live thêm — **chưa biết,
   phải có file Danh sách LIVE mới kết luận**. Không được coi đây là gian lận.
-- ROI chưa gồm QC: T10 ≈ 2,4×, T11 ≈ 8,7×, T12 (tới 28/12) ≈ 4,7× theo biên T11.
+- Bố cục mới 30/12 (giờ tạm theo khai vì chưa có file Danh sách LIVE): tổng 3 tháng GMV 142,2tr,
+  61,5 giờ, thuê 7,57tr, QC 17,19tr (T12 chưa có) → ROI chưa QC 5,0×, ROI tổng (đã QC) 0,85×.
+  Theo tháng: T10 1,9× / −0,05×; T11 8,6× / 0,99×; T12 4,7× / chưa có QC.
+- (bản 29/12) ROI chưa gồm QC: T10 ≈ 2,4×, T11 ≈ 8,7×, T12 (tới 28/12) ≈ 4,7× theo biên T11.
 - Đã gồm QC LIVE (chi phí ròng × 1,1): T10 QC 6,4tr → ROI ≈ 0,1×; T11 QC 10,8tr (13,4% GMV LIVE)
   → ROI ≈ 1,0×, lãi còn 13,5tr; GMV hoà vốn/giờ tăng từ ~314k lên ~542k. GMV Max LIVE T11 tự
   nhận 86,9tr doanh thu > cả GMV LIVE thật 81,0tr → không dùng ROI của TikTok.
