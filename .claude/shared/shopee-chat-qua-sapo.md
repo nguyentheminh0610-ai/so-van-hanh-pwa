@@ -1,15 +1,34 @@
-# Chat Shopee: đọc và trả lời qua Chat Sapo (chốt 29/12/2026)
+# Chat Shopee: webchat Chrome vàng trước, dính CAPTCHA thì qua Chat Sapo (chốt 29/12/2026)
 
-**Chủ shop chốt 29/12/2026 ~23:00:** "sang bên sapo rep trước vì đã link với shopee rồi". Thay cho cách cũ "mở
-banhang.shopee.vn/webchat trên Chrome vàng" trong mọi lượt tự động; phiên do người mở cũng nên đi đường này.
+**Chủ shop chốt 29/12/2026:** ~23:00 "sang bên sapo rep trước vì đã link với shopee rồi"; ~23:30 "e sử dụng song song
+luôn". Tức là dùng cả hai đường:
+
+1. **Thử webchat Shopee trên Chrome vàng trước** (đủ khung đơn hàng, sticker, ảnh, bộ lọc "Chưa phản hồi").
+2. **Thấy hộp CAPTCHA thì không kéo, đóng tab, sang Chat Sapo** làm phần Shopee của lượt đó. Sau một lần dính thì 2 giờ
+   sau mới thử webchat lại (cờ `C:\sokho\cskh-log\shopee-captcha-state.txt`).
+
+## Kết quả thử đêm 29/12/2026 (bổ sung ~23:30, sửa kết luận "xác minh gắn theo từng tab" ghi lúc 23:00)
+
+- **Chrome vàng:** sau khi chủ shop kéo tay 1 lần (~23:10), tab cũ tải lại vẫn vào được và tab MỚI mở lúc 23:28 cũng vào
+  thẳng, mở khách có thẻ sản phẩm không bị hỏi. Tức là một lần kéo mở được cho cả Chrome vàng trong một khoảng thời
+  gian, không phải chỉ đúng tab đã kéo.
+- **Khoảng đó không dài và chưa đo được:** lần kéo 11h20 thì tới 17h04 tab mới đã bị hỏi lại (tab đã kéo để nguyên không
+  tải lại thì vẫn dùng được tới 23h). Lượt tự động ghi mỗi lần thử vào `C:\sokho\cskh-log\shopee-captcha-history.txt`
+  (`... ok` / `... captcha`) để đo dần.
+- **Chrome Minh:** đã đăng nhập Shopee, nhưng tab mới vẫn bị hỏi (2 lần liền) dù tab bên cạnh vừa được kéo. Không mở
+  webchat Shopee trên Chrome Minh.
+- **Chưa biết vì sao hai Chrome khác nhau,** và chưa biết tab chủ shop tự mở lúc Chrome vàng đang "hết hạn" có bị hỏi
+  không (lần thử "Không hiện" sáng 29/12 có thể rơi đúng lúc lần kéo tối 28/12 còn hiệu lực). Chủ shop thử: buổi sáng
+  chưa kéo gì, tự mở tab chat mới trên Chrome vàng, bấm 1 khách có thẻ sản phẩm xem có hộp không.
+
+Phần dưới là cách làm ở nhánh Sapo.
 
 ## Vì sao
 
 - Từ 26/12/2026 23:27, MỌI tab do Claude mở vào `banhang.shopee.vn/webchat` đều hiện hộp CAPTCHA kéo mảnh ghép ngay khi
   tải trang. Tab chủ shop tự mở trên cùng Chrome vàng thì không bị hỏi.
-- Chủ shop kéo tay chỉ có tác dụng trong ĐÚNG tab đã kéo. Thử 29/12: tab kéo lúc 11h20 tới 23h vẫn dùng được, nhưng tab
-  mới mở lúc 17h04 và 23h00 vẫn bị hỏi dù tab đã kéo còn mở ngay bên cạnh. Lượt theo lịch luôn mở tab mới nên không bao
-  giờ qua được.
+- Thử 29/12: tab kéo lúc 11h20 tới 23h vẫn dùng được, nhưng tab mới mở lúc 17h04 và 23h00 vẫn bị hỏi dù tab đã kéo còn
+  mở ngay bên cạnh. Lượt theo lịch luôn mở tab mới nên cứ hết hiệu lực của lần kéo là dính (xem mục kết quả thử ở trên).
 - Claude không được kéo CAPTCHA và không được tìm cách lách. Hậu quả ngày 29/12: khách Shopee chờ 2,5 đến 9 tiếng.
 - Chat Sapo (Chat OmniAI) nối với Shopee qua cổng chính thức của sàn nên không có CAPTCHA. 29/12 22:58 gửi thử thành công
   (khách `huyen739`), 13 hội thoại Shopee trong ngày về đủ. Trước đó tin Shopee không về Sapo từ 28/04 tới sáng 29/12.
