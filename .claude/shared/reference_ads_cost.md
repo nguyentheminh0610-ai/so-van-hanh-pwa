@@ -315,4 +315,33 @@ tiền, KOC nào book tiếp, video nào làm thêm, LIVE có đáng chạy.
 - **LIVE phải cộng lương live, video phải cộng hoa hồng** rồi mới so giá mỗi đơn. Chỉ so tiền quảng cáo
   thì tưởng LIVE đắt gấp đôi, trong khi T11/2026 LIVE 27.100đ, video 26.200đ mỗi đơn (đã gồm VAT 10%).
 - Chi tiết KOC/video lưu ở `data.tiktok.ads.noiDung.chiTietQc`, tự có khi tính tháng với file Creative data.
-- KHÔNG làm tin Telegram cảnh báo quảng cáo (chủ shop chốt 29/12/2026: "k cần làm báo tin tele"). Số theo tuần: chưa làm.
+- KHÔNG làm tin Telegram cảnh báo quảng cáo (chủ shop chốt 29/12/2026: "k cần làm báo tin tele").
+
+### Số quảng cáo theo tuần (chủ shop chốt 29/12/2026: "Làm số tuần")
+
+Nút **Theo tháng / Theo tuần** ở đầu tab. Tuần = thứ 2 → chủ nhật. Nạp bằng `tools/nap_ads_tuan.py`, lưu
+riêng ở kho file `monthly-files/ads-tuan/ads-tuan.json`, **không đụng `monthly_reports`** nên không ảnh
+hưởng lãi lỗ tháng. JSON giữ số **chưa VAT**, web tự cộng (TikTok 10%, Shopee 8%).
+
+- **Không chấm xanh/vàng/đỏ theo lãi**: sổ không có doanh thu và lãi thật theo tuần. Chỉ so tiền quảng cáo
+  mỗi đơn với tuần trước, lệch quá 15% mới gọi là đắt lên / rẻ đi; dưới 20 đơn thì ghi "Còn ít đơn".
+- Số này chưa gồm hoa hồng KOC và lương live → không so video với LIVE ở đây, muốn so thì xem theo tháng.
+- KOC và video vẫn theo luật của tháng (quảng cáo + hoa hồng, từ 20 đơn).
+- Không nhắn Telegram, kể cả khi tải lỗi. Tuần thiếu file thì web ghi "Chưa có số".
+
+**Các bước tải** (task `tai-ads-hang-tuan`, sáng thứ 2, lỗi thì sáng thứ 3, thứ 4 tự thử lại; chạy thật
+29/12/2026 cho 4 tuần 30/11–27/12, khớp màn hình cả 4). Nút được bấm / cấm bấm y như mục 2b và 4b.
+
+1. `py tools\nap_ads_tuan.py --san tiktok --can-tai` và `--san shopee --can-tai`. `KHONG_CAN` thì bỏ sàn đó.
+2. TikTok (Chrome vàng `14db4f42-cf48-4668-9bbb-633ede2a6d7f`): mở link vừa in, ghi "Chi phí" ở Tổng quan,
+   rồi xuất 3 file đúng như bước 2–5 mục 4b. Mỗi file phải đợi xong mới bấm sang mục khác.
+   Lưu: `py tools\nap_ads_tuan.py --san tiktok --tong <Chi phí>`.
+3. Shopee (cùng Chrome): mở link, ghi "Chi phí Dịch vụ Hiển thị", tải file như bước 3–4 mục 2b.
+   Lưu: `py tools\nap_ads_tuan.py --san shopee --tong <Chi phí>`.
+4. Máy báo ✗ thì tải lại đúng file đó **một lần**. Đóng tab đã mở.
+
+⚠️ Shopee hay hiện liền 2–3 hộp quảng cáo khi mở trang (Ads Assistant, "Phần Thưởng Độc Quyền" mời bật
+**Nạp Tiền Tự Động**, "Nhiệm vụ Phần thưởng"). **Chỉ bấm dấu X ở góc hộp**, không bấm "Bật ngay", "Thiết
+lập", "Xem nhiệm vụ". Đóng hết rồi chụp lại màn hình mới bấm "Tải dữ liệu".
+
+⚠️ Báo "Tab … is not in Claude's tab group" = phiên khác vừa đổi Chrome: `select_browser` lại rồi làm tiếp.
