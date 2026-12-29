@@ -45,9 +45,11 @@ Script nằm ở `scripts/` của skill này, chạy bằng `python`. Thư mục
 
 - **Quần lông đợt quay 12/2026 (IMG_7704 → IMG_7713): xem [bản đồ video gốc](references/video-goc-quan-long.md) trước**
   — đã ghi file nào quay mẫu nào, giây nào là cảnh gì, kể cả 2 file combo (treo móc, gập đôi) và tên mẫu ↔ mã SKU.
-- **Clip combo 2 quần** (Claude làm thử 29/12/2026, chủ shop chưa chốt kiểu này): vẫn 7 cảnh và độ dài của khuôn, đổi
-  nội dung thành: 1 treo móc thấy rõ cả 2 quần · 2 hai quần gập · 3 treo móc, đổi quần ra trước · 4 cận cạp/vải cả 2 ·
-  5 cận vải · 6, 7 hai quần gập xếp chồng.
+- **Clip combo 2 quần** (chủ shop yêu cầu 29/12/2026, thay cho kiểu Claude làm thử cùng ngày là cả 7 cảnh quay 2 quần
+  chung): vẫn 7 cảnh và độ dài của khuôn. **Cảnh 1–2 quay 2 quần chung** (treo móc, rồi 2 quần gập), **cảnh 3–7 lấy từ
+  video review riêng của từng màu**, xen kẽ: 3 kéo cạp màu A · 4 túi màu B · 5 cận lông màu A · 6 gập/lật màu B ·
+  7 lật mặt trong màu A. Lý do: quay chung cả 7 cảnh thì lặp, không thấy rõ từng quần, chữ nói về cạp/túi mà hình
+  không có. Số cảnh chung và kiểu xen kẽ là Claude tự chọn, chủ shop chưa chốt chi tiết này.
 
 ### 2. Dựng dự án CapCut
 ```
