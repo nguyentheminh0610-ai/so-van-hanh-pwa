@@ -288,3 +288,18 @@ Cách tải: mục 2b. ⚠️ Phải tải mỗi tháng, để quá khoảng 6 t
   `tools/dong_bo_ads_drive.py`) để chép từ kho của sổ về `Tháng {M}-2026/TikTok Shop`.
   File Creative ~420KB/tháng nên không đẩy qua connector Drive được, phải để PC chép.
 
+## Tab "Quảng cáo" trong Sổ Vận Hành (chủ shop duyệt 29/12/2026)
+
+Lý do: khối "Quảng cáo 2 sàn" ở Dashboard khó đọc và không ra kết luận; ROI không dùng để quyết
+được vì GMV Max tự nhận 73–130% doanh thu TikTok thật. Tab mới (`ads.js`) trả lời 4 việc: tăng/giảm
+tiền, KOC nào book tiếp, video nào làm thêm, LIVE có đáng chạy.
+
+- **Mức trần:** quảng cáo ăn dưới 25% lãi của sàn = xanh, 25–40% = vàng, trên 40% = đỏ.
+  Lãi = doanh thu − giá vốn − phí sàn, chưa trừ lương và vật tư. Số do Claude đề xuất, chủ shop cho
+  đưa vào sổ và không yêu cầu đổi.
+- **So KOC/video bằng (tiền quảng cáo + hoa hồng ước tính) ÷ doanh thu, không so bằng ROI.** Từ 20 đơn
+  mới xét; rẻ hơn trung bình KOC tháng đó ít nhất 1 điểm % = nên book thêm, đắt hơn từ 2 điểm = đang đắt.
+- **LIVE phải cộng lương live, video phải cộng hoa hồng** rồi mới so giá mỗi đơn. Chỉ so tiền quảng cáo
+  thì tưởng LIVE đắt gấp đôi, trong khi T11/2026 cả hai cùng khoảng 25.100đ/đơn.
+- Chi tiết KOC/video lưu ở `data.tiktok.ads.noiDung.chiTietQc`, tự có khi tính tháng với file Creative data.
+- Chưa làm: số theo tuần và tin Telegram cảnh báo tuần.
