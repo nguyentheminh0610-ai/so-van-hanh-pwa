@@ -326,8 +326,19 @@ Nút **Theo tháng / Theo tuần** ở đầu tab. Tuần = thứ 2 → chủ nh
 riêng ở kho file `monthly-files/ads-tuan/ads-tuan.json`, **không đụng `monthly_reports`** nên không ảnh
 hưởng lãi lỗ tháng. JSON giữ số **chưa VAT**, web tự cộng (TikTok 10%, Shopee 8%).
 
-- **Không chấm xanh/vàng/đỏ theo lãi**: sổ không có doanh thu và lãi thật theo tuần. Chỉ so tiền quảng cáo
-  mỗi đơn với tuần trước, lệch quá 15% mới gọi là đắt lên / rẻ đi; dưới 20 đơn thì ghi "Còn ít đơn".
+- **% ads/Lợi nhuận và % ads/DT ước tính theo tuần, chấm xanh/vàng/đỏ (chủ shop chốt 30/12/2026, "Làm
+  luôn"; thay cho quy tắc 29/12 "không chấm màu theo lãi").** Lý do: số tháng chỉ có sau khi chốt, không
+  kịp chỉnh. Tiền ads mỗi đơn cũng không đủ để báo: tháng 12 mỗi đơn vẫn ~20.000đ mà % ads/Lợi nhuận
+  TikTok đã từ 15% (T11) lên khoảng 38%.
+  - Cách ước: tiền đơn ĐẶT trong tuần trên Sapo (trừ đơn huỷ) × (lợi nhuận, doanh thu ÷ tiền đơn đặt của
+    tháng chuẩn). T11: TikTok 0,318 và 0,894; Shopee 0,306 và 0,853.
+  - Tháng chuẩn = tháng gần nhất đã chốt lại (`daChotLai`, hoặc từ ngày 20 tháng sau). Không lấy lần chốt
+    đầu tháng vì còn nhiều đơn chưa giao xong, tỷ lệ thấp giả. Đổi tháng chuẩn thì số tuần cũ nhích theo.
+  - Nguồn: khoá `doanhSo` trong `ads-tuan.json`, do `py tools\nap_ads_tuan.py --doanh-so` ghi (chỉ đọc
+    Sapo, không cần Chrome; mỗi lần lấy lại từ đầu tháng trước để cập nhật đơn huỷ muộn).
+  - Độ lệch khi thử lại bằng tỷ lệ tháng liền trước: TikTok T8–T11 lệch 1–9 điểm %; Shopee T11 dưới 1,
+    các tháng ít đơn trước đó 5–34 điểm. Trên web luôn ghi "ước tính".
+- Tiền quảng cáo mỗi đơn: với tuần trước, lệch quá 15% mới gọi là đắt lên / rẻ đi; dưới 20 đơn thì ghi "Còn ít đơn".
 - Số này chưa gồm hoa hồng KOC và lương live → không so video với LIVE ở đây, muốn so thì xem theo tháng.
 - KOC và video vẫn theo luật của tháng (quảng cáo + hoa hồng, từ 20 đơn).
 - Không nhắn Telegram, kể cả khi tải lỗi. Tuần thiếu file thì web ghi "Chưa có số".
@@ -335,6 +346,7 @@ hưởng lãi lỗ tháng. JSON giữ số **chưa VAT**, web tự cộng (TikTo
 **Các bước tải** (task `tai-ads-hang-tuan`, sáng thứ 2, lỗi thì sáng thứ 3, thứ 4 tự thử lại; chạy thật
 29/12/2026 cho 4 tuần 30/11–27/12, khớp màn hình cả 4). Nút được bấm / cấm bấm y như mục 2b và 4b.
 
+0. `py -W ignore tools\nap_ads_tuan.py --doanh-so` (1–3 phút). Lỗi thì chạy lại một lần rồi vẫn làm tiếp.
 1. `py tools\nap_ads_tuan.py --san tiktok --can-tai` và `--san shopee --can-tai`. `KHONG_CAN` thì bỏ sàn đó.
 2. TikTok (Chrome vàng `14db4f42-cf48-4668-9bbb-633ede2a6d7f`): mở link vừa in, ghi "Chi phí" ở Tổng quan,
    rồi xuất 3 file đúng như bước 2–5 mục 4b. Mỗi file phải đợi xong mới bấm sang mục khác.

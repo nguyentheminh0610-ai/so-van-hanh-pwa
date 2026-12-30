@@ -7,6 +7,7 @@ Dùng bởi task "tai-ads-hang-tuan". Không nhắn Telegram (chủ shop chốt)
     py tools\\nap_ads_tuan.py --san tiktok --can-tai        # tuần trước đã có chưa? in link cần mở
     py tools\\nap_ads_tuan.py --san tiktok --tong 12345678  # đọc 3 file trong Downloads, kiểm, lưu
     py tools\\nap_ads_tuan.py --san shopee --tong 2345678   # đọc 1 file CSV
+    py tools\\nap_ads_tuan.py --doanh-so                   # doanh số đơn đặt từ Sapo, không cần Chrome
 Thêm `--tuan 2026-12-14` (thứ 2 của tuần) để làm tuần khác, `--chi-kiem` để chỉ kiểm.
 Mã thoát: 0 = xong / có việc, 10 = không có việc, 1 = thiếu hoặc sai file.
 """
@@ -68,6 +69,10 @@ def ghi_kho(tuan, san, phan):
     kho = doc_kho()
     phan['capNhat'] = datetime.datetime.now(VN).isoformat(timespec='seconds')
     kho['tuan'].setdefault(tuan, {})[san] = phan
+    luu_kho(kho)
+
+
+def luu_kho(kho):
     goi(DUONG, json.dumps(kho, ensure_ascii=False).encode('utf-8'),
         {'Content-Type': 'application/json', 'x-upsert': 'true', 'cache-control': 'max-age=0'})
     for _ in range(6):
@@ -75,6 +80,68 @@ def ghi_kho(tuan, san, phan):
             return
         time.sleep(5)
     raise RuntimeError('ghi xong đọc lại không khớp')
+
+
+# ---------- doanh số đơn đặt (Sapo) ----------
+def lay_doanh_so(tu, den):
+    """Tiền đơn TikTok/Shopee ĐẶT từ `tu` đến hết `den` (giờ VN), trừ đơn huỷ, gộp theo tuần và tháng
+    trọn trong khoảng. Web dùng để ước % ads/Lợi nhuận và % ads/DT của tuần (chủ shop chốt 30/12/2026)."""
+    from sku_stock import CRED, rows_of
+    with open(CRED, encoding='utf-8') as f:
+        c = json.load(f)
+    kenh, don = {'tiktokshop': 'tt', 'shopee': 'sp'}, {}
+    a = tu
+    while a <= den:                      # từng khúc 5 ngày để lật trang không quá sâu
+        b = min(a + datetime.timedelta(days=4), den)
+        q = '/admin/orders.json?created_on_min=%sT17:00:00Z&created_on_max=%sT16:59:59Z' % (
+            a - datetime.timedelta(days=1), b)
+        for lan in range(6):
+            try:
+                rows = list(rows_of(c['store'], c['api_key'], c['api_secret'], q, 'orders'))
+                break
+            except RuntimeError:         # Sapo chặn khi gọi dồn
+                if lan == 5:
+                    raise
+                time.sleep(8 * (lan + 1))
+        for o in rows:
+            san = kenh.get(o.get('source_name'))
+            if san and not (o.get('cancelled_on') or o.get('status') == 'cancelled'):
+                ngay = datetime.datetime.fromisoformat(o['created_on'].replace('Z', '+00:00')).astimezone(VN).date()
+                don[o['id']] = (ngay, san, so(o.get('total_price')))
+        a = b + datetime.timedelta(days=1)
+    kq = {'tuan': {}, 'thang': {}}
+    for ngay, san, tien in don.values():
+        t2 = ngay - datetime.timedelta(days=ngay.weekday())
+        t1 = ngay.replace(day=1)
+        cuoi = (t1 + datetime.timedelta(days=32)).replace(day=1) - datetime.timedelta(days=1)
+        for muc, khoa, dau, het in (('tuan', t2.isoformat(), t2, t2 + datetime.timedelta(days=6)),
+                                    ('thang', t1.isoformat()[:7], t1, cuoi)):
+            if dau >= tu and het <= den:
+                o = kq[muc].setdefault(khoa, {'tt': 0, 'sp': 0})
+                o[san] += tien
+    return kq
+
+
+def cap_nhat_doanh_so(tu, nay):
+    t2 = (nay - datetime.timedelta(days=nay.weekday() + 7)).isoformat()
+    if not tu and t2 in doc_kho().get('doanhSo', {}).get('tuan', {}):
+        print('KHONG_CAN: tuần %s đã có doanh số.' % t2)
+        return 10
+    # lấy lại từ đầu tháng trước: đơn huỷ muộn của các tuần cũ cũng được cập nhật
+    tu = tu or (nay.replace(day=1) - datetime.timedelta(days=1)).replace(day=1)
+    moi = lay_doanh_so(tu, nay - datetime.timedelta(days=1))
+    if not all(moi['tuan'].get(t2, {}).get(s) for s in ('tt', 'sp')):
+        print('✗ tuần %s thiếu doanh số 1 sàn trên Sapo.\nCHƯA lưu gì.' % t2)
+        return 1
+    kho = doc_kho()
+    ds = kho.setdefault('doanhSo', {})
+    for muc in ('tuan', 'thang'):
+        ds.setdefault(muc, {}).update(moi[muc])
+    luu_kho(kho)
+    for k, v in sorted(moi['tuan'].items()) + sorted(moi['thang'].items()):
+        print('%s: TikTok %.1f tr, Shopee %.1f tr' % (k, v['tt'] / 1e6, v['sp'] / 1e6))
+    print('Đã lưu doanh số lên sổ.')
+    return 0
 
 
 # ---------- đọc file ----------
@@ -160,7 +227,9 @@ def moi_nhat(dl, mau, gio):
 def main():
     sys.stdout.reconfigure(encoding='utf-8')
     ap = argparse.ArgumentParser()
-    ap.add_argument('--san', choices=('tiktok', 'shopee'), required=True)
+    ap.add_argument('--san', choices=('tiktok', 'shopee'))
+    ap.add_argument('--doanh-so', action='store_true')
+    ap.add_argument('--tu', type=datetime.date.fromisoformat, help='kèm --doanh-so: lấy lại từ ngày này')
     ap.add_argument('--tuan', help='thứ 2 của tuần, YYYY-MM-DD; mặc định tuần vừa xong')
     ap.add_argument('--tong', help='"Chi phí" trên màn hình của đúng tuần đó, đủ từng chữ số')
     ap.add_argument('--gio', type=float, default=6)
@@ -168,6 +237,10 @@ def main():
     ap.add_argument('--chi-kiem', action='store_true')
     a = ap.parse_args()
     nay = datetime.datetime.now(VN).date()
+    if a.doanh_so:
+        return cap_nhat_doanh_so(a.tu, nay)
+    if not a.san:
+        ap.error('cần --san hoặc --doanh-so')
     tu = datetime.date.fromisoformat(a.tuan) if a.tuan else nay - datetime.timedelta(days=nay.weekday() + 7)
     den = tu + datetime.timedelta(days=6)
     if tu.weekday() or den >= nay:

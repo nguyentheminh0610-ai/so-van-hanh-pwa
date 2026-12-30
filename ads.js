@@ -19,8 +19,10 @@
    - LIVE = tiền quảng cáo + lương live; video = tiền quảng cáo + hoa hồng KOC.
 
    Chế độ "Theo tuần" (chủ shop chốt 29/12/2026) đọc ads-tuan.json trong kho monthly-files, do
-   tools/nap_ads_tuan.py nạp mỗi tuần (thứ 2 → chủ nhật, số CHƯA VAT). Sổ không có doanh thu và lãi
-   thật theo tuần nên không chấm xanh/vàng/đỏ theo lãi; chỉ so tiền quảng cáo mỗi đơn với tuần trước.
+   tools/nap_ads_tuan.py nạp mỗi tuần (thứ 2 → chủ nhật, số CHƯA VAT). Sổ không có lãi thật theo tuần
+   nên % ads/Lợi nhuận và % ads/DT của tuần là ƯỚC TÍNH (chủ shop chốt 30/12/2026, để kịp chỉnh trong
+   tháng): doanh số đơn đặt trên Sapo trừ đơn huỷ × tỷ lệ lợi nhuận (doanh thu) trên đơn đặt của tháng
+   đã chốt gần nhất. Thử lại T8–T11: TikTok lệch 1–9 điểm %, Shopee T11 dưới 1, tháng ít đơn tới 34.
 
    Chế độ tháng chỉ đọc monthly_reports. Chi tiết KOC/video nằm ở data.tiktok.ads.noiDung.chiTietQc,
    do parseTiktokAdsCreative() (calc.js) tạo từ file "Creative data".
@@ -30,6 +32,7 @@ const QC_DON_TOI_THIEU = 20;   // ít hơn thì chưa đủ để kết luận
 const QC_SAN = { tt: 'TikTok', sp: 'Shopee' };
 const QC_LECH_TUAN = 0.15;     // tiền quảng cáo mỗi đơn đổi quá 15% so với tuần trước mới coi là đổi
 let qcData = null, qcSel = null, qcLoc = 'all';
+let qcDoanhSo = {};            // {tuan, thang}: tiền đơn đặt từ Sapo, để ước theo tuần
 let qcTuan = null, qcTuanSel = null, qcKieu = 'thang';
 
 const qcSo = (v, d) => (Number(v) || 0).toLocaleString('vi-VN', { minimumFractionDigits: d, maximumFractionDigits: d });
@@ -73,35 +76,8 @@ async function refreshAds(){
   if (!body) return;
   if (qcKieu === 'tuan') return qcMoTuan();
   try {
-    const rows = await sbFetch('monthly_reports?select=label'
-      + ',ttDt:data->tiktok->doanhThu,ttGv:data->tiktok->giaVon,ttPs:data->tiktok->phiSan'
-      + ',spDt:data->shopee->doanhThu,spGv:data->shopee->giaVon,spPs:data->shopee->phiSan'
-      + ',ttQc:data->tiktok->ads->chiPhi,spQc:data->shopee->ads->chiPhi'
-      + ',video:data->tiktok->ads->video,live:data->tiktok->ads->live,ct:data->tiktok->ads->noiDung->chiTietQc'
-      + ',cp:data->chiPhiVanHanh') || [];
-    const N = (v) => Number(v) || 0, d = {};
-    for (const r of rows){
-      const m = /^\d{2}\/(\d{2})\/(\d{4})/.exec(r.label || '');
-      if (!m) continue;
-      const cp = r.cp || {}, v = r.video || {}, l = r.live || {}, vat = 1 + TT_ADS_VAT;
-      const ct = qcNhanVatCt(r.ct);
-      const san = (dt, gv, ps, qc) => ({ dt: N(dt), lai: N(dt) - N(gv) - N(ps), qc: N(qc) });
-      d[m[2] + '-' + m[1]] = {
-        tt: san(r.ttDt, r.ttGv, r.ttPs, r.video ? (N(v.chiPhiRong) + N(l.chiPhiRong)) * vat : r.ttQc),
-        // tháng không có file quảng cáo Shopee thì lấy số nhập tay
-        sp: san(r.spDt, r.spGv, r.spPs, N(r.spQc) || N(cp.adsKhac)),
-        video: { qc: N(v.chiPhiRong) * vat, dt: N(v.doanhThu), don: N(v.donSKU), phu: N(v.hoaHongLienKetUocTinh) },
-        live: { qc: N(l.chiPhiRong) * vat, dt: N(l.doanhThu), don: N(l.donSKU), phu: N(cp.luongLive) },
-        coFile: !!r.video, ct,
-      };
-    }
-    // bỏ các tháng đầu chưa có file quảng cáo (2025) — chưa đủ số để kết luận
-    let ks = Object.keys(d).sort();
-    const dau = ks.findIndex(k => d[k].coFile);
-    ks = dau < 0 ? [] : ks.slice(dau);
-    if (!ks.length){ body.innerHTML = '<p class="up-status">Chưa có tháng nào có file quảng cáo.</p>'; return; }
-    qcData = {}; ks.forEach(k => { qcData[k] = d[k]; });
-    if (!qcData[qcSel]) qcSel = ks[ks.length - 1];
+    await qcTaiThang();
+    if (!qcData){ body.innerHTML = '<p class="up-status">Chưa có tháng nào có file quảng cáo.</p>'; return; }
     if (qcKieu === 'thang') qcVe();
   } catch (err){
     console.error(err);
@@ -109,10 +85,50 @@ async function refreshAds(){
   }
 }
 
+async function qcTaiThang(){
+  const rows = await sbFetch('monthly_reports?select=label'
+    + ',ttDt:data->tiktok->doanhThu,ttGv:data->tiktok->giaVon,ttPs:data->tiktok->phiSan'
+    + ',spDt:data->shopee->doanhThu,spGv:data->shopee->giaVon,spPs:data->shopee->phiSan'
+    + ',ttQc:data->tiktok->ads->chiPhi,spQc:data->shopee->ads->chiPhi'
+    + ',video:data->tiktok->ads->video,live:data->tiktok->ads->live,ct:data->tiktok->ads->noiDung->chiTietQc'
+    + ',cp:data->chiPhiVanHanh,daChot:data->daChotLai') || [];
+  const N = (v) => Number(v) || 0, d = {};
+  for (const r of rows){
+    const m = /^\d{2}\/(\d{2})\/(\d{4})/.exec(r.label || '');
+    if (!m) continue;
+    const cp = r.cp || {}, v = r.video || {}, l = r.live || {}, vat = 1 + TT_ADS_VAT;
+    const ct = qcNhanVatCt(r.ct);
+    const san = (dt, gv, ps, qc) => ({ dt: N(dt), lai: N(dt) - N(gv) - N(ps), qc: N(qc) });
+    d[m[2] + '-' + m[1]] = {
+      tt: san(r.ttDt, r.ttGv, r.ttPs, r.video ? (N(v.chiPhiRong) + N(l.chiPhiRong)) * vat : r.ttQc),
+      // tháng không có file quảng cáo Shopee thì lấy số nhập tay
+      sp: san(r.spDt, r.spGv, r.spPs, N(r.spQc) || N(cp.adsKhac)),
+      video: { qc: N(v.chiPhiRong) * vat, dt: N(v.doanhThu), don: N(v.donSKU), phu: N(v.hoaHongLienKetUocTinh) },
+      live: { qc: N(l.chiPhiRong) * vat, dt: N(l.doanhThu), don: N(l.donSKU), phu: N(cp.luongLive) },
+      coFile: !!r.video, ct, xong: qcThangXong(m[2] + '-' + m[1], r.label, r.daChot),
+    };
+  }
+  // bỏ các tháng đầu chưa có file quảng cáo (2025) — chưa đủ số để kết luận
+  let ks = Object.keys(d).sort();
+  const dau = ks.findIndex(k => d[k].coFile);
+  ks = dau < 0 ? [] : ks.slice(dau);
+  if (!ks.length){ qcData = null; return; }
+  qcData = {}; ks.forEach(k => { qcData[k] = d[k]; });
+  if (!qcData[qcSel]) qcSel = ks[ks.length - 1];
+}
+
+// Tháng dùng làm tỷ lệ chuẩn phải trọn tháng và đã chốt lại: lần chốt đầu tháng sau còn nhiều đơn
+// chưa giao xong nên lãi trên đơn đặt bị thấp giả.
+function qcThangXong(ym, label, daChot){
+  const [y, m] = ym.split('-').map(Number), cuoi = new Date(Date.UTC(y, m, 0)).getUTCDate();
+  const kyDu = /^01\//.test(label) && new RegExp('\\b' + cuoi + '/' + ym.slice(5) + '/' + y).test(label);
+  return kyDu && (!!daChot || Date.now() >= Date.UTC(y, m, 20));
+}
+
 async function qcMoTuan(){
   const body = document.getElementById('qc-body');
   try {
-    qcTuan = await qcTaiTuan();
+    [qcTuan] = await Promise.all([qcTaiTuan(), qcTaiThang()]);
     if (!qcTuan[qcTuanSel]) qcTuanSel = Object.keys(qcTuan).pop() || null;
     if (qcKieu === 'tuan') qcVeTuan();
   } catch (err){
@@ -128,13 +144,7 @@ function qcVe(){
 
   // ----- kết luận từng việc -----
   const A = [];
-  for (const k of ['tt', 'sp']){
-    const s = o[k], c = qcDen(s)[0], tran = Math.max(0, s.lai * QC_TRAN.vang);
-    const kl = { good: 'Giữ, còn chỗ tăng', mid: 'Đừng tăng thêm', bad: 'Nên giảm', off: 'Không chạy' }[c];
-    A.push(['qc-tien', 'Tiền quảng cáo ' + QC_SAN[k], qcTag(c, kl), c === 'off' ? 'Tháng này không chạy quảng cáo.'
-      : `Ads/Lợi nhuận ${qcAnChu(s)}, ads/DT ${qcPc(qcDt(s), 1)}. ` + (c === 'good'
-        ? `Đang chi ${qcTr(s.qc)}, mức xanh tối đa là ${qcTr(tran)}.` : `Đang chi ${qcTr(s.qc)}, về ${qcTr(tran)} mới xanh.`)]);
-  }
+  A.push(...qcKetLuan(o, 'Tháng'));
   const v = o.video, l = o.live;
   const vd = v.don ? (v.qc + v.phu) / v.don : 0, ld = l.qc > 0 && l.don ? (l.qc + l.phu) / l.don : 0;
   if (!ld) A.push(['qc-live', 'LIVE', qcTag(l.qc > 0 ? 'bad' : 'off', l.qc > 0 ? 'Chưa ra đơn' : 'Không chạy'), l.qc > 0 ? `Đã chi ${qcTr(l.qc)} mà chưa ra đơn nào.` : 'Tháng này không chạy quảng cáo LIVE.']);
@@ -160,14 +170,8 @@ function qcVe(){
 
   <h3 class="qc-h2" id="qc-tien">Tăng hay giảm tiền</h3>
   <p class="qc-note">Lợi nhuận ở đây là doanh thu trừ giá vốn, trừ phí sàn, chưa trừ quảng cáo, lương và vật tư. Màu chấm theo % ads/Lợi nhuận: dưới 25% là xanh, 25–40% là vàng, trên 40% là đỏ. Số chỉ có sau khi chốt tháng. Tiền quảng cáo đã gồm VAT: TikTok 10%, Shopee 8%.</p>
-  <div class="qc-two">${['tt', 'sp'].map(k => {
-    const s = o[k], [c, t] = qcDen(s), p = qcAn(s);
-    return `<div class="qc-card qc-san qc-${c}"><div class="qc-st"><b>${QC_SAN[k]}</b>${qcTag(c, t)}</div>
-      <div class="qc-doi"><p class="qc-big">${qcAnChu(s)} <small>ads/Lợi nhuận</small></p><p class="qc-big">${qcPc(qcDt(s), 1)} <small>ads/DT</small></p></div>
-      <div class="qc-meter"><b style="width:${Math.min(100, p * 100)}%"></b><span style="left:25%"></span><span style="left:40%"></span><em style="left:25%">25%</em><em style="left:40%">40%</em></div>
-      <dl><dt>Doanh thu</dt><dd>${qcTr(s.dt)}</dd><dt>Lợi nhuận trước quảng cáo</dt><dd>${qcTr(s.lai)}</dd><dt>Tiền quảng cáo</dt><dd>${qcTr(s.qc)}</dd><dt>Lợi nhuận còn lại</dt><dd>${qcTr(s.lai - s.qc)}</dd></dl></div>`;
-  }).join('')}</div>
-  <div class="qc-two qc-trend">${['ln', 'dt'].map(l => ['tt', 'sp'].map(k => qcCot(k, ks, l)).join('')).join('')}</div>
+  <div class="qc-two">${['tt', 'sp'].map(k => qcTheSan(k, o[k])).join('')}</div>
+  <div class="qc-two qc-trend">${['ln', 'dt'].map(l => ['tt', 'sp'].map(k => qcCot(k, ks, l, qcData, qcSel, m => 'T' + +m.slice(5), qcThang)).join('')).join('')}</div>
   <details><summary>Xem bảng số các tháng</summary><div class="qc-card qc-scroll"><table class="qc-tb"><thead><tr><th>Tháng</th>${['TikTok', 'Shopee'].map(t => `<th>${t}<br>doanh thu</th><th>${t}<br>lợi nhuận<br>trước ads</th><th>${t}<br>tiền ads</th><th>${t}<br>% ads/LN</th><th>${t}<br>% ads/DT</th>`).join('')}</tr></thead>
     <tbody>${Object.keys(qcData).map(m => `<tr><td>${qcThang(m)}</td>${['tt', 'sp'].map(k => { const s = qcData[m][k]; return `<td>${qcTr(s.dt)}</td><td>${qcTr(s.lai)}</td><td>${qcTr(s.qc)}</td><td>${qcAnChu(s)}</td><td>${qcPc(qcDt(s), 1)}</td>`; }).join('')}</tr>`).join('')}</tbody></table></div></details>
 
@@ -178,6 +182,30 @@ function qcVe(){
 
   ${cv.html}`;
   if (cv.K.length) qcVeKoc(cv.K);
+}
+
+// 2 dòng kết luận tăng/giảm tiền + thẻ từng sàn: dùng chung cho tháng (số chốt) và tuần (ước tính)
+function qcKetLuan(o, ky){
+  const A = [], uoc = ky === 'Tuần' ? 'khoảng ' : '';
+  for (const k of ['tt', 'sp']){
+    const s = o[k];
+    if (!s){ A.push(['qc-tien', 'Tiền quảng cáo ' + QC_SAN[k], qcTag('off', 'Chưa có số'), ky + ' này máy chưa đủ số để ước tính.']); continue; }
+    const c = qcDen(s)[0], tran = Math.max(0, s.lai * QC_TRAN.vang);
+    const kl = { good: 'Giữ, còn chỗ tăng', mid: 'Đừng tăng thêm', bad: 'Nên giảm', off: 'Không chạy' }[c];
+    A.push(['qc-tien', 'Tiền quảng cáo ' + QC_SAN[k], qcTag(c, kl), c === 'off' ? ky + ' này không chạy quảng cáo.'
+      : `Ads/Lợi nhuận ${uoc}${qcAnChu(s)}, ads/DT ${qcPc(qcDt(s), 1)}. ` + (c === 'good'
+        ? `Đang chi ${qcTr(s.qc)}, mức xanh tối đa là ${qcTr(tran)}.` : `Đang chi ${qcTr(s.qc)}, về ${qcTr(tran)} mới xanh.`)]);
+  }
+  return A;
+}
+
+function qcTheSan(k, s){
+  if (!s) return `<div class="qc-card qc-san"><div class="qc-st"><b>${QC_SAN[k]}</b>${qcTag('off', 'Chưa có số')}</div></div>`;
+  const [c, t] = qcDen(s), p = qcAn(s);
+  return `<div class="qc-card qc-san qc-${c}"><div class="qc-st"><b>${QC_SAN[k]}</b>${qcTag(c, t)}</div>
+    <div class="qc-doi"><p class="qc-big">${qcAnChu(s)} <small>ads/Lợi nhuận</small></p><p class="qc-big">${qcPc(qcDt(s), 1)} <small>ads/DT</small></p></div>
+    <div class="qc-meter"><b style="width:${Math.min(100, p * 100)}%"></b><span style="left:25%"></span><span style="left:40%"></span><em style="left:25%">25%</em><em style="left:40%">40%</em></div>
+    <dl><dt>Doanh thu</dt><dd>${qcTr(s.dt)}</dd><dt>Lợi nhuận trước quảng cáo</dt><dd>${qcTr(s.lai)}</dd><dt>Tiền quảng cáo</dt><dd>${qcTr(s.qc)}</dd><dt>Lợi nhuận còn lại</dt><dd>${qcTr(s.lai - s.qc)}</dd><dt>Chi ads tối đa để xanh</dt><dd>${qcTr(Math.max(0, s.lai * QC_TRAN.vang))}</dd></dl></div>`;
 }
 
 const qcTraLoi = (A) => A.map(a => `<button type="button" data-go="${a[0]}"><span class="qc-q">${a[1]}</span>${a[2]}<span class="qc-w">${a[3]}</span></button>`).join('');
@@ -231,14 +259,33 @@ function qcNhanVatCt(ct){
 async function qcTaiTuan(){
   const res = await fetch(sbStoragePublicUrl('ads-tuan/ads-tuan.json') + '?t=' + Date.now(), { cache: 'no-store' });
   if (!res.ok){ if (res.status === 400 || res.status === 404) return {}; throw new Error('HTTP ' + res.status); }
-  const raw = (await res.json()).tuan || {}, d = {}, ks = Object.keys(raw).sort();
+  const j = await res.json(), raw = j.tuan || {}, d = {}, ks = Object.keys(raw).sort();
   const k = (o, vat) => o ? { qc: (Number(o.qc) || 0) * (1 + vat), don: Number(o.don) || 0, dt: Number(o.dt) || 0 } : null;
+  qcDoanhSo = j.doanhSo || {};
   // tuần ở giữa mà máy không tải được vẫn hiện, ghi rõ là chưa có số
   for (let w = ks[0]; w && w <= ks[ks.length - 1]; w = qcNgayCong(w, 7)){
     const t = (raw[w] || {}).tt, s = (raw[w] || {}).sp;
     d[w] = { video: k(t && t.video, TT_ADS_VAT), live: k(t && t.live, TT_ADS_VAT), sp: k(s, SP_ADS_VAT), ct: qcNhanVatCt(t && t.ct) };
   }
   return d;
+}
+
+// tháng đã chốt gần nhất, không muộn hơn tháng của ngày chủ nhật tuần đó
+function qcThangChuan(w){
+  const ds = qcDoanhSo.thang || {}, den = qcNgayCong(w, 6).slice(0, 7);
+  return Object.keys(qcData || {}).filter(m => m <= den && qcData[m].xong && ds[m] && ds[m].tt > 0 && ds[m].sp > 0).pop() || null;
+}
+
+// % ads của tuần (ước tính): đơn đặt trong tuần × tỷ lệ lợi nhuận, doanh thu trên đơn đặt của tháng chuẩn
+function qcUocTuan(w){
+  const o = qcTuan[w], dat = (qcDoanhSo.tuan || {})[w], m = qcThangChuan(w), kq = {};
+  const qc = { tt: o.video && o.live ? o.video.qc + o.live.qc : null, sp: o.sp ? o.sp.qc : null };
+  for (const k of ['tt', 'sp']){
+    if (!m || !dat || !dat[k] || qc[k] === null){ kq[k] = null; continue; }
+    const g = dat[k] / qcDoanhSo.thang[m][k];
+    kq[k] = { dt: qcData[m][k].dt * g, lai: qcData[m][k].lai * g, qc: qc[k] };
+  }
+  return kq;
 }
 
 function qcVeTuan(){
@@ -255,17 +302,23 @@ function qcVeTuan(){
     const t = !g0 ? qcTag('off', 'Chưa so được') : it ? qcTag('off', 'Còn ít đơn') : l > QC_LECH_TUAN ? qcTag('bad', 'Đắt lên ' + qcPc(l)) : l < -QC_LECH_TUAN ? qcTag('good', 'Rẻ đi ' + qcPc(-l)) : qcTag('good', 'Ổn định');
     return ['qc-gia', QC_KHOAN[k], t, `Chi ${qcTr(e.qc)}, ra ${e.don.toLocaleString('vi-VN')} đơn, mỗi đơn ${qcDong(g)}` + (g0 ? ` (tuần trước ${qcDong(g0)}).` : '.')];
   });
+  const U = {}, uoc = qcUocTuan(qcTuanSel), chuan = qcThangChuan(qcTuanSel);
   const cv = qcKocVideo(o.ct, 'Tuần', o.ct ? '' : 'Tuần này máy chưa tải được file TikTok.');
-  const cu = ks.slice(-12), mx = Math.max(1, ...cu.flatMap(w => Object.keys(QC_KHOAN).map(k => moi(qcTuan[w][k]))));
+  const cu = ks.slice(-12); ks.forEach(w => { U[w] = qcUocTuan(w); });
+  const mx = Math.max(1, ...cu.flatMap(w => Object.keys(QC_KHOAN).map(k => moi(qcTuan[w][k]))));
   const buoc = [2000, 5000, 10000, 20000, 50000, 100000, 200000].find(b => b * 4 >= mx) || Math.ceil(mx / 4);
   const td = (e) => e ? `<td>${qcTr(e.qc)}</td><td>${e.don.toLocaleString('vi-VN')}</td><td>${e.don ? qcDong(e.qc / e.don) : '–'}</td>` : '<td colspan="3">Chưa có số</td>';
   body.innerHTML = `
-  <div class="qc-card qc-ans">${qcTraLoi(A.concat(cv.dong))}</div>
+  <div class="qc-card qc-ans">${qcTraLoi(qcKetLuan(uoc, 'Tuần').concat(A, cv.dong))}</div>
+  <h3 class="qc-h2" id="qc-tien">Tăng hay giảm tiền (ước tính)</h3>
+  <p class="qc-note">${chuan ? `Lấy tiền đơn đặt trong tuần trên Sapo, trừ đơn huỷ, nhân với tỷ lệ của tháng ${qcThang(chuan)}: cứ 100đ đơn đặt thì lợi nhuận trước quảng cáo còn ${['tt', 'sp'].map(k => `${Math.round(qcData[chuan][k].lai / qcDoanhSo.thang[chuan][k] * 100)}đ (${QC_SAN[k]})`).join(', ')}. Dùng để chỉnh sớm; TikTok có thể lệch vài điểm, Shopee lệch nhiều hơn khi ít đơn. Số chốt xem ở Theo tháng. Dưới 25% là xanh, 25–40% là vàng, trên 40% là đỏ. Tiền quảng cáo đã gồm VAT.` : 'Chưa có tháng đã chốt để ước tính.'}</p>
+  <div class="qc-two">${['tt', 'sp'].map(k => qcTheSan(k, uoc[k])).join('')}</div>
+  <div class="qc-two qc-trend">${['ln', 'dt'].map(l => ['tt', 'sp'].map(k => qcCot(k, cu, l, U, qcTuanSel, qcDM, w => 'tuần ' + qcTenTuan(w))).join('')).join('')}</div>
   <h3 class="qc-h2" id="qc-gia">Tiền quảng cáo mỗi đơn</h3>
   <p class="qc-note">Chỉ tính tiền quảng cáo, đã gồm VAT (TikTok 10%, Shopee 8%). Chưa gồm hoa hồng KOC và lương live, nên đừng so video với LIVE ở đây; muốn so thì xem theo tháng. Đơn là số sàn ghi cho quảng cáo, vài ngày sau còn có thể tăng thêm. Lệch quá 15% so với tuần trước mới tính là đắt lên hay rẻ đi.</p>
   <div class="qc-three">${Object.keys(QC_KHOAN).map(k => qcCotTuan(k, cu, buoc, moi)).join('')}</div>
-  <details><summary>Xem bảng số các tuần</summary><div class="qc-card qc-scroll"><table class="qc-tb"><thead><tr><th>Tuần</th>${Object.values(QC_KHOAN).map(t => `<th>${t}<br>tiền QC</th><th>${t}<br>đơn</th><th>${t}<br>mỗi đơn</th>`).join('')}</tr></thead>
-    <tbody>${ks.slice().reverse().map(w => `<tr><td>${qcTenTuan(w)}</td>${Object.keys(QC_KHOAN).map(k => td(qcTuan[w][k])).join('')}</tr>`).join('')}</tbody></table></div></details>
+  <details><summary>Xem bảng số các tuần</summary><div class="qc-card qc-scroll"><table class="qc-tb"><thead><tr><th>Tuần</th>${['TikTok', 'Shopee'].map(t => `<th>${t}<br>% ads/LN</th><th>${t}<br>% ads/DT</th>`).join('')}${Object.values(QC_KHOAN).map(t => `<th>${t}<br>tiền QC</th><th>${t}<br>đơn</th><th>${t}<br>mỗi đơn</th>`).join('')}</tr></thead>
+    <tbody>${ks.slice().reverse().map(w => `<tr><td>${qcTenTuan(w)}</td>${['tt', 'sp'].map(k => U[w][k] ? `<td>${qcAnChu(U[w][k])}</td><td>${qcPc(qcDt(U[w][k]), 1)}</td>` : '<td>–</td><td>–</td>').join('')}${Object.keys(QC_KHOAN).map(k => td(qcTuan[w][k])).join('')}</tr>`).join('')}</tbody></table></div></details>
   ${cv.html}`;
   if (cv.K.length) qcVeKoc(cv.K);
 }
@@ -306,20 +359,20 @@ function qcBang(dau, ds, laVideo){
 }
 
 // loai: 'ln' = % ads/Lợi nhuận, 'dt' = % ads/DT. 2 sàn cùng loại dùng chung thang để so được bằng mắt
-function qcCot(k, ks, loai){
-  const ln = loai === 'ln', gia = ln ? qcAn : qcDt, ten = `${QC_SAN[k]}: % ads/${ln ? 'Lợi nhuận' : 'DT'}`;
-  const buoc = ln ? 0.2 : 0.05, mx = ln ? 1 : Math.max(2, Math.ceil(Math.max(...ks.flatMap(m => ['tt', 'sp'].map(x => qcDt(qcData[m][x])))) / buoc)) * buoc;
-  const W = 480, H = 210, x0 = 40, y0 = 172, h = 144, bw = (W - x0 - 60) / ks.length, Y = p => y0 - Math.min(p, mx) / mx * h;
-  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${ten} theo tháng">`;
+function qcCot(k, ks, loai, D, chon, nhan, tenKy){
+  const ln = loai === 'ln', gia = s => !s ? 0 : ln ? qcAn(s) : qcDt(s), ten = `${QC_SAN[k]}: % ads/${ln ? 'Lợi nhuận' : 'DT'}`;
+  const buoc = ln ? 0.2 : 0.05, mx = ln ? 1 : Math.max(2, Math.ceil(Math.max(...ks.flatMap(m => ['tt', 'sp'].map(x => D[m][x] ? qcDt(D[m][x]) : 0))) / buoc)) * buoc;
+  const W = 480, H = 210, x0 = 40, y0 = 172, h = 144, bw = (W - x0 - 60) / Math.max(4, ks.length), Y = p => y0 - Math.min(p, mx) / mx * h;
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${ten}">`;
   for (let g = 0; g < mx + 0.001; g += buoc) s += `<line x1="${x0}" x2="${W - 60}" y1="${Y(g)}" y2="${Y(g)}" stroke="var(--line)"/><text x="${x0 - 6}" y="${Y(g) + 4}" text-anchor="end">${qcPc(g)}</text>`;
   ks.forEach((m, i) => {
-    const p = gia(qcData[m][k]), x = x0 + i * bw + bw / 2, b = Math.min(20, bw - 6), t = Y(p), r = Math.min(4, y0 - t), ch = m === qcSel;
+    const p = gia(D[m][k]), x = x0 + i * bw + bw / 2, b = Math.min(20, bw - 6), t = Y(p), r = Math.min(4, y0 - t), ch = m === chon;
     if (p > 0) s += `<path d="M${x - b / 2} ${y0}V${t + r}q0 ${-r} ${r} ${-r}H${x + b / 2 - r}q${r} 0 ${r} ${r}V${y0}Z" fill="${ch ? 'var(--accent)' : 'var(--ink-faint)'}"/>`;
-    if (ch) s += `<text class="qc-v" x="${x}" y="${t - 6}" text-anchor="middle">${p === Infinity ? 'hơn 100%' : qcPc(p, ln ? 0 : 1)}</text>`;
-    s += `<text x="${x}" y="${y0 + 18}" text-anchor="middle"${ch ? ' class="qc-v"' : ''}>T${+m.slice(5)}</text>`;
+    if (ch) s += `<text class="qc-v" x="${x}" y="${t - 6}" text-anchor="middle">${!D[m][k] ? '–' : p === Infinity ? 'hơn 100%' : qcPc(p, ln ? 0 : 1)}</text>`;
+    if (nhan(m).length < 4 || ks.length <= 6 || ch || (ks.length - 1 - i) % 3 === 0) s += `<text x="${x}" y="${y0 + 18}" text-anchor="middle"${ch ? ' class="qc-v"' : ''}>${nhan(m)}</text>`;
   });
   if (ln) for (const [g, a, b] of [[QC_TRAN.vang, 'Vàng', '25%'], [QC_TRAN.do, 'Đỏ', '40%']]) s += `<line x1="${x0}" x2="${W - 60}" y1="${Y(g)}" y2="${Y(g)}" stroke="var(--ink-soft)" stroke-width="1.5" stroke-dasharray="6 4"/><text x="${W - 56}" y="${Y(g) + 4}">${a} ${b}</text>`;
-  ks.forEach((m, i) => { const q = qcData[m][k]; s += `<rect class="qc-hit" data-m="${m}" data-t="${QC_SAN[k]} ${qcThang(m)}: ${ln ? qcAnChu(q) : qcPc(qcDt(q), 1)} = quảng cáo ${qcTr(q.qc)} ÷ ${ln ? 'lợi nhuận ' + qcTr(q.lai) : 'doanh thu ' + qcTr(q.dt)}" x="${x0 + i * bw}" y="10" width="${bw}" height="${H - 12}"/>`; });
+  ks.forEach((m, i) => { const q = D[m][k]; s += `<rect class="qc-hit" data-m="${m}" data-t="${QC_SAN[k]} ${tenKy(m)}: ${!q ? 'chưa có số' : `${ln ? qcAnChu(q) : qcPc(qcDt(q), 1)} = quảng cáo ${qcTr(q.qc)} ÷ ${ln ? 'lợi nhuận ' + qcTr(q.lai) : 'doanh thu ' + qcTr(q.dt)}`}" x="${x0 + i * bw}" y="10" width="${bw}" height="${H - 12}"/>`; });
   return `<div class="qc-card qc-chart"><b>${ten}</b>${s}</svg></div>`;
 }
 
