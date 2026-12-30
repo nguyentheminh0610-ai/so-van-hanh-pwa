@@ -436,7 +436,13 @@ def main():
                 bao_telegram('⚠ Sổ Vận Hành %s: tải xong nhưng xếp file vào Drive lỗi (%s). '
                              'Mai tự thử lại.' % (ky, DRIVE_ROOT))
                 return rc
-            print('✅ Xong lịch tuần — đã lưu trữ Drive.')
+            # (30/12/2026) đẩy file đơn hàng TikTok tuần lên Storage cho tab "Live" (0 token);
+            # lỗi bước này không làm hỏng lượt tuần, chỉ báo để biết.
+            rc2 = chay([PY, os.path.join(t, 'day_don_hang_live_tuan.py'), '--downloads', downloads, '--ky', ky])
+            if rc2 != 0:
+                bao_telegram('⚠ Sổ Vận Hành %s: tải tuần xong nhưng chưa đẩy được file đơn hàng TikTok '
+                             'cho tab Live (xem log tai-file.log).' % ky)
+            print('✅ Xong lịch tuần — đã lưu trữ Drive%s.' % ('' if rc2 else ' + đẩy tab Live'))
             return 0
         # Lịch tháng: xep báo rc=1 khi thiếu Income Shopee là bình thường (chủ shop
         # tự tải file đó), nên vẫn coi là đã tải xong — khỏi tải lại ngày mai.

@@ -1,6 +1,21 @@
 # Hiệu quả thuê nhân viên live — tab "Live" trong Sổ Vận Hành (chốt 29/12/2026, sửa 30/12/2026 ×2)
 
-## Chốt 30/12/2026 chiều — BẢN HIỆN HÀNH: theo TUẦN, chỉ số ROAS, có % huỷ/bom/trả
+## Chốt 30/12/2026 tối (bổ sung)
+- **Chỉ xem % BOM + TRẢ** của đơn LIVE (chủ shop: "a chỉ cần xem trả và bom thôi"). Huỷ trước giao
+  chỉ hiện mờ để tham khảo. Ô đỏ khi > 10%. Số lúc làm: bom 1,3% + trả 4,2% = 5,5% / 614 đơn.
+- **Tải theo tuần KHÔNG tốn token**: `tools/tai_file_san.py --lich tuan` là Playwright thuần, registry
+  đã có `tiktok_don_hang_tuan`. Nhưng task "Claude - Tai file tuan" đã bị gỡ (setup-tai-file-task.ps1
+  chỉ còn task tháng chạy 05:30 hằng ngày, làm mốc 1 và 15) → **PC cần cài lại task tuần** (sáng T2,
+  gọi `py tools\chay_tai_file.py --lich tuan`). Chuỗi tuần nay gọi thêm
+  `tools/day_don_hang_live_tuan.py` → đẩy file đơn hàng TikTok tuần lên Storage
+  `live-shop/don-hang/<YYYY-MM>/<YYYY-Www>.xlsx` + chỉ mục `live-shop/don-hang/<YYYY-MM>.json`;
+  tab Live (`lvTaiDonHangTuan`) ghép các tuần cho tháng chưa chốt → GMV, bom/trả theo tuần tự có.
+  Đã thử script từ Mac 30/12 (upload + chỉ mục OK, đã xoá file thử). CHƯA chạy thật trên PC.
+- File QC LIVE (Live campaign data) vẫn phải xuất TAY (ads.tiktok.com chặn Chrome robot 403 từ
+  17/12) — xuất theo tuần rồi kéo vào tab, ~1 phút/tuần, 0 token. Nếu nhờ Claude trên PC bấm hộ
+  thì tốn token mỗi lần. File Danh sách LIVE (giờ) cũng chưa có cách tải tự động.
+
+## Chốt 30/12/2026 chiều — theo TUẦN, chỉ số ROAS
 Chủ shop: "muốn biết hiệu quả bạn live sớm nhất là 1 tuần để góp ý/thay đổi; % trả hàng, bom
 hàng để đổi cách tư vấn; 1 đồng chi phí (QC + tiền live) thu lại bao nhiêu doanh thu như Shopee/
 TikTok đang hiện; tính luôn ROI tối thiểu khi xem ads hằng ngày; kiểm GMV file đơn hàng có khớp
