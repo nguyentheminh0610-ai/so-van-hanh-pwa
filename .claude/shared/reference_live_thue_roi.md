@@ -17,6 +17,12 @@ Chủ shop xem bản đầu rồi yêu cầu sửa:
 - 1% hoa hồng hiện nay tính trên GMV bạn ấy chụp lúc kết thúc live = GMV phòng live, khớp với đơn
   kênh LIVE trong file đơn hàng (chủ shop giải thích 30/12).
 - Ô "QC GMV Max LIVE (chưa VAT)" ở Tham số chỉ áp cho THÁNG HIỆN TẠI; các tháng cũ lấy file.
+- **Số tổng phải cùng kỳ** (chủ shop nhắc 30/12: "GMV lấy đến thời gian nào, tiền thuê đến thời
+  gian nào, 2 cái phải khớp kỳ chứ"). Mỗi ô ghi rõ kỳ. ROI chưa QC + GMV + tiền thuê tính tới ngày
+  có số mới nhất (sheet ghi tới đâu / file sàn phủ tới đâu). **ROI đã gồm QC chỉ tính trên các
+  tháng đã có tiền QC** (tháng chưa có QC bị loại khỏi cả tử lẫn mẫu) — trước đó cộng GMV 3 tháng
+  với QC 2 tháng nên ROI tổng sai. Lúc 30/12: ROI đã QC kỳ 01/10→30/11 = 0,56×; chưa QC kỳ
+  01/10→28/12 = 5,0×.
 
 
 **Lý do có tab này:** chủ shop hỏi 29/12/2026 "không biết hiệu quả của việc thuê
