@@ -1,4 +1,40 @@
-# Hiệu quả thuê nhân viên live — tab "Live" trong Sổ Vận Hành (chốt 29/12/2026, bố cục mới 30/12/2026)
+# Hiệu quả thuê nhân viên live — tab "Live" trong Sổ Vận Hành (chốt 29/12/2026, sửa 30/12/2026 ×2)
+
+## Chốt 30/12/2026 chiều — BẢN HIỆN HÀNH: theo TUẦN, chỉ số ROAS, có % huỷ/bom/trả
+Chủ shop: "muốn biết hiệu quả bạn live sớm nhất là 1 tuần để góp ý/thay đổi; % trả hàng, bom
+hàng để đổi cách tư vấn; 1 đồng chi phí (QC + tiền live) thu lại bao nhiêu doanh thu như Shopee/
+TikTok đang hiện; tính luôn ROI tối thiểu khi xem ads hằng ngày; kiểm GMV file đơn hàng có khớp
+file LIVE sàn không".
+- **Mô hình từng ngày** (`lvNgayList` trong live.js) rồi gộp lên tuần T2→CN (`lvTuanList`) và
+  tháng. Mỗi ngày: sàn (đơn LIVE: số đơn, GMV, huỷ trước giao, bom = huỷ sau khi đã gửi, trả/hoàn
+  = Cancelation/Return Type Return/Refund), giờ (file Danh sách LIVE), khai (sheet), QC.
+- **QC chia về ngày**: mỗi file "Live campaign data" có kỳ trong TÊN FILE (YYYY-MM-DD - YYYY-MM-DD);
+  tiền (ròng × 1,1) chia cho các ngày trong kỳ theo GMV LIVE ngày. Lưu `live-shop/<tháng>.ads.json`
+  dạng `{ files: [{tu, den, chiPhiRong, ...}] }` — **xuất file QC theo TUẦN thì ROAS tuần đúng
+  kỳ**, file cả tháng thì tuần là "phân bổ" (đánh dấu). Kỳ chồng lấn → file mới thay file cũ.
+- **Chỉ số chính = ROAS** (thay ROI theo lãi của bản sáng): ROAS chưa QC = GMV ÷ tiền live; ROAS
+  tổng = GMV ÷ (tiền live + QC), chỉ tính trên ngày có số QC (cùng kỳ). **ROAS hoà vốn** = 1 ÷ (tỷ
+  lệ HT × biên gộp − hoa hồng) ≈ 3,1× (T11/2026) — vạch đỏ trên biểu đồ; dưới đó là lỗ.
+- **ROI vs ROAS**: TikTok GMV Max ghi "ROI" = doanh thu gộp ÷ chi phí ròng; Shopee ghi ROAS =
+  doanh số ÷ chi phí. Cùng công thức doanh thu ÷ chi phí (chưa trừ giá vốn), chỉ khác tên và cách
+  gán đơn. ROI theo lãi (bản sáng 30/12) luôn nhỏ hơn ROAS; chủ shop chốt dùng ROAS cho cùng ngôn
+  ngữ với 2 sàn.
+- **Ngưỡng ROI TikTok tối thiểu khi xem ads hằng ngày** (`lvNguongRoi`): (1 + VAT 10%) ÷ (HT × biên
+  − hoa hồng) = 3,46 thật; GMV Max tự nhận doanh thu cao hơn GMV LIVE sàn ×1,11 (T11: 86,9tr vs
+  81,0tr... hệ số tính lại theo tháng gần nhất) → trên màn hình TikTok cần ≥ **≈3,8**. Muốn lãi
+  0,5đ/1đ QC thì ≥ ×1,5; lãi 1đ thì ≥ ×2. Ngưỡng này chỉ nói tiền QC; tiền live xem ở ROAS chưa QC.
+- **GMV file đơn hàng khớp dashboard LIVE sàn**: cột "GMV LIVE của người bán" (trực tiếp) trong
+  Shop Performance T10 28,90tr vs đơn hàng 29,50tr (+2,0%); T11 79,94tr vs 80,96tr (+1,3%) → dòng
+  Xác minh dưới mỗi tháng tự so, lệch > 3% thì báo đỏ. Khi có file Danh sách LIVE sẽ so thêm GMV
+  file đó.
+- Số lúc làm (30/12): toàn kỳ 01/10 → 28/12: GMV 142,2tr, 61,5 giờ (tạm theo khai), 614 đơn LIVE
+  có file sàn, huỷ 113 + bom 8 + trả 26 = **23,9%** (cả shop TikTok cùng kỳ ≈ 23%); tiền live
+  7,57tr, QC 17,19tr (tới 30/11); ROAS chưa QC 18,8×, **ROAS tổng kỳ có QC 4,9×** (T10 3,2× sát hoà
+  vốn, T11 6,1×). Tuần T46 (09–15/11) 50,0tr GMV / 6,5 giờ; T43 (19–25/10) GMV/giờ thấp nhất 0,65tr.
+- Bố cục: 4 ô tổng (ROAS tổng + 2 số nhỏ + hoà vốn · GMV tổng + giờ + GMV/giờ + đơn · Chi phí tổng
+  + live + QC + QC÷GMV · % huỷ+bom+trả) → thẻ ngưỡng ROI ads → Tham số (gấp) → bảng TUẦN (mới nhất
+  trên) → bảng THÁNG (+ xác minh + từng ngày) → 7 biểu đồ cột có nút Tuần/Tháng → giải thích.
+
 
 ## Chốt 30/12/2026 (thay cho bố cục "chọn từng tháng" của bản 29/12)
 Chủ shop xem bản đầu rồi yêu cầu sửa:
