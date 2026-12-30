@@ -310,6 +310,9 @@ tiền, KOC nào book tiếp, video nào làm thêm, LIVE có đáng chạy.
 - **Mức trần:** quảng cáo ăn dưới 25% lãi của sàn = xanh, 25–40% = vàng, trên 40% = đỏ.
   Lãi = doanh thu − giá vốn − phí sàn, chưa trừ lương và vật tư. Số do Claude đề xuất, chủ shop cho
   đưa vào sổ và không yêu cầu đổi.
+- **Tên gọi (chủ shop đặt 30/12/2026):** "% ads/Lợi nhuận" (thay cho "phần lãi bị quảng cáo ăn") và thêm
+  "% ads/DT" = tiền quảng cáo ÷ doanh thu sàn. Màu vẫn chấm theo % ads/Lợi nhuận. Cả 2 chỉ có sau khi
+  chốt tháng (task `thang-moi` tải file → `monthly_reports`), nên không kịp để chỉnh trong tháng.
 - **So KOC/video bằng (tiền quảng cáo + hoa hồng ước tính) ÷ doanh thu, không so bằng ROI.** Từ 20 đơn
   mới xét; rẻ hơn trung bình KOC tháng đó ít nhất 1 điểm % = nên book thêm, đắt hơn từ 2 điểm = đang đắt.
 - **LIVE phải cộng lương live, video phải cộng hoa hồng** rồi mới so giá mỗi đơn. Chỉ so tiền quảng cáo
