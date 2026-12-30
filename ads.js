@@ -9,6 +9,7 @@
    Cách tính:
    - Lãi trước quảng cáo của 1 sàn = doanh thu − giá vốn − phí sàn (chưa trừ lương, vật tư).
      Mức trần: quảng cáo ăn < 25% lãi = xanh, 25–40% = vàng, > 40% = đỏ (QC_TRAN).
+   - Tên trên web: "% ads/Lợi nhuận" (lãi ở trên) và "% ads/DT" (chủ shop đặt tên + thêm 30/12/2026).
    - KOC / video so bằng (tiền quảng cáo + hoa hồng affiliate ước tính) ÷ doanh thu, KHÔNG
      so bằng ROI: chỉ nhìn tiền quảng cáo thì sai (hoa hồng còn lớn hơn tiền quảng cáo).
    - Mọi tiền quảng cáo TikTok trong tab đã cộng VAT 10% (TT_ADS_VAT, chủ shop chốt 29/12/2026).
@@ -40,14 +41,15 @@ const qcFull = (e) => (e.qc + e.hh) / e.dt;
 const qcTen = (s) => esc(String(s || '').normalize('NFKC').trim()); // tên KOC hay dùng chữ kiểu 𝓗𝓾𝔂
 const qcThang = (ym) => (+ym.slice(5)) + '/' + ym.slice(0, 4);
 
-// phần lãi bị quảng cáo ăn; sàn không có lãi mà vẫn chạy quảng cáo → coi như vượt trần
+// % ads/Lợi nhuận; sàn không có lãi mà vẫn chạy quảng cáo → coi như vượt trần
 function qcAn(s){ return !s.qc ? 0 : (s.lai > 0 ? s.qc / s.lai : Infinity); }
 function qcDen(s){
   if (!s.qc) return ['off', 'Không chạy'];
   const p = qcAn(s);
   return p < QC_TRAN.vang ? ['good', 'Xanh'] : p <= QC_TRAN.do ? ['mid', 'Vàng'] : ['bad', 'Đỏ'];
 }
-const qcAnChu = (s) => qcAn(s) === Infinity ? 'hơn cả' : qcPc(qcAn(s));
+const qcAnChu = (s) => qcAn(s) === Infinity ? 'hơn 100%' : qcPc(qcAn(s));
+const qcDt = (s) => s.dt > 0 ? s.qc / s.dt : 0;   // % ads/DT
 
 function qcXep(e, tb){
   if (e.don < QC_DON_TOI_THIEU) return (e.qc + e.hh >= 5e5 && (!e.dt || qcFull(e) > tb + 0.02)) ? 'dat' : 'it';
@@ -130,7 +132,7 @@ function qcVe(){
     const s = o[k], c = qcDen(s)[0], tran = Math.max(0, s.lai * QC_TRAN.vang);
     const kl = { good: 'Giữ, còn chỗ tăng', mid: 'Đừng tăng thêm', bad: 'Nên giảm', off: 'Không chạy' }[c];
     A.push(['qc-tien', 'Tiền quảng cáo ' + QC_SAN[k], qcTag(c, kl), c === 'off' ? 'Tháng này không chạy quảng cáo.'
-      : `Quảng cáo ăn ${qcAnChu(s)} lãi, còn lại ${qcTr(s.lai - s.qc)}. ` + (c === 'good'
+      : `Ads/Lợi nhuận ${qcAnChu(s)}, ads/DT ${qcPc(qcDt(s), 1)}. ` + (c === 'good'
         ? `Đang chi ${qcTr(s.qc)}, mức xanh tối đa là ${qcTr(tran)}.` : `Đang chi ${qcTr(s.qc)}, về ${qcTr(tran)} mới xanh.`)]);
   }
   const v = o.video, l = o.live;
@@ -157,17 +159,17 @@ function qcVe(){
   <div class="qc-card qc-ans">${qcTraLoi(A)}</div>
 
   <h3 class="qc-h2" id="qc-tien">Tăng hay giảm tiền</h3>
-  <p class="qc-note">Mỗi sàn: quảng cáo ăn mất bao nhiêu phần lãi. Lãi ở đây là doanh thu trừ giá vốn, trừ phí sàn, chưa trừ lương và vật tư. Dưới 25% là xanh, 25–40% là vàng, trên 40% là đỏ. Tiền quảng cáo đã gồm VAT: TikTok 10%, Shopee 8%.</p>
+  <p class="qc-note">Lợi nhuận ở đây là doanh thu trừ giá vốn, trừ phí sàn, chưa trừ quảng cáo, lương và vật tư. Màu chấm theo % ads/Lợi nhuận: dưới 25% là xanh, 25–40% là vàng, trên 40% là đỏ. Số chỉ có sau khi chốt tháng. Tiền quảng cáo đã gồm VAT: TikTok 10%, Shopee 8%.</p>
   <div class="qc-two">${['tt', 'sp'].map(k => {
     const s = o[k], [c, t] = qcDen(s), p = qcAn(s);
     return `<div class="qc-card qc-san qc-${c}"><div class="qc-st"><b>${QC_SAN[k]}</b>${qcTag(c, t)}</div>
-      <p class="qc-big">${p === Infinity ? 'Hết' : qcPc(p)} <small>lãi bị quảng cáo ăn</small></p>
+      <div class="qc-doi"><p class="qc-big">${qcAnChu(s)} <small>ads/Lợi nhuận</small></p><p class="qc-big">${qcPc(qcDt(s), 1)} <small>ads/DT</small></p></div>
       <div class="qc-meter"><b style="width:${Math.min(100, p * 100)}%"></b><span style="left:25%"></span><span style="left:40%"></span><em style="left:25%">25%</em><em style="left:40%">40%</em></div>
-      <dl><dt>Lãi trước quảng cáo</dt><dd>${qcTr(s.lai)}</dd><dt>Tiền quảng cáo</dt><dd>${qcTr(s.qc)}</dd><dt>Lãi còn lại</dt><dd>${qcTr(s.lai - s.qc)}</dd><dt>Quảng cáo trên doanh thu</dt><dd>${qcPc(s.dt ? s.qc / s.dt : 0, 1)}</dd></dl></div>`;
+      <dl><dt>Doanh thu</dt><dd>${qcTr(s.dt)}</dd><dt>Lợi nhuận trước quảng cáo</dt><dd>${qcTr(s.lai)}</dd><dt>Tiền quảng cáo</dt><dd>${qcTr(s.qc)}</dd><dt>Lợi nhuận còn lại</dt><dd>${qcTr(s.lai - s.qc)}</dd></dl></div>`;
   }).join('')}</div>
-  <div class="qc-two qc-trend">${['tt', 'sp'].map(k => qcCot(k, ks)).join('')}</div>
-  <details><summary>Xem bảng số các tháng</summary><div class="qc-card qc-scroll"><table class="qc-tb"><thead><tr><th>Tháng</th>${['TikTok', 'Shopee'].map(t => `<th>${t}<br>lãi trước QC</th><th>${t}<br>tiền QC</th><th>${t}<br>lãi còn lại</th><th>${t}<br>% lãi bị ăn</th>`).join('')}</tr></thead>
-    <tbody>${Object.keys(qcData).map(m => `<tr><td>${qcThang(m)}</td>${['tt', 'sp'].map(k => { const s = qcData[m][k]; return `<td>${qcTr(s.lai)}</td><td>${qcTr(s.qc)}</td><td>${qcTr(s.lai - s.qc)}</td><td>${qcAn(s) === Infinity ? 'hết' : qcPc(qcAn(s))}</td>`; }).join('')}</tr>`).join('')}</tbody></table></div></details>
+  <div class="qc-two qc-trend">${['ln', 'dt'].map(l => ['tt', 'sp'].map(k => qcCot(k, ks, l)).join('')).join('')}</div>
+  <details><summary>Xem bảng số các tháng</summary><div class="qc-card qc-scroll"><table class="qc-tb"><thead><tr><th>Tháng</th>${['TikTok', 'Shopee'].map(t => `<th>${t}<br>doanh thu</th><th>${t}<br>lợi nhuận<br>trước ads</th><th>${t}<br>tiền ads</th><th>${t}<br>% ads/LN</th><th>${t}<br>% ads/DT</th>`).join('')}</tr></thead>
+    <tbody>${Object.keys(qcData).map(m => `<tr><td>${qcThang(m)}</td>${['tt', 'sp'].map(k => { const s = qcData[m][k]; return `<td>${qcTr(s.dt)}</td><td>${qcTr(s.lai)}</td><td>${qcTr(s.qc)}</td><td>${qcAnChu(s)}</td><td>${qcPc(qcDt(s), 1)}</td>`; }).join('')}</tr>`).join('')}</tbody></table></div></details>
 
   <h3 class="qc-h2" id="qc-live">LIVE có đáng chạy quảng cáo</h3>
   <p class="qc-note">So bằng đủ chi phí cho mỗi đơn: video tốn tiền quảng cáo và hoa hồng KOC, LIVE tốn tiền quảng cáo và lương live. Hoa hồng là số TikTok ước tính.</p>
@@ -303,19 +305,22 @@ function qcBang(dau, ds, laVideo){
     + ds.map(e => `<tr><td class="qc-n">${ten(e)}</td>${laVideo ? o('Đăng', esc(e.ngay.split('-').reverse().join('/'))) : ''}${o('Đơn', e.don.toLocaleString('vi-VN'))}${laVideo ? '' : o('Doanh thu', qcTr(e.dt))}${o('Quảng cáo', qcTr(e.qc))}${o('Hoa hồng', e.hh ? qcTr(e.hh) : '–')}${o('Mỗi đơn', e.don ? qcDong((e.qc + e.hh) / e.don) : '–')}${o('Trên DT', e.dt ? qcPc(qcFull(e), 1) : '–')}<td class="qc-l">${qcTag(...N[e.x])}</td></tr>`).join('') + '</tbody></table>';
 }
 
-function qcCot(k, ks){
-  const W = 480, H = 210, x0 = 36, y0 = 172, h = 150, mx = 0.8, bw = (W - x0 - 44) / ks.length, Y = p => y0 - Math.min(p, mx + 0.05) / mx * h;
-  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${QC_SAN[k]}: phần lãi bị quảng cáo ăn theo tháng">`;
-  for (const g of [0, 0.2, 0.4, 0.6, 0.8]) s += `<line x1="${x0}" x2="${W - 44}" y1="${Y(g)}" y2="${Y(g)}" stroke="var(--line)"/><text x="${x0 - 6}" y="${Y(g) + 4}" text-anchor="end">${qcPc(g)}</text>`;
+// loai: 'ln' = % ads/Lợi nhuận, 'dt' = % ads/DT. 2 sàn cùng loại dùng chung thang để so được bằng mắt
+function qcCot(k, ks, loai){
+  const ln = loai === 'ln', gia = ln ? qcAn : qcDt, ten = `${QC_SAN[k]}: % ads/${ln ? 'Lợi nhuận' : 'DT'}`;
+  const buoc = ln ? 0.2 : 0.05, mx = ln ? 1 : Math.max(2, Math.ceil(Math.max(...ks.flatMap(m => ['tt', 'sp'].map(x => qcDt(qcData[m][x])))) / buoc)) * buoc;
+  const W = 480, H = 210, x0 = 40, y0 = 172, h = 144, bw = (W - x0 - 60) / ks.length, Y = p => y0 - Math.min(p, mx) / mx * h;
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${ten} theo tháng">`;
+  for (let g = 0; g < mx + 0.001; g += buoc) s += `<line x1="${x0}" x2="${W - 60}" y1="${Y(g)}" y2="${Y(g)}" stroke="var(--line)"/><text x="${x0 - 6}" y="${Y(g) + 4}" text-anchor="end">${qcPc(g)}</text>`;
   ks.forEach((m, i) => {
-    const p = qcAn(qcData[m][k]), x = x0 + i * bw + bw / 2, b = Math.min(20, bw - 6), t = Y(p), r = Math.min(4, y0 - t), ch = m === qcSel;
+    const p = gia(qcData[m][k]), x = x0 + i * bw + bw / 2, b = Math.min(20, bw - 6), t = Y(p), r = Math.min(4, y0 - t), ch = m === qcSel;
     if (p > 0) s += `<path d="M${x - b / 2} ${y0}V${t + r}q0 ${-r} ${r} ${-r}H${x + b / 2 - r}q${r} 0 ${r} ${r}V${y0}Z" fill="${ch ? 'var(--accent)' : 'var(--ink-faint)'}"/>`;
-    if (ch) s += `<text class="qc-v" x="${x}" y="${t - 6}" text-anchor="middle">${p === Infinity ? 'hết' : qcPc(p)}</text>`;
+    if (ch) s += `<text class="qc-v" x="${x}" y="${t - 6}" text-anchor="middle">${p === Infinity ? 'hơn 100%' : qcPc(p, ln ? 0 : 1)}</text>`;
     s += `<text x="${x}" y="${y0 + 18}" text-anchor="middle"${ch ? ' class="qc-v"' : ''}>T${+m.slice(5)}</text>`;
   });
-  for (const [g, a, b] of [[QC_TRAN.vang, 'Vàng', '25%'], [QC_TRAN.do, 'Đỏ', '40%']]) s += `<line x1="${x0}" x2="${W - 44}" y1="${Y(g)}" y2="${Y(g)}" stroke="var(--ink-soft)" stroke-width="1.5" stroke-dasharray="6 4"/><text x="${W - 40}" y="${Y(g) - 1}">${a}</text><text x="${W - 40}" y="${Y(g) + 12}">${b}</text>`;
-  ks.forEach((m, i) => { const q = qcData[m][k]; s += `<rect class="qc-hit" data-m="${m}" data-t="${QC_SAN[k]} ${qcThang(m)}: quảng cáo ${qcTr(q.qc)} trên ${qcTr(q.lai)} lãi" x="${x0 + i * bw}" y="10" width="${bw}" height="${H - 12}"/>`; });
-  return `<div class="qc-card qc-chart"><b>${QC_SAN[k]}: phần lãi bị quảng cáo ăn</b>${s}</svg></div>`;
+  if (ln) for (const [g, a, b] of [[QC_TRAN.vang, 'Vàng', '25%'], [QC_TRAN.do, 'Đỏ', '40%']]) s += `<line x1="${x0}" x2="${W - 60}" y1="${Y(g)}" y2="${Y(g)}" stroke="var(--ink-soft)" stroke-width="1.5" stroke-dasharray="6 4"/><text x="${W - 56}" y="${Y(g) + 4}">${a} ${b}</text>`;
+  ks.forEach((m, i) => { const q = qcData[m][k]; s += `<rect class="qc-hit" data-m="${m}" data-t="${QC_SAN[k]} ${qcThang(m)}: ${ln ? qcAnChu(q) : qcPc(qcDt(q), 1)} = quảng cáo ${qcTr(q.qc)} ÷ ${ln ? 'lợi nhuận ' + qcTr(q.lai) : 'doanh thu ' + qcTr(q.dt)}" x="${x0 + i * bw}" y="10" width="${bw}" height="${H - 12}"/>`; });
+  return `<div class="qc-card qc-chart"><b>${ten}</b>${s}</svg></div>`;
 }
 
 function wireAds(){
@@ -372,6 +377,7 @@ function qcStyle(){
   .qc-two{display:grid;grid-template-columns:1fr 1fr;gap:16px}.qc-trend{margin-top:16px}.qc-three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.qc-dk{display:flex;gap:10px 16px;align-items:center;flex-wrap:wrap}.qc-dk .qc-chips{margin:0}
   .qc-san{padding:18px}.qc-st{display:flex;justify-content:space-between;gap:12px}
   .qc-big{font-size:32px;font-weight:700;line-height:1.2;margin-top:8px!important}.qc-big small{font-size:14px;font-weight:400;color:var(--ink-soft)}
+  .qc-doi{display:flex;gap:4px 28px;flex-wrap:wrap}
   .qc-meter{position:relative;height:10px;border-radius:5px;background:var(--surface-soft);margin:12px 0 36px}.qc-meter b{display:block;height:100%;border-radius:5px;background:var(--qc-c)}
   .qc-meter span{position:absolute;top:-3px;height:16px;border-left:1.5px solid var(--ink-soft)}.qc-meter em{position:absolute;top:14px;font-style:normal;font-size:12px;color:var(--ink-soft);transform:translateX(-50%)}
   .qc dl{display:grid;grid-template-columns:1fr auto;gap:5px 12px;margin:0}.qc dt{color:var(--ink-soft)}.qc dd{margin:0;text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
