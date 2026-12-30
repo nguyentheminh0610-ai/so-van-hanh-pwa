@@ -338,7 +338,7 @@ hưởng lãi lỗ tháng. JSON giữ số **chưa VAT**, web tự cộng (TikTo
     Sapo, không cần Chrome; mỗi lần lấy lại từ đầu tháng trước để cập nhật đơn huỷ muộn).
   - Độ lệch khi thử lại bằng tỷ lệ tháng liền trước: TikTok T8–T11 lệch 1–9 điểm %; Shopee T11 dưới 1,
     các tháng ít đơn trước đó 5–34 điểm. Trên web luôn ghi "ước tính".
-- Tiền quảng cáo mỗi đơn: với tuần trước, lệch quá 15% mới gọi là đắt lên / rẻ đi; dưới 20 đơn thì ghi "Còn ít đơn".
+- Tiền quảng cáo mỗi đơn: so với tuần trước, lệch quá 15% mới gọi là đắt lên / rẻ đi; dưới 20 đơn thì ghi "Còn ít đơn".
 - Số này chưa gồm hoa hồng KOC và lương live → không so video với LIVE ở đây, muốn so thì xem theo tháng.
 - KOC và video vẫn theo luật của tháng (quảng cáo + hoa hồng, từ 20 đơn).
 - Không nhắn Telegram, kể cả khi tải lỗi. Tuần thiếu file thì web ghi "Chưa có số".
