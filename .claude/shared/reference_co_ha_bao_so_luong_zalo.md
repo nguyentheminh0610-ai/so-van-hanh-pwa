@@ -130,9 +130,20 @@ gửi nhà cung cấp" soạn sẵn tin. Tổng "Đang giao dịch" theo từng 
 **Lý do:** đỡ phải gõ lại Sapo bằng tay; và tin nhắn chỉ cần lúc nhập xong, có khi cả tháng mới một lần, nên không cần
 máy đọc Sapo 15 phút/lần. Chủ shop yêu cầu việc này phải **ổn định và chính xác**, thử kỹ rồi mới chạy thật.
 
-**Trạng thái 30/12/2026: MỚI THỬ TRÊN BẢN GIẢ LẬP, CHƯA CHẠY THẬT.** Cho tới khi có ghi chú "đã chạy thật" ở đây thì vẫn nhập
-Sapo theo cách cũ (gửi chủ shop duyệt trước, xem mục "Tạo phiếu nhập hàng" ở
-[reference_sapo_lien_ket_sku.md](reference_sapo_lien_ket_sku.md)). Bản nháp nằm ở thư mục `ban-thu-duyet-sapo` trên PC trực, chưa đưa lên git.
+**Trạng thái 30/12/2026: ĐÃ LẮP LÊN HỆ THỐNG THẬT, ĐANG TẮT, CHƯA THỬ VỚI SAPO THẬT.** Còn chờ chủ shop dán khoá Sapo, đặt mã PIN
+cho Ngọc, rồi thử 1 bao thật. Cho tới khi ở đây ghi "đã bật" thì vẫn nhập Sapo theo cách cũ (gửi chủ shop duyệt trước, xem mục
+"Tạo phiếu nhập hàng" ở [reference_sapo_lien_ket_sku.md](reference_sapo_lien_ket_sku.md)).
+
+Các phần đã lắp:
+- Cơ sở dữ liệu: `sokho-luong-moi/13-duyet-sapo.sql` (đã chạy). Câu lệnh đặt PIN, bật, tắt nằm cuối file đó.
+- Hàm máy chủ `nhap-sapo` trên Supabase: `supabase/functions/nhap-sapo/index.ts`. Khoá Sapo để ở Secrets (`SAPO_KEY`, `SAPO_SECRET`),
+  chủ shop tự dán, không ghi vào repo. Sửa file này thì phải dán lại lên Supabase, git push không tự cập nhật.
+- Web: `sokho-luong-moi/nhap-hang.js`. Khi tắt thì màn hình giống hệt bản cũ.
+- Bộ thử: `python tools/thu-nhap-sapo/serve.py` (Sapo giả, 35 tình huống). Sửa bất cứ phần nào ở trên thì chạy lại, phải ra toàn "OK".
+
+Việc còn lại khi bật: (1) so tồn từng mã trước/sau ở bao thật đầu tiên; (2) xem Sapo có giữ mã tham chiếu `SOKHO-<id bao>` trên đơn
+không, vì chống trùng lúc mất mạng dựa vào mã đó; (3) tắt task `Claude - Nhap hang Sapo` (15 phút/lần); (4) cập nhật mục 14 trong
+`sokho-luong-moi/huong-dan-so-kho.html`.
 
 Nguyên tắc khi làm tiếp, không được bỏ:
 - **Chống nhập trùng:** giữ bao trong Sổ Kho trước khi gọi Sapo; lưu id đơn ngay khi Sapo tạo xong; mất mạng thì tìm đơn cũ theo
