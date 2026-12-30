@@ -117,6 +117,15 @@ phiên CSKH chạy song song có thể đổi Chrome giữa chừng → gọi l�
 5. Bật **Music copyright check** và **Content check lite**, chờ "No issues found". Mở lại nháp thì 2 nút này tự tắt, phải
    bật lại. Có cảnh báo → dừng, báo chủ shop.
 6. Chưa có lời duyệt thì **Save draft** (giữ đủ mô tả, bìa, sản phẩm, nhạc; nháp sống 60 ngày).
+7. **Đặt lịch** (làm thật 30/12/2026, chủ shop yêu cầu "set lịch 12 tiếng/1 video"): When to post → Schedule (lần đầu
+   có hộp "Allow your video to be saved for scheduled posting?" → Allow) → chọn ngày, giờ, phút → nút **Schedule**.
+   Bài hiện ở thẻ Posts kèm nhãn giờ đăng; nháp biến mất sau khoảng 1 phút "Processing". Chủ shop không nêu giờ thì
+   Claude chọn 08:00 và 20:00 (tránh nửa đêm), nói rõ trong báo cáo để chủ shop đổi.
+   - Bộ chọn giờ: cuộn cột giờ là giá trị đổi theo luôn; bấm thẳng vào số cần chọn rồi chụp lại ô giờ để kiểm.
+   - Bìa: clip Caro và clip combo đến giây 2 là **hết chữ tiêu đề** → kéo khung chọn tới khoảng giây 1,3 và nhìn
+     khung xem trước có đủ chữ mới Save (không tin số giây trên nhãn).
+   - Khi phiên CSKH chạy song song, Chrome bị đổi sau gần như mỗi lệnh → gọi `select_browser` trước **mỗi** batch;
+     lệnh báo "Tab ... is not in Claude's tab group" là do đang ở Chrome khác, chọn lại rồi chạy lại, đừng tạo tab mới.
 
 ### 6. Hoàn thiện nháp Shopee (Chrome Shopee)
 `https://banhang.shopee.vn/creator-center/video-upload/manage/draft` → "Thêm tiêu đề" mở form → Chỉnh sửa ảnh bìa
@@ -137,6 +146,10 @@ nhắc chủ shop khi xin duyệt. Chưa duyệt thì Lưu bản nháp.
   trên video chỉ lưu video, web không có nút lưu nhạc). Vài giây sau bài hiện đầu thẻ Favorites trên PC.
 - Nhiều bài yêu thích: khớp tên + tác giả + thời lượng, không đoán theo thứ tự, không tự thay bài khác.
 - Ô tìm của Sounds không ra "âm thanh gốc" do người dùng đăng.
+- **Trên web không lưu được nhạc vào Yêu thích** (kiểm 30/12/2026: trang bài nhạc chỉ có "Add to music app" và "Report").
+- Chủ shop báo đã lưu trên điện thoại mà thẻ Favorites trên PC vẫn chưa có (30/12/2026, 3 bài, đã tải lại trang): đừng
+  chờ. Chủ shop chốt 30/12/2026: "nếu k được thì thử các bài nhạc đã lưu" → chọn ngẫu nhiên trong các bài đang có ở
+  Favorites, mỗi clip 1 bài, và báo lại bài nào đã dùng.
 - Mỗi clip 1 bài nhạc thường. Gắn sản phẩm rồi vẫn chọn được nhạc thường trên PC (trên điện thoại bị ép "Âm thanh thương mại").
 - **Nói thật về rủi ro**: qua kiểm tra không bảo đảm sau này không bị tắt tiếng; TikTok quy định nội dung bán hàng phải
   dùng kho nhạc thương mại. Chắc ăn nhất: Sounds → nút lọc → **Commercial use** (chỉ duyệt được ở thẻ For You, danh sách đổi mỗi
