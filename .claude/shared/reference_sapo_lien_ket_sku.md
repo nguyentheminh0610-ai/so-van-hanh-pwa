@@ -276,3 +276,5 @@ CL01 thì phải kéo thêm trang.
   Chrome đã đăng nhập Sapo, bấm **"Nhập kho"** (không có hộp xác nhận). ĐỪNG bấm "Xác nhận thanh toán" khi chủ shop nói chưa thanh toán.
 - Danh sách phiếu cập nhật chậm vài giây sau khi tạo: thấy 201 mà chưa hiện thì đọc lại, **không gửi lại** (sẽ nhập trùng).
 - Kiểm cuối: tồn từng size trước + số nhập = tồn sau.
+- **Đã làm thật 31/12/2026 (REI00185, REI00186):** PUT `receive.json` bằng khoá API chạy được (200, phiếu sang `received`), tồn 17 mã cộng
+  đúng; Sapo **giữ** `reference` = `SOKHO-<id bao>` trên phiếu. Ngày trên ảnh ghi chú của kho có thể là **ngày âm** ("22/11" = 30/12/2026).
