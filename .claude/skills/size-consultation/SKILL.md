@@ -13,6 +13,12 @@ Telegram**, chỉ trả lời 1 câu "Bỏ qua: việc này chỉ chạy trên m
 Chủ shop chốt 2026-10-21: mọi công việc chạy trên Windows, tránh 2 máy làm
 trùng (khách bị nhắn 2 lần, Telegram nhận 2 báo cáo).
 
+## 🎌 KỲ NGHỈ LỄ — kiểm trước khi gõ câu giao hàng hoặc để trống hội thoại (chốt 31/12/2026)
+
+Chủ shop chốt 31/12/2026 trước kỳ nghỉ Tết Dương: kho nghỉ nguyên ngày 1/1, đơn (cả hoả tốc) đi chiều 2/1; case chưa trả
+lời được thì báo nghỉ lễ và xin khách thêm thời gian thay vì để trống. Bảng kỳ nghỉ đang hiệu lực + nguyên văn câu NL1–NL5:
+**[../../shared/nghi-le.md](../../shared/nghi-le.md)**. Đang trong khoảng "Hiệu lực" của bảng đó thì file đó **thắng** các câu
+giục giao / ngày nhận / hoả tốc và các dòng "KHÔNG trả lời, để trống cho chủ shop" trong file này; ngoài khoảng đó thì bỏ qua.
 
 ## ⭐ HẬU MÃI — ĐỌC TRƯỚC (chốt 23/11/2026, chủ shop: "toàn bộ lượt chat tiếp theo phải dùng bản mới nhất")
 

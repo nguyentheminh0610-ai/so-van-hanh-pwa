@@ -77,6 +77,7 @@ với task đã có, khách sẽ bị nhắn 2 lần.
 | Đơn tồn ở kho, số đơn trên sàn ở Sổ Kho | `.claude/shared/quy-trinh-don-ton-kho.md` |
 | Thuê nhân viên live, ROI live, đối chiếu giờ/GMV live với sàn | `.claude/shared/reference_live_thue_roi.md` (tab "Live" `live.js`) |
 | Insight khách hàng: nhóm / chủ đề, ghi góp ý từ chat · đánh giá · trả hàng, khối Insight tab Thống kê | `.claude/shared/insight-khach-hang.md` (web: `cskhInsightHtml` trong `cskh.js`) |
+| Nghỉ lễ / Tết: ngày kho nghỉ, ngày đơn đi lại, câu báo khách, câu xin thêm thời gian cho case chưa trả lời được | `.claude/shared/nghi-le.md` (+ sửa ngày giờ ở khối `NGHI-LE` trong 3 prompt task trên PC: `cskh-inbox-day`, `resend-create-1500`, `resend-finalize-1545`) |
 | Quy tắc chung nhiều skill dùng | `.claude/shared/` |
 
 Luôn ghi kèm **ngày chốt** + **lý do**, và nếu quy tắc mới ghi đè quy tắc cũ thì
