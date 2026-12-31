@@ -416,9 +416,9 @@ Rà FAQ chat TikTok 1 tháng (28/10/2026), chủ shop train thêm 6 tình huốn
 TRƯỚC ĐÂY skill để trống. Nay đã có mẫu chuẩn — xem đầy đủ bảng + mẫu câu ở
 [references/cskh-ship-faq.md](references/cskh-ship-faq.md). Tóm tắt:
 
-- **Hãng theo sàn:** TikTok dùng **J&T** (chậm hơn), Shopee dùng **SPX** (nhanh
-  hơn ~1–3 ngày). Kho gửi **Hà Nội**. Báo thời gian giao theo đúng hãng của sàn;
-  không chắc → báo theo J&T (dải chậm, an toàn).
+- **Hãng theo sàn:** TikTok dùng **J&T**, Shopee dùng **SPX**. Kho gửi **Hà Nội**. Báo thời gian giao theo đúng bảng
+  của sàn; không chắc → báo theo dải dài hơn trong 2 bảng. **Bảng TikTok đã thay 31/12/2026 bằng số giao thực tế của
+  shop** (Hà Nội và miền Bắc ~1–2 ngày, miền Trung ~2–3, TP.HCM ~2–4, miền Tây ~3–4), nhanh hơn hẳn bảng J&T cũ.
 - **Mốc 3h chiều:** đơn đặt trước 3h chiều gửi đi trong ngày; đơn đi tới 19:59
   vẫn tính là gửi hôm nay (nên 4h chiều vẫn tính hôm nay).
 - **Giục giao / xin ship nhanh / xin đóng gấp (chốt 23/11/2026, thay câu mốc 3h

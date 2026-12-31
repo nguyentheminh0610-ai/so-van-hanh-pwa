@@ -9,11 +9,11 @@ tym/emoji ở cuối câu** (chủ shop dặn bỏ cho tự nhiên).
 
 | Sàn | Hãng chính | Dùng bảng thời gian |
 |---|---|---|
-| **TikTok Shop** | **J&T** | bảng J&T bên dưới (chậm hơn) |
-| **Shopee** | **SPX** | bảng SPX bên dưới (nhanh hơn) |
+| **TikTok Shop** | **J&T** | bảng TikTok bên dưới (số giao thực tế, sửa 31/12/2026) |
+| **Shopee** | **SPX** | bảng SPX bên dưới |
 
-Kho gửi: **Hà Nội**. Nếu không chắc đơn đi hãng nào → báo theo **J&T (dải chậm
-hơn)** cho an toàn, khách không bị hụt hẫng.
+Kho gửi: **Hà Nội**. Nếu không chắc đơn đi hãng nào → báo theo **dải dài hơn trong 2 bảng** cho an toàn, khách không
+bị hụt hẫng. (Trước 31/12/2026 quy tắc này ghi "báo theo J&T vì chậm hơn"; bảng J&T cũ đã thay nên không còn đúng.)
 
 ## Mốc giờ gửi trong ngày (chốt 28/10/2026)
 
@@ -25,22 +25,42 @@ hơn)** cho an toàn, khách không bị hụt hẫng.
 
 ## Bảng thời gian giao dự kiến (gửi từ Hà Nội) — nói với khách bằng NGÀY
 
-Đây là thời gian **cam kết/dự kiến** của hãng (thực tế thường nhanh hơn). Luôn
+Luôn
 nói kèm: *"đây là thời gian dự kiến thôi, thỉnh thoảng có trường hợp bất khả
 kháng nhưng hiếm."*
 
-### J&T — cho đơn TikTok (chậm hơn)
+### TikTok (J&T) — số giao THỰC TẾ của shop (chốt 31/12/2026, thay bảng J&T cũ)
 
-| Khu vực khách | Dự kiến nhận (nội thành/TT tỉnh) |
+| Khu vực khách | Báo khách (từ ngày gửi) |
 |---|---|
-| Nội thành Hà Nội | ~2 ngày |
-| Các tỉnh miền Bắc khác | ~2–5 ngày |
-| Miền Trung (gồm Đà Nẵng ~4 ngày) | ~4–7 ngày |
-| Miền Nam (gồm TP.HCM ~4–5 ngày) | ~4–7 ngày |
-| Huyện/thị xã xa | cộng thêm ~1–2 ngày |
+| Hà Nội | ~1–2 ngày |
+| Miền Bắc gần (Hải Phòng, Bắc Ninh, Hưng Yên, Ninh Bình, Phú Thọ, Thái Nguyên, Quảng Ninh…), Thanh Hoá, Nghệ An | ~1–2 ngày |
+| Miền núi phía Bắc gần + Hà Tĩnh (Lào Cai, Tuyên Quang, Lạng Sơn, Hà Tĩnh) | ~1–2 ngày |
+| Miền núi phía Bắc xa (Sơn La, Cao Bằng, Lai Châu, Điện Biên) | ~2–3 ngày |
+| Miền Trung, Tây Nguyên (Quảng Trị, Huế, Đà Nẵng, Quảng Ngãi, Gia Lai, Đắk Lắk, Khánh Hoà) | ~2–3 ngày |
+| TP.HCM, Đồng Nai, Lâm Đồng, Đông Nam Bộ | ~2–4 ngày |
+| Miền Tây (Tây Ninh, An Giang, Cần Thơ, Vĩnh Long, Đồng Tháp, Cà Mau) | ~3–4 ngày |
+| Huyện/thị xã xa | cộng thêm ~1 ngày |
 | Huyện đảo (Phú Quốc, Côn Đảo, Lý Sơn, Cát Hải, Vân Đồn, Phú Quý, Kiên Hải…) | cộng thêm 3–7 ngày (tùy lịch tàu/thời tiết) |
 
-### SPX — cho đơn Shopee (nhanh hơn ~1–3 ngày)
+Tỉnh không có tên trong bảng → dùng dòng của vùng gần nhất. Dịp lễ, Tết, sale lớn → cộng thêm theo
+[../../../shared/nghi-le.md](../../../shared/nghi-le.md).
+
+**Vì sao đổi (chủ shop chốt 31/12/2026: "Sửa theo số thực tế"):** chủ shop thấy đơn TikTok giao rất nhanh so với câu shop
+đang báo. Claude tính từ file xuất đơn TikTok tháng 11/2026 (5.313 đơn đã giao, từ ngày kho gửi tới ngày khách nhận):
+Hà Nội và miền Bắc gần 1 ngày (~90% đơn, chậm nhất 2); Sơn La / Cao Bằng / Lai Châu / Điện Biên và miền Trung 2 ngày
+(chậm nhất 3); TP.HCM / Đồng Nai / Lâm Đồng 2–3 ngày (chậm nhất 4); miền Tây 3 ngày (chậm nhất 4). Cột "Báo khách" lấy
+dải từ mức phổ biến tới mức chậm nhất thường gặp.
+
+TikTok công bố theo LOẠI đơn chứ không theo vùng (bài "Chính sách về vận chuyển", cập nhật 26/08/2026): Hoả tốc trong 4
+giờ · Giao trong ngày: đặt trước 11h nhận trước 21h · Giao nhanh 24h: 1–2 ngày · Tiêu chuẩn: 1–4 ngày; không tính Chủ
+nhật và ngày lễ. Chưa tìm thấy bảng chia vùng nào của TikTok; tháng 11 mọi đơn của shop đều là "Vận chuyển tiêu chuẩn"
+(Giao nhanh 24h mới bật, chưa có số liệu).
+
+**Bảng J&T cũ (28/10/2026 → 31/12/2026, quy từ bảng cước J&T, KHÔNG dùng nữa):** nội thành Hà Nội ~2 ngày · miền Bắc
+~2–5 · miền Trung ~4–7 · miền Nam ~4–7 · huyện xa +1–2.
+
+### SPX — cho đơn Shopee
 
 | Khu vực khách | Dự kiến nhận (nội thành/TT tỉnh) |
 |---|---|
@@ -51,10 +71,8 @@ kháng nhưng hiếm."*
 | Huyện/thị xã xa | cộng thêm ~1 ngày |
 | Huyện đảo/vùng xa | cộng thêm 3–7 ngày |
 
-**So sánh nhanh:** SPX cam kết nhanh hơn J&T ở mọi tuyến; tuyến gần lệch ~0,5–2
-ngày, tuyến xa (miền Trung/Nam, liên miền) lệch rõ **~2–3 ngày**. Nguồn: bảng
-cước J&T (quy từ giờ sang ngày) + trang chất lượng dịch vụ SPX
-(spx.vn/vi/shipping/chat-luong-dich-vu-buu-chinh.html).
+**Nguồn bảng SPX:** trang chất lượng dịch vụ SPX (spx.vn/vi/shipping/chat-luong-dich-vu-buu-chinh.html), là thời gian
+cam kết. Chưa đối chiếu với số giao thực tế của shop như bảng TikTok.
 
 ## Mẫu câu theo tình huống (bỏ tym, tự nhiên)
 
@@ -90,7 +108,7 @@ cước J&T (quy từ giờ sang ngày) + trang chất lượng dịch vụ SPX
 ### 2. "Khi nào đơn đến / khi nào được vận chuyển"
 Dùng đúng logic mục 1. Nếu đơn **ĐÃ gửi đi** rồi:
 > Dạ đơn mình đã gửi đi rồi nha, bạn ở {khu_vuc} thì dự kiến khoảng {X} ngày nữa
-> là nhận được (ở huyện/thị xã thì có thể lâu hơn 1–2 ngày xíu). Đây là thời gian
+> là nhận được (ở huyện/thị xã thì có thể lâu hơn 1 ngày xíu). Đây là thời gian
 > dự kiến thôi, thỉnh thoảng có trường hợp bất khả kháng nhưng hiếm lắm, bạn yên
 > tâm bên mình đã gửi sớm nhất rồi nha.
 
