@@ -9,6 +9,24 @@ deviceId TikTok / deviceId Shopee" và link tới một tài liệu tên
 Hậu quả: mỗi phiên phải tự đoán, đoán trượt thì tưởng là "bị chặn không vào được
 TikTok" (gặp thật 22/10).
 
+## ⭐ Chrome này không được thì THỬ SANG CHROME KIA (chủ shop chốt 31/12/2026, áp dụng MỌI việc, cả 2 chiều)
+
+Chủ shop: "toàn bộ việc gì nếu gg vàng không được thì sang gg minh và ngược lại, vì nhiều khi bị lỗi".
+Mục này **thắng** các câu "cấm mở Shopee trên Chrome Minh", "đừng mở TikTok trên Chrome Minh" ở bên dưới: vẫn mở Chrome chính
+trước theo bảng tra, nhưng Chrome chính lỗi thì Chrome kia là dự phòng, không bỏ việc giữa chừng.
+
+1. **Trước khi kết luận "đăng xuất / lỗi": chạy `list_connected_browsers` xem `inUse` đang là deviceId nào.** Phiên có thể TỰ NHẢY sang
+   Chrome khác giữa chừng dù đã `select_browser` từ đầu; dấu hiệu: tab cũ báo "not in Claude's tab group".
+   Nhảy nhầm thì `select_browser` lại đúng deviceId rồi mở lại trang.
+2. Đúng Chrome chính mà vẫn đăng xuất / không kết nối / trang lỗi → `select_browser` sang Chrome kia (vàng `14db4f42…` ↔ Minh
+   `40800ac7…`), mở lại đúng trang đó. Vào được thì làm tiếp bình thường.
+3. **Cả 2 Chrome đều không được** mới báo chủ shop, nói rõ đã thử cả 2. Không tự nhập mật khẩu.
+4. Đổi Chrome giữa việc đang gửi tin / tạo đơn: kiểm lại tin hoặc đơn đã đi chưa rồi mới làm tiếp, tránh gửi trùng, tạo trùng.
+5. CAPTCHA không phải lỗi Chrome: không đổi Chrome để né, làm theo quy tắc CAPTCHA đang có.
+
+*Sự cố thật 31/12/2026:* đang gửi bù `_ant.doraemon_`, phiên tự nhảy từ Chrome vàng sang Chrome Minh, thấy trang đăng nhập SPX nên báo
+nhầm "SPX đăng xuất"; bên Chrome vàng SPX vẫn đăng nhập bình thường.
+
 ## ⚠️ Từ 17/12/2026 (chủ shop nhắc lại 24/12/2026): MỌI việc TikTok chạy ở Chrome vàng
 
 **Chốt lại 24/12/2026:** chủ shop báo "TikTok trên Chrome Minh bị lỗi, sang Chrome SOME.TIME màu vàng cho các
@@ -67,7 +85,7 @@ kết nối) → đăng nhập/kết nối trong panel. Quyền site phải là 
 Chỉ mở cửa sổ Chrome là CHƯA đủ, extension phải được kích hoạt bằng tay.
 
 Hai task `cskh-inbox-day` / `cskh-inbox-night` đã có bước 0 ghi rõ: Shopee chỉ dùng
-`14db4f42…`, cấm mở Shopee trên Chrome Minh, không kết nối được thì bỏ qua Shopee
+`14db4f42…`, cấm mở Shopee trên Chrome Minh *(31/12/2026: thay bằng thử sang Chrome Minh, xem mục ⭐ đầu file)*, không kết nối được thì bỏ qua Shopee
 và báo "Chrome vàng chưa mở / extension mất kết nối" (không phải đăng xuất).
 
 ## ⚠️ `navigate` không kèm tabId sẽ mở Shopee ở Chrome Minh (sự cố 04/11/2026)

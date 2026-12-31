@@ -39,8 +39,8 @@ Không có việc → kết thúc im lặng, 1 dòng, KHÔNG báo Telegram.
 
 **A0b. Kiểm SPX còn đăng nhập TRƯỚC khi khoá case (chốt 28/12/2026, phiếu #40 `ngabinh_27`).** Cờ: `C:\sokho\cskh-log\spx-logout-alert.flag`.
 - Cờ có và mới hơn 60 phút → bỏ qua Pha A lượt này, không mở SPX (đỡ tốn token), không đổi phiếu.
-- Mở `spx.vn/spx-admin/single-order/create` ở Chrome vàng. Ra trang đăng nhập → chọn lại Chrome vàng, chụp lại 1 lần cho chắc.
-- **Vẫn là trang đăng nhập:** KHÔNG làm A1, KHÔNG tăng `attempts`, KHÔNG chuyển `stalled`; phiếu giữ `approved`. Cờ chưa có → Telegram 1 tin "SPX Chrome vàng
+- Mở `spx.vn/spx-admin/single-order/create` ở Chrome vàng. Ra trang đăng nhập → chọn lại Chrome vàng, chụp lại 1 lần cho chắc; vẫn vậy thì thử Chrome Minh (chốt 31/12/2026, mục ⭐ `.claude/shared/reference_chrome_browsers.md`).
+- **Cả 2 Chrome vẫn là trang đăng nhập:** KHÔNG làm A1, KHÔNG tăng `attempts`, KHÔNG chuyển `stalled`; phiếu giữ `approved`. Cờ chưa có → Telegram 1 tin "SPX Chrome vàng
   đăng xuất, anh đăng nhập giúp, em tự tạo tiếp N đơn đang chờ". Tạo/cập nhật cờ. Ghi `last_error='SPX chưa đăng nhập'` + 1 dòng `▸ [chờ anh] SPX đăng xuất, anh
   đăng nhập là em tự tạo đơn` (dòng cuối đã là câu này thì không ghi thêm).
 - **Vào được form tạo đơn:** xoá cờ nếu có, đặt `last_error=null`, làm tiếp A1. Chủ shop chỉ cần đăng nhập, không phải bấm gì trên sổ.
