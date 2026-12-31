@@ -41,8 +41,13 @@ Ngày gửi của MỌI đơn chưa đi = **02/01** (không còn "hôm nay / ng�
   Không hứa giờ, không gửi câu "để mình báo anh quản lý", **không Telegram** cho hoả tốc trong kỳ nghỉ. Ghi `cskh-log`.
 - **Đơn ĐÃ gửi đi** (đang giao): giữ nguyên câu cũ (A5, "đang trên đường giao, để mình gửi yêu cầu giục giao").
 - **Xin huỷ đơn, đổi địa chỉ, kiểm hàng, shipper không liên lạc...**: giữ nguyên câu cũ.
-- **Gửi bù (giao thiếu):** vẫn xin ảnh, xin thông tin, mở phiếu như cũ. Chỗ nào phải nói ngày gửi bù → nói **chiều 2/1**.
-  Task `resend-create-1500` **không tạo đơn SPX trong ngày kho nghỉ** (kho không có người in đơn, SPX tới lấy hụt).
+- **Gửi bù (giao thiếu) — chủ shop chốt lại 31/12/2026 ~20:15:** "gửi bù vẫn chạy bình thường, cứ tư vấn và hỗ trợ khách
+  như thường, nhưng sẽ báo khách là đơn chưa đi ngay được thôi". Tức xin ảnh, xin thông tin, mở phiếu, **tạo đơn SPX, ghi
+  Sổ Kho, nhắn mã vận đơn đều làm như ngày thường** (thay ý Claude tự thêm lúc đầu là dừng tạo đơn ngày 1/1). Chỉ khác:
+  chỗ nào nói ngày gửi bù / dòng ngày đi → **chiều 2/1, do ngày 1/1 kho nghỉ Tết Dương lịch**; khung lấy hàng SPX chọn
+  ngày 02/01, không chọn khung trong ngày kho nghỉ.
+- **Nguyên tắc chung (cùng câu chốt trên):** trong kỳ nghỉ vẫn tư vấn và hỗ trợ khách đủ như thường; cái duy nhất đổi là
+  báo khách đơn chưa đi ngay được, và câu NL5 cho những case trước nay vốn để trống.
 
 ## 2. NL5 — case em KHÔNG trả lời được: báo nghỉ lễ + xin thêm thời gian
 
