@@ -58,19 +58,30 @@ nhật và ngày lễ. Chưa tìm thấy bảng chia vùng nào của TikTok; th
 **Bảng J&T cũ (28/10/2026 → 31/12/2026, quy từ bảng cước J&T, KHÔNG dùng nữa):** nội thành Hà Nội ~2 ngày · miền Bắc
 ~2–5 · miền Trung ~4–7 · miền Nam ~4–7 · huyện xa +1–2.
 
-### SPX — cho đơn Shopee
+### Shopee (SPX) — số giao THỰC TẾ của shop (chốt 31/12/2026, thay bảng SPX cũ)
 
-| Khu vực khách | Dự kiến nhận (nội thành/TT tỉnh) |
+| Khu vực khách | Báo khách (từ ngày gửi) |
 |---|---|
-| Nội thành Hà Nội | trong ngày – ~1 ngày |
-| Các tỉnh miền Bắc khác | ~1–3 ngày |
-| Miền Trung | ~2–4 ngày |
-| Miền Nam (gồm TP.HCM, Đà Nẵng) | ~2–4 ngày |
+| Hà Nội | ~1–2 ngày |
+| Miền Bắc gần (Hải Phòng, Bắc Ninh, Hưng Yên, Ninh Bình, Phú Thọ, Thái Nguyên, Quảng Ninh…), Thanh Hoá, Nghệ An, Hà Tĩnh | ~1–2 ngày |
+| Miền núi phía Bắc gần (Lào Cai, Tuyên Quang, Lạng Sơn) | ~1–2 ngày |
+| Miền núi phía Bắc xa (Sơn La, Cao Bằng, Lai Châu, Điện Biên) | ~2–3 ngày |
+| Miền Trung, Tây Nguyên (Quảng Trị, Huế, Đà Nẵng, Quảng Ngãi, Gia Lai, Đắk Lắk, Khánh Hoà) | ~2–3 ngày |
+| TP.HCM, Đồng Nai, Lâm Đồng, Đông Nam Bộ | ~3–4 ngày |
+| Miền Tây (Cần Thơ, Đồng Tháp, An Giang, Vĩnh Long, Cà Mau…) | ~3–4 ngày |
 | Huyện/thị xã xa | cộng thêm ~1 ngày |
 | Huyện đảo/vùng xa | cộng thêm 3–7 ngày |
 
-**Nguồn bảng SPX:** trang chất lượng dịch vụ SPX (spx.vn/vi/shipping/chat-luong-dich-vu-buu-chinh.html), là thời gian
-cam kết. Chưa đối chiếu với số giao thực tế của shop như bảng TikTok.
+**Vì sao đổi (chủ shop 31/12/2026: "check thực tế bên shopee nữa luôn đi, rồi làm luôn như bên tiktok"):** file xuất đơn
+Shopee không có ngày khách nhận, nên Claude tra từng mã vận đơn SPX của đơn Hoàn thành tháng 11/2026 trên trang tra cứu
+công khai của SPX, tính từ mốc "lấy hàng thành công" (F100) tới "giao hàng thành công" (F980): 765 đơn tra được.
+Hà Nội 1 ngày (84%, chậm nhất thường gặp 2) · miền Bắc gần 1 ngày (~70%), còn lại 2 · Đà Nẵng / Huế / Quảng Trị 2 ngày ·
+TP.HCM 3 ngày (73%), nhanh thì 2, chậm 4 · Đồng Nai 3–4 · miền Tây 3–4. **Ít mẫu (dưới 10 đơn mỗi tỉnh):** Tây Nguyên,
+miền Tây, Sơn La / Cao Bằng / Lai Châu, nên các dòng đó lấy theo vùng và theo bảng TikTok.
+So với TikTok (J&T): 2 sàn gần như ngang nhau; riêng TP.HCM và Đông Nam Bộ thì Shopee chậm hơn khoảng 1 ngày.
+
+**Bảng SPX cũ (28/10/2026 → 31/12/2026, lấy từ trang cam kết dịch vụ SPX, KHÔNG dùng nữa):** nội thành Hà Nội trong
+ngày–1 ngày · miền Bắc 1–3 · miền Trung 2–4 · miền Nam 2–4 · huyện xa +1.
 
 ## Mẫu câu theo tình huống (bỏ tym, tự nhiên)
 

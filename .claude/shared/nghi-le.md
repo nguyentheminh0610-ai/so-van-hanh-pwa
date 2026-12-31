@@ -171,3 +171,38 @@ trả lời được.
 
 **Sau kỳ nghỉ:** gỡ tin tự động, bật lại hoả tốc, xử lý danh sách khách đã hẹn `{HEN}` (tin 23:30 + tab Hậu mãi), Claude gỡ
 ngày trong 3 khối `NGHI-LE`.
+
+## 8. VIỆC SAU KỲ NGHỈ + cách đặt lịch (chủ shop chốt 31/12/2026, dùng lại cho Tết Âm)
+
+Chủ shop 31/12/2026: "set lịch sau lễ cần làm những gì thì làm luôn ngày làm việc tiếp theo" và "lưu lại phần này để sắp tới
+là Tết Âm làm, anh không cần nói lại". Nghĩa là: **mỗi lần cài kỳ nghỉ, Claude TỰ đặt luôn 1 task chạy 1 lần vào 08:30 sáng
+ngày làm việc đầu tiên sau kỳ nghỉ**, không chờ chủ shop nhắc.
+
+**Nguyên tắc trong kỳ nghỉ (chủ shop 31/12/2026):** "tin nhắn tự động đỡ em 1 phần, còn đâu em vẫn trả lời tư vấn như hàng
+ngày, không nghỉ". Tin tự động chỉ báo trước lịch nghỉ; CSKH vẫn trả lời đủ. **Không bật "Trợ giúp AI" / chatbot của sàn**
+(chủ shop: "em setup tin nhắn tự động thôi, không bật AI").
+
+**Tin tự động cài ở đâu:**
+- **Shopee:** tab webchat → ảnh đại diện góc trên phải → "Trợ lý Chat" → thẻ "Tin nhắn tự động" → "Bắt đầu" → tab "Tin nhắn
+  tự động của Shop" → bút chì ở "Tin nhắn tự động tiêu chuẩn" (tối đa 500 ký tự). Câu ngày thường để đổi lại sau lễ:
+  "Sometime chào bạn, nhân viên tư vấn sẽ phản hồi ngay ạ!". Đừng gõ thẳng URL trang chủ Kênh Người Bán ở tab mới: 31/12/2026
+  bị Shopee chặn bằng trang "xác minh lưu lượng".
+- **TikTok:** lời chào tự động nằm trong "Trợ giúp AI" (Chat → biểu tượng robot), không bật riêng được → KHÔNG cài. Trang
+  Cài đặt chat → "Giờ làm việc" có tự động phản hồi ngoài giờ làm việc, chưa dùng thử.
+- Tết Dương 2027: Shopee đã cài 31/12/2026 ~20:40 (câu ở mục 6); TikTok không cài.
+
+**Task sau lễ làm gì** (bản Tết Dương: task app `sau-nghi-le-tet-duong-0201`, chạy 1 lần 02/01/2027 08:30; Tết Âm thì chép
+prompt đó, đổi ngày):
+1. Đổi tin tự động Shopee về câu ngày thường.
+2. Xoá khối `NGHI-LE` trong 3 prompt (`cskh-inbox-day`, `resend-create-1500`, `resend-finalize-1545`), có sao lưu; sửa bảng
+   "Kỳ nghỉ đang áp dụng" ở đầu file này thành đã kết thúc; commit, push.
+3. Gom từ `C:\sokho\cskh-log\` danh sách khách đã hẹn "sang ngày {HEN} shop kiểm tra" (context có "NL5").
+4. Kiểm phiên đăng nhập Chrome riêng tải file, CSKH còn chạy không, phiếu gửi bù đang chờ duyệt.
+5. Gửi chủ shop 1 tin Telegram: kết quả 1–2, danh sách khách ở 3, và việc anh tự làm: bật lại Hoả tốc, dặn kho bàn giao hết
+   đơn dồn trong ngày (hạn của sàn, mục 4), các vụ đang chờ trong Sổ Vận Hành, trang nào mất phiên.
+
+Task sau lễ KHÔNG nhắn khách (việc đó của task CSKH) và không tự bật lại Hoả tốc (cài đặt vận chuyển do chủ shop tự bật / tắt).
+
+**Trình tự cài 1 kỳ nghỉ (Claude làm khi chủ shop báo lịch nghỉ):** điền bảng "Kỳ nghỉ" + câu K1–K5 → chèn khối `NGHI-LE`
+vào 3 prompt → cài tin tự động Shopee (chủ shop duyệt câu) → ghi Ngày đặc biệt trên Sổ Kho (bảng `warehouse_special_days`,
+loại `le`) → kiểm đăng nhập 2 sàn + CAPTCHA → đặt task sau lễ → báo chủ shop các việc phải tự tay làm (mục 7).
