@@ -80,3 +80,94 @@ Liệt kê 31/12/2026, chủ shop chưa trả lời. Mục nào anh chốt thì 
 6. Nhân viên chat (Customer Service7682) có làm ngày nghỉ không.
 7. Ai thay anh quyết việc gấp, ai bật lại PC / đăng nhập lại TikTok (phiên 7 ngày) khi anh đi vắng.
 8. Hàng hoàn về kho ngày nghỉ, flash sale / live / duyệt mẫu KOC trong kỳ nghỉ, tồn kho hết giữa kỳ.
+
+---
+
+## 4. Lịch của SÀN dịp Tết Dương 2027 (đọc bài gốc 31/12/2026)
+
+Nguồn: Shopee Uni "Bản tin Tết Dương lịch 2027" (banhang.shopee.vn/edu/article/29014, đăng 14/12/2026) và TikTok Shop Academy
+"Thời gian xử lý đơn hàng dịp Tết Dương lịch 2027" (knowledge_id=1400643193587476, cập nhật 18/12/2026). Nội dung 2 bài
+nằm trong ảnh, Claude đọc bằng ảnh chụp màn hình.
+
+**TikTok Shop** (01/01 là ngày lễ, không tính ngày làm việc):
+
+| Đơn tạo ngày | Tạo trước 18h → phải gửi không trễ hơn | Tạo sau 18h → phải gửi không trễ hơn |
+|---|---|---|
+| 31/12/2026 | 31/12 | 02/01 |
+| 01/01/2027 | 02/01 | 02/01 |
+| 02/01/2027 | 02/01 | 04/01 |
+| 03/01/2027 | 04/01 | 04/01 |
+
+Không gia hạn cho đơn đặt trước (pre-order) và đơn người bán tự vận chuyển. Không hoạt động thì bật **Chế độ Nghỉ lễ**.
+
+**Shopee** (SPX nghỉ lấy / giao / trả hàng ngày 01/01, chạy lại 02/01; GHN, Viettel Post, Best chạy nhưng thiếu người):
+
+| Kênh | Quy định |
+|---|---|
+| Nhanh | Đơn 31/12 trước 14h: bàn giao trong 31/12. Đơn 31/12 từ 14h và đơn 01/01: hạn bàn giao **02/01** (quá 05–06/01 bị huỷ) |
+| **Hoả tốc** | **Thời hạn xử lý như ngày thường, KHÔNG gia hạn.** SPX Instant vẫn chạy 01/01 (thiếu người) |
+| Trong ngày | Không phát sinh đơn từ 14h 31/12 đến 13h59 01/01 |
+
+**Hệ quả với lịch của shop (kho nghỉ 01/01, đi lại chiều 02/01):**
+- Đơn thường của cả 2 sàn: khớp, nhưng **toàn bộ đơn từ tối 31/12 + 01/01 + đơn 02/01 trước 18h (TikTok) phải bàn giao hết
+  trong ngày 02/01**, không thì tính gửi trễ.
+- **Hoả tốc Shopee đặt ngày 01/01 không được gia hạn** → kho nghỉ thì đơn trễ / bị huỷ. Phải tắt kênh hoả tốc trong ngày kho
+  nghỉ (việc của chủ shop, xem checklist).
+
+## 5. KHUNG tin nhắn nghỉ lễ (điền ngày cho từng kỳ, dùng lại cho Tết Âm)
+
+Biến: `{LE}` tên kỳ nghỉ · `{NGHI}` ngày kho nghỉ · `{DI}` ngày giờ đơn đi lại · `{HEN}` ngày shop xử lý lại việc tồn ·
+`{A}`–`{B}` ngày nhận dự kiến · `{khu_vuc}`.
+
+| Mã | Dùng khi | Khung câu |
+|---|---|---|
+| K1 | Đơn chưa đi: giục giao, hỏi bao giờ gửi | Dạ {NGHI} kho bên mình nghỉ {LE} nên đơn của bạn sẽ được gửi đi vào {DI} ạ. Shop sẽ note cho kho ưu tiên gửi đơn của bạn trước, bạn thông cảm giúp shop nhé ạ. |
+| K2 | Chưa đặt: đặt bây giờ bao giờ nhận, có kịp không | Dạ {NGHI} kho bên mình nghỉ {LE} nên đơn đặt bây giờ shop sẽ gửi đi vào {DI}, bạn ở {khu_vuc} thì dự kiến khoảng ngày {A} đến ngày {B} nhận được ạ. Đây là thời gian dự kiến của bên vận chuyển thôi, thỉnh thoảng có trường hợp bất khả kháng nhưng hiếm ạ. |
+| K3 | Hoả tốc | Dạ {NGHI} kho bên mình nghỉ {LE} nên đơn hoả tốc cũng sẽ được gửi đi vào {DI} ạ, bạn thông cảm giúp shop nhé ạ. |
+| K4 | Gửi bù: dòng ngày đi | (tin gửi bù như thường) + đơn sẽ được gửi đi vào {DI} do {NGHI} kho nghỉ {LE} ạ. |
+| K5 | Case chưa trả lời được (1 lần / khách / kỳ nghỉ) | Dạ shop đã nhận được tin nhắn của bạn rồi ạ. {NGHI} bên mình nghỉ {LE} nên chưa xử lý ngay được, bạn cho shop xin thêm thời gian, sang {HEN} shop sẽ kiểm tra và phản hồi bạn sớm nhất ạ. Mong bạn thông cảm giúp shop nhé ạ. |
+| K6 | **Chưa duyệt:** khách cần hàng TRƯỚC Tết (Tết Âm) | Dạ bạn ở {khu_vuc} thì đặt trước {hạn chót theo vùng} là kịp nhận trước Tết ạ. Sau mốc đó shop vẫn nhận đơn nhưng sẽ gửi từ {DI} ạ. |
+| K7 | **Chưa duyệt:** tin TỰ ĐỘNG cài trên sàn | xem mục 6 |
+
+NL1, NL2, NL3, NL5 ở mục 1–2 chính là K1, K2, K3, K5 đã điền cho Tết Dương 2027.
+
+## 6. Tin nhắn TỰ ĐỘNG trên sàn (bản nháp 31/12/2026, chủ shop chưa duyệt, chưa cài)
+
+Chủ shop 31/12/2026: "tin nhắn thông báo tự động của các sàn cũng là 1 thứ cần làm... gần Tết khách quan tâm nhất là thời gian
+giao hàng có kịp không, nên tin tự động Tết Âm phải có **thông tin hoạt động của shop** và **thời gian giao hàng tổng quan
+cho các vùng**".
+
+**Tết Dương 2027 (ngắn):**
+> SOME.TIME chào bạn ạ. Ngày 1/1 kho bên mình nghỉ Tết Dương lịch, các đơn đặt từ tối 31/12 và trong ngày 1/1 sẽ được gửi đi vào chiều 2/1, gồm cả đơn hoả tốc. Shop vẫn trả lời tin nhắn, riêng việc cần kiểm kho hoặc đổi trả shop sẽ xử lý từ ngày 2/1. Mong bạn thông cảm giúp shop ạ.
+
+**Tết Âm 2027 (khung, mùng 1 = 06/02/2027):**
+> SOME.TIME chào bạn ạ, shop gửi bạn lịch Tết:
+> - Shop nhận đơn và trả lời tin nhắn xuyên Tết. Kho nghỉ từ {dd/mm} đến hết {dd/mm}.
+> - Đơn đặt trước {giờ} ngày {dd/mm}: shop gửi đi trước Tết. Đơn đặt sau đó: shop gửi từ ngày {dd/mm}.
+> - Muốn nhận TRƯỚC Tết, bạn đặt trước: Hà Nội {dd/mm}, miền Bắc {dd/mm}, miền Trung {dd/mm}, miền Nam {dd/mm}.
+> - Sau Tết, thời gian nhận dự kiến kể từ ngày gửi: Hà Nội {..} ngày, miền Bắc {..} ngày, miền Trung và miền Nam {..} ngày.
+> - Đổi trả, kiểm tra đơn: shop xử lý lại từ ngày {dd/mm}.
+
+Các mốc "đặt trước ngày nào thì kịp Tết" chỉ điền được khi 2 sàn ra bản tin Tết Âm (lịch nghỉ của J&T, SPX), thường khoảng
+giữa tháng 1. Giới hạn ký tự của ô tin tự động trên từng sàn: chưa kiểm.
+
+## 7. CHECKLIST chủ shop làm để vào kỳ nghỉ
+
+**Trước kỳ nghỉ (chủ shop):**
+1. Chốt với Claude: ngày kho nghỉ, ngày giờ đơn đi lại, ngày anh xử lý lại việc tồn → Claude điền bảng "Kỳ nghỉ" + 3 khối `NGHI-LE`.
+2. Đọc bản tin nghỉ lễ của 2 sàn (hạn bàn giao, kênh nào không gia hạn).
+3. **Tắt kênh Hoả tốc** (Shopee và TikTok) trong các ngày kho nghỉ; nghỉ dài thì cân nhắc Chế độ Nghỉ lễ (TikTok) / Chế độ Tạm nghỉ (Shopee).
+4. Cài **tin nhắn tự động** 2 sàn theo mục 6, ghi ngày gỡ.
+5. Sổ Kho → Lương → "Ngày đặc biệt": đánh dấu các ngày lễ (đặt trước được từ 31/12/2026).
+6. Đăng nhập lại TikTok Seller trên Chrome vàng ngay trước kỳ nghỉ (phiên chỉ sống 7 ngày) rồi bấm `Da dang nhap lai TikTok.bat`; kiểm Shopee ở Chrome vàng, Chrome Minh và Chrome riêng tải file; kéo CAPTCHA webchat Shopee.
+7. Kiểm thẻ voucher 10k trên TikTok còn hạn (31/12/2026 tab Voucher chỉ còn thẻ "Giảm 5%", 2 case hàng lỗi bị kẹt).
+8. Duyệt hết phiếu gửi bù đang chờ, xử lý yêu cầu trả hàng sắp hết hạn sàn.
+9. Dặn kho: ngày đi làm lại phải bàn giao hết đơn dồn trong ngày (hạn của sàn).
+10. Chỉ định người quyết việc gấp và người bật lại PC / đăng nhập lại khi anh vắng.
+11. Để PC cắm điện, không tắt app Claude, không đóng 2 Chrome.
+
+**Trong kỳ nghỉ (tự động):** CSKH trả lời theo file này; watchdog báo Telegram khi CSKH ngừng; tin 23:30 gom các khách chưa
+trả lời được.
+
+**Sau kỳ nghỉ:** gỡ tin tự động, bật lại hoả tốc, xử lý danh sách khách đã hẹn `{HEN}` (tin 23:30 + tab Hậu mãi), Claude gỡ
+ngày trong 3 khối `NGHI-LE`.
