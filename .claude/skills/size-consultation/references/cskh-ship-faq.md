@@ -25,9 +25,7 @@ bị hụt hẫng. (Trước 31/12/2026 quy tắc này ghi "báo theo J&T vì ch
 
 ## Bảng thời gian giao dự kiến (gửi từ Hà Nội) — nói với khách bằng NGÀY
 
-Luôn
-nói kèm: *"đây là thời gian dự kiến thôi, thỉnh thoảng có trường hợp bất khả
-kháng nhưng hiếm."*
+Luôn nói kèm câu đuôi (chốt 31/12/2026): *"Đây là thời gian dự kiến theo thực tế giao hàng của shop, thỉnh thoảng vẫn có trường hợp đặc biệt bên vận chuyển giao chậm hoặc gặp lỗi nên có thể lâu hơn ạ. Shop luôn cố gắng để đơn đến tay bạn trong thời gian sớm nhất ạ."*
 
 ### TikTok (J&T) — số giao THỰC TẾ của shop (chốt 31/12/2026, thay bảng J&T cũ)
 
@@ -107,10 +105,9 @@ cam kết. Chưa đối chiếu với số giao thực tế của shop như bả
 
 ### 2. "Khi nào đơn đến / khi nào được vận chuyển"
 Dùng đúng logic mục 1. Nếu đơn **ĐÃ gửi đi** rồi:
-> Dạ đơn mình đã gửi đi rồi nha, bạn ở {khu_vuc} thì dự kiến khoảng {X} ngày nữa
-> là nhận được (ở huyện/thị xã thì có thể lâu hơn 1 ngày xíu). Đây là thời gian
-> dự kiến thôi, thỉnh thoảng có trường hợp bất khả kháng nhưng hiếm lắm, bạn yên
-> tâm bên mình đã gửi sớm nhất rồi nha.
+> Dạ đơn mình đã gửi đi rồi ạ, bạn ở {khu_vuc} thì dự kiến khoảng ngày {A} đến ngày {B} là nhận được ạ. Đây là thời gian dự kiến theo thực tế giao hàng của shop, thỉnh thoảng vẫn có trường hợp đặc biệt bên vận chuyển giao chậm hoặc gặp lỗi nên có thể lâu hơn ạ. Shop luôn cố gắng để đơn đến tay bạn trong thời gian sớm nhất ạ.
+
+(Câu trên sửa 31/12/2026 cho khớp A5 trong [cskh-train-15-12.md](cskh-train-15-12.md); câu A1–A5 ở file đó là bản dùng thật.)
 
 (Nhớ đổi {X} theo đúng hãng của sàn: TikTok→J&T, Shopee→SPX, và theo khu vực khách.)
 

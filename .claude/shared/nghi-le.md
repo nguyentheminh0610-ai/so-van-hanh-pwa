@@ -32,9 +32,9 @@ Ngày gửi của MỌI đơn chưa đi = **02/01** (không còn "hôm nay / ng�
   > Dạ ngày 1/1 kho bên mình nghỉ Tết Dương lịch nên đơn của bạn sẽ được gửi đi vào chiều ngày 2/1 ạ. Shop sẽ note cho kho ưu tiên gửi đơn của bạn trước, bạn thông cảm giúp shop nhé ạ.
 
   Khách hỏi thêm bao giờ NHẬN được và đã biết khu vực → nối thêm 1 tin: "Bạn ở {khu_vuc} thì dự kiến khoảng ngày {A} đến
-  ngày {B} nhận được ạ. Đây là thời gian dự kiến của bên vận chuyển thôi, thỉnh thoảng có trường hợp bất khả kháng nhưng hiếm ạ."
+  ngày {B} nhận được ạ. Đây là thời gian dự kiến theo thực tế giao hàng của shop, thỉnh thoảng vẫn có trường hợp đặc biệt bên vận chuyển giao chậm hoặc gặp lỗi nên có thể lâu hơn ạ. Shop luôn cố gắng để đơn đến tay bạn trong thời gian sớm nhất ạ."
 - **NL2 — chưa đặt, hỏi đặt bây giờ bao giờ nhận / có kịp không** (thay A2, A3; chưa biết khu vực thì vẫn hỏi A1 trước):
-  > Dạ ngày 1/1 kho bên mình nghỉ Tết Dương lịch nên đơn đặt bây giờ shop sẽ gửi đi vào chiều ngày 2/1, bạn ở {khu_vuc} thì dự kiến khoảng ngày {A} đến ngày {B} nhận được ạ. Đây là thời gian dự kiến của bên vận chuyển thôi, thỉnh thoảng có trường hợp bất khả kháng nhưng hiếm ạ.
+  > Dạ ngày 1/1 kho bên mình nghỉ Tết Dương lịch nên đơn đặt bây giờ shop sẽ gửi đi vào chiều ngày 2/1, bạn ở {khu_vuc} thì dự kiến khoảng ngày {A} đến ngày {B} nhận được ạ. Đây là thời gian dự kiến theo thực tế giao hàng của shop, thỉnh thoảng vẫn có trường hợp đặc biệt bên vận chuyển giao chậm hoặc gặp lỗi nên có thể lâu hơn ạ. Shop luôn cố gắng để đơn đến tay bạn trong thời gian sớm nhất ạ.
 - **NL3 — HOẢ TỐC, mọi kiểu hỏi (kịp hôm nay không, cần buổi sáng, cần giờ cụ thể, chưa có shipper lấy)** (thay A6, A6b, A7, A7b):
   > Dạ ngày 1/1 kho bên mình nghỉ Tết Dương lịch nên đơn hoả tốc cũng sẽ được gửi đi vào chiều ngày 2/1 ạ, bạn thông cảm giúp shop nhé ạ.
 
@@ -122,7 +122,7 @@ Biến: `{LE}` tên kỳ nghỉ · `{NGHI}` ngày kho nghỉ · `{DI}` ngày gi�
 | Mã | Dùng khi | Khung câu |
 |---|---|---|
 | K1 | Đơn chưa đi: giục giao, hỏi bao giờ gửi | Dạ {NGHI} kho bên mình nghỉ {LE} nên đơn của bạn sẽ được gửi đi vào {DI} ạ. Shop sẽ note cho kho ưu tiên gửi đơn của bạn trước, bạn thông cảm giúp shop nhé ạ. |
-| K2 | Chưa đặt: đặt bây giờ bao giờ nhận, có kịp không | Dạ {NGHI} kho bên mình nghỉ {LE} nên đơn đặt bây giờ shop sẽ gửi đi vào {DI}, bạn ở {khu_vuc} thì dự kiến khoảng ngày {A} đến ngày {B} nhận được ạ. Đây là thời gian dự kiến của bên vận chuyển thôi, thỉnh thoảng có trường hợp bất khả kháng nhưng hiếm ạ. |
+| K2 | Chưa đặt: đặt bây giờ bao giờ nhận, có kịp không | Dạ {NGHI} kho bên mình nghỉ {LE} nên đơn đặt bây giờ shop sẽ gửi đi vào {DI}, bạn ở {khu_vuc} thì dự kiến khoảng ngày {A} đến ngày {B} nhận được ạ. Đây là thời gian dự kiến theo thực tế giao hàng của shop, thỉnh thoảng vẫn có trường hợp đặc biệt bên vận chuyển giao chậm hoặc gặp lỗi nên có thể lâu hơn ạ. Shop luôn cố gắng để đơn đến tay bạn trong thời gian sớm nhất ạ. |
 | K3 | Hoả tốc | Dạ {NGHI} kho bên mình nghỉ {LE} nên đơn hoả tốc cũng sẽ được gửi đi vào {DI} ạ, bạn thông cảm giúp shop nhé ạ. |
 | K4 | Gửi bù: dòng ngày đi | (tin gửi bù như thường) + đơn sẽ được gửi đi vào {DI} do {NGHI} kho nghỉ {LE} ạ. |
 | K5 | Case chưa trả lời được (1 lần / khách / kỳ nghỉ) | Dạ shop đã nhận được tin nhắn của bạn rồi ạ. {NGHI} bên mình nghỉ {LE} nên chưa xử lý ngay được, bạn cho shop xin thêm thời gian, sang {HEN} shop sẽ kiểm tra và phản hồi bạn sớm nhất ạ. Mong bạn thông cảm giúp shop nhé ạ. |

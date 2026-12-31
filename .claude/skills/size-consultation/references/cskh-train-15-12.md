@@ -42,19 +42,18 @@ ngày) → vẫn đúng 1 câu note. Khách **hỏi kịp không / bao giờ nh�
 HỎI, phải báo ngày theo mục này. Lỗi 14/12: `melodybaexoxo` đã được note hôm trước, hôm sau hỏi "bao giờ nhận được" thì lượt
 đó xếp thành "giục giao, đã note rồi" và để trống.
 
-**Câu đã duyệt (16/12/2026):**
+**Câu đã duyệt (16/12/2026; câu đuôi sửa 31/12/2026):** chủ shop 31/12/2026: báo ngày theo số giao thực tế, "vẫn phải nói rõ là sẽ có những
+trường hợp đặc biệt giao chậm hoặc lỗi bên đơn vị vận chuyển" và "phải nói là shop luôn cố gắng giao trong thời gian sớm nhất". Câu đuôi cũ
+("...của bên vận chuyển thôi, thỉnh thoảng có trường hợp bất khả kháng nhưng hiếm ạ") KHÔNG dùng nữa.
 - **A1 — chưa biết khu vực:** Dạ bạn ở khu vực nào ạ, để shop báo thời gian nhận hàng dự kiến cho bạn nhé ạ.
 - **A2 — chưa đặt, đang TRƯỚC 3h chiều:** Dạ bạn ở {khu_vuc} thì đặt trước 3h chiều hôm nay là shop gửi đi luôn trong hôm nay,
-  dự kiến khoảng ngày {A} đến ngày {B} bạn nhận được ạ. Đây là thời gian dự kiến của bên vận chuyển thôi, thỉnh thoảng có
-  trường hợp bất khả kháng nhưng hiếm ạ.
+  dự kiến khoảng ngày {A} đến ngày {B} bạn nhận được ạ. Đây là thời gian dự kiến theo thực tế giao hàng của shop, thỉnh thoảng vẫn có trường hợp đặc biệt bên vận chuyển giao chậm hoặc gặp lỗi nên có thể lâu hơn ạ. Shop luôn cố gắng để đơn đến tay bạn trong thời gian sớm nhất ạ.
 - **A3 — chưa đặt, đã QUA 3h chiều:** Dạ hôm nay đã qua 3h chiều nên đơn đặt bây giờ shop sẽ gửi đi vào ngày mai ({ngay_mai}),
-  bạn ở {khu_vuc} thì dự kiến khoảng ngày {A} đến ngày {B} nhận được ạ. Đây là thời gian dự kiến của bên vận chuyển thôi,
-  thỉnh thoảng có trường hợp bất khả kháng nhưng hiếm ạ.
+  bạn ở {khu_vuc} thì dự kiến khoảng ngày {A} đến ngày {B} nhận được ạ. Đây là thời gian dự kiến theo thực tế giao hàng của shop, thỉnh thoảng vẫn có trường hợp đặc biệt bên vận chuyển giao chậm hoặc gặp lỗi nên có thể lâu hơn ạ. Shop luôn cố gắng để đơn đến tay bạn trong thời gian sớm nhất ạ.
 - **A4 — đã có đơn, CHƯA gửi đi:** Dạ đơn của bạn shop gửi đi trong {hôm nay / ngày mai}, bạn ở {khu_vuc} thì dự kiến khoảng
-  ngày {A} đến ngày {B} nhận được ạ. Đây là thời gian dự kiến của bên vận chuyển thôi, thỉnh thoảng có trường hợp bất khả
-  kháng nhưng hiếm ạ.
+  ngày {A} đến ngày {B} nhận được ạ. Đây là thời gian dự kiến theo thực tế giao hàng của shop, thỉnh thoảng vẫn có trường hợp đặc biệt bên vận chuyển giao chậm hoặc gặp lỗi nên có thể lâu hơn ạ. Shop luôn cố gắng để đơn đến tay bạn trong thời gian sớm nhất ạ.
 - **A5 — đã có đơn, ĐÃ gửi đi:** Dạ đơn mình đã gửi đi rồi ạ, bạn ở {khu_vuc} thì dự kiến khoảng ngày {A} đến ngày {B} là nhận
-  được ạ. Đây là thời gian dự kiến của bên vận chuyển thôi, thỉnh thoảng có trường hợp bất khả kháng nhưng hiếm ạ.
+  được ạ. Đây là thời gian dự kiến theo thực tế giao hàng của shop, thỉnh thoảng vẫn có trường hợp đặc biệt bên vận chuyển giao chậm hoặc gặp lỗi nên có thể lâu hơn ạ. Shop luôn cố gắng để đơn đến tay bạn trong thời gian sớm nhất ạ.
 **Hoả tốc — chủ shop sửa lại lần 2 ngày 15/12/2026 (thay bản A6/A7 Claude soạn lúc đầu):**
 - Hoả tốc chỉ cam kết **nhận TRONG NGÀY**. Đơn hoả tốc **thường được đóng đầu giờ chiều**, nên kể cả đơn đặt buổi sáng cũng
   phải báo là **chiều nhận**. Khách hỏi "sáng nhận được không" mà trả lời "nhận trong ngày" là SAI.
