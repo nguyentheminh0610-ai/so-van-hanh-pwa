@@ -125,7 +125,9 @@ Nó báo mọi wiki-link và mọi link trỏ tới file không tồn tại. Ph�
 
 - `size-consultation` — trả lời tin nhắn khách: tư vấn size, chào chung, hỏi tồn
   kho, đóng hội thoại đã xong (đọc kỹ ngữ cảnh chat trước khi đóng).
-- `daily-warehouse-report` — báo cáo kho/đối chiếu sàn hàng ngày, gửi Telegram.
+- `daily-warehouse-report` — báo cáo kho/đối chiếu sàn, gửi Telegram. **Không còn chạy tự động:** chủ shop chốt
+  31/12/2026 "xoá bỏ đi không cần nữa" (task Windows `Claude - Bao cao kho 17h30` đã xoá; nó lỗi đăng nhập từ 10/11 mà
+  không ai cần tới). Skill chỉ chạy khi chủ shop gọi tay.
 - `daily-chat-digest` — tổng hợp cuối ngày các chat TikTok ĐÃ trả lời (tên khách,
   câu hỏi, câu shop rep) + đề xuất case/quy trình học được, gửi Telegram. Chạy
   chung lượt tối với task "tổng hợp tin chưa trả lời" trên PC (chốt 31/10/2026).
