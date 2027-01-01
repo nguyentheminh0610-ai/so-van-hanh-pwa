@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-31 07:31",
+ "generatedAt": "2027-01-01 07:31",
  "nguon": "Sổ Kho (Supabase) - tools/sync_kho_van_thang.py",
  "months": [
   {
@@ -165,24 +165,24 @@
   },
   {
    "thang": "2026-12",
-   "dangChay": true,
+   "dangChay": false,
    "ngayDau": "2026-12-01",
-   "ngayCuoi": "2026-12-30",
+   "ngayCuoi": "2026-12-31",
    "donDi": {
-    "tong": 7898,
-    "tiktok": 6435,
-    "shopee": 1463,
+    "tong": 8153,
+    "tiktok": 6671,
+    "shopee": 1482,
     "khac": 0
    },
    "donHoan": {
-    "tong": 491,
-    "tiktok": 354,
+    "tong": 492,
+    "tiktok": 355,
     "shopee": 137,
     "khac": 0
    },
    "loi": {
     "khoVan": 38,
-    "sanPham": 21,
+    "sanPham": 22,
     "khachQuan": 0,
     "chuaTraDuocNguoi": 2
    },
@@ -204,8 +204,8 @@
     {
      "ten": "Vinh",
      "rieng": 1484,
-     "chung": 1475,
-     "don": 2221.5,
+     "chung": 1730,
+     "don": 2349,
      "loi": 12,
      "thieu": 9.5,
      "nham": 2.5,
@@ -224,14 +224,50 @@
     {
      "ten": "Mạnh",
      "rieng": 0,
-     "chung": 278,
-     "don": 139,
+     "chung": 533,
+     "don": 266.5,
      "loi": 0,
      "thieu": 0,
      "nham": 0,
      "khac": 0
     }
    ],
+   "khieuNai": {
+    "tong": 0,
+    "chuaGui": 0,
+    "thanhCong": 0,
+    "thatBai": 0,
+    "dangCho": 0
+   }
+  },
+  {
+   "thang": "2027-01",
+   "dangChay": true,
+   "ngayDau": null,
+   "ngayCuoi": null,
+   "donDi": {
+    "tong": 0,
+    "tiktok": 0,
+    "shopee": 0,
+    "khac": 0
+   },
+   "donHoan": {
+    "tong": 0,
+    "tiktok": 0,
+    "shopee": 0,
+    "khac": 0
+   },
+   "loi": {
+    "khoVan": 0,
+    "sanPham": 0,
+    "khachQuan": 0,
+    "chuaTraDuocNguoi": 0
+   },
+   "nguongLoi": [
+    0.3,
+    0.5
+   ],
+   "nhanVien": [],
    "khieuNai": {
     "tong": 0,
     "chuaGui": 0,
