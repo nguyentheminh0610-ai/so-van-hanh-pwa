@@ -268,16 +268,10 @@ def cskh_heartbeat(st):
 def unanswered_summary(st):
     """9. (31/12/2026) Tin tong hop "tin em chua tu tra loi" 23:30, thay task AI `cskh-unanswered-daily-summary`
     (5 dem 26-30/12 deu bi ngat giua chung vi cho duyet lenh, chu shop khong nhan duoc tin nao). Chi doc file nhat ky, 0 token.
-    Thu: python scripts/watchdog.py --dry-run --summary
-    Gui LAI tin cua mot ngay cu (02/01/2027, chu shop hoi lai tin 1/1 khi dang o may Mac):
-        python scripts/watchdog.py --summary=2027-01-01      (gui that, khong doi 23:30, khong ghi trang thai)"""
+    Thu: python scripts/watchdog.py --dry-run --summary"""
     now = dt.datetime.now()
-    force = any(a.startswith('--summary') for a in sys.argv)
+    force = '--summary' in sys.argv
     day = now.strftime('%Y-%m-%d')
-    for a in sys.argv:
-        if a.startswith('--summary=') and re.match(r'^\d{4}-\d{2}-\d{2}$', a[10:]):
-            day = a[10:]
-            now = dt.datetime.strptime(day, '%Y-%m-%d')
     if not force and (st.get('summary_date') == day or not (now.hour == 23 and now.minute >= 30)):
         return
     rows = {}
@@ -318,7 +312,7 @@ def unanswered_summary(st):
             cur = (cur + '\n' + p) if cur else p.lstrip('\n')
         chunks.append(cur)
         ok = all([tg(c) for c in chunks if c.strip()])
-    if ok and not force:
+    if ok:
         st['summary_date'] = day
 
 
