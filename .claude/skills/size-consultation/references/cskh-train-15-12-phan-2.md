@@ -70,6 +70,7 @@ tự check, **bé hơn thông số là vừa**; kiểu **chạm gót** đẹp nh
 - **N3.3 — có chun không:** Dạ quần bên mình là cạp chun ạ.
 - **N3.4 — mặc đi chơi:** Dạ quần mặc đi chơi thoải mái luôn bạn ạ.
 - **N3.5 — dáng quần:** Dạ dáng quần là quần ống rộng ạ.
+  *(Khách hỏi "ống suông hay ống bó" (`hihiihihihuihi`, 02/01/2027, chủ shop duyệt) → "Dạ quần bên mình dáng ống rộng, mặc suông thoải mái chứ không bó ạ.")*
 - **N3.6 — đùi to có lộ không:** Dạ phần đùi quần shop làm rộng nên mặc không bị lộ đùi to đâu ạ.
 - **N3.7 — khách nặng cân vượt bảng (vd 115kg):** gửi ảnh bảng size + câu: Dạ bạn cho shop xin số đo vòng bụng và vòng đùi của
   mình ạ. Shop gửi bạn bảng size, số đo của bạn bé hơn thông số trong bảng là mặc vừa ạ.

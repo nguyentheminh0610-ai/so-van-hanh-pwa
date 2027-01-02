@@ -415,6 +415,52 @@ Case thật: `y0farpxrut` (Shopee, 27/12) có 2 đơn bị huỷ, tưởng shop 
 > mới rồi thanh toán, hoặc chọn thanh toán khi nhận hàng nhé ạ.
 Lý do huỷ khác → chưa có mẫu, ghi cskh-log để chủ shop xem.
 
+### 19. Khách KHÔNG THẤY NÚT TRẢ HÀNG trên TikTok (chủ shop duyệt 02/01/2027)
+
+Case thật: `lquchuy2708` (hàng lỗi, đã hướng dẫn đổi, khách hỏi "em không thấy nút trả hàng" / "làm sao trả hàng" từ 31/12,
+task không có mẫu nên bỏ trống tới quá hạn phản hồi của sàn). Dùng cho MỌI case khách đang trả hàng trên TikTok (đổi size,
+hàng lỗi, giao nhầm) mà báo không tìm thấy nút.
+> Dạ bạn vào mục Đơn hàng trên TikTok Shop, chọn đúng đơn này rồi kéo xuống dưới sẽ có nút "Trả hàng/Hoàn tiền" ạ. Nếu đơn vẫn đang hiện "Đang giao" thì nút chưa hiện, bạn chờ sàn cập nhật sang "Đã giao" rồi bấm lại giúp shop nha. Bạn vẫn không thấy thì chụp màn hình đơn gửi shop, shop xem giúp ạ.
+
+Khách gửi ảnh màn hình mà vẫn không có nút → đẩy Sổ Vận Hành `[chờ anh]`, không đoán thêm.
+
+### 20. Khách đã trả hàng, hỏi sao TIỀN HOÀN CHƯA VỀ (chủ shop duyệt 02/01/2027)
+
+Case thật: `xngla3` (trả hàng 2 ngày, tiền chưa về, 1/1). Khác câu "tiền hoàn về đâu" (mục Đổi size ở trên) — đây là hỏi
+BAO GIỜ về.
+> Dạ tiền hoàn sẽ về ví sau khi hàng trả về tới kho và sàn xác nhận, thường mất khoảng 3–7 ngày kể từ lúc shipper lấy hàng ạ. Bạn cho shop xin mã đơn để shop kiểm tra giúp hàng đã về tới kho chưa nha.
+
+Khách gửi mã đơn → tra khối "Hoàn về chưa nhận" / Sổ Kho xem kiện đã quét chưa; đã về kho mà sàn chưa hoàn → `[chờ anh]`.
+
+### 21. Khách hỏi SIZE NHỎ HƠN BẢNG có mặc được không (chủ shop duyệt 02/01/2027)
+
+Case thật: `minh_long88` (1m64 62kg, hỏi "size M có ngắn / chật bụng không"; theo bảng là L). Quy tắc: nói đúng độ dài
+của size khách hỏi (bảng 2.2 size-spec), phần bụng trả lời bằng ý cạp chun, rồi nêu size chuẩn theo bảng. Không khuyên
+thêm gì khác.
+> Dạ bạn 1m64 thì size M mặc sẽ hơi ngắn hơn chạm gót một chút (dài quần 95cm), còn bụng là cạp chun nên không lo chật đâu ạ. Bạn thích mặc chạm gót thì lấy size L, dài quần 97cm là vừa đẹp nha.
+
+(Thay số: chiều cao khách, dài quần của size khách hỏi, size chuẩn + dài quần của size chuẩn.)
+
+### 22. Khách hỏi size theo VÒNG MÔNG (chủ shop duyệt 02/01/2027)
+
+Case thật: `nynh_520` (Shopee, "vòng mông 92 thì đặt size gì"). Quy tắc: so số khách đưa với cột **Mông** bảng công khai
+(quần lông S 100 · M 104 · L 108 · XL 112 · XXL 116 · 3XL 120; caro M 112 · L 116 · XL 118 · XXL 122). Mông khách nhỏ hơn
+cột Mông của size nhỏ nhất → size nào cũng vừa mông, chọn size theo chiều cao như bình thường. Mông khách lớn hơn cột Mông
+của size theo chiều cao → lên 1 size.
+> Dạ vòng mông 92 thì size nào bên mình cũng vừa mông ạ, vì size nhỏ nhất đã là 100cm rồi, quần lại cạp chun co giãn tốt. Bạn cho shop xin chiều cao và cân nặng để mình tư vấn đúng size theo chiều dài quần nha.
+
+### 23. Chat Shopee qua Sapo KHÔNG gửi được ảnh bảng size → gửi số đo bằng chữ (chủ shop duyệt 02/01/2027)
+
+Case thật: `vanhacyb123456` (xin ảnh bảng size XL và 2XL, webchat Shopee kẹt CAPTCHA nên chat qua Sapo, Sapo không đính
+ảnh được). Thay vì để trống: gửi số đo của ĐÚNG size khách hỏi, lấy từ bảng công khai (size-spec mục 2.1 / 3.1).
+> Dạ bảng size bên mình: size XL cao 1m60–1m80, dưới 80kg, dài quần 99cm, đùi 71, mông 112. Size XXL cao 1m70–1m90, dưới 90kg, dài quần 102cm, đùi 74, mông 116 ạ.
+
+### 24. Hai kiểu tin chủ shop chốt KHÔNG NHẮN (02/01/2027)
+
+- Khách đã được tư vấn size, hỏi tiếp **"nên chọn mẫu nào"** (`bo.cn.th97`) → không nhắn, để khách tự chọn.
+- Khách **than chung chung** kiểu "đơn bị huỷ hoài" mà không hỏi gì cụ thể (`tpperi`) → không nhắn. (Khách hỏi rõ "sao shop
+  huỷ đơn" thì vẫn dùng mục 18.)
+
 ## CHƯA train (để trống chờ chủ shop)
 
 - **chbllng-kiểu ca sửa thông tin đơn** (khách báo sai SĐT giao, shipper không
