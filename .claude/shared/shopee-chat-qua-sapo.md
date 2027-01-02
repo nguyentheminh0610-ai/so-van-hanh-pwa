@@ -30,8 +30,16 @@ luôn". Tức là dùng cả hai đường:
 - **Chrome Minh (thử lại 02/01 00:47):** trang danh sách tải bình thường, bấm vào một hội thoại mới hiện hộp. Chủ shop kéo
   xong thì dùng được như Chrome vàng.
 - **Sáng 02/01 (~08:56) chủ shop kéo cả 2 Chrome:** cả hai vào được, gửi được chữ và ảnh bảng size.
-- **Vì vậy:** nhánh Sapo là đường chính. Webchat chỉ dùng được vài tiếng sau mỗi lần chủ shop kéo; trong lúc đó tranh thủ
-  làm việc Sapo chưa làm được (gửi ảnh bảng size cho khách đã xin).
+- **Nhưng lần kéo đó chỉ cứu tab đã kéo:** 09:04 (8 phút sau, tab đã kéo vẫn đang mở) lượt theo lịch mở tab MỚI trên
+  Chrome vàng thì lại bị hỏi, 11:24 và 13:24 cũng vậy. Tức là kết quả đêm 29/12 ("kéo 1 lần thì tab mới cũng vào được")
+  không lặp lại; không trông vào việc chủ shop kéo để lượt theo lịch dùng được webchat.
+- **Vì vậy:** nhánh Sapo là đường chính của lượt theo lịch. Webchat chỉ dùng được trong đúng phiên chủ shop vừa kéo
+  (phiên gọi tay); lúc đó tranh thủ làm việc Sapo chưa làm được (gửi ảnh bảng size cho khách đã xin).
+- **Sapo báo lỗi tin lặp (thấy 02/01, khách `b5vu1dsqca`):** gửi lại đúng nguyên văn một câu đã gửi cho khách đó thì dưới
+  bong bóng hiện chữ đỏ `error_business: The message contains repetitive content...` và "Chưa gửi được", tin KHÔNG tới
+  khách (khách này chờ từ 23:38 ngày 1/1 tới 08:57 ngày 2/1). Gặp chữ đỏ này thì làm như quy tắc tin lặp chốt 16/12: thêm
+  vài chữ nêu rõ ngữ cảnh hoặc đổi cách viết giữ nguyên ý (vd thêm "bạn nam cao 1m71, 70kg" vào đầu câu) rồi gửi lại, và
+  kiểm có dòng "Được gửi bởi: Thế Minh" mới coi là đã gửi.
 - **Gửi ảnh trên webchat Shopee:** trang có 3 ô tải file ẩn theo thứ tự tài liệu, ảnh, video. Ô thứ nhất không nhận
   `.jpg` (tải vào không hiện gì); dùng ô thứ HAI (`accept="image/png,image/jpeg,image/jpg"`). Ảnh hiện ở khung chờ phía
   trên ô nhập, gõ chữ rồi Enter thì ảnh và chữ đi cùng lúc.
