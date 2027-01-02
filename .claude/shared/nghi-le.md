@@ -11,7 +11,13 @@ và chữ ngày trong các câu.
 
 ## Kỳ nghỉ đang áp dụng
 
-| Kỳ nghỉ | Hiệu lực từ | Đến hết | Kho nghỉ | Đơn đi lại | Lý do nói với khách |
+**⛔ HIỆN KHÔNG CÓ KỲ NGHỈ NÀO ÁP DỤNG (ghi 02/01/2027).** Kỳ Tết Dương lịch 2027 **ĐÃ KẾT THÚC 02/01/2027**: task sau lễ
+`sau-nghi-le-tet-duong-0201` đã xoá khối `NGHI-LE` khỏi 3 prompt (`cskh-inbox-day`, `resend-create-1500`,
+`resend-finalize-1545`; bản sao lưu ở `C:\sokho\cskh-log\backup-task-20270102\`). Mọi task làm như ngày thường, KHÔNG gửi
+câu NL1–NL5. **Còn sót 1 việc:** tin nhắn tự động Shopee CHƯA đổi về câu ngày thường, vì 02/01 08:30 webchat Shopee trên
+Chrome vàng hiện CAPTCHA kéo thanh trượt (task không kéo CAPTCHA); ai đổi xong thì xoá câu này, ghi ngày. Dòng trong bảng dưới giữ lại làm lịch sử và làm mẫu cho kỳ sau (Tết Âm 2027).
+
+| Kỳ nghỉ (ĐÃ KẾT THÚC) | Hiệu lực từ | Đến hết | Kho nghỉ | Đơn đi lại | Lý do nói với khách |
 |---|---|---|---|---|---|
 | Tết Dương lịch 2027 | 31/12/2026 20:00 | 01/01/2027 23:59 | nguyên ngày 01/01 | **chiều 02/01** (cả hoả tốc) | "ngày 1/1 ... nghỉ Tết Dương lịch" |
 
