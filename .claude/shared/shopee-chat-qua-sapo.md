@@ -21,6 +21,21 @@ luôn". Tức là dùng cả hai đường:
   không (lần thử "Không hiện" sáng 29/12 có thể rơi đúng lúc lần kéo tối 28/12 còn hiệu lực). Chủ shop thử: buổi sáng
   chưa kéo gì, tự mở tab chat mới trên Chrome vàng, bấm 1 khách có thẻ sản phẩm xem có hộp không.
 
+## Đã đo 30/12/2026 đến 02/01/2027 (ghi 02/01/2027, số lấy từ `shopee-captcha-history.txt`)
+
+- **Một lần kéo ở Chrome vàng giữ chưa tới 3 tiếng.** Chủ shop kéo ~23:10 ngày 29/12, 23:28 tab mới vào được, tới 02:07
+  ngày 30/12 tab mới đã bị hỏi lại.
+- **Không ai kéo thì dính liên tục:** từ 02:07 ngày 30/12 tới 06:05 ngày 02/01, mọi lần thử (2 giờ/lần, hơn 30 lần) đều
+  hiện hộp. Suốt mấy ngày đó Shopee chạy hẳn qua Sapo, khách vẫn được trả lời.
+- **Chrome Minh (thử lại 02/01 00:47):** trang danh sách tải bình thường, bấm vào một hội thoại mới hiện hộp. Chủ shop kéo
+  xong thì dùng được như Chrome vàng.
+- **Sáng 02/01 (~08:56) chủ shop kéo cả 2 Chrome:** cả hai vào được, gửi được chữ và ảnh bảng size.
+- **Vì vậy:** nhánh Sapo là đường chính. Webchat chỉ dùng được vài tiếng sau mỗi lần chủ shop kéo; trong lúc đó tranh thủ
+  làm việc Sapo chưa làm được (gửi ảnh bảng size cho khách đã xin).
+- **Gửi ảnh trên webchat Shopee:** trang có 3 ô tải file ẩn theo thứ tự tài liệu, ảnh, video. Ô thứ nhất không nhận
+  `.jpg` (tải vào không hiện gì); dùng ô thứ HAI (`accept="image/png,image/jpeg,image/jpg"`). Ảnh hiện ở khung chờ phía
+  trên ô nhập, gõ chữ rồi Enter thì ảnh và chữ đi cùng lúc.
+
 Phần dưới là cách làm ở nhánh Sapo.
 
 ## Vì sao
